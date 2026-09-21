@@ -205,3 +205,35 @@
     page-break-inside: avoid;
   }
 }
+
+/* Login brand panel background */
+.atlas-aurora {
+  background:
+    radial-gradient(42rem 42rem at 18% 22%, oklch(0.742 0.181 129.5 / 0.28), transparent 60%),
+    radial-gradient(34rem 34rem at 78% 68%, oklch(0.742 0.181 129.5 / 0.18), transparent 62%),
+    radial-gradient(30rem 30rem at 55% 95%, oklch(0.62 0.13 129.5 / 0.16), transparent 65%);
+  filter: blur(6px);
+  animation: atlas-drift 24s ease-in-out infinite alternate;
+}
+
+.atlas-dots {
+  background-image: radial-gradient(oklch(0.742 0.181 129.5 / 0.35) 1px, transparent 1px);
+  background-size: 28px 28px;
+  animation: atlas-dots-drift 40s linear infinite;
+  mask-image: radial-gradient(70% 70% at 40% 40%, black, transparent 75%);
+}
+
+@keyframes atlas-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(-2%, 3%, 0) scale(1.02); }
+}
+
+@keyframes atlas-dots-drift {
+  from { background-position: 0 0; }
+  to { background-position: 280px 168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-aurora, .atlas-dots { animation: none; }
+}
