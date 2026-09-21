@@ -378,19 +378,32 @@ export function getAgentInsights(filter?: PractitionerFilter): AgentInsight[] {
   GRADES.forEach((grade) => {
     if (filter?.grade && filter.grade !== grade) return;
     const points = getUtilisationByWeek({ ...filter, grade });
-    const dip = points.filter((p) => p.week > 0 && p.utilisationPct < 70);
-    if (dip.length >= 2) {
-      const first = dip[0]!;
-      const last = dip[dip.length - 1]!;
-      insights.push({
-        id: `dip-${grade}`,
-        title: `${grade}-grade utilisation drops below 70% in weeks ${first.week + 1}-${last.week + 1}`,
-        detail: `Lowest point is ${Math.min(...dip.map((d) => d.utilisationPct))}% in ${first.label}. ${Math.round(dip.reduce((s, d) => s + d.availableFte, 0) / dip.length)} FTE sit idle on average across that stretch.`,
-        severity: dip.length >= 3 ? "high" : "medium",
-        agent: "Capacity Agent",
-        metric: `${grade} · ${dip.length} weeks`,
+
+    // Group consecutive sub-70% weeks into runs so each dip reads as one alert.
+    const runs: UtilisationPoint[][] = [];
+    points.forEach((p) => {
+      if (p.week === 0 || p.utilisationPct >= 70) {
+        if (runs.length && runs[runs.length - 1]!.length) runs.push([]);
+        return;
+      }
+      if (!runs.length) runs.push([]);
+      runs[runs.length - 1]!.push(p);
+    });
+
+    runs
+      .filter((run) => run.length >= 2)
+      .forEach((run, i) => {
+        const first = run[0]!;
+        const last = run[run.length - 1]!;
+        insights.push({
+          id: `dip-${grade}-${i}`,
+          title: `${grade}-grade utilisation drops below 70% in weeks ${first.week + 1}-${last.week + 1}`,
+          detail: `Lowest point is ${Math.min(...run.map((d) => d.utilisationPct))}% in ${first.label}. ${Math.round(run.reduce((s, d) => s + d.availableFte, 0) / run.length)} FTE sit idle on average across that stretch.`,
+          severity: run.length >= 3 ? "high" : "medium",
+          agent: "Capacity Agent",
+          metric: `${grade} · ${run.length} weeks`,
+        });
       });
-    }
   });
 
   // Bench pressure.

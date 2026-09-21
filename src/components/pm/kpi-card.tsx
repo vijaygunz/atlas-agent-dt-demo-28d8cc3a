@@ -49,7 +49,7 @@ export function KpiCard({
               <Icon className="size-3.5" />
               {delta > 0 ? "+" : ""}
               {delta}
-              {deltaSuffix} vs current week
+              {deltaSuffix} over 13 weeks
             </p>
           </div>
           <div className="h-12 w-24 shrink-0">

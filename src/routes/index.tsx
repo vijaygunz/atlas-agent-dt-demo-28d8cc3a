@@ -255,8 +255,10 @@ function OverviewPage() {
                       data={gradeData}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius="55%"
-                      outerRadius="80%"
+                      cx="50%"
+                      cy="45%"
+                      innerRadius={58}
+                      outerRadius={90}
                       paddingAngle={2}
                       stroke="var(--background)"
                     >
@@ -289,8 +291,10 @@ function OverviewPage() {
                       data={splitData}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius="55%"
-                      outerRadius="80%"
+                      cx="50%"
+                      cy="45%"
+                      innerRadius={58}
+                      outerRadius={90}
                       paddingAngle={2}
                       stroke="var(--background)"
                     >
