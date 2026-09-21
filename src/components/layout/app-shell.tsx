@@ -236,13 +236,14 @@ export function AppShell({
               >
                 <Menu className="size-4" />
               </Button>
-              <span className="min-[900px]:hidden">{brand}</span>
+              <span className="min-w-0 truncate min-[900px]:hidden">{brand}</span>
 
-              <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
-                  <SelectTrigger className="h-9 w-[190px] text-xs" aria-label="Persona switcher">
+                  <SelectTrigger className="hidden h-9 w-[190px] text-xs sm:flex" aria-label="Persona switcher">
                     <SelectValue />
                   </SelectTrigger>
+
                   <SelectContent align="end">
                     {DEMO_PERSONAS.map((p) => (
                       <SelectItem key={p.id} value={p.id} className="text-xs">
