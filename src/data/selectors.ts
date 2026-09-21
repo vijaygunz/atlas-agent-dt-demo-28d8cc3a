@@ -235,3 +235,223 @@ export function getCapabilityHeadcount() {
     utilisationPct: getOverallUtilisation({ capability }),
   }));
 }
+
+/* --------------------------------------------------- capacity & insights */
+
+export interface CapacityPoint {
+  week: number;
+  label: string;
+  startDate: string;
+  committedFte: number;
+  softHoldFte: number;
+  gapFte: number;
+  capacityFte: number;
+  utilisationPct: number;
+}
+
+/** Billable capacity in FTE split into confirmed, soft-hold and gap. */
+export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] {
+  const pool = practitioners.filter((p) => matches(p, filter));
+  const ids = new Set(pool.map((p) => p.id));
+  const round = (n: number) => Math.round(n * 10) / 10;
+
+  return weeks.map((w) => {
+    let capacity = 0;
+    pool.forEach((p) => {
+      if (!isOnLeave(p, w.index)) capacity += 1;
+    });
+
+    let committed = 0;
+    let softHold = 0;
+    const perPerson = new Map<string, number>();
+
+    allocations.forEach((a) => {
+      if (!ids.has(a.practitionerId)) return;
+      if (w.index < a.startWeek || w.index > a.endWeek) return;
+      const p = practitioners.find((x) => x.id === a.practitionerId)!;
+      if (isOnLeave(p, w.index)) return;
+      const used = perPerson.get(a.practitionerId) ?? 0;
+      const usable = Math.max(0, Math.min(a.percent, 100 - used));
+      perPerson.set(a.practitionerId, used + usable);
+      if (a.status === "confirmed") committed += usable / 100;
+      else softHold += usable / 100;
+    });
+
+    const gap = Math.max(0, capacity - committed - softHold);
+    return {
+      week: w.index,
+      label: w.label,
+      startDate: w.startDate,
+      committedFte: round(committed),
+      softHoldFte: round(softHold),
+      gapFte: round(gap),
+      capacityFte: round(capacity),
+      utilisationPct:
+        capacity === 0 ? 0 : Math.round(((committed + softHold) / capacity) * 1000) / 10,
+    };
+  });
+}
+
+export interface AllocationSplit {
+  name: "Confirmed" | "Soft-hold" | "Unallocated";
+  fte: number;
+  sharePct: number;
+}
+
+export function getAllocationSplit(filter?: PractitionerFilter): AllocationSplit[] {
+  const points = getCapacityByWeek(filter);
+  const sum = (k: "committedFte" | "softHoldFte" | "gapFte") =>
+    points.reduce((s, p) => s + p[k], 0);
+  const total = sum("committedFte") + sum("softHoldFte") + sum("gapFte");
+  const row = (name: AllocationSplit["name"], value: number): AllocationSplit => ({
+    name,
+    fte: Math.round((value / points.length) * 10) / 10,
+    sharePct: total === 0 ? 0 : Math.round((value / total) * 1000) / 10,
+  });
+  return [
+    row("Confirmed", sum("committedFte")),
+    row("Soft-hold", sum("softHoldFte")),
+    row("Unallocated", sum("gapFte")),
+  ];
+}
+
+/** Approved plan grade mix for the practice (share of headcount, %). */
+export const PLAN_PYRAMID: Record<Grade, number> = {
+  Analyst: 22,
+  Consultant: 30,
+  "Senior Consultant": 24,
+  Manager: 14,
+  "Senior Manager": 7,
+  Director: 3,
+};
+
+export interface PyramidVsPlanRow extends PyramidRow {
+  planSharePct: number;
+  deviationPct: number;
+  offPlan: boolean;
+}
+
+export function getPyramidVsPlan(
+  filter?: Omit<PractitionerFilter, "grade">,
+): PyramidVsPlanRow[] {
+  return getPyramid(filter).map((row) => {
+    const planSharePct = PLAN_PYRAMID[row.grade];
+    const deviationPct = Math.round((row.sharePct - planSharePct) * 10) / 10;
+    return {
+      ...row,
+      planSharePct,
+      deviationPct,
+      offPlan: Math.abs(deviationPct) > 10,
+    };
+  });
+}
+
+/** Largest absolute grade-mix deviation from the approved plan, in points. */
+export function getPyramidDeviation(filter?: Omit<PractitionerFilter, "grade">): number {
+  const rows = getPyramidVsPlan(filter);
+  return rows.reduce((max, r) => Math.max(max, Math.abs(r.deviationPct)), 0);
+}
+
+/** Probability-weighted open demand in FTE, averaged over the window. */
+export function getOpenDemandFte(filter?: PractitionerFilter): number {
+  const points = getDemandVsSupply(filter);
+  const sum = points.reduce((s, p) => s + p.pipelineFte, 0);
+  return Math.round((sum / points.length) * 10) / 10;
+}
+
+export type InsightSeverity = "high" | "medium" | "low";
+
+export interface AgentInsight {
+  id: string;
+  title: string;
+  detail: string;
+  severity: InsightSeverity;
+  agent: string;
+  metric: string;
+}
+
+/** Proactive alerts the agents raise without being asked. */
+export function getAgentInsights(filter?: PractitionerFilter): AgentInsight[] {
+  const insights: AgentInsight[] = [];
+
+  // Grade-level utilisation dips.
+  GRADES.forEach((grade) => {
+    if (filter?.grade && filter.grade !== grade) return;
+    const points = getUtilisationByWeek({ ...filter, grade });
+    const dip = points.filter((p) => p.week > 0 && p.utilisationPct < 70);
+    if (dip.length >= 2) {
+      const first = dip[0]!;
+      const last = dip[dip.length - 1]!;
+      insights.push({
+        id: `dip-${grade}`,
+        title: `${grade}-grade utilisation drops below 70% in weeks ${first.week + 1}-${last.week + 1}`,
+        detail: `Lowest point is ${Math.min(...dip.map((d) => d.utilisationPct))}% in ${first.label}. ${Math.round(dip.reduce((s, d) => s + d.availableFte, 0) / dip.length)} FTE sit idle on average across that stretch.`,
+        severity: dip.length >= 3 ? "high" : "medium",
+        agent: "Capacity Agent",
+        metric: `${grade} · ${dip.length} weeks`,
+      });
+    }
+  });
+
+  // Bench pressure.
+  const bench = getBench(3, 5, filter);
+  if (bench.length > 0) {
+    insights.push({
+      id: "bench-pressure",
+      title: `${bench.length} practitioners carry more than 5 unallocated days in the next 3 weeks`,
+      detail: `Top exposure: ${bench
+        .slice(0, 3)
+        .map((b) => `${b.practitioner.name} (${b.unallocatedDays}d)`)
+        .join(", ")}. Suggest matching against pipeline roles before soft-holds expire.`,
+      severity: bench.length > 15 ? "high" : "medium",
+      agent: "Bench Agent",
+      metric: `${bench.length} people`,
+    });
+  }
+
+  // Expiring soft-holds.
+  const holds = getSoftHolds();
+  if (holds.length > 0) {
+    insights.push({
+      id: "soft-holds",
+      title: `${holds.length} soft-holds expire inside the 13-week window`,
+      detail:
+        "Unconfirmed holds block capacity that the pipeline could use. Ask engagement leads to confirm or release.",
+      severity: "low",
+      agent: "Scheduler Agent",
+      metric: `${holds.length} holds`,
+    });
+  }
+
+  // Pyramid drift.
+  const drift = getPyramidVsPlan(filter).filter((r) => r.offPlan);
+  if (drift.length > 0) {
+    insights.push({
+      id: "pyramid-drift",
+      title: `Grade mix is off the approved plan for ${drift.map((d) => d.grade).join(", ")}`,
+      detail: drift
+        .map((d) => `${d.grade}: ${d.sharePct}% actual vs ${d.planSharePct}% plan`)
+        .join(" · "),
+      severity: "medium",
+      agent: "Pyramid Agent",
+      metric: `${drift.length} grades`,
+    });
+  }
+
+  // Independence conflicts.
+  const conflicts = getIndependenceConflicts();
+  if (conflicts.length > 0) {
+    insights.push({
+      id: "independence",
+      title: `${conflicts.length} independence conflicts block otherwise valid matches`,
+      detail:
+        "The compliance agent has excluded these practitioner-client pairs from every proposal. Review if the constraint is out of date.",
+      severity: "high",
+      agent: "Compliance Agent",
+      metric: `${conflicts.length} flags`,
+    });
+  }
+
+  const order: Record<InsightSeverity, number> = { high: 0, medium: 1, low: 2 };
+  return insights.sort((a, b) => order[a.severity] - order[b.severity]);
+}
