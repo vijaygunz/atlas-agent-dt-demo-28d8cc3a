@@ -191,7 +191,7 @@ function scenarioFacts(result: ScenarioResult): ScenarioFacts {
       grade: u.grade,
       shortfall: u.shortfall,
       firstGapLabel: u.firstGapLabel,
-      reason: u.reason ?? "",
+      reason: u.reason,
     })),
   };
 }
