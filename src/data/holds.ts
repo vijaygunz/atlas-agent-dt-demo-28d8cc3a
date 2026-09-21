@@ -1,0 +1,348 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { allocations, approvals, auditEvents, engagements, independenceFlags, practitioners } from "./seed";
+import { getAllHolds, subscribeRequests, getRequest } from "./request-store";
+import type { Engagement, Grade, Practitioner } from "./types";
+
+/** A soft-hold lasts up to 5 business days and can be placed without approval. */
+export const HOLD_BUSINESS_DAYS = 5;
+
+const GRADE_RANK: Record<Grade, number> = {
+  Analyst: 0,
+  Consultant: 1,
+  "Senior Consultant": 2,
+  Manager: 3,
+  "Senior Manager": 4,
+  Director: 5,
+};
+
+export function addBusinessDays(from: number, days: number): number {
+  const d = new Date(from);
+  let left = days;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
+  return d.getTime();
+}
+
+export type ConfirmationStepStatus = "done" | "pending" | "blocked" | "not required";
+
+export interface ConfirmationStep {
+  label: string;
+  actor: string;
+  role: string;
+  status: ConfirmationStepStatus;
+  detail: string;
+  at?: number | undefined;
+}
+
+export interface ConfirmationRecord {
+  holdId: string;
+  requestedAt: number;
+  steps: ConfirmationStep[];
+  complete: boolean;
+}
+
+export interface HoldView {
+  id: string;
+  allocationId: string;
+  practitioner: Practitioner;
+  engagement: Engagement | undefined;
+  context: string;
+  percent: number;
+  startWeek: number;
+  endWeek: number;
+  createdAt: number;
+  expiresAt: number;
+  expired: boolean;
+  source: "Request" | "Pipeline";
+  independenceGreen: boolean;
+  independenceReason: string;
+  requiresPartner: boolean;
+  confirmation: ConfirmationRecord | undefined;
+}
+
+let version = 0;
+const listeners = new Set<() => void>();
+const confirmations = new Map<string, ConfirmationRecord>();
+const releasedSeedHolds = new Set<string>();
+const confirmedHolds: HoldView[] = [];
+
+function emit() {
+  version += 1;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const off = subscribeRequests(listener);
+  return () => {
+    listeners.delete(listener);
+    off();
+  };
+}
+
+export function useHoldsVersion(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0,
+  );
+}
+
+/** Re-renders every second so countdowns tick and expiries land on screen. */
+export function useNow(intervalMs = 1000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(t);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Deterministic ages for the seeded soft-holds, in hours before now. */
+const SEED_AGE_HOURS = [166, 158, 92, 70, 51, 34, 21, 9];
+
+let demoFlagSeeded = false;
+
+function seedDemoIndependenceFlag(softHolds: { practitionerId: string; engagementId: string }[]) {
+  if (demoFlagSeeded) return;
+  demoFlagSeeded = true;
+  const target = softHolds[1];
+  if (!target) return;
+  const engagement = engagements.find((e) => e.id === target.engagementId);
+  if (!engagement) return;
+  const existing = independenceFlags.find(
+    (f) => f.practitionerId === target.practitionerId && f.client === engagement.client,
+  );
+  if (existing) {
+    existing.status = "red";
+    existing.reason = `Personal financial interest declared against ${engagement.client}.`;
+    return;
+  }
+  independenceFlags.push({
+    practitionerId: target.practitionerId,
+    client: engagement.client,
+    status: "red",
+    reason: `Personal financial interest declared against ${engagement.client} — Risk review open.`,
+  });
+}
+
+function seedHoldViews(): HoldView[] {
+  const softHolds = allocations.filter((a) => a.status === "soft-hold" && !a.id.startsWith("alloc-hold-"));
+  seedDemoIndependenceFlag(softHolds);
+  return softHolds.slice(0, SEED_AGE_HOURS.length).flatMap((a, i) => {
+    if (releasedSeedHolds.has(a.id)) return [];
+    const practitioner = practitioners.find((p) => p.id === a.practitionerId);
+    if (!practitioner) return [];
+    const engagement = engagements.find((e) => e.id === a.engagementId);
+    const createdAt = Date.now() - SEED_AGE_HOURS[i]! * 3_600_000;
+    return [
+      buildView({
+        id: `hold-seed-${a.id}`,
+        allocationId: a.id,
+        practitioner,
+        engagement,
+        context: engagement ? engagement.name : "Pipeline pursuit",
+        percent: a.percent,
+        startWeek: a.startWeek,
+        endWeek: a.endWeek,
+        createdAt,
+        source: "Pipeline",
+      }),
+    ];
+  });
+}
+
+function buildView(input: {
+  id: string;
+  allocationId: string;
+  practitioner: Practitioner;
+  engagement: Engagement | undefined;
+  context: string;
+  percent: number;
+  startWeek: number;
+  endWeek: number;
+  createdAt: number;
+  source: "Request" | "Pipeline";
+}): HoldView {
+  const client = input.engagement?.client ?? "";
+  const flag = independenceFlags.find(
+    (f) => f.practitionerId === input.practitioner.id && f.client === client,
+  );
+  const red = flag?.status === "red";
+  const expiresAt = addBusinessDays(input.createdAt, HOLD_BUSINESS_DAYS);
+  return {
+    ...input,
+    expiresAt,
+    expired: Date.now() > expiresAt,
+    independenceGreen: !red,
+    independenceReason: red
+      ? (flag?.reason ?? `Independence conflict recorded against ${client}.`)
+      : `Independence register is clear for ${input.practitioner.name}${client ? ` on ${client}` : ""}.`,
+    requiresPartner: GRADE_RANK[input.practitioner.grade] >= GRADE_RANK.Manager,
+    confirmation: confirmations.get(input.id),
+  };
+}
+
+export function getHoldViews(): HoldView[] {
+  const session = getAllHolds().flatMap((h) => {
+    const practitioner = practitioners.find((p) => p.id === h.practitionerId);
+    if (!practitioner) return [];
+    const request = getRequest(h.requestId);
+    const engagement = engagements.find((e) => e.client === request?.client);
+    return [
+      buildView({
+        id: h.id,
+        allocationId: h.allocationId,
+        practitioner,
+        engagement,
+        context: request?.title ?? "Resource request",
+        percent: request?.effortPct ?? 80,
+        startWeek: request?.startWeek ?? 0,
+        endWeek: request?.endWeek ?? 0,
+        createdAt: h.createdAt,
+        source: "Request",
+      }),
+    ];
+  });
+  const live = [...session, ...seedHoldViews()].filter(
+    (h) => !confirmedHolds.some((c) => c.id === h.id),
+  );
+  return [...live, ...confirmedHolds.map((c) => ({ ...c, confirmation: confirmations.get(c.id) }))].sort(
+    (a, b) => a.expiresAt - b.expiresAt,
+  );
+}
+
+/**
+ * Request confirmation. The agent never messages the practitioner directly —
+ * the first approach always goes via their Career Coach or Practice Manager.
+ */
+export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefined {
+  if (!hold.independenceGreen) return undefined;
+  const now = Date.now();
+  const steps: ConfirmationStep[] = [
+    {
+      label: "First approach via Career Coach",
+      actor: hold.practitioner.careerCoach,
+      role: "Career Coach",
+      status: "done",
+      detail: `Atlas briefed ${hold.practitioner.careerCoach} rather than contacting ${hold.practitioner.name} directly.`,
+      at: now,
+    },
+    {
+      label: "Practice Manager approval",
+      actor: hold.practitioner.practiceManager,
+      role: "Practice Manager",
+      status: "pending",
+      detail: `Owns ${hold.practitioner.name}'s utilisation and development plan.`,
+    },
+    {
+      label: "Engagement Partner approval",
+      actor: hold.engagement?.partner ?? "Engagement Partner",
+      role: "Engagement Partner",
+      status: hold.requiresPartner ? "pending" : "not required",
+      detail: hold.requiresPartner
+        ? `Required because ${hold.practitioner.name} is ${hold.practitioner.grade} grade or above.`
+        : `Not required below Manager grade (${hold.practitioner.name} is ${hold.practitioner.grade}).`,
+    },
+  ];
+
+  const record: ConfirmationRecord = { holdId: hold.id, requestedAt: now, steps, complete: false };
+  confirmations.set(hold.id, record);
+
+  approvals.push({
+    id: `apr-confirm-${hold.id}`,
+    type: "Allocation",
+    subject: `Confirm ${hold.practitioner.name} on ${hold.context}`,
+    proposedBy: "Scheduler Agent",
+    rationale: `Soft-hold expires ${new Date(hold.expiresAt).toLocaleString("en-SG")}. Independence is green and the approach was made through ${hold.practitioner.careerCoach}.`,
+    status: "pending",
+    createdAt: new Date(now).toISOString(),
+  });
+
+  auditEvents.push({
+    id: `aud-confirm-${hold.id}-${now}`,
+    timestamp: new Date(now).toISOString(),
+    agent: "Scheduler Agent",
+    action: `Confirmation requested for ${hold.practitioner.name} on ${hold.context}`,
+    dataAccessed: ["independence.register", "practitioner.careerCoach", "allocation.record"],
+    outcome: hold.requiresPartner
+      ? "Two-step chain opened: Practice Manager, then Engagement Partner"
+      : "Practice Manager approval pending",
+    humanOverride: false,
+  });
+
+  emit();
+  return record;
+}
+
+export function approveConfirmationStep(holdId: string, role: string) {
+  const record = confirmations.get(holdId);
+  if (!record) return;
+  const step = record.steps.find((s) => s.role === role && s.status === "pending");
+  if (!step) return;
+  step.status = "done";
+  step.at = Date.now();
+  record.complete = record.steps.every((s) => s.status === "done" || s.status === "not required");
+
+  if (record.complete) {
+    const hold = getHoldViews().find((h) => h.id === holdId);
+    if (hold) {
+      const alloc = allocations.find((a) => a.id === hold.allocationId);
+      if (alloc) {
+        alloc.status = "confirmed";
+        alloc.holdExpiresAt = undefined;
+      }
+      if (!confirmedHolds.some((c) => c.id === hold.id)) confirmedHolds.push(hold);
+      auditEvents.push({
+        id: `aud-confirmed-${holdId}-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        agent: "Scheduler Agent",
+        action: `Allocation confirmed for ${hold.practitioner.name} on ${hold.context}`,
+        dataAccessed: ["approval.chain", "allocation.record"],
+        outcome: "Soft-hold converted to a confirmed allocation",
+        humanOverride: false,
+      });
+    }
+  }
+  emit();
+}
+
+/** Releases anything past its 5 business-day window and returns how many went. */
+export function expireDueHolds(): number {
+  const now = Date.now();
+  let released = 0;
+  for (const hold of getHoldViews()) {
+    if (now <= hold.expiresAt || hold.confirmation?.complete) continue;
+    const i = allocations.findIndex((a) => a.id === hold.allocationId);
+    if (i >= 0) allocations.splice(i, 1);
+    if (hold.source === "Pipeline") releasedSeedHolds.add(hold.allocationId);
+    auditEvents.push({
+      id: `aud-expire-${hold.id}-${now}`,
+      timestamp: new Date(now).toISOString(),
+      agent: "Scheduler Agent",
+      action: `Soft-hold auto-expired for ${hold.practitioner.name}`,
+      dataAccessed: ["allocation.record"],
+      outcome: "Capacity returned to the pool after 5 business days",
+      humanOverride: false,
+    });
+    released += 1;
+  }
+  if (released) emit();
+  return released;
+}
+
+export function formatCountdown(ms: number): string {
+  if (ms <= 0) return "Expired";
+  const totalMinutes = Math.floor(ms / 60_000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+  const seconds = Math.floor((ms % 60_000) / 1000);
+  if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+  if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`;
+  return `${minutes}m ${seconds}s`;
+}
