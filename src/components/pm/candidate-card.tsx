@@ -1,0 +1,115 @@
+import { Check, Clock, Undo2 } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import type { ShortlistCandidate } from "@/data/shortlist";
+import { cn } from "@/lib/utils";
+
+export function FactorBars({ candidate }: { candidate: ShortlistCandidate }) {
+  return (
+    <div className="space-y-2.5">
+      {candidate.factors.map((f) => (
+        <div key={f.label} className="grid grid-cols-[150px_1fr_auto] items-center gap-3">
+          <span className="text-xs font-medium">{f.label}</span>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div
+              className={cn(
+                "h-full rounded-full",
+                f.value >= 70 ? "bg-primary" : f.value >= 45 ? "bg-amber-500" : "bg-destructive",
+              )}
+              style={{ width: `${Math.max(4, f.value)}%` }}
+            />
+          </div>
+          <span className="text-xs text-muted-foreground">{f.detail}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CandidateCard({
+  candidate,
+  selected,
+  onToggleCompare,
+  onSoftHold,
+  onRelease,
+  holdExpiresAt,
+}: {
+  candidate: ShortlistCandidate;
+  selected: boolean;
+  onToggleCompare: () => void;
+  onSoftHold: () => void;
+  onRelease: () => void;
+  holdExpiresAt: number | null;
+}) {
+  const p = candidate.practitioner;
+  return (
+    <Card className={cn("shadow-card", selected && "ring-2 ring-primary")}>
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-start gap-3">
+          <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
+            {candidate.rank}
+          </span>
+          <div className="min-w-0">
+            <p className="text-base font-semibold tracking-tight">{p.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {p.grade} · {p.capability} · {p.location} · {p.clearance} clearance
+            </p>
+          </div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {candidate.priorClientWork ? (
+              <Badge variant="secondary" className="font-normal">
+                Worked with this client
+              </Badge>
+            ) : null}
+            {holdExpiresAt ? (
+              <Badge className="gap-1 font-normal">
+                <Clock className="size-3" /> Soft-hold placed
+              </Badge>
+            ) : null}
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm leading-relaxed text-muted-foreground">{candidate.summary}</p>
+
+        <FactorBars candidate={candidate} />
+
+        <div className="flex flex-wrap gap-1.5">
+          {candidate.matchedSkills.map((s) => (
+            <Badge key={s} variant="secondary" className="gap-1 font-normal">
+              <Check className="size-3 text-primary" />
+              {s}
+            </Badge>
+          ))}
+          {candidate.missingSkills.map((s) => (
+            <Badge key={s} variant="outline" className="font-normal text-muted-foreground">
+              {s} — gap
+            </Badge>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          {holdExpiresAt ? (
+            <Button variant="outline" size="sm" onClick={onRelease}>
+              <Undo2 className="size-4" /> Release soft-hold
+            </Button>
+          ) : (
+            <Button size="sm" onClick={onSoftHold}>
+              Place soft-hold
+            </Button>
+          )}
+          <Button variant={selected ? "secondary" : "outline"} size="sm" onClick={onToggleCompare}>
+            {selected ? "Selected for compare" : "Compare"}
+          </Button>
+          {holdExpiresAt ? (
+            <span className="text-xs text-muted-foreground">
+              Hold expires {new Date(holdExpiresAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })} · awaiting Practice Manager confirmation
+            </span>
+          ) : null}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,0 +1,238 @@
+import { allocations, engagements, independenceFlags, practitioners } from "./seed";
+import { getAllocatedPercent, isOnLeave } from "./selectors";
+import type { ResourceRequest } from "./request";
+import { GRADES, type Clearance, type Grade, type Practitioner } from "./types";
+
+const CLEARANCE_RANK: Record<Clearance, number> = { None: 0, Baseline: 1, Secret: 2 };
+
+/** Indicative day rates in SGD, used for the cost-to-project explanation. */
+export const DAY_RATE: Record<Grade, number> = {
+  Analyst: 900,
+  Consultant: 1250,
+  "Senior Consultant": 1650,
+  Manager: 2200,
+  "Senior Manager": 2900,
+  Director: 3800,
+};
+
+export interface FitFactor {
+  label: string;
+  /** 0-100 strength of this factor, shown as a bar, never as a total score. */
+  value: number;
+  detail: string;
+}
+
+export interface ShortlistCandidate {
+  practitioner: Practitioner;
+  rank: number;
+  factors: FitFactor[];
+  summary: string;
+  matchedSkills: string[];
+  missingSkills: string[];
+  availabilityPct: number;
+  costToProject: number;
+  priorClientWork: boolean;
+  weeksFree: number;
+}
+
+export interface FilteredOut {
+  practitioner: Practitioner;
+  reason: string;
+  category: "Independence" | "Clearance" | "Availability" | "Leave";
+}
+
+export interface ShortlistResult {
+  request: ResourceRequest;
+  candidates: ShortlistCandidate[];
+  filteredOut: FilteredOut[];
+}
+
+function windowWeeks(req: ResourceRequest): number[] {
+  const out: number[] = [];
+  for (let w = req.startWeek; w <= req.endWeek; w += 1) out.push(w);
+  return out.length ? out : [req.startWeek];
+}
+
+function independenceBlock(p: Practitioner, client: string) {
+  return independenceFlags.find(
+    (f) => f.practitionerId === p.id && f.client === client && f.status === "red",
+  );
+}
+
+function priorWork(p: Practitioner, client: string): boolean {
+  return allocations.some((a) => {
+    if (a.practitionerId !== p.id) return false;
+    const e = engagements.find((en) => en.id === a.engagementId);
+    return e?.client === client;
+  });
+}
+
+export function buildShortlist(req: ResourceRequest): ShortlistResult {
+  const wks = windowWeeks(req);
+  const candidates: ShortlistCandidate[] = [];
+  const filteredOut: FilteredOut[] = [];
+  const clientEngagement = engagements.find((e) => e.client === req.client);
+
+  const scored: Array<{ c: ShortlistCandidate; score: number }> = [];
+
+  practitioners.forEach((p) => {
+    const gradeGap = GRADES.indexOf(p.grade) - GRADES.indexOf(req.grade);
+    const matchedSkills = req.skills.filter((s) => p.skills.includes(s));
+    const missingSkills = req.skills.filter((s) => !p.skills.includes(s));
+
+    // Only consider a sensible pool: right-ish grade and some relevance.
+    const relevant =
+      p.capability === req.capability || matchedSkills.length > 0;
+    if (!relevant || gradeGap < -1 || gradeGap > 1) return;
+
+    const block = independenceBlock(p, req.client);
+    if (block) {
+      filteredOut.push({
+        practitioner: p,
+        category: "Independence",
+        reason: `Independence conflict on ${req.client} — ${block.reason}. Cannot be proposed.`,
+      });
+      return;
+    }
+
+    if (CLEARANCE_RANK[p.clearance] < CLEARANCE_RANK[req.clearance]) {
+      filteredOut.push({
+        practitioner: p,
+        category: "Clearance",
+        reason: `Holds ${p.clearance} clearance; the request needs ${req.clearance}.`,
+      });
+      return;
+    }
+
+    const leaveWeeks = wks.filter((w) => isOnLeave(p, w)).length;
+    if (leaveWeeks > wks.length / 2) {
+      filteredOut.push({
+        practitioner: p,
+        category: "Leave",
+        reason: `On leave for ${leaveWeeks} of the ${wks.length} requested weeks.`,
+      });
+      return;
+    }
+
+    const loads = wks.map((w) => getAllocatedPercent(p.id, w));
+    const avgLoad = loads.reduce((s, v) => s + v, 0) / loads.length;
+    const freeCapacity = Math.max(0, 100 - avgLoad);
+    const weeksFree = loads.filter((l) => 100 - l >= req.effortPct).length;
+
+    if (freeCapacity < req.effortPct * 0.4) {
+      filteredOut.push({
+        practitioner: p,
+        category: "Availability",
+        reason: `Committed at ${Math.round(avgLoad)}% across the window — not enough room for a ${req.effortPct}% request.`,
+      });
+      return;
+    }
+
+    const skillsPct = req.skills.length
+      ? Math.round((matchedSkills.length / req.skills.length) * 100)
+      : p.capability === req.capability
+        ? 70
+        : 45;
+
+    const hasPrior = priorWork(p, req.client);
+    const sameIndustry = clientEngagement ? p.industry === clientEngagement.industry : false;
+    const clientPct = hasPrior ? 95 : sameIndustry ? 65 : 30;
+
+    const availabilityPct = Math.round(
+      Math.min(100, (weeksFree / wks.length) * 70 + (freeCapacity / 100) * 30),
+    );
+
+    const rate = DAY_RATE[p.grade];
+    const requestRate = DAY_RATE[req.grade];
+    const days = wks.length * 5 * (req.effortPct / 100);
+    const costToProject = Math.round(rate * days);
+    const costPct = Math.round(
+      Math.max(10, Math.min(100, 100 - ((rate - requestRate) / requestRate) * 120)),
+    );
+
+    const first = p.name.split(" ")[0]!;
+    const summary = [
+      req.skills.length
+        ? matchedSkills.length === req.skills.length
+          ? `Has every skill asked for (${matchedSkills.join(", ")}).`
+          : matchedSkills.length
+            ? `Covers ${matchedSkills.join(", ")}; would need support on ${missingSkills.join(", ")}.`
+            : `No direct match on the named skills, but works in ${p.capability}.`
+        : `Works in ${p.capability}, which matches the request.`,
+      hasPrior
+        ? `Has worked on ${req.client} before, so no ramp-up on the client's ways of working.`
+        : sameIndustry
+          ? `No prior ${req.client} work, but has ${p.industry} sector experience.`
+          : `New to ${req.client} and to the sector — expect a short ramp-up.`,
+      weeksFree === wks.length
+        ? `Free at the requested ${req.effortPct}% for all ${wks.length} weeks.`
+        : `Free at the requested level for ${weeksFree} of ${wks.length} weeks; currently at ${Math.round(avgLoad)}% on average.`,
+      `${p.grade} rate puts the cost to the project at about S$${costToProject.toLocaleString("en-SG")}${
+        gradeGap === 0 ? ", in line with the grade requested" : gradeGap > 0 ? ", above the grade requested" : ", below the grade requested"
+      }.`,
+      leaveWeeks ? `${first} is on leave for ${leaveWeeks} week(s) inside the window.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    const candidate: ShortlistCandidate = {
+      practitioner: p,
+      rank: 0,
+      matchedSkills,
+      missingSkills,
+      availabilityPct,
+      costToProject,
+      priorClientWork: hasPrior,
+      weeksFree,
+      summary,
+      factors: [
+        {
+          label: "Skills matched",
+          value: skillsPct,
+          detail: req.skills.length
+            ? `${matchedSkills.length} of ${req.skills.length} requested skills`
+            : `Capability match: ${p.capability}`,
+        },
+        {
+          label: "Prior client experience",
+          value: clientPct,
+          detail: hasPrior
+            ? `Previously staffed on ${req.client}`
+            : sameIndustry
+              ? `${p.industry} sector experience`
+              : "No prior work with this client",
+        },
+        {
+          label: "Availability confidence",
+          value: availabilityPct,
+          detail: `${weeksFree}/${wks.length} weeks clear at ${req.effortPct}%`,
+        },
+        {
+          label: "Cost to project",
+          value: costPct,
+          detail: `S$${rate.toLocaleString("en-SG")}/day · S$${costToProject.toLocaleString("en-SG")} total`,
+        },
+      ],
+    };
+
+    const score =
+      skillsPct * 0.35 + clientPct * 0.2 + availabilityPct * 0.3 + costPct * 0.15;
+    scored.push({ c: candidate, score });
+  });
+
+  scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5)
+    .forEach((s, i) => {
+      s.c.rank = i + 1;
+      candidates.push(s.c);
+    });
+
+  // Keep the filtered-out list readable: independence first, then a few others.
+  const ordered = [
+    ...filteredOut.filter((f) => f.category === "Independence"),
+    ...filteredOut.filter((f) => f.category !== "Independence"),
+  ].slice(0, 6);
+
+  return { request: req, candidates, filteredOut: ordered };
+}
