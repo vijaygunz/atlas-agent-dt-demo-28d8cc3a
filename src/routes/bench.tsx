@@ -13,6 +13,7 @@ import {
 
 import { AppShell } from "@/components/layout/app-shell";
 import { BenchProposalCard } from "@/components/pm/bench-proposal-card";
+import { DecisionLog } from "@/components/pm/decision-log";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBench, getCapacityByWeek } from "@/data";
@@ -123,6 +124,8 @@ function BenchPage() {
           </CardContent>
         </Card>
       </div>
+
+      <DecisionLog />
 
       <div className="mt-6 flex items-center gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Atlas proposals</h2>
