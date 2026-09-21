@@ -93,9 +93,14 @@ export interface BenchEntry {
 }
 
 /** Practitioners with spare capacity over the next `horizonWeeks` weeks. */
-export function getBench(horizonWeeks = 3, minUnallocatedDays = 5): BenchEntry[] {
+export function getBench(
+  horizonWeeks = 3,
+  minUnallocatedDays = 5,
+  filter?: PractitionerFilter,
+): BenchEntry[] {
   const horizon = Math.min(horizonWeeks, WINDOW_WEEKS);
   return practitioners
+    .filter((p) => matches(p, filter))
     .map((p) => {
       let unallocatedDays = 0;
       let allocatedSum = 0;
