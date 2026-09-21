@@ -28,6 +28,7 @@ import { hydrateEndorsements, type EndorsementRecord } from "../store";
 import type { ResourceRequest } from "../request";
 import type { ConfirmationRecord } from "../holds";
 import { bumpAll } from "./bus";
+import { reconcileDemoRecords } from "./demo-records";
 import type { DemoRecordKind, DemoRecordRow } from "./demo-records";
 import {
   rowToAllocation,
@@ -57,7 +58,8 @@ function toDemoRecords(rows: Row[]): DemoRecordRow[] {
   }));
 }
 
-function applyDemoRecords(records: DemoRecordRow[]) {
+function applyDemoRecords(incoming: DemoRecordRow[]) {
+  const records = reconcileDemoRecords(incoming);
   hydrateRequests(records.filter((r) => r.kind === "request").map((r) => r.payload as ResourceRequest));
   hydrateHolds(records.filter((r) => r.kind === "soft-hold").map((r) => r.payload as SoftHoldRecord));
   hydrateEndorsements(
