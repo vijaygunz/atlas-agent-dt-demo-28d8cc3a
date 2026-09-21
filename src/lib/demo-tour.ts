@@ -110,16 +110,15 @@ export function startDemoTour(navigate: NavigateFn) {
   // Always start from a clean slate so the tour is re-runnable without a reload.
   endDemoTour();
 
-  const buildSteps = () =>
-    TOUR_STEPS.map((s) => ({
+  const buildSteps = (): DriveStep[] =>
+    TOUR_STEPS.map((s) => {
+      const popover = { title: s.title, description: s.caption };
       // Fall back to a centred popover if the element is not on screen
       // (e.g. the shortlist has no request yet) rather than breaking the tour.
-      element: document.querySelector(s.selector) ? s.selector : undefined,
-      popover: {
-        title: s.title,
-        description: s.caption,
-      },
-    }));
+      return document.querySelector(s.selector)
+        ? { element: s.selector, popover }
+        : { popover };
+    });
 
   const instance = driver({
     steps: buildSteps(),
