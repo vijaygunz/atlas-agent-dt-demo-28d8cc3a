@@ -18,6 +18,7 @@ import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const RequestRoute = RequestRouteImport.update({
   path: '/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScenariosRoute = ScenariosRouteImport.update({
+  id: '/scenarios',
+  path: '/scenarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShortlistsRoute = ShortlistsRouteImport.update({
   id: '/shortlists',
   path: '/shortlists',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
+  '/scenarios': typeof ScenariosRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
+  '/scenarios': typeof ScenariosRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
+  '/scenarios': typeof ScenariosRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/holds'
     | '/request'
+    | '/scenarios'
     | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/holds'
     | '/request'
+    | '/scenarios'
     | '/shortlists'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/engagement'
     | '/holds'
     | '/request'
+    | '/scenarios'
     | '/shortlists'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   EngagementRoute: typeof EngagementRoute
   HoldsRoute: typeof HoldsRoute
   RequestRoute: typeof RequestRoute
+  ScenariosRoute: typeof ScenariosRoute
   ShortlistsRoute: typeof ShortlistsRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scenarios': {
+      id: '/scenarios'
+      path: '/scenarios'
+      fullPath: '/scenarios'
+      preLoaderRoute: typeof ScenariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shortlists': {
       id: '/shortlists'
       path: '/shortlists'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   EngagementRoute: EngagementRoute,
   HoldsRoute: HoldsRoute,
   RequestRoute: RequestRoute,
+  ScenariosRoute: ScenariosRoute,
   ShortlistsRoute: ShortlistsRoute,
 }
 export const routeTree = rootRouteImport

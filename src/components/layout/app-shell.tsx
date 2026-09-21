@@ -4,6 +4,7 @@ import {
   Briefcase,
   CalendarRange,
   FilePlus2,
+  FlaskConical,
   Inbox,
   ListChecks,
   PauseCircle,
@@ -27,6 +28,8 @@ const NAV = [
   { to: "/shortlists", label: "Shortlists", icon: ListChecks },
   { to: "/holds", label: "Holds", icon: PauseCircle },
   { to: "/engagement", label: "My Engagement", icon: Briefcase },
+  { to: "/scenarios", label: "Scenarios", icon: FlaskConical },
+  { to: "/digest", label: "Digest", icon: Newspaper },
   { to: "/economics", label: "Economics", icon: PiggyBank },
 ] as const;
 

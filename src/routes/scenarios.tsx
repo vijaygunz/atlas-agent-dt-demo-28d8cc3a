@@ -163,14 +163,14 @@ function ScenariosPage() {
                     />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <ReferenceArea
-                      x1={result.points[assumptions.winWeek]?.label}
+                      x1={result.points[assumptions.winWeek]?.label ?? ""}
                       x2={
                         result.points[
                           Math.min(
                             WINDOW_WEEKS - 1,
                             assumptions.winWeek + assumptions.durationWeeks - 1,
                           )
-                        ]?.label
+                        ]?.label ?? ""
                       }
                       fill="var(--primary)"
                       fillOpacity={0.06}
