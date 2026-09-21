@@ -276,7 +276,7 @@ function MyEngagementPage() {
                     dataKey={g}
                     stackId="g"
                     fill={GRADE_COLORS[g]}
-                    radius={i === fin.gradesPresent.length - 1 ? [3, 3, 0, 0] : undefined}
+                    radius={i === fin.gradesPresent.length - 1 ? [3, 3, 0, 0] : 0}
                     isAnimationActive={false}
                   />
                 ))}
