@@ -64,9 +64,18 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
   );
   const available = byClearance.filter((p) => isAvailable(p, opp));
 
+  // Attribute the shortfall to the first constraint that bites, using the
+  // strict capability + skills pool so genuine skill gaps read as "Capability".
+  const strictCapability = practitioners.filter(
+    (p) =>
+      !isBlocked(p, opp.client) &&
+      p.capability === opp.capability &&
+      role.skills.some((s) => p.skills.includes(s)),
+  );
+
   let reason: MismatchReason | null = null;
   if (available.length < role.count) {
-    if (byCapability.length < role.count) reason = "Capability";
+    if (strictCapability.length < role.count) reason = "Capability";
     else if (byGrade.length < role.count) reason = "Seniority";
     else if (byClearance.length < role.count) reason = "Clearance";
     else reason = "Seniority";
