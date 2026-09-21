@@ -8,6 +8,7 @@ import { allocations, engagements, opportunities, practitioners } from "./seed";
 import {
   getAllocationSplit,
   getBench,
+  getOpenDemandFte,
   getOverallUtilisation,
   getPendingApprovals,
   getPyramidVsPlan,
@@ -172,13 +173,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
     targetPct: TARGET_UTILISATION,
   }));
 
-  const openDemandFte = matches.reduce(
-    (sum, m) =>
-      sum +
-      (m.opportunity.probabilityPct / 100) *
-        m.opportunity.requiredRoles.reduce((s, r) => s + (r.count * r.percent) / 100, 0),
-    0,
-  );
+  const openDemandFte = getOpenDemandFte();
 
   const tiles: HeroTile[] = [
     {
