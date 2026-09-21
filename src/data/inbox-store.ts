@@ -1,0 +1,131 @@
+import { useSyncExternalStore } from "react";
+
+import { inboxItems, type ChainStep, type InboxItem } from "./approvals";
+import { approvals, auditEvents } from "./seed";
+import type { ApprovalStatus } from "./types";
+
+export type InboxDecision = "approve" | "approve-with-change" | "reject" | "escalate";
+
+export const INBOX_DECISION_LABEL: Record<InboxDecision, string> = {
+  approve: "Approved",
+  "approve-with-change": "Approved with change",
+  reject: "Rejected",
+  escalate: "Escalated",
+};
+
+const STATUS_FOR: Record<InboxDecision, ApprovalStatus> = {
+  approve: "approved",
+  "approve-with-change": "approved-with-change",
+  reject: "rejected",
+  escalate: "escalated",
+};
+
+export interface InboxDecisionRecord {
+  itemId: string;
+  decision: InboxDecision;
+  rationale: string;
+  decidedBy: string;
+  decidedAt: string;
+  /** Chain state after the decision — the second approver may still be pending. */
+  chain: ChainStep[];
+}
+
+let version = 0;
+let decisions: Record<string, InboxDecisionRecord> = {};
+const listeners = new Set<() => void>();
+
+function emit() {
+  version += 1;
+  listeners.forEach((l) => l());
+}
+
+export function useInboxVersion(): number {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => version,
+    () => 0,
+  );
+}
+
+export function getInboxDecision(itemId: string): InboxDecisionRecord | undefined {
+  return decisions[itemId];
+}
+
+/** Items with the session's decisions applied over the seeded state. */
+export function getInboxItems(): InboxItem[] {
+  return inboxItems.map((item) => {
+    const d = decisions[item.id];
+    if (!d) return item;
+    return { ...item, status: STATUS_FOR[d.decision], chain: d.chain };
+  });
+}
+
+function nextChain(item: InboxItem, decision: InboxDecision, actor: string): ChainStep[] {
+  return item.chain.map((step) => {
+    if (step.role !== "Practice Manager") {
+      if (step.status === "not required") return step;
+      if (decision === "reject") {
+        return { ...step, status: "blocked" as const, note: "Chain stopped at the Practice Manager." };
+      }
+      if (decision === "escalate") {
+        return { ...step, status: "pending" as const, note: "Escalated for partner decision." };
+      }
+      return { ...step, status: "pending" as const, note: "Awaiting engagement Partner sign-off." };
+    }
+    if (decision === "reject") {
+      return { ...step, status: "blocked" as const, note: `Rejected by ${actor}.` };
+    }
+    if (decision === "escalate") {
+      return { ...step, status: "pending" as const, note: `Escalated by ${actor}.` };
+    }
+    return { ...step, status: "approved" as const, note: `${INBOX_DECISION_LABEL[decision]} by ${actor}.` };
+  });
+}
+
+export function decideInboxItem(input: {
+  item: InboxItem;
+  decision: InboxDecision;
+  rationale: string;
+  decidedBy: string;
+}): InboxDecisionRecord {
+  const { item, decision, rationale, decidedBy } = input;
+  const now = new Date().toISOString();
+
+  approvals.push({
+    id: `apr-${item.id}-${Date.now()}`,
+    type: item.type === "Bench proposal" ? "Bench action" : "Allocation",
+    subject: `${item.practitionerName} → ${item.client}: ${item.engagementName}`,
+    proposedBy: item.proposedBy,
+    rationale: item.rationale,
+    status: STATUS_FOR[decision],
+    decisionRationale: rationale,
+    decidedBy,
+    createdAt: item.createdAt,
+    decidedAt: now,
+  });
+
+  auditEvents.push({
+    id: `aud-${item.id}-${Date.now()}`,
+    timestamp: now,
+    agent: item.proposedBy,
+    action: `${item.type} — ${INBOX_DECISION_LABEL[decision]}: ${item.proposal}`,
+    dataAccessed: item.dataAccessed,
+    outcome: `${INBOX_DECISION_LABEL[decision]} by ${decidedBy} — "${rationale}"`,
+    humanOverride: decision !== "approve",
+  });
+
+  const record: InboxDecisionRecord = {
+    itemId: item.id,
+    decision,
+    rationale,
+    decidedBy,
+    decidedAt: now,
+    chain: nextChain(item, decision, decidedBy),
+  };
+  decisions = { ...decisions, [item.id]: record };
+  emit();
+  return record;
+}

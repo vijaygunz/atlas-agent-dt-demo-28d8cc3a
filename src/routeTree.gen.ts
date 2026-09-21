@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as DemandRouteImport } from './routes/demand'
@@ -17,6 +18,11 @@ import { Route as DemandRouteImport } from './routes/demand'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApprovalsRoute = ApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchRoute = BenchRouteImport.update({
@@ -37,12 +43,14 @@ const DemandRoute = DemandRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/approvals': typeof ApprovalsRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/approvals': typeof ApprovalsRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
@@ -50,20 +58,22 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/approvals': typeof ApprovalsRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/bench' | '/capacity' | '/demand'
+  fullPaths: '/' | '/approvals' | '/bench' | '/capacity' | '/demand'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/bench' | '/capacity' | '/demand'
-  id: '__root__' | '/' | '/bench' | '/capacity' | '/demand'
+  to: '/' | '/approvals' | '/bench' | '/capacity' | '/demand'
+  id: '__root__' | '/' | '/approvals' | '/bench' | '/capacity' | '/demand'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApprovalsRoute: typeof ApprovalsRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
   DemandRoute: typeof DemandRoute
@@ -76,6 +86,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/approvals': {
+      id: '/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof ApprovalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bench': {
@@ -104,6 +121,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApprovalsRoute: ApprovalsRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
   DemandRoute: DemandRoute,
