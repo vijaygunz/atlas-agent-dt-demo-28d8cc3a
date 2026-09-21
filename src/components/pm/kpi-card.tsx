@@ -13,6 +13,8 @@ export interface KpiCardProps {
   deltaSuffix?: string;
   /** When true a rising value is bad (e.g. bench headcount). */
   invertDelta?: boolean;
+  /** What the delta is measured against. Defaults to the rolling window. */
+  deltaBasis?: string;
   footnote?: string;
 }
 
@@ -23,6 +25,7 @@ export function KpiCard({
   delta,
   deltaSuffix = "pp",
   invertDelta = false,
+  deltaBasis = "over 13 weeks",
   footnote,
 }: KpiCardProps) {
   const flat = Math.abs(delta) < 0.05;
@@ -49,7 +52,7 @@ export function KpiCard({
               <Icon className="size-3.5" />
               {delta > 0 ? "+" : ""}
               {delta}
-              {deltaSuffix} over 13 weeks
+              {deltaSuffix} {deltaBasis}
             </p>
           </div>
           <div className="h-12 w-24 shrink-0">

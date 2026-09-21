@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   CartesianGrid,
   Cell,
@@ -21,10 +21,14 @@ import {
   GlancePanel,
   HeroHeader,
   PROJECT_QUICK_ACTIONS,
+  PeriodSwitch,
   PrioritiesPanel,
   QuickActions,
+  ViewFullHistory,
 } from "@/components/dashboard/shared";
 import { getProjectDashboard, greeting } from "@/data/dashboard";
+import { getPeriodTiles } from "@/data/dashboard-period";
+import type { DashboardPeriod } from "@/data/period";
 
 const MIX_COLORS = [
   "var(--primary)",
@@ -108,6 +112,8 @@ function MarginGauge({
 export function ProjectDashboard({ name }: { name: string }) {
   const data = useMemo(() => getProjectDashboard(name), [name]);
   const fin = data.financials;
+  const [period, setPeriod] = useState<DashboardPeriod>("month");
+  const periodTiles = useMemo(() => getPeriodTiles("project", period), [period]);
 
   return (
     <div className="space-y-6">
@@ -119,8 +125,10 @@ export function ProjectDashboard({ name }: { name: string }) {
         role={`Project Manager · ${fin.engagement.client} programme`}
       />
 
+      <PeriodSwitch value={period} onChange={setPeriod} />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {data.tiles.map((t, i) => (
+        {periodTiles.tiles.map((t, i) => (
           <HeroMetric key={t.id} tile={t} delay={60 + i * 70} />
         ))}
       </div>
@@ -137,7 +145,10 @@ export function ProjectDashboard({ name }: { name: string }) {
       <Reveal delay={160}>
         <Card>
           <CardHeader>
-            <CardTitle>Budget burn — planned vs actual</CardTitle>
+            <div className="flex items-start justify-between gap-3">
+              <CardTitle>Budget burn — planned vs actual</CardTitle>
+              <ViewFullHistory metric="margin" period={period} />
+            </div>
             <CardDescription>
               {fin.engagement.name} · {fin.engagement.client}, cumulative spend in SGD
             </CardDescription>
