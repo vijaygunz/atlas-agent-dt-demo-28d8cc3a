@@ -1,25 +1,31 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  Activity,
+  ArrowRightLeft,
   BarChart3,
+  Bell,
   Briefcase,
   CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+  FileBarChart,
   FilePlus2,
   FlaskConical,
   Inbox,
   LayoutDashboard,
   ListChecks,
   LogOut,
-  Activity,
-  FileBarChart,
-  ScrollText,
+  Menu,
   Newspaper,
   PauseCircle,
   PiggyBank,
   Scale,
+  ScrollText,
   Users,
 } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
+import { AskAtlas } from "@/components/layout/ask-atlas";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,27 +37,85 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DEMO_PERSONAS, signIn, signOut, useSession } from "@/data/session";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
+import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/data/session";
 import { cn } from "@/lib/utils";
 
-const NAV = [
+type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
+
+const PRACTICE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/overview", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/bench", label: "Bench", icon: Users },
   { to: "/approvals", label: "Approvals", icon: Inbox },
-  { to: "/request", label: "Request", icon: FilePlus2 },
-  { to: "/shortlists", label: "Shortlists", icon: ListChecks },
-  { to: "/holds", label: "Holds", icon: PauseCircle },
-  { to: "/engagement", label: "My Engagement", icon: Briefcase },
   { to: "/scenarios", label: "Scenarios", icon: FlaskConical },
   { to: "/digest", label: "Digest", icon: Newspaper },
-  { to: "/economics", label: "Economics", icon: PiggyBank },
   { to: "/reports", label: "Reports", icon: FileBarChart },
   { to: "/audit", label: "Audit Log", icon: ScrollText },
+];
+
+const PROJECT_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/engagement", label: "My Engagement", icon: Briefcase },
+  { to: "/request", label: "Request Resources", icon: FilePlus2 },
+  { to: "/shortlists", label: "Shortlists", icon: ListChecks },
+  { to: "/holds", label: "Holds", icon: PauseCircle },
+  { to: "/economics", label: "Economics", icon: PiggyBank },
+  { to: "/handover", label: "Handover", icon: ArrowRightLeft },
   { to: "/agent-activity", label: "Agent Activity", icon: Activity },
-] as const;
+  { to: "/reports", label: "Reports", icon: FileBarChart },
+];
+
+const COLLAPSE_KEY = "atlas-sidebar-collapsed";
+
+function NavList({
+  items,
+  pathname,
+  collapsed,
+  onNavigate,
+}: {
+  items: NavItem[];
+  pathname: string;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <nav className="flex flex-col gap-1 px-2 py-3">
+      {items.map((item) => {
+        const active = pathname === item.to;
+        const link = (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-md border-l-2 px-3 py-2 text-sm font-medium transition-colors",
+              collapsed && "justify-center px-0",
+              active
+                ? "border-primary bg-secondary text-foreground"
+                : "border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+            )}
+          >
+            <item.icon className={cn("size-4 shrink-0", active && "text-primary")} />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </Link>
+        );
+        if (!collapsed) return link;
+        return (
+          <Tooltip key={item.to}>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent side="right">{item.label}</TooltipContent>
+          </Tooltip>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function AppShell({
   title,
@@ -65,6 +129,14 @@ export function AppShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const session = useSession();
   const navigate = useNavigate();
+  const inboxVersion = useInboxVersion();
+  const [collapsed, setCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(COLLAPSE_KEY);
+    if (saved === "1") setCollapsed(true);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -73,103 +145,186 @@ export function AppShell({
     }
   }, [session, navigate]);
 
+  const items = session?.id === "project-manager" ? PROJECT_NAV : PRACTICE_NAV;
+  const pending = (() => {
+    void inboxVersion;
+    return getInboxItems().filter((i) => i.status === "pending").length;
+  })();
+
+  function toggleCollapsed() {
+    setCollapsed((c) => {
+      window.localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1");
+      return !c;
+    });
+  }
+
+  function switchPersona(id: PersonaId) {
+    signIn(id);
+    void navigate({ to: "/dashboard" });
+  }
+
+  const brand = (
+    <Link to="/dashboard" className="flex items-center gap-2.5">
+      <span className="size-3 rounded-full bg-primary" />
+      <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
+    </Link>
+  );
+
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-6 px-6 py-3">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
-            <span className="size-3 rounded-full bg-primary" />
-            <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
-          </Link>
-          <nav className="flex flex-wrap items-center gap-1">
-            {NAV.map((item) => {
-              const active = pathname === item.to;
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={cn(
-                    "flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                    active
-                      ? "bg-secondary text-foreground"
-                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-                  )}
-                >
-                  <item.icon className="size-4" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="ml-auto flex items-center gap-3">
-            <Badge variant="secondary" className="hidden font-normal sm:inline-flex">
-              {session ? `${session.role} · ${session.context}` : "Practice Manager · Singapore"}
-            </Badge>
-            <ThemeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
-                  aria-label="Account menu"
-                >
-                  {session?.initials ?? "··"}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
-                <DropdownMenuLabel className="font-normal">
-                  <span className="block text-sm font-medium">{session?.name ?? "Signed out"}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {session ? session.email : "No active session"}
-                  </span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                  Switch demo persona
-                </DropdownMenuLabel>
-                {DEMO_PERSONAS.map((p) => (
-                  <DropdownMenuItem
-                    key={p.id}
-                    onSelect={() => {
-                      signIn(p.id);
-                      void navigate({ to: "/dashboard" });
-                    }}
-                  >
-                    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                      {p.initials}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm">{p.name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {p.role}, {p.context}
-                      </span>
-                    </span>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onSelect={() => {
-                    signOut();
-                    void navigate({ to: "/" });
-                  }}
-                >
-                  <LogOut className="size-4" />
-                  Log out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+      <div className="flex">
+        {/* Docked sidebar ≥900px */}
+        <aside
+          className={cn(
+            "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 min-[900px]:flex print:hidden",
+            collapsed ? "w-16" : "w-60",
+          )}
+        >
+          <div
+            className={cn(
+              "flex h-14 items-center border-b border-border px-4",
+              collapsed && "justify-center px-0",
+            )}
+          >
+            {collapsed ? <span className="size-3 rounded-full bg-primary" /> : brand}
           </div>
-        </div>
-      </header>
+          <div className="flex-1 overflow-y-auto">
+            <NavList items={items} pathname={pathname} collapsed={collapsed} />
+          </div>
+          <div className="border-t border-border p-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={toggleCollapsed}
+              className={cn("w-full justify-start gap-2", collapsed && "justify-center px-0")}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+              {!collapsed && <span className="text-xs font-normal">Collapse</span>}
+            </Button>
+          </div>
+        </aside>
 
-      <main className="mx-auto max-w-[1400px] px-6 py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        {/* Mobile drawer */}
+        <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <SheetContent side="left" className="w-64 p-0">
+            <SheetHeader className="border-b border-border">
+              <SheetTitle>{brand}</SheetTitle>
+            </SheetHeader>
+            <div className="overflow-y-auto">
+              <NavList
+                items={items}
+                pathname={pathname}
+                collapsed={false}
+                onNavigate={() => setDrawerOpen(false)}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
+            <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="min-[900px]:hidden"
+                onClick={() => setDrawerOpen(true)}
+                aria-label="Open menu"
+              >
+                <Menu className="size-4" />
+              </Button>
+              <span className="min-[900px]:hidden">{brand}</span>
+
+              <div className="ml-auto flex items-center gap-2 sm:gap-3">
+                <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
+                  <SelectTrigger className="h-9 w-[190px] text-xs" aria-label="Persona switcher">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    {DEMO_PERSONAS.map((p) => (
+                      <SelectItem key={p.id} value={p.id} className="text-xs">
+                        {p.role} · {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Link to="/approvals" className="relative" aria-label={`${pending} pending approvals`}>
+                  <Button variant="ghost" size="icon" asChild={false}>
+                    <Bell className="size-4" />
+                  </Button>
+                  {pending > 0 && (
+                    <Badge className="absolute -right-1 -top-1 h-4 min-w-4 justify-center rounded-full px-1 text-[10px]">
+                      {pending}
+                    </Badge>
+                  )}
+                </Link>
+
+                <ThemeToggle />
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                      aria-label="Account menu"
+                    >
+                      {session?.initials ?? "··"}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64">
+                    <DropdownMenuLabel className="font-normal">
+                      <span className="block text-sm font-medium">{session?.name ?? "Signed out"}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {session ? session.email : "No active session"}
+                      </span>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                      Switch demo persona
+                    </DropdownMenuLabel>
+                    {DEMO_PERSONAS.map((p) => (
+                      <DropdownMenuItem key={p.id} onSelect={() => switchPersona(p.id)}>
+                        <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                          {p.initials}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm">{p.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {p.role}, {p.context}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        signOut();
+                        void navigate({ to: "/" });
+                      }}
+                    >
+                      <LogOut className="size-4" />
+                      Log out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
+          </header>
+
+          <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+            </div>
+            {children}
+          </main>
         </div>
-        {children}
-      </main>
+      </div>
+
+      <AskAtlas />
     </div>
   );
 }
