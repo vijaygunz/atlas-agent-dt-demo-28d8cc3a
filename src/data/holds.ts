@@ -68,6 +68,7 @@ let version = 0;
 const listeners = new Set<() => void>();
 const confirmations = new Map<string, ConfirmationRecord>();
 const releasedSeedHolds = new Set<string>();
+const confirmedHolds: HoldView[] = [];
 
 function emit() {
   version += 1;
@@ -102,10 +103,36 @@ export function useNow(intervalMs = 1000): number {
 }
 
 /** Deterministic ages for the seeded soft-holds, in hours before now. */
-const SEED_AGE_HOURS = [92, 70, 51, 34, 21, 9, 4, 1];
+const SEED_AGE_HOURS = [166, 158, 92, 70, 51, 34, 21, 9];
+
+let demoFlagSeeded = false;
+
+function seedDemoIndependenceFlag(softHolds: { practitionerId: string; engagementId: string }[]) {
+  if (demoFlagSeeded) return;
+  demoFlagSeeded = true;
+  const target = softHolds[1];
+  if (!target) return;
+  const engagement = engagements.find((e) => e.id === target.engagementId);
+  if (!engagement) return;
+  const existing = independenceFlags.find(
+    (f) => f.practitionerId === target.practitionerId && f.client === engagement.client,
+  );
+  if (existing) {
+    existing.status = "red";
+    existing.reason = `Personal financial interest declared against ${engagement.client}.`;
+    return;
+  }
+  independenceFlags.push({
+    practitionerId: target.practitionerId,
+    client: engagement.client,
+    status: "red",
+    reason: `Personal financial interest declared against ${engagement.client} — Risk review open.`,
+  });
+}
 
 function seedHoldViews(): HoldView[] {
   const softHolds = allocations.filter((a) => a.status === "soft-hold" && !a.id.startsWith("alloc-hold-"));
+  seedDemoIndependenceFlag(softHolds);
   return softHolds.slice(0, SEED_AGE_HOURS.length).flatMap((a, i) => {
     if (releasedSeedHolds.has(a.id)) return [];
     const practitioner = practitioners.find((p) => p.id === a.practitionerId);
@@ -181,7 +208,12 @@ export function getHoldViews(): HoldView[] {
       }),
     ];
   });
-  return [...session, ...seedHoldViews()].sort((a, b) => a.expiresAt - b.expiresAt);
+  const live = [...session, ...seedHoldViews()].filter(
+    (h) => !confirmedHolds.some((c) => c.id === h.id),
+  );
+  return [...live, ...confirmedHolds.map((c) => ({ ...c, confirmation: confirmations.get(c.id) }))].sort(
+    (a, b) => a.expiresAt - b.expiresAt,
+  );
 }
 
 /**
@@ -264,6 +296,7 @@ export function approveConfirmationStep(holdId: string, role: string) {
         alloc.status = "confirmed";
         alloc.holdExpiresAt = undefined;
       }
+      if (!confirmedHolds.some((c) => c.id === hold.id)) confirmedHolds.push(hold);
       auditEvents.push({
         id: `aud-confirmed-${holdId}-${Date.now()}`,
         timestamp: new Date().toISOString(),
