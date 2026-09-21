@@ -110,18 +110,17 @@ export function startDemoTour(navigate: NavigateFn) {
   // Always start from a clean slate so the tour is re-runnable without a reload.
   endDemoTour();
 
-  const buildSteps = (): DriveStep[] =>
-    TOUR_STEPS.map((s) => {
-      const popover = { title: s.title, description: s.caption };
-      // Fall back to a centred popover if the element is not on screen
-      // (e.g. the shortlist has no request yet) rather than breaking the tour.
-      return document.querySelector(s.selector)
-        ? { element: s.selector, popover }
-        : { popover };
-    });
+  // Steps are built once. driver.js falls back to a centred popover when the
+  // selector is not on the page (e.g. the shortlist has no request yet), so we
+  // never need to rebuild the list mid-tour — doing so resets its internal
+  // state and leaves stray overlays behind.
+  const steps: DriveStep[] = TOUR_STEPS.map((s) => ({
+    element: s.selector,
+    popover: { title: s.title, description: s.caption },
+  }));
 
   const instance = driver({
-    steps: buildSteps(),
+    steps,
     showProgress: true,
     progressText: "{{current}} of {{total}}",
     nextBtnText: "Next",
@@ -163,13 +162,11 @@ export function startDemoTour(navigate: NavigateFn) {
       await new Promise((r) => window.setTimeout(r, 250));
     }
     if (!active) return;
-    instance.setSteps(buildSteps());
     instance.moveTo(index);
   }
 
   // The first step lives on the login screen; we never navigate there
   // ourselves (that would sign the presenter out mid-demo) — if we are not on
   // it, the caption simply shows centred.
-  instance.setSteps(buildSteps());
   instance.drive(0);
 }
