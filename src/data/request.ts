@@ -127,7 +127,7 @@ export function parsePlainEnglish(text: string): ParseResult {
     ["Director", /\bdirector\b|\bpartner-level\b/],
     ["Senior Manager", /\bsenior manager\b|\bsm\b/],
     ["Manager", /\bmanager\b|\bengagement lead\b/],
-    ["Senior Consultant", /\bsenior (consultant|engineer|analyst|developer|architect|specialist)\b|\blead\b/],
+    ["Senior Consultant", /\bsenior\b[\w\s-]{0,24}?\b(consultant|engineer|analyst|developer|architect|specialist|scientist)\b|\blead\b/],
     ["Consultant", /\bconsultant\b|\bengineer\b|\bdeveloper\b|\barchitect\b|\bspecialist\b/],
     ["Analyst", /\banalyst\b|\bjunior\b|\bgraduate\b/],
   ];
