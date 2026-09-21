@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Inbox,
   ListChecks,
+  LogOut,
   Activity,
   FileBarChart,
   ScrollText,
@@ -100,9 +101,62 @@ export function AppShell({
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <Badge variant="secondary" className="hidden font-normal sm:inline-flex">
-              Practice Manager · Singapore
+              {session ? `${session.role} · ${session.context}` : "Practice Manager · Singapore"}
             </Badge>
             <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                  aria-label="Account menu"
+                >
+                  {session?.initials ?? "··"}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="font-normal">
+                  <span className="block text-sm font-medium">{session?.name ?? "Signed out"}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {session ? session.email : "No active session"}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                  Switch demo persona
+                </DropdownMenuLabel>
+                {DEMO_PERSONAS.map((p) => (
+                  <DropdownMenuItem
+                    key={p.id}
+                    onSelect={() => {
+                      signIn(p.id);
+                      void navigate({ to: "/dashboard" });
+                    }}
+                  >
+                    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                      {p.initials}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm">{p.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {p.role}, {p.context}
+                      </span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => {
+                    signOut();
+                    void navigate({ to: "/" });
+                  }}
+                >
+                  <LogOut className="size-4" />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
