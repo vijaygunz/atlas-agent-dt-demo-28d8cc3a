@@ -15,11 +15,13 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
 import { Route as HoldsRouteImport } from './routes/holds'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
@@ -55,6 +57,11 @@ const CapacityRoute = CapacityRouteImport.update({
   path: '/capacity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemandRoute = DemandRouteImport.update({
   id: '/demand',
   path: '/demand',
@@ -78,6 +85,11 @@ const EngagementRoute = EngagementRouteImport.update({
 const HoldsRoute = HoldsRouteImport.update({
   id: '/holds',
   path: '/holds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -108,11 +120,13 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -125,11 +139,13 @@ export interface FileRoutesByTo {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -143,11 +159,13 @@ export interface FileRoutesById {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -162,11 +180,13 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -179,11 +199,13 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -196,11 +218,13 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -214,11 +238,13 @@ export interface RootRouteChildren {
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
+  DashboardRoute: typeof DashboardRoute
   DemandRoute: typeof DemandRoute
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
   HoldsRoute: typeof HoldsRoute
+  OverviewRoute: typeof OverviewRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   ScenariosRoute: typeof ScenariosRoute
@@ -269,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CapacityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demand': {
       id: '/demand'
       path: '/demand'
@@ -302,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/holds'
       fullPath: '/holds'
       preLoaderRoute: typeof HoldsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -342,11 +382,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
+  DashboardRoute: DashboardRoute,
   DemandRoute: DemandRoute,
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
   HoldsRoute: HoldsRoute,
+  OverviewRoute: OverviewRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   ScenariosRoute: ScenariosRoute,

@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Briefcase,
@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Inbox,
   ListChecks,
+  LogOut,
   Activity,
   FileBarChart,
   ScrollText,
@@ -16,14 +17,24 @@ import {
   Scale,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DEMO_PERSONAS, signIn, signOut, useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: BarChart3 },
+  { to: "/dashboard", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/bench", label: "Bench", icon: Users },
@@ -50,12 +61,21 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const session = useSession();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!session && !window.localStorage.getItem("atlas-session")) {
+      void navigate({ to: "/" });
+    }
+  }, [session, navigate]);
 
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1400px] items-center gap-6 px-6 py-3">
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/dashboard" className="flex items-center gap-2.5">
             <span className="size-3 rounded-full bg-primary" />
             <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
           </Link>
@@ -81,9 +101,62 @@ export function AppShell({
           </nav>
           <div className="ml-auto flex items-center gap-3">
             <Badge variant="secondary" className="hidden font-normal sm:inline-flex">
-              Practice Manager · Singapore
+              {session ? `${session.role} · ${session.context}` : "Practice Manager · Singapore"}
             </Badge>
             <ThemeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                  aria-label="Account menu"
+                >
+                  {session?.initials ?? "··"}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="font-normal">
+                  <span className="block text-sm font-medium">{session?.name ?? "Signed out"}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {session ? session.email : "No active session"}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                  Switch demo persona
+                </DropdownMenuLabel>
+                {DEMO_PERSONAS.map((p) => (
+                  <DropdownMenuItem
+                    key={p.id}
+                    onSelect={() => {
+                      signIn(p.id);
+                      void navigate({ to: "/dashboard" });
+                    }}
+                  >
+                    <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                      {p.initials}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm">{p.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {p.role}, {p.context}
+                      </span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => {
+                    signOut();
+                    void navigate({ to: "/" });
+                  }}
+                >
+                  <LogOut className="size-4" />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
