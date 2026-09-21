@@ -694,6 +694,9 @@ function applyPeriod(
   }));
 
   const delta = (a: number, b: number) => Math.round((a - b) * 10) / 10;
+  /** Unallocated days per practitioner per quarter (120 practitioners, 13 weeks). */
+  const perPractitionerQuarter = (sum: { benchDaysTotal: number; weeks: number }) =>
+    sum.weeks === 0 ? 0 : Math.round((sum.benchDaysTotal / sum.weeks / 120) * 13 * 10) / 10;
   const basis = compare ? `vs ${cmpLabel}` : "vs the period before";
 
   const kpiOverrides: Record<string, Partial<ExecutiveKpi>> = {
@@ -711,11 +714,9 @@ function applyPeriod(
       deltaBasis: basis,
     },
     "bench-days": {
-      value: `${Math.round((now.benchDaysTotal / Math.max(now.weeks, 1)) * (13 / 5)) / 10}`,
-      delta: delta(
-        now.benchDaysTotal / Math.max(now.weeks, 1),
-        before.benchDaysTotal / Math.max(before.weeks, 1),
-      ),
+      value: `${perPractitionerQuarter(now)}`,
+      delta: delta(perPractitionerQuarter(now), perPractitionerQuarter(before)),
+      deltaSuffix: "d",
       trend: bucketSeries(snaps, prev, "benchDaysTotal", byMonth).map((b) => b.value),
       deltaBasis: basis,
     },
@@ -772,7 +773,7 @@ function applyPeriod(
         current: `−${benchReduction}%`,
         progressPct: Math.round(progress),
         status: rag(progress),
-        detail: `${Math.round(benchWeekly)} unallocated days per week across the practice.`,
+        detail: `${perPractitionerQuarter(now)} unallocated days per practitioner per quarter.`,
       };
     }
     return m;
