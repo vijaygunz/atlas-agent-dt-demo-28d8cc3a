@@ -61,7 +61,11 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
     (p) => !isBlocked(p, opp.client) && (p.capability === opp.capability || skillFit(p)),
   );
   const bySkills = byCapability.filter(skillFit);
-  const byGrade = bySkills.filter((p) => p.grade === role.grade);
+  // Exact grade or one grade above — a senior can cover a junior slot.
+  const byGrade = bySkills.filter((p) => {
+    const d = GRADES.indexOf(p.grade) - GRADES.indexOf(role.grade);
+    return d === 0 || d === 1;
+  });
   const byClearance = byGrade.filter(
     (p) => CLEARANCE_RANK[p.clearance] >= CLEARANCE_RANK[role.clearance],
   );
