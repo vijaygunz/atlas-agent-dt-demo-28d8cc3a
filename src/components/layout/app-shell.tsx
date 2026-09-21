@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Briefcase,
@@ -16,14 +16,24 @@ import {
   Scale,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DEMO_PERSONAS, signIn, signOut, useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: BarChart3 },
+  { to: "/dashboard", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/bench", label: "Bench", icon: Users },
@@ -50,6 +60,15 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const session = useSession();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!session && !window.localStorage.getItem("atlas-session")) {
+      void navigate({ to: "/" });
+    }
+  }, [session, navigate]);
 
   return (
     <div className="min-h-screen bg-background">

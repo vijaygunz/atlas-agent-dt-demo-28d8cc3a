@@ -9,11 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
@@ -25,6 +27,11 @@ import { Route as RequestRouteImport } from './routes/request'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgentActivityRoute = AgentActivityRouteImport.update({
   id: '/agent-activity',
   path: '/agent-activity',
@@ -48,6 +55,11 @@ const BenchRoute = BenchRouteImport.update({
 const CapacityRoute = CapacityRouteImport.update({
   id: '/capacity',
   path: '/capacity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemandRoute = DemandRouteImport.update({
@@ -102,11 +114,13 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
@@ -119,11 +133,13 @@ export interface FileRoutesByFullPath {
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
@@ -137,11 +153,13 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
@@ -156,11 +174,13 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
@@ -173,11 +193,13 @@ export interface FileRouteTypes {
     | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
@@ -190,11 +212,13 @@ export interface FileRouteTypes {
     | '/shortlists'
   id:
     | '__root__'
+    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
@@ -208,11 +232,13 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
   ApprovalsRoute: typeof ApprovalsRoute
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
+  DashboardRoute: typeof DashboardRoute
   DemandRoute: typeof DemandRoute
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
@@ -227,6 +253,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agent-activity': {
       id: '/agent-activity'
       path: '/agent-activity'
@@ -260,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/capacity'
       fullPath: '/capacity'
       preLoaderRoute: typeof CapacityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demand': {
@@ -336,11 +376,13 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
   ApprovalsRoute: ApprovalsRoute,
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
+  DashboardRoute: DashboardRoute,
   DemandRoute: DemandRoute,
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
