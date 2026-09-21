@@ -80,7 +80,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
 ];
 
-function waitForElement(selector: string, timeout = 4000): Promise<Element | null> {
+function waitForElement(selector: string, timeout = 1500): Promise<Element | null> {
   return new Promise((resolve) => {
     const started = Date.now();
     const tick = () => {
