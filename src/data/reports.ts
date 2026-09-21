@@ -1,5 +1,16 @@
 import { WINDOW_WEEKS, weeks } from "./calendar";
 import {
+  bucketSeries,
+  comparisonLabel as comparisonLabelFor,
+  comparisonSnapshots,
+  currentDataYear,
+  periodLabel as periodLabelFor,
+  periodSnapshots,
+  summarise,
+  type PeriodSelection,
+  type QuarterSelection,
+} from "./period";
+import {
   approvals,
   opportunities,
   practitioners,
@@ -22,6 +33,14 @@ export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager"];
 export interface ReportFilter extends PractitionerFilter {
   fromWeek?: number | undefined;
   toWeek?: number | undefined;
+  /** Reporting year, defaults to the latest year in the historical data. */
+  year?: number | undefined;
+  /** Calendar quarter, or "full" for the whole year. */
+  quarter?: QuarterSelection | undefined;
+  /** Overlay the same period one year earlier. */
+  compare?: boolean | undefined;
+  /** "period" reads the historical snapshots; "custom" uses the rolling 13-week window. */
+  mode?: "period" | "custom" | undefined;
 }
 
 function hash(s: string): number {
@@ -89,6 +108,7 @@ function rag(progress: number): RagStatus {
 export interface UtilisationTrendPoint {
   label: string;
   actual: number | null;
+  compare: number | null;
   forecast: number;
   target: number;
   bandLow: number;
@@ -125,6 +145,7 @@ export interface TimeToStaffRow {
 export interface BenchQuarterRow {
   quarter: string;
   daysPerPractitioner: number;
+  compare: number | null;
   target: number;
 }
 
@@ -183,6 +204,8 @@ export interface ExperienceGauge {
 
 export interface ExecutiveKpi {
   id: string;
+  /** What the delta is measured against, e.g. "vs Q3 2025". */
+  deltaBasis?: string;
   label: string;
   value: string;
   delta: number;
@@ -195,6 +218,9 @@ export interface ExecutiveKpi {
 export interface ReportData {
   persona: Persona;
   rangeLabel: string;
+  periodLabel: string;
+  comparisonLabel: string;
+  compare: boolean;
   generatedAt: string;
   successMetrics: SuccessMetric[];
   kpis: ExecutiveKpi[];
@@ -237,6 +263,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     ) / 10;
     return {
       label: u.label,
+      compare: null,
       actual: i <= actualCutoff ? Math.round(u.utilisationPct * 10) / 10 : null,
       forecast,
       target: TARGET_UTILISATION,
@@ -489,6 +516,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
   const benchBaseline = 18;
   const benchQuarters: BenchQuarterRow[] = quarters.map((q, i) => ({
     quarter: q,
+    compare: null,
     daysPerPractitioner:
       i === quarters.length - 1
         ? benchDaysPerQuarter
@@ -602,9 +630,17 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
   const fromLabel = weeks[from]?.label ?? `W${from + 1}`;
   const toLabel = weeks[to]?.label ?? `W${to + 1}`;
 
-  return {
+  const selection: PeriodSelection = {
+    year: filter.year ?? currentDataYear(),
+    quarter: filter.quarter ?? "full",
+  };
+
+  const base: ReportData = {
     persona,
     rangeLabel: `${fromLabel} – ${toLabel}`,
+    periodLabel: periodLabelFor(selection),
+    comparisonLabel: comparisonLabelFor(selection),
+    compare: filter.compare ?? false,
     generatedAt: new Date().toISOString(),
     successMetrics,
     kpis,
@@ -624,6 +660,169 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     guardrails,
     experience,
     headcount: people.length,
+  };
+
+  return filter.mode === "custom" ? base : applyPeriod(base, selection, filter.compare ?? false);
+}
+
+/* ------------------------------------------- historical period overlay */
+
+function applyPeriod(
+  base: ReportData,
+  selection: PeriodSelection,
+  compare: boolean,
+): ReportData {
+  const snaps = periodSnapshots(selection);
+  if (snaps.length === 0) return base;
+  const prev = comparisonSnapshots(selection);
+  const now = summarise(snaps);
+  const before = summarise(prev);
+  const byMonth = selection.quarter === "full";
+  const cmpLabel = comparisonLabelFor(selection);
+
+  const utilBuckets = bucketSeries(snaps, prev, "utilisationPct", byMonth);
+  const chargeBuckets = bucketSeries(snaps, prev, "chargeabilityPct", byMonth);
+
+  const utilisationTrend: UtilisationTrendPoint[] = utilBuckets.map((b, i) => ({
+    label: b.label,
+    actual: b.forecast ? null : b.value,
+    forecast: Math.round((b.value + (i % 3 === 0 ? 1.4 : -1.1)) * 10) / 10,
+    compare: compare ? b.compare : null,
+    target: TARGET_UTILISATION,
+    bandLow: TARGET_UTILISATION - ACCURACY_BAND_PP,
+    bandHigh: TARGET_UTILISATION + ACCURACY_BAND_PP,
+  }));
+
+  const delta = (a: number, b: number) => Math.round((a - b) * 10) / 10;
+  const basis = compare ? `vs ${cmpLabel}` : "vs the period before";
+
+  const kpiOverrides: Record<string, Partial<ExecutiveKpi>> = {
+    utilisation: {
+      value: `${now.utilisationPct}%`,
+      delta: delta(now.utilisationPct, before.utilisationPct),
+      trend: utilBuckets.map((b) => b.value),
+      deltaBasis: basis,
+      footnote: `Target ${TARGET_UTILISATION}% · ${periodLabelFor(selection)}`,
+    },
+    chargeability: {
+      value: `${now.chargeabilityPct}%`,
+      delta: delta(now.chargeabilityPct, before.chargeabilityPct),
+      trend: chargeBuckets.map((b) => b.value),
+      deltaBasis: basis,
+    },
+    "bench-days": {
+      value: `${Math.round((now.benchDaysTotal / Math.max(now.weeks, 1)) * (13 / 5)) / 10}`,
+      delta: delta(
+        now.benchDaysTotal / Math.max(now.weeks, 1),
+        before.benchDaysTotal / Math.max(before.weeks, 1),
+      ),
+      trend: bucketSeries(snaps, prev, "benchDaysTotal", byMonth).map((b) => b.value),
+      deltaBasis: basis,
+    },
+    "time-to-staff": {
+      value: `${now.avgTimeToStaffDays} days`,
+      delta: delta(now.avgTimeToStaffDays, before.avgTimeToStaffDays),
+      trend: bucketSeries(snaps, prev, "avgTimeToStaffDays", byMonth).map((b) => b.value),
+      deltaBasis: basis,
+    },
+    independence: { value: "0", delta: 0, deltaBasis: basis },
+    forecast: { deltaBasis: basis },
+  };
+
+  const kpis = base.kpis.map((k) => ({ ...k, ...(kpiOverrides[k.id] ?? {}) }));
+
+  /* success metrics recomputed from the period */
+  const ttsBaseline = 18.5;
+  const ttsReduction = Math.max(
+    0,
+    Math.round(((ttsBaseline - now.avgTimeToStaffDays) / ttsBaseline) * 1000) / 10,
+  );
+  const benchBaselineWeekly = 430;
+  const benchWeekly = now.benchDaysTotal / Math.max(now.weeks, 1);
+  const benchReduction = Math.max(
+    0,
+    Math.round(((benchBaselineWeekly - benchWeekly) / benchBaselineWeekly) * 1000) / 10,
+  );
+
+  const successMetrics = base.successMetrics.map((m) => {
+    if (m.id === "utilisation") {
+      const progress = Math.min(100, (now.utilisationPct / TARGET_UTILISATION) * 100);
+      return {
+        ...m,
+        current: `${now.utilisationPct}%`,
+        progressPct: Math.round(progress),
+        status: rag(progress),
+        detail: `${periodLabelFor(selection)} average against the practice target.`,
+      };
+    }
+    if (m.id === "time-to-staff") {
+      const progress = Math.min(100, (ttsReduction / 40) * 100);
+      return {
+        ...m,
+        current: `−${ttsReduction}%`,
+        progressPct: Math.round(progress),
+        status: rag(progress),
+        detail: `${ttsBaseline} days at the pilot baseline, ${now.avgTimeToStaffDays} days in ${periodLabelFor(selection)}.`,
+      };
+    }
+    if (m.id === "bench-days") {
+      const progress = Math.min(100, (benchReduction / 25) * 100);
+      return {
+        ...m,
+        current: `−${benchReduction}%`,
+        progressPct: Math.round(progress),
+        status: rag(progress),
+        detail: `${Math.round(benchWeekly)} unallocated days per week across the practice.`,
+      };
+    }
+    return m;
+  });
+
+  /* bench days by quarter for the selected year */
+  const benchQuarters: BenchQuarterRow[] = ([1, 2, 3, 4] as const).map((q) => {
+    const qs = periodSnapshots({ year: selection.year, quarter: q });
+    const ps = periodSnapshots({ year: selection.year - 1, quarter: q });
+    const perPractitioner = (list: typeof qs) =>
+      list.length === 0
+        ? 0
+        : Math.round((list.reduce((s, x) => s + x.benchDaysTotal, 0) / 120) * 10) / 10;
+    return {
+      quarter: `Q${q} ${selection.year}`,
+      daysPerPractitioner: perPractitioner(qs),
+      compare: compare && ps.length > 0 ? perPractitioner(ps) : null,
+      target: 12,
+    };
+  }).filter((r) => r.daysPerPractitioner > 0);
+
+  const approvalDecisions: ApprovalDecisionSlice[] = [
+    { name: "Approved", value: now.approvals.approved },
+    { name: "Approved with change", value: now.approvals.approvedWithChange },
+    { name: "Rejected", value: now.approvals.rejected },
+    { name: "Escalated", value: now.approvals.escalated },
+  ].filter((d) => d.value > 0);
+
+  /* time to staff rows rescaled so the period average matches the history */
+  const meanAfter =
+    base.timeToStaff.reduce((s, r) => s + r.afterDays, 0) / Math.max(base.timeToStaff.length, 1);
+  const scale = meanAfter > 0 ? now.avgTimeToStaffDays / meanAfter : 1;
+  const timeToStaff = base.timeToStaff.map((r) => {
+    const afterDays = Math.round(r.afterDays * scale * 10) / 10;
+    return {
+      ...r,
+      afterDays,
+      reductionPct: Math.round(((r.beforeDays - afterDays) / r.beforeDays) * 1000) / 10,
+    };
+  });
+
+  return {
+    ...base,
+    rangeLabel: periodLabelFor(selection),
+    successMetrics,
+    kpis,
+    utilisationTrend,
+    benchQuarters,
+    approvalDecisions,
+    timeToStaff,
   };
 }
 
