@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { MyEngagementPage } from "@/routes/engagement";
-import { OverviewPage } from "@/routes/overview";
+import { AppShell } from "@/components/layout/app-shell";
+import { PracticeDashboard } from "@/components/dashboard/practice-dashboard";
+import { ProjectDashboard } from "@/components/dashboard/project-dashboard";
 import { useSession } from "@/data/session";
 
 export const Route = createFileRoute("/dashboard")({
@@ -12,12 +13,13 @@ export const Route = createFileRoute("/dashboard")({
       {
         name: "description",
         content:
-          "Your Atlas Resourcing dashboard: utilisation, bench and approvals for the practice manager, engagement economics for the project manager.",
+          "Your Atlas Resourcing landing dashboard: hero metrics, top priorities, utilisation or budget burn, and live agent activity.",
       },
       { property: "og:title", content: "Dashboard · Atlas Resourcing" },
       {
         property: "og:description",
-        content: "Persona dashboard for the Atlas Resourcing prototype.",
+        content:
+          "Persona landing dashboard for the Atlas Resourcing prototype — priorities, charts and agent activity at a glance.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,6 +29,19 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const session = useSession();
-  if (session?.id === "project-manager") return <MyEngagementPage />;
-  return <OverviewPage />;
+  const isProject = session?.id === "project-manager";
+  const first = session?.name.split(" ")[0] ?? (isProject ? "Daniel" : "Priya");
+
+  return (
+    <AppShell
+      title="Dashboard"
+      description={
+        isProject
+          ? "Everything Atlas thinks matters on your engagement right now."
+          : "Everything Atlas thinks matters across the practice right now."
+      }
+    >
+      {isProject ? <ProjectDashboard name={first} /> : <PracticeDashboard name={first} />}
+    </AppShell>
+  );
 }

@@ -6,6 +6,7 @@ import {
   FilePlus2,
   FlaskConical,
   Inbox,
+  LayoutDashboard,
   ListChecks,
   LogOut,
   Activity,
@@ -34,7 +35,8 @@ import { DEMO_PERSONAS, signIn, signOut, useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/dashboard", label: "Overview", icon: BarChart3 },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/overview", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/bench", label: "Bench", icon: Users },
