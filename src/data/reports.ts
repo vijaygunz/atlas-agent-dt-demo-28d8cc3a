@@ -628,7 +628,22 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
 }
 
 /** Which sections each persona sees. */
-export function visibleSections(persona: Persona): Record<string, boolean> {
+export interface SectionVisibility {
+  scorecard: boolean;
+  kpis: boolean;
+  utilisation: boolean;
+  mix: boolean;
+  pyramid: boolean;
+  funnel: boolean;
+  timeToStaff: boolean;
+  benchDays: boolean;
+  approvals: boolean;
+  agents: boolean;
+  guardrails: boolean;
+  experience: boolean;
+}
+
+export function visibleSections(persona: Persona): SectionVisibility {
   const pm = persona === "Practice Manager";
   return {
     scorecard: true,
