@@ -53,7 +53,7 @@ export function AppShell({
             <span className="size-3 rounded-full bg-primary" />
             <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex flex-wrap items-center gap-1">
             {NAV.map((item) => {
               const active = pathname === item.to;
               return (
