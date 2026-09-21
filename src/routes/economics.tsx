@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { MarginWaterfall } from "@/components/pm/margin-waterfall";
+import { getEngagementFinancials } from "@/data/engagement-financials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -258,6 +260,19 @@ function EconomicsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="mt-6 shadow-[var(--shadow-card)]">
+        <CardHeader>
+          <CardTitle className="text-base">Sold margin to projected margin</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <MarginWaterfall steps={getEngagementFinancials(engagementId)!.waterfall} />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Each step shows what moved margin away from the sold position: scope change, rate mix and
+            over-servicing.
+          </p>
+        </CardContent>
+      </Card>
 
       <Card className="mt-6 shadow-[var(--shadow-card)]">
         <CardHeader>

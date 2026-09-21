@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
+  Briefcase,
   CalendarRange,
   FilePlus2,
   Inbox,
@@ -25,6 +26,7 @@ const NAV = [
   { to: "/request", label: "Request", icon: FilePlus2 },
   { to: "/shortlists", label: "Shortlists", icon: ListChecks },
   { to: "/holds", label: "Holds", icon: PauseCircle },
+  { to: "/engagement", label: "My Engagement", icon: Briefcase },
   { to: "/economics", label: "Economics", icon: PiggyBank },
 ] as const;
 
