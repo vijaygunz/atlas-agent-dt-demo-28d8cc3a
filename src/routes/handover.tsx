@@ -64,20 +64,20 @@ function HandoverPage() {
               <CardDescription>{r.grade}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
-              <p className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <CalendarClock className="size-4 text-muted-foreground" />
                 Rolls off {r.offWeek}
-              </p>
-              <p className="flex items-start gap-2">
+              </div>
+              <div className="flex items-start gap-2">
                 <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 {r.owns}
-              </p>
-              <p className="flex items-center gap-2">
+              </div>
+              <div className="flex items-center gap-2">
                 <ArrowRightLeft className="size-4 text-muted-foreground" />
                 <Badge variant={r.successor === "To be assigned" ? "destructive" : "secondary"} className="font-normal">
                   {r.successor}
                 </Badge>
-              </p>
+              </div>
             </CardContent>
           </Card>
         ))}
