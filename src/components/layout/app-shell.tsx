@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
 import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/data/session";
 import { cn } from "@/lib/utils";
@@ -171,6 +171,7 @@ export function AppShell({
   );
 
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="min-h-screen bg-background">
       <div className="flex">
         {/* Docked sidebar ≥900px */}
@@ -250,10 +251,12 @@ export function AppShell({
                   </SelectContent>
                 </Select>
 
-                <Link to="/approvals" className="relative" aria-label={`${pending} pending approvals`}>
-                  <Button variant="ghost" size="icon" asChild={false}>
-                    <Bell className="size-4" />
-                  </Button>
+                <Link
+                  to="/approvals"
+                  className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  aria-label={`${pending} pending approvals`}
+                >
+                  <Bell className="size-4" />
                   {pending > 0 && (
                     <Badge className="absolute -right-1 -top-1 h-4 min-w-4 justify-center rounded-full px-1 text-[10px]">
                       {pending}
@@ -326,5 +329,6 @@ export function AppShell({
 
       <AskAtlas />
     </div>
+    </TooltipProvider>
   );
 }
