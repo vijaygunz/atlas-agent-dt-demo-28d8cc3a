@@ -7,7 +7,7 @@
  * mirror every `push` / `splice` to Supabase in the background. Reads stay
  * instant and synchronous; the network write is optimistic and fire-and-forget.
  */
-import { supabase } from "@/integrations/supabase/client";
+import { deleteAtlasRow, upsertAtlasRows } from "@/lib/atlas-data.functions";
 
 import { reportWriteError } from "./status";
 
@@ -43,14 +43,24 @@ export function withoutSync<T>(fn: () => T): T {
   }
 }
 
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 async function insertRows(table: string, rows: Record<string, unknown>[]) {
-  const { error } = await supabase.from(table as never).upsert(rows as never);
-  if (error) reportWriteError(`${table}: ${error.message}`);
+  try {
+    await upsertAtlasRows({ data: { table: table as never, rows: rows as never } });
+  } catch (error) {
+    reportWriteError(`${table}: ${describe(error)}`);
+  }
 }
 
 async function deleteRow(table: string, key: string, value: string) {
-  const { error } = await supabase.from(table as never).delete().eq(key, value);
-  if (error) reportWriteError(`${table}: ${error.message}`);
+  try {
+    await deleteAtlasRow({ data: { table: table as never, key, value } });
+  } catch (error) {
+    reportWriteError(`${table}: ${describe(error)}`);
+  }
 }
 
 class SyncedArray<T> extends Array<T> {
