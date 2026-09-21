@@ -1,0 +1,177 @@
+export type Grade =
+  | "Analyst"
+  | "Consultant"
+  | "Senior Consultant"
+  | "Manager"
+  | "Senior Manager"
+  | "Director";
+
+export const GRADES: Grade[] = [
+  "Analyst",
+  "Consultant",
+  "Senior Consultant",
+  "Manager",
+  "Senior Manager",
+  "Director",
+];
+
+export type Capability =
+  | "AI & Data"
+  | "Cyber"
+  | "Cloud"
+  | "Strategy"
+  | "Risk"
+  | "Finance Transformation";
+
+export const CAPABILITIES: Capability[] = [
+  "AI & Data",
+  "Cyber",
+  "Cloud",
+  "Strategy",
+  "Risk",
+  "Finance Transformation",
+];
+
+export type Industry = "Banking" | "Government" | "Telco" | "Healthcare" | "Logistics";
+
+export const INDUSTRIES: Industry[] = [
+  "Banking",
+  "Government",
+  "Telco",
+  "Healthcare",
+  "Logistics",
+];
+
+export type Location = "Singapore" | "Client site";
+
+export type Clearance = "None" | "Baseline" | "Secret";
+
+export interface LeavePeriod {
+  /** Inclusive week index within the rolling 13-week window. */
+  startWeek: number;
+  endWeek: number;
+  type: "Annual" | "Medical" | "Study" | "Parental";
+}
+
+export interface Practitioner {
+  id: string;
+  name: string;
+  grade: Grade;
+  capability: Capability;
+  industry: Industry;
+  location: Location;
+  skills: string[];
+  clearance: Clearance;
+  onLeave: LeavePeriod[];
+  /** Restricted field — only visible to authorised roles in the demo. */
+  noticePeriod: boolean;
+  careerCoach: string;
+  practiceManager: string;
+}
+
+export type AllocationStatus = "confirmed" | "soft-hold";
+
+export interface Allocation {
+  id: string;
+  practitionerId: string;
+  engagementId: string;
+  startWeek: number;
+  endWeek: number;
+  percent: number;
+  status: AllocationStatus;
+  holdExpiresAt?: string | undefined;
+}
+
+export interface ClientConstraints {
+  clearance: Clearance;
+  onsiteDays: number;
+  namedTeam: boolean;
+  noOffshoreData: boolean;
+}
+
+export interface Engagement {
+  id: string;
+  name: string;
+  client: string;
+  industry: Industry;
+  capability: Capability;
+  startDate: string;
+  endDate: string;
+  soldMarginPct: number;
+  marginFloorPct: number;
+  partner: string;
+  projectManager: string;
+  clientConstraints: ClientConstraints;
+}
+
+export interface RequiredRole {
+  grade: Grade;
+  skills: string[];
+  clearance: Clearance;
+  count: number;
+  percent: number;
+}
+
+export interface Opportunity {
+  id: string;
+  name: string;
+  client: string;
+  industry: Industry;
+  capability: Capability;
+  probabilityPct: number;
+  expectedStartWeek: number;
+  durationWeeks: number;
+  estimatedValueSgd: number;
+  partner: string;
+  requiredRoles: RequiredRole[];
+}
+
+export interface IndependenceFlag {
+  practitionerId: string;
+  client: string;
+  status: "red" | "green";
+  reason: string;
+}
+
+export type ApprovalStatus =
+  | "pending"
+  | "approved"
+  | "approved-with-change"
+  | "rejected"
+  | "escalated";
+
+export interface Approval {
+  id: string;
+  type:
+    | "Allocation"
+    | "Soft-hold release"
+    | "Margin exception"
+    | "Independence override"
+    | "Bench action";
+  subject: string;
+  proposedBy: string;
+  rationale: string;
+  status: ApprovalStatus;
+  decisionRationale?: string | undefined;
+  decidedBy?: string | undefined;
+  createdAt: string;
+  decidedAt?: string | undefined;
+}
+
+export interface AuditEvent {
+  id: string;
+  timestamp: string;
+  agent: string;
+  action: string;
+  dataAccessed: string[];
+  outcome: string;
+  humanOverride: boolean;
+}
+
+export interface Week {
+  index: number;
+  /** Monday of the week, ISO date string. */
+  startDate: string;
+  isoWeek: number;
+  label: string;
+}
