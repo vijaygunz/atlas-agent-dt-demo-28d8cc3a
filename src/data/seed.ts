@@ -216,7 +216,7 @@ function buildAllocations(): Allocation[] {
     );
     const engagement = matching.length > 0 ? rng.pick(matching) : rng.pick(engagements);
     const isBench = benchIds.has(p.id);
-    const managerDip = p.grade === "Manager" && i % 3 !== 0;
+    const managerDip = p.grade === "Manager" && i % 4 !== 0;
 
     if (isBench) {
       // Only lightly loaded later in the window.
@@ -224,11 +224,11 @@ function buildAllocations(): Allocation[] {
       return;
     }
 
-    if (!rng.chance(0.86)) return; // fully unallocated tail
+    if (!rng.chance(0.96)) return; // fully unallocated tail
 
-    const start = rng.chance(0.75) ? 0 : rng.int(1, 3);
-    const end = rng.chance(0.7) ? WINDOW_WEEKS - 1 : rng.int(6, WINDOW_WEEKS - 1);
-    const percent = rng.pick([60, 80, 80, 90, 100, 100]);
+    const start = rng.chance(0.9) ? 0 : rng.int(1, 2);
+    const end = rng.chance(0.85) ? WINDOW_WEEKS - 1 : rng.int(8, WINDOW_WEEKS - 1);
+    const percent = rng.pick([80, 90, 100, 100, 100, 100]);
 
     if (managerDip) {
       // Split around weeks 3-5 to create the Manager availability dip.
@@ -236,12 +236,13 @@ function buildAllocations(): Allocation[] {
       add(p.id, engagement.id, 6, end, percent);
     } else {
       add(p.id, engagement.id, start, end, percent);
-      if (rng.chance(0.18)) {
+      if (rng.chance(0.3)) {
         const second = rng.pick(engagements);
         add(p.id, second.id, rng.int(2, 8), WINDOW_WEEKS - 1, 20);
       }
     }
   });
+
 
   return out;
 }
