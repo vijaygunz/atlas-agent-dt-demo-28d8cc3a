@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Sparkles, Wand2 } from "lucide-react";
+import { Loader2, Sparkles, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -23,11 +23,11 @@ import {
   SKILL_LIST,
   dateFromWeekIndex,
   defaultDraft,
-  parsePlainEnglish,
   weekIndexFromDate,
   type EffortProfile,
   type RequestDraft,
 } from "@/data/request";
+import { parseRequestSmart } from "@/data/nl";
 import { submitRequest } from "@/data/request-store";
 import type { Capability, Clearance, Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -90,6 +90,17 @@ function RequestPage() {
   const [draft, setDraft] = useState<RequestDraft>(() => defaultDraft());
   const [text, setText] = useState(EXAMPLE);
   const [parsed, setParsed] = useState<{ draft: RequestDraft; notes: string[] } | null>(null);
+  const [reading, setReading] = useState(false);
+  const [fallbackNote, setFallbackNote] = useState<string | null>(null);
+
+  async function convert() {
+    setReading(true);
+    setFallbackNote(null);
+    const outcome = await parseRequestSmart(text);
+    setParsed(outcome.value);
+    setFallbackNote(outcome.fallbackNote ?? null);
+    setReading(false);
+  }
 
   const clients = useMemo(
     () => Array.from(new Set(engagements.map((e) => e.client))).sort(),
@@ -337,13 +348,21 @@ function RequestPage() {
                 placeholder={EXAMPLE}
               />
               <div className="flex flex-wrap items-center gap-3">
-                <Button onClick={() => setParsed(parsePlainEnglish(text))} disabled={!text.trim()}>
-                  <Sparkles className="size-4" /> Convert to a request
+                <Button onClick={() => void convert()} disabled={!text.trim() || reading}>
+                  {reading ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Sparkles className="size-4" />
+                  )}
+                  {reading ? "Atlas is reading your request…" : "Convert to a request"}
                 </Button>
-                <Button variant="ghost" onClick={() => setText(EXAMPLE)}>
+                <Button variant="ghost" onClick={() => setText(EXAMPLE)} disabled={reading}>
                   Use the example
                 </Button>
               </div>
+              {fallbackNote ? (
+                <p className="text-xs text-muted-foreground">{fallbackNote}</p>
+              ) : null}
             </CardContent>
           </Card>
 

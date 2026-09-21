@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, Info, Sparkles } from "lucide-react";
+import { AlertTriangle, Info, Loader2, Sparkles } from "lucide-react";
 import { useState } from "react";
 import {
   CartesianGrid,
@@ -37,6 +37,7 @@ import {
   type ScenarioAssumptions,
   type ScenarioResult,
 } from "@/data/scenarios";
+import { explainScenarioSmart } from "@/data/nl";
 import { GRADES, type Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -67,13 +68,28 @@ function ScenariosPage() {
   const [question, setQuestion] = useState(SUGGESTED_PROMPTS[0]!);
   const [assumptions, setAssumptions] = useState<ScenarioAssumptions | null>(null);
   const [result, setResult] = useState<ScenarioResult | null>(null);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [thinking, setThinking] = useState(false);
+  const [fallbackNote, setFallbackNote] = useState<string | null>(null);
 
   function submit(text: string) {
     const opp = resolveOpportunity(text);
     if (!opp) return;
     const a = defaultAssumptions(opp);
     setAssumptions(a);
-    setResult(runScenario(a));
+    const r = runScenario(a);
+    setResult(r);
+    void explain(r);
+  }
+
+  async function explain(r: ScenarioResult) {
+    setThinking(true);
+    setSummary(null);
+    setFallbackNote(null);
+    const outcome = await explainScenarioSmart(r);
+    setSummary(outcome.value);
+    setFallbackNote(outcome.fallbackNote ?? null);
+    setThinking(false);
   }
 
   function update(patch: Partial<ScenarioAssumptions>) {
@@ -115,7 +131,9 @@ function ScenariosPage() {
               </Button>
             ))}
           </div>
-          <Button onClick={() => submit(question)}>Run simulation</Button>
+          <Button onClick={() => submit(question)} disabled={thinking}>
+            Run simulation
+          </Button>
         </CardContent>
       </Card>
 
@@ -196,7 +214,18 @@ function ScenariosPage() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-                <p className="mt-2 text-sm text-muted-foreground">{result.narrative}</p>
+                {thinking ? (
+                  <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-3.5 animate-spin" /> Atlas is thinking…
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {summary ?? result.narrative}
+                  </p>
+                )}
+                {fallbackNote ? (
+                  <p className="mt-1 text-xs text-muted-foreground">{fallbackNote}</p>
+                ) : null}
               </CardContent>
             </Card>
 
