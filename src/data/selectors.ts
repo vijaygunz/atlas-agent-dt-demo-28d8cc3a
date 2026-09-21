@@ -158,13 +158,13 @@ export interface DemandSupplyPoint {
 }
 
 /** Confirmed demand plus probability-weighted pipeline against available supply. */
-export function getDemandVsSupply(capability?: Capability): DemandSupplyPoint[] {
-  const pool = capability
-    ? practitioners.filter((p) => p.capability === capability)
-    : practitioners;
-  const opps = capability
-    ? opportunities.filter((o) => o.capability === capability)
-    : opportunities;
+export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoint[] {
+  const pool = practitioners.filter((p) => matches(p, filter));
+  const opps = opportunities.filter(
+    (o) =>
+      (!filter?.capability || o.capability === filter.capability) &&
+      (!filter?.industry || o.industry === filter.industry),
+  );
 
   return weeks.map((w) => {
     let supply = 0;
