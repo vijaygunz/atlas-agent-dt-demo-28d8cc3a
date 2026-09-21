@@ -134,6 +134,8 @@ export function startDemoTour(navigate: NavigateFn) {
     popoverClass: "atlas-tour",
     onNextClick: () => void goToStep((instance.getActiveIndex() ?? 0) + 1),
     onPrevClick: () => void goToStep((instance.getActiveIndex() ?? 0) - 1),
+    onDoneClick: () => endDemoTour(),
+    onCloseClick: () => endDemoTour(),
     onPopoverRender: (popover) => {
       const skip = document.createElement("button");
       skip.type = "button";
