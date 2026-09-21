@@ -4,8 +4,10 @@ import {
   Briefcase,
   CalendarRange,
   FilePlus2,
+  FlaskConical,
   Inbox,
   ListChecks,
+  Newspaper,
   PauseCircle,
   PiggyBank,
   Scale,
@@ -27,6 +29,8 @@ const NAV = [
   { to: "/shortlists", label: "Shortlists", icon: ListChecks },
   { to: "/holds", label: "Holds", icon: PauseCircle },
   { to: "/engagement", label: "My Engagement", icon: Briefcase },
+  { to: "/scenarios", label: "Scenarios", icon: FlaskConical },
+  { to: "/digest", label: "Digest", icon: Newspaper },
   { to: "/economics", label: "Economics", icon: PiggyBank },
 ] as const;
 
@@ -49,7 +53,7 @@ export function AppShell({
             <span className="size-3 rounded-full bg-primary" />
             <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
           </Link>
-          <nav className="flex items-center gap-1">
+          <nav className="flex flex-wrap items-center gap-1">
             {NAV.map((item) => {
               const active = pathname === item.to;
               return (
