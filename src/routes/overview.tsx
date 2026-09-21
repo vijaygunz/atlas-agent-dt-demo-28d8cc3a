@@ -79,7 +79,7 @@ function DonutTooltip({ active, payload }: any) {
   );
 }
 
-export function OverviewPage() {
+function OverviewPage() {
   const [dismissed, setDismissed] = useState<string[]>([]);
 
   const data = useMemo(() => {
