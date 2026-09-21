@@ -8,21 +8,34 @@ import {
   opportunities,
   practitioners,
 } from "./seed";
-import { CAPABILITIES, GRADES, type Capability, type Grade, type Practitioner } from "./types";
+import {
+  CAPABILITIES,
+  GRADES,
+  type Capability,
+  type Grade,
+  type Industry,
+  type Location,
+  type Practitioner,
+} from "./types";
 
 export interface PractitionerFilter {
-  grade?: Grade;
-  capability?: Capability;
-  skills?: string[];
+  grade?: Grade | undefined;
+  capability?: Capability | undefined;
+  industry?: Industry | undefined;
+  location?: Location | undefined;
+  skills?: string[] | undefined;
 }
 
 function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (!filter) return true;
   if (filter.grade && p.grade !== filter.grade) return false;
   if (filter.capability && p.capability !== filter.capability) return false;
+  if (filter.industry && p.industry !== filter.industry) return false;
+  if (filter.location && p.location !== filter.location) return false;
   if (filter.skills?.length && !filter.skills.every((s) => p.skills.includes(s))) return false;
   return true;
 }
+
 
 export function isOnLeave(p: Practitioner, week: number): boolean {
   return p.onLeave.some((l) => week >= l.startWeek && week <= l.endWeek);
