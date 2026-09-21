@@ -7,8 +7,8 @@ import {
 
 const TARGET_UTILISATION = 75;
 
-function spark(values: number[]): { y: number }[] {
-  return values.map((y) => ({ y }));
+function spark(values: number[]): { x: number; y: number }[] {
+  return values.map((y, x) => ({ x, y }));
 }
 
 function tone(good: boolean, watch: boolean): StatusTone {
