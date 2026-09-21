@@ -104,7 +104,11 @@ export function CandidateCard({
               <Undo2 className="size-4" /> Release soft-hold
             </Button>
           ) : (
-            <Button size="sm" onClick={onSoftHold}>
+            <Button
+              size="sm"
+              onClick={onSoftHold}
+              {...(tour ? { "data-tour": "shortlist-confirm" } : {})}
+            >
               Place soft-hold
             </Button>
           )}
