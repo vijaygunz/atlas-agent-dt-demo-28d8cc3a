@@ -77,7 +77,18 @@ export const loadAtlasData = createServerFn({ method: "GET" }).handler(async () 
     audit_events,
     weekly_snapshots,
     demo_records,
-  ] = await Promise.all(TABLES.map((t) => selectAll(t)));
+  ] = await Promise.all([
+    selectAll("practitioners"),
+    selectAll("engagements"),
+    selectAll("allocations"),
+    selectAll("opportunities"),
+    selectAll("independence_flags"),
+    selectAll("approvals"),
+    selectAll("audit_events"),
+    selectAll("weekly_snapshots"),
+    selectAll("demo_records"),
+  ]);
+
 
   return {
     practitioners,
