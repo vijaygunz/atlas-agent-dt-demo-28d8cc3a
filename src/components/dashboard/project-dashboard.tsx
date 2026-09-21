@@ -155,10 +155,11 @@ export function ProjectDashboard({ name }: { name: string }) {
                     fontSize={12}
                   />
                   <Tooltip
-                    formatter={(v: number, n) => [
-                      `SGD ${Math.round(v).toLocaleString("en-SG")}`,
-                      n === "planned" ? "Planned" : "Actual",
-                    ]}
+                    formatter={(v: number, n) =>
+                      Number.isFinite(v)
+                        ? [`SGD ${Math.round(v).toLocaleString("en-SG")}`, String(n)]
+                        : [null, null]
+                    }
                   />
                   <Legend verticalAlign="bottom" height={28} />
                   <Line
