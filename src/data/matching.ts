@@ -52,7 +52,8 @@ function isAvailable(p: Practitioner, opp: Opportunity): boolean {
 }
 
 function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
-  const needed = Math.ceil(role.skills.length / 2);
+  // Niche roles (4+ named skills) demand the full set; broader roles take half.
+  const needed = role.skills.length >= 4 ? role.skills.length : Math.ceil(role.skills.length / 2);
   const skillFit = (p: Practitioner) =>
     role.skills.filter((sk) => p.skills.includes(sk)).length >= needed;
 
