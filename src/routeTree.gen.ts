@@ -14,6 +14,7 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as DemandRouteImport } from './routes/demand'
+import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
 import { Route as HoldsRouteImport } from './routes/holds'
@@ -44,6 +45,11 @@ const CapacityRoute = CapacityRouteImport.update({
 const DemandRoute = DemandRouteImport.update({
   id: '/demand',
   path: '/demand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigestRoute = DigestRouteImport.update({
+  id: '/digest',
+  path: '/digest',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EconomicsRoute = EconomicsRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/digest'
     | '/economics'
     | '/engagement'
     | '/holds'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
   DemandRoute: typeof DemandRoute
+  DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
   HoldsRoute: typeof HoldsRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/demand'
       fullPath: '/demand'
       preLoaderRoute: typeof DemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digest': {
+      id: '/digest'
+      path: '/digest'
+      fullPath: '/digest'
+      preLoaderRoute: typeof DigestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/economics': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
   DemandRoute: DemandRoute,
+  DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
   HoldsRoute: HoldsRoute,

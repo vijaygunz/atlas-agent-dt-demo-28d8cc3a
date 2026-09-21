@@ -7,6 +7,7 @@ import {
   FlaskConical,
   Inbox,
   ListChecks,
+  Newspaper,
   PauseCircle,
   PiggyBank,
   Scale,
