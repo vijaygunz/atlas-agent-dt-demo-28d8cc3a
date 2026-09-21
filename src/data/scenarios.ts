@@ -108,8 +108,7 @@ function roleAvailability(opp: Opportunity, role: RequiredRole, assumptions: Sce
       return false;
     const skillHits = role.skills.filter((s) => p.skills.includes(s)).length;
     const capabilityFit = p.capability === opp.capability || skillHits > 0;
-    if (!capabilityFit) return { skills: false };
-    return true;
+    return capabilityFit;
   });
 
   const bySkills = pool.filter(
