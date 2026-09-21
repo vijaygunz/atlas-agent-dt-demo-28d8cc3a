@@ -146,7 +146,13 @@ function enrich(event: (typeof auditEvents)[number], index: number): AuditEntry 
     timestamp: event.timestamp,
     agent: event.agent,
     action: event.action,
-    subject: `${p.name} → ${e.client}`,
+    // Seeded events carry a story subject. Live events (plain-English parsing,
+    // scenario explanations, session decisions) reference no specific person or
+    // client, so we must not attach an unrelated name to them.
+    subject: (ACTION_TYPES as readonly string[]).includes(event.action)
+      ? `${p.name} → ${e.client}`
+      : (idFrom(event.dataAccessed, "client:") ?? "Practice-wide"),
+
     summary,
     toolCalls,
     dataFields,
