@@ -20,6 +20,7 @@ import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
+import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -82,6 +83,11 @@ const EngagementRoute = EngagementRouteImport.update({
   path: '/engagement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HandoverRoute = HandoverRouteImport.update({
+  id: '/handover',
+  path: '/handover',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HoldsRoute = HoldsRouteImport.update({
   id: '/holds',
   path: '/holds',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/handover'
     | '/holds'
     | '/overview'
     | '/reports'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/handover'
     | '/holds'
     | '/overview'
     | '/reports'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/handover'
     | '/holds'
     | '/overview'
     | '/reports'
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
+  HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
   OverviewRoute: typeof OverviewRoute
   ReportsRoute: typeof ReportsRoute
@@ -330,6 +343,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EngagementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/handover': {
+      id: '/handover'
+      path: '/handover'
+      fullPath: '/handover'
+      preLoaderRoute: typeof HandoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/holds': {
       id: '/holds'
       path: '/holds'
@@ -387,6 +407,7 @@ const rootRouteChildren: RootRouteChildren = {
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
+  HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
   OverviewRoute: OverviewRoute,
   ReportsRoute: ReportsRoute,
