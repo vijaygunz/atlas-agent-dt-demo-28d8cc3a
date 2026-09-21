@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, CheckCircle2, Printer, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, Printer, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -43,7 +43,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { WINDOW_WEEKS, weeks } from "@/data/calendar";
+import { getAvailableYears } from "@/data/history";
+import { currentDataYear, type QuarterSelection } from "@/data/period";
 import {
   ACCURACY_BAND_PP,
   PERSONAS,
@@ -57,7 +61,18 @@ import {
 import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
 
+type ReportsSearch = { metric?: string; year?: number; quarter?: string };
+
 export const Route = createFileRoute("/reports")({
+  validateSearch: (search: Record<string, unknown>): ReportsSearch => {
+    const out: ReportsSearch = {};
+    if (typeof search["metric"] === "string") out.metric = search["metric"];
+    const y = Number(search["year"]);
+    if (Number.isFinite(y) && y > 2000) out.year = y;
+    const q = String(search["quarter"] ?? "");
+    if (["1", "2", "3", "4", "full"].includes(q)) out.quarter = q;
+    return out;
+  },
   component: ReportsPage,
   head: () => ({
     meta: [
@@ -151,7 +166,15 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 }
 
 function ReportsPage() {
+  const search = Route.useSearch();
+  const years = getAvailableYears();
   const [persona, setPersona] = useState<Persona>("Practice Manager");
+  const [year, setYear] = useState<number>(search.year ?? currentDataYear());
+  const [quarter, setQuarter] = useState<QuarterSelection>(
+    search.quarter && search.quarter !== "full" ? (Number(search.quarter) as QuarterSelection) : "full",
+  );
+  const [compare, setCompare] = useState(false);
+  const [customRange, setCustomRange] = useState(false);
   const [fromWeek, setFromWeek] = useState(0);
   const [toWeek, setToWeek] = useState(WINDOW_WEEKS - 1);
   const [capability, setCapability] = useState<string>(ALL);
@@ -159,12 +182,19 @@ function ReportsPage() {
   const [grade, setGrade] = useState<string>(ALL);
 
   const filter = useMemo<ReportFilter>(() => {
-    const f: ReportFilter = { fromWeek, toWeek: Math.max(fromWeek, toWeek) };
+    const f: ReportFilter = {
+      fromWeek,
+      toWeek: Math.max(fromWeek, toWeek),
+      year,
+      quarter,
+      compare,
+      mode: customRange ? "custom" : "period",
+    };
     if (capability !== ALL) f.capability = capability as Capability;
     if (industry !== ALL) f.industry = industry as Industry;
     if (grade !== ALL) f.grade = grade as Grade;
     return f;
-  }, [fromWeek, toWeek, capability, industry, grade]);
+  }, [fromWeek, toWeek, capability, industry, grade, year, quarter, compare, customRange]);
 
   const data = useMemo(() => getReportData(persona, filter), [persona, filter]);
   const show = visibleSections(persona);
@@ -179,6 +209,108 @@ function ReportsPage() {
       title="Reports"
       description="A print-ready executive view of the pilot. Contents change with the selected persona."
     >
+      {/* primary period controls */}
+      <Card className="shadow-card print:hidden">
+        <CardContent className="space-y-4 pt-1">
+          <div className="flex flex-wrap items-end gap-6">
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold">Year</p>
+              <div className="flex gap-1 rounded-lg bg-secondary p-1">
+                {years.map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    onClick={() => setYear(y)}
+                    className={cn(
+                      "rounded-md px-4 py-2 text-sm font-medium transition-colors",
+                      y === year
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <p className="text-sm font-semibold">Quarter</p>
+              <div className="flex gap-1 rounded-lg bg-secondary p-1">
+                {(["full", 1, 2, 3, 4] as QuarterSelection[]).map((q) => (
+                  <button
+                    key={String(q)}
+                    type="button"
+                    onClick={() => setQuarter(q)}
+                    className={cn(
+                      "rounded-md px-4 py-2 text-sm font-medium transition-colors",
+                      q === quarter
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {q === "full" ? "Full year" : `Q${q}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 pb-2">
+              <Switch id="compare" checked={compare} onCheckedChange={setCompare} />
+              <label htmlFor="compare" className="text-sm">
+                <span className="font-medium">Compare to previous period</span>
+                <span className="block text-xs text-muted-foreground">
+                  Overlays {data.comparisonLabel} as a dashed line
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <Collapsible open={customRange} onOpenChange={setCustomRange}>
+            <CollapsibleTrigger asChild>
+              <Button variant="ghost" size="sm" className="gap-2 px-0 text-muted-foreground">
+                <ChevronDown className={cn("size-4 transition-transform", customRange && "rotate-180")} />
+                Advanced · custom week range
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="flex flex-wrap items-end gap-3 pt-3">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">From week</p>
+                <Select value={String(fromWeek)} onValueChange={(v) => setFromWeek(Number(v))}>
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {weeks.map((w) => (
+                      <SelectItem key={w.index} value={String(w.index)}>
+                        {w.label} · {w.startDate.slice(5)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">To week</p>
+                <Select value={String(toWeek)} onValueChange={(v) => setToWeek(Number(v))}>
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {weeks.map((w) => (
+                      <SelectItem key={w.index} value={String(w.index)}>
+                        {w.label} · {w.startDate.slice(5)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <p className="pb-2 text-xs text-muted-foreground">
+                While this range is open, the report reads the rolling 13-week window instead of{" "}
+                {data.periodLabel}.
+              </p>
+            </CollapsibleContent>
+          </Collapsible>
+        </CardContent>
+      </Card>
+
       {/* filter bar */}
       <Card className="shadow-card print:hidden">
         <CardContent className="flex flex-wrap items-end gap-3 pt-1">
@@ -192,36 +324,6 @@ function ReportsPage() {
                 {PERSONAS.map((p) => (
                   <SelectItem key={p} value={p}>
                     {p}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">From week</p>
-            <Select value={String(fromWeek)} onValueChange={(v) => setFromWeek(Number(v))}>
-              <SelectTrigger className="w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {weeks.map((w) => (
-                  <SelectItem key={w.index} value={String(w.index)}>
-                    {w.label} · {w.startDate.slice(5)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">To week</p>
-            <Select value={String(toWeek)} onValueChange={(v) => setToWeek(Number(v))}>
-              <SelectTrigger className="w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {weeks.map((w) => (
-                  <SelectItem key={w.index} value={String(w.index)}>
-                    {w.label} · {w.startDate.slice(5)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -284,6 +386,10 @@ function ReportsPage() {
                 setGrade(ALL);
                 setFromWeek(0);
                 setToWeek(WINDOW_WEEKS - 1);
+                setYear(currentDataYear());
+                setQuarter("full");
+                setCompare(false);
+                setCustomRange(false);
               }}
             >
               Reset
@@ -300,6 +406,7 @@ function ReportsPage() {
         <Badge variant="secondary">{persona}</Badge>
         <span>
           {data.rangeLabel} · {data.headcount} practitioners in scope
+          {data.compare ? ` · compared with ${data.comparisonLabel}` : ""}
         </span>
       </div>
 
@@ -344,7 +451,7 @@ function ReportsPage() {
             delta={k.delta}
             deltaSuffix={k.deltaSuffix}
             invertDelta={k.invertDelta}
-            footnote={k.footnote}
+            footnote={k.deltaBasis ? `${k.footnote} · ${k.deltaBasis}` : k.footnote}
           />
         ))}
       </div>
@@ -386,6 +493,18 @@ function ReportsPage() {
                 strokeDasharray="5 4"
                 dot={false}
               />
+              {data.compare ? (
+                <Line
+                  type="monotone"
+                  dataKey="compare"
+                  name={data.comparisonLabel}
+                  stroke={AMBER}
+                  strokeWidth={2}
+                  strokeDasharray="6 4"
+                  dot={false}
+                  connectNulls
+                />
+              ) : null}
               <Line
                 type="monotone"
                 dataKey="target"
@@ -537,12 +656,21 @@ function ReportsPage() {
                   strokeDasharray="5 4"
                   label={{ value: "−25% target", position: "insideTopRight", fontSize: 11 }}
                 />
+                <Legend />
                 <Bar
                   dataKey="daysPerPractitioner"
                   name="Bench days"
                   fill={GREEN}
                   radius={[3, 3, 0, 0]}
                 />
+                {data.compare ? (
+                  <Bar
+                    dataKey="compare"
+                    name={data.comparisonLabel}
+                    fill={GREY}
+                    radius={[3, 3, 0, 0]}
+                  />
+                ) : null}
               </BarChart>
             </ResponsiveContainer>
           </div>
