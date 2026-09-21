@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AuditRouteImport } from './routes/audit'
@@ -20,16 +19,12 @@ import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
 import { Route as HoldsRouteImport } from './routes/holds'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AgentActivityRoute = AgentActivityRouteImport.update({
   id: '/agent-activity',
   path: '/agent-activity',
@@ -80,6 +75,11 @@ const HoldsRoute = HoldsRouteImport.update({
   path: '/holds',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
@@ -102,7 +102,6 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
@@ -113,13 +112,13 @@ export interface FileRoutesByFullPath {
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
@@ -130,6 +129,7 @@ export interface FileRoutesByTo {
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -137,7 +137,6 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
   '/audit': typeof AuditRoute
@@ -148,6 +147,7 @@ export interface FileRoutesById {
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
   '/holds': typeof HoldsRoute
+  '/overview': typeof OverviewRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -156,7 +156,6 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
@@ -167,13 +166,13 @@ export interface FileRouteTypes {
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
     | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
@@ -184,13 +183,13 @@ export interface FileRouteTypes {
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
     | '/shortlists'
   id:
     | '__root__'
-    | '/'
     | '/agent-activity'
     | '/approvals'
     | '/audit'
@@ -201,6 +200,7 @@ export interface FileRouteTypes {
     | '/economics'
     | '/engagement'
     | '/holds'
+    | '/overview'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -208,7 +208,6 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
   ApprovalsRoute: typeof ApprovalsRoute
   AuditRoute: typeof AuditRoute
@@ -219,6 +218,7 @@ export interface RootRouteChildren {
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
   HoldsRoute: typeof HoldsRoute
+  OverviewRoute: typeof OverviewRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   ScenariosRoute: typeof ScenariosRoute
@@ -227,13 +227,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/agent-activity': {
       id: '/agent-activity'
       path: '/agent-activity'
@@ -304,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HoldsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports': {
       id: '/reports'
       path: '/reports'
@@ -336,7 +336,6 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
   ApprovalsRoute: ApprovalsRoute,
   AuditRoute: AuditRoute,
@@ -347,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
   HoldsRoute: HoldsRoute,
+  OverviewRoute: OverviewRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   ScenariosRoute: ScenariosRoute,
