@@ -38,7 +38,7 @@ const LAST_NAMES = [
   "Pillai", "D'Cruz", "Fernandez", "Chua", "Ong", "Yeo", "Low", "Toh", "Heng",
 ];
 
-const SKILLS = [
+export const SKILLS = [
   "Databricks", "MAS TRM", "PDPA", "Python", "Azure", "Power BI", "AWS", "GCP",
   "Snowflake", "Kubernetes", "Zero Trust", "SOC Operations", "IAM", "SAP S/4HANA",
   "Oracle Fusion", "IFRS 17", "Financial Modelling", "Operating Model Design",
