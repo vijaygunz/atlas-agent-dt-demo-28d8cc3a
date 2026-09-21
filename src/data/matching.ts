@@ -48,7 +48,7 @@ function isAvailable(p: Practitioner, opp: Opportunity): boolean {
     count += 1;
   }
   if (count === 0) return false;
-  return total / count < 90;
+  return total / count < 100;
 }
 
 function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
