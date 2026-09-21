@@ -227,8 +227,8 @@ function buildAllocations(): Allocation[] {
     if (!rng.chance(0.99)) return; // fully unallocated tail
 
     const start = rng.chance(0.97) ? 0 : 1;
-    const end = rng.chance(0.6) ? WINDOW_WEEKS - 1 : rng.int(5, 10);
-    const percent = rng.pick([70, 80, 80, 80, 90, 100]);
+    const end = rng.chance(0.78) ? WINDOW_WEEKS - 1 : rng.int(7, 11);
+    const percent = rng.pick([70, 80, 80, 90, 90, 100]);
 
     if (managerDip) {
       // Split around weeks 3-5 to create the Manager availability dip.
