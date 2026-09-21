@@ -70,7 +70,7 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
     (p) =>
       !isBlocked(p, opp.client) &&
       p.capability === opp.capability &&
-      role.skills.some((s) => p.skills.includes(s)),
+      role.skills.every((s) => p.skills.includes(s)),
   );
 
   let reason: MismatchReason | null = null;
