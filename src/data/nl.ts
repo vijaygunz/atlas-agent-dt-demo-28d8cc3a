@@ -16,7 +16,6 @@ import {
 } from "@/lib/nl.functions";
 
 import { WINDOW_WEEKS, weeks } from "./calendar";
-import { registerEmitter } from "./remote/bus";
 import { bumpAll } from "./remote/bus";
 import {
   dateFromWeekIndex,
@@ -182,7 +181,7 @@ function scenarioFacts(result: ScenarioResult): ScenarioFacts {
     durationWeeks: result.assumptions.durationWeeks,
     ramp: result.assumptions.ramp,
     effortPct: result.assumptions.effortPct,
-    grades: result.assumptions.grades.map((g) => `${g.grade} x${g.count}`),
+    grades: [...result.assumptions.grades],
     beforeAvgPct: result.beforeAvgPct,
     afterAvgPct: result.afterAvgPct,
     peakAfterPct: result.peakAfterPct,
@@ -192,7 +191,7 @@ function scenarioFacts(result: ScenarioResult): ScenarioFacts {
       grade: u.grade,
       shortfall: u.shortfall,
       firstGapLabel: u.firstGapLabel,
-      reason: u.reason,
+      reason: u.reason ?? "",
     })),
   };
 }
@@ -224,6 +223,3 @@ export async function explainScenarioSmart(
     };
   }
 }
-
-// Keeps the audit view in step when an AI event is logged.
-registerEmitter(() => {});
