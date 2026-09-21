@@ -15,6 +15,7 @@ import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as DemandRouteImport } from './routes/demand'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const RequestRoute = RequestRouteImport.update({
   path: '/request',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShortlistsRoute = ShortlistsRouteImport.update({
+  id: '/shortlists',
+  path: '/shortlists',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
   '/request': typeof RequestRoute
+  '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
   '/request': typeof RequestRoute
+  '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,13 +79,27 @@ export interface FileRoutesById {
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
   '/request': typeof RequestRoute
+  '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/approvals' | '/bench' | '/capacity' | '/demand' | '/request'
+    | '/'
+    | '/approvals'
+    | '/bench'
+    | '/capacity'
+    | '/demand'
+    | '/request'
+    | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/approvals' | '/bench' | '/capacity' | '/demand' | '/request'
+  to:
+    | '/'
+    | '/approvals'
+    | '/bench'
+    | '/capacity'
+    | '/demand'
+    | '/request'
+    | '/shortlists'
   id:
     | '__root__'
     | '/'
@@ -86,6 +108,7 @@ export interface FileRouteTypes {
     | '/capacity'
     | '/demand'
     | '/request'
+    | '/shortlists'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,6 +118,7 @@ export interface RootRouteChildren {
   CapacityRoute: typeof CapacityRoute
   DemandRoute: typeof DemandRoute
   RequestRoute: typeof RequestRoute
+  ShortlistsRoute: typeof ShortlistsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -141,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RequestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shortlists': {
+      id: '/shortlists'
+      path: '/shortlists'
+      fullPath: '/shortlists'
+      preLoaderRoute: typeof ShortlistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -151,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   CapacityRoute: CapacityRoute,
   DemandRoute: DemandRoute,
   RequestRoute: RequestRoute,
+  ShortlistsRoute: ShortlistsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
