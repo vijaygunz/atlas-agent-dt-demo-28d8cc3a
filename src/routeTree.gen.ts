@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CapacityRouteImport } from './routes/capacity'
+import { Route as DemandRouteImport } from './routes/demand'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const CapacityRoute = CapacityRouteImport.update({
   path: '/capacity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemandRoute = DemandRouteImport.update({
+  id: '/demand',
+  path: '/demand',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/capacity': typeof CapacityRoute
+  '/demand': typeof DemandRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/capacity': typeof CapacityRoute
+  '/demand': typeof DemandRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/capacity': typeof CapacityRoute
+  '/demand': typeof DemandRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/capacity'
+  fullPaths: '/' | '/capacity' | '/demand'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/capacity'
-  id: '__root__' | '/' | '/capacity'
+  to: '/' | '/capacity' | '/demand'
+  id: '__root__' | '/' | '/capacity' | '/demand'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CapacityRoute: typeof CapacityRoute
+  DemandRoute: typeof DemandRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CapacityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demand': {
+      id: '/demand'
+      path: '/demand'
+      fullPath: '/demand'
+      preLoaderRoute: typeof DemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CapacityRoute: CapacityRoute,
+  DemandRoute: DemandRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
