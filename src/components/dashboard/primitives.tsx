@@ -27,7 +27,7 @@ export function Reveal({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("atlas-reveal", className)} style={{ animationDelay: `${delay}ms` }}>
+    <div className={cn("atlas-reveal min-w-0", className)} style={{ animationDelay: `${delay}ms` }}>
       {children}
     </div>
   );
