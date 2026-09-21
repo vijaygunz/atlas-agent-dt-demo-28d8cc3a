@@ -262,10 +262,11 @@ export function AppShell({
                 <Button
                   size="sm"
                   onClick={() => startDemoTour((opts) => navigate({ to: opts.to }))}
-                  className="hidden rounded-full px-4 text-xs font-semibold sm:inline-flex"
+                  className="shrink-0 rounded-full px-2.5 text-xs font-semibold sm:px-4"
+                  aria-label="Start demo tour"
                 >
                   <Play className="size-3.5" />
-                  Start Demo Tour
+                  <span className="hidden sm:inline">Start Demo Tour</span>
                 </Button>
 
                 <Link
