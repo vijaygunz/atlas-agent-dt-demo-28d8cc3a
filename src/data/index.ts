@@ -10,6 +10,7 @@ export * from "./holds"; export * from "./economics";
 
 export * from "./engagement-financials";
 export * from "./scenarios";
+export * from "./history";
 export * from "./digest";
 export * from "./reports";
 export * from "./audit";
