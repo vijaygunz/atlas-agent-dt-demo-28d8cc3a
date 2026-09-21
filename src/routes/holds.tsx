@@ -107,6 +107,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
         </div>
 
         <div
+          {...(hold.independenceGreen ? {} : { "data-tour": "guardrail-block" })}
           className={cn(
             "flex items-start gap-2 rounded-lg border p-3 text-sm",
             hold.independenceGreen

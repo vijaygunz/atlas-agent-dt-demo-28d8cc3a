@@ -138,7 +138,9 @@ function RequestPage() {
       <Tabs defaultValue="structured">
         <TabsList>
           <TabsTrigger value="structured">Structured</TabsTrigger>
-          <TabsTrigger value="plain">Plain English</TabsTrigger>
+          <TabsTrigger value="plain" data-tour="plain-english-tab">
+            Plain English
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="structured" className="mt-4">
@@ -342,6 +344,7 @@ function RequestPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <Textarea
+                data-tour="plain-english-input"
                 rows={4}
                 value={text}
                 onChange={(e) => setText(e.target.value)}

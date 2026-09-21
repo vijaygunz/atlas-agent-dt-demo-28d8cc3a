@@ -415,7 +415,7 @@ function ReportsPage() {
         title="Success metrics"
         description="Pilot targets with progress and a red / amber / green status."
       >
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-tour="success-metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {data.successMetrics.map((m) => (
             <div
               key={m.id}
