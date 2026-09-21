@@ -79,7 +79,7 @@ export interface Allocation {
   endWeek: number;
   percent: number;
   status: AllocationStatus;
-  holdExpiresAt?: string;
+  holdExpiresAt?: string | undefined;
 }
 
 export interface ClientConstraints {
@@ -152,10 +152,10 @@ export interface Approval {
   proposedBy: string;
   rationale: string;
   status: ApprovalStatus;
-  decisionRationale?: string;
-  decidedBy?: string;
+  decisionRationale?: string | undefined;
+  decidedBy?: string | undefined;
   createdAt: string;
-  decidedAt?: string;
+  decidedAt?: string | undefined;
 }
 
 export interface AuditEvent {
