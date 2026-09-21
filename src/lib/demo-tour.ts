@@ -167,16 +167,9 @@ export function startDemoTour(navigate: NavigateFn) {
     instance.moveTo(index);
   }
 
-  void (async () => {
-    const first = TOUR_STEPS[0]!;
-    // Only jump to the login screen if the presenter is already there —
-    // never sign anyone out mid-demo.
-    if (document.querySelector(first.selector)) {
-      instance.setSteps(buildSteps());
-      instance.drive(0);
-    } else {
-      instance.setSteps(buildSteps());
-      instance.drive(0);
-    }
-  })();
+  // The first step lives on the login screen; we never navigate there
+  // ourselves (that would sign the presenter out mid-demo) — if we are not on
+  // it, the caption simply shows centred.
+  instance.setSteps(buildSteps());
+  instance.drive(0);
 }
