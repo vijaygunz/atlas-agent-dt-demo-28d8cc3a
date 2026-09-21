@@ -259,7 +259,6 @@ function OverviewPage() {
                       outerRadius="80%"
                       paddingAngle={2}
                       stroke="var(--background)"
-                studio
                     >
                       {gradeData.map((_, i) => (
                         <Cell key={i} fill={GRADE_COLORS[i % GRADE_COLORS.length]} />
