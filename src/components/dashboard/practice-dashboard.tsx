@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -23,16 +23,22 @@ import {
   GlancePanel,
   HeroHeader,
   PRACTICE_QUICK_ACTIONS,
+  PeriodSwitch,
   PrioritiesPanel,
   QuickActions,
+  ViewFullHistory,
 } from "@/components/dashboard/shared";
 import { getPracticeDashboard, greeting, TARGET_UTILISATION } from "@/data/dashboard";
+import { getPeriodTiles } from "@/data/dashboard-period";
+import type { DashboardPeriod } from "@/data/period";
 import { cn } from "@/lib/utils";
 
 const SPLIT_COLORS = ["var(--primary)", "oklch(0.78 0.16 75)", "oklch(0.82 0 0)"];
 
 export function PracticeDashboard({ name }: { name: string }) {
   const data = useMemo(() => getPracticeDashboard(name), [name]);
+  const [period, setPeriod] = useState<DashboardPeriod>("month");
+  const periodTiles = useMemo(() => getPeriodTiles("practice", period), [period]);
 
   return (
     <div className="space-y-6">
@@ -44,8 +50,10 @@ export function PracticeDashboard({ name }: { name: string }) {
         role="Practice Manager · AI & Data · Singapore"
       />
 
+      <PeriodSwitch value={period} onChange={setPeriod} />
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {data.tiles.map((t, i) => (
+        {periodTiles.tiles.map((t, i) => (
           <HeroMetric key={t.id} tile={t} delay={60 + i * 70} />
         ))}
       </div>
@@ -62,7 +70,10 @@ export function PracticeDashboard({ name }: { name: string }) {
       <Reveal delay={160}>
         <Card>
           <CardHeader>
-            <CardTitle>13-week utilisation trend</CardTitle>
+            <div className="flex items-start justify-between gap-3">
+              <CardTitle>13-week utilisation trend</CardTitle>
+              <ViewFullHistory metric="utilisation" period={period} />
+            </div>
             <CardDescription>
               Actual against the {TARGET_UTILISATION}% target, with the ±5 point tolerance band.
             </CardDescription>

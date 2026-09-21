@@ -18,8 +18,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal, TONE_DOT } from "@/components/dashboard/primitives";
 import type { ActivityLine, GlanceRow, Priority, Severity } from "@/data/dashboard";
+import {
+  DASHBOARD_PERIODS,
+  currentSnapshot,
+  type DashboardPeriod,
+} from "@/data/period";
 import { cn } from "@/lib/utils";
 
 const PRIORITY_ICON: Record<Priority["icon"], LucideIcon> = {
@@ -218,5 +224,59 @@ export function GlancePanel({ rows, title }: { rows: GlanceRow[]; title: string 
         ))}
       </CardContent>
     </Card>
+  );
+}
+
+/** Segmented period control. Drives the hero metric tiles only. */
+export function PeriodSwitch({
+  value,
+  onChange,
+}: {
+  value: DashboardPeriod;
+  onChange: (p: DashboardPeriod) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex gap-1 rounded-lg bg-secondary p-1">
+        {DASHBOARD_PERIODS.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onChange(p.id)}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+              p.id === value
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <span className="text-xs text-muted-foreground">Headline figures only</span>
+    </div>
+  );
+}
+
+/** Deep link to Reports, pre-filtered to the metric and the selected period. */
+export function ViewFullHistory({
+  metric,
+  period,
+}: {
+  metric: string;
+  period: DashboardPeriod;
+}) {
+  const snap = currentSnapshot();
+  const quarter = period === "year" ? "full" : String(snap.quarter);
+  return (
+    <Link
+      to="/reports"
+      search={{ metric, year: snap.year, quarter }}
+      className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+    >
+      View full history
+      <ArrowUpRight className="size-3.5" />
+    </Link>
   );
 }
