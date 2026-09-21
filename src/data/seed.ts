@@ -1,0 +1,351 @@
+import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
+import { createRng } from "./random";
+import {
+  CAPABILITIES,
+  GRADES,
+  INDUSTRIES,
+  type Allocation,
+  type Approval,
+  type AuditEvent,
+  type Capability,
+  type Clearance,
+  type Engagement,
+  type Grade,
+  type IndependenceFlag,
+  type Industry,
+  type LeavePeriod,
+  type Opportunity,
+  type Practitioner,
+} from "./types";
+
+const rng = createRng(20260921);
+
+/* ------------------------------------------------------------------ names */
+
+const FIRST_NAMES = [
+  "Wei Ming", "Siti", "Arjun", "Rachel", "Daniel", "Nurul", "Kavitha", "Jun Hao",
+  "Priya", "Marcus", "Hui Ling", "Faizal", "Aaron", "Xin Yi", "Ramesh", "Grace",
+  "Zhi Hao", "Nadia", "Vikram", "Charmaine", "Terence", "Aishah", "Divya", "Ryan",
+  "Mei Ling", "Haziq", "Anand", "Joanne", "Kai Wen", "Farhana", "Sanjay", "Elaine",
+  "Boon Keng", "Izzati", "Rohit", "Samantha", "Yong Sheng", "Amirah", "Deepak",
+  "Cheryl", "Jia Hui", "Shafiq", "Nikhil", "Lydia", "Wen Jie", "Suhaila", "Karthik",
+  "Valerie", "Ming Kai", "Zainab",
+];
+
+const LAST_NAMES = [
+  "Tan", "Lim", "Lee", "Ng", "Wong", "Chan", "Koh", "Goh", "Sim", "Teo",
+  "Bin Rahman", "Binte Yusof", "Ismail", "Subramaniam", "Nair", "Menon", "Raj",
+  "Pillai", "D'Cruz", "Fernandez", "Chua", "Ong", "Yeo", "Low", "Toh", "Heng",
+];
+
+const SKILLS = [
+  "Databricks", "MAS TRM", "PDPA", "Python", "Azure", "Power BI", "AWS", "GCP",
+  "Snowflake", "Kubernetes", "Zero Trust", "SOC Operations", "IAM", "SAP S/4HANA",
+  "Oracle Fusion", "IFRS 17", "Financial Modelling", "Operating Model Design",
+  "Basel III", "Cloud FinOps", "MLOps", "LLM Engineering", "Data Governance",
+  "Threat Modelling", "OT Security", "Process Mining", "Tableau", "Terraform",
+];
+
+const CAPABILITY_SKILLS: Record<Capability, string[]> = {
+  "AI & Data": ["Databricks", "Python", "Snowflake", "MLOps", "LLM Engineering", "Power BI", "Data Governance", "Tableau"],
+  Cyber: ["MAS TRM", "Zero Trust", "SOC Operations", "IAM", "Threat Modelling", "OT Security", "PDPA"],
+  Cloud: ["Azure", "AWS", "GCP", "Kubernetes", "Terraform", "Cloud FinOps"],
+  Strategy: ["Operating Model Design", "Financial Modelling", "Process Mining"],
+  Risk: ["Basel III", "MAS TRM", "PDPA", "Data Governance"],
+  "Finance Transformation": ["SAP S/4HANA", "Oracle Fusion", "IFRS 17", "Financial Modelling", "Process Mining"],
+};
+
+const GRADE_MIX: Array<[Grade, number]> = [
+  ["Analyst", 25],
+  ["Consultant", 35],
+  ["Senior Consultant", 25],
+  ["Manager", 20],
+  ["Senior Manager", 10],
+  ["Director", 5],
+];
+
+const LEADERS = [
+  "Priscilla Yeo", "Andrew Krishnan", "Michelle Tan", "Hafiz Osman", "Serena Lau",
+  "Jonathan Ee", "Rohan Mehta", "Clara Sim", "Desmond Foo", "Ayesha Karim",
+];
+
+function makeName(index: number): string {
+  const first = FIRST_NAMES[(index * 7 + rng.int(0, 3)) % FIRST_NAMES.length]!;
+  const last = LAST_NAMES[(index * 5 + rng.int(0, 2)) % LAST_NAMES.length]!;
+  return `${first} ${last}`;
+}
+
+/* ---------------------------------------------------------- practitioners */
+
+function buildPractitioners(): Practitioner[] {
+  const gradePool: Grade[] = [];
+  GRADE_MIX.forEach(([grade, count]) => {
+    for (let i = 0; i < count; i += 1) gradePool.push(grade);
+  });
+
+  return gradePool.map((grade, i) => {
+    const capability = CAPABILITIES[i % CAPABILITIES.length]!;
+    const industry = INDUSTRIES[(i * 3) % INDUSTRIES.length]! as Industry;
+    const core = CAPABILITY_SKILLS[capability];
+    const skills = Array.from(
+      new Set([...rng.pickMany(core, rng.int(2, 4)), ...rng.pickMany(SKILLS, rng.int(1, 2))]),
+    ).slice(0, 6);
+
+    const clearance: Clearance = rng.chance(0.12)
+      ? "Secret"
+      : rng.chance(0.45)
+        ? "Baseline"
+        : "None";
+
+    const onLeave: LeavePeriod[] = [];
+    if (rng.chance(0.22)) {
+      const startWeek = rng.int(0, WINDOW_WEEKS - 2);
+      onLeave.push({
+        startWeek,
+        endWeek: Math.min(WINDOW_WEEKS - 1, startWeek + rng.int(0, 1)),
+        type: rng.pick(["Annual", "Medical", "Study", "Parental"] as const),
+      });
+    }
+
+    return {
+      id: `P-${String(i + 1).padStart(3, "0")}`,
+      name: makeName(i),
+      grade,
+      capability,
+      industry,
+      location: rng.chance(0.3) ? "Client site" : "Singapore",
+      skills,
+      clearance,
+      onLeave,
+      noticePeriod: rng.chance(0.05),
+      careerCoach: rng.pick(LEADERS),
+      practiceManager: rng.pick(LEADERS),
+    } satisfies Practitioner;
+  });
+}
+
+export const practitioners: Practitioner[] = buildPractitioners();
+
+/* ------------------------------------------------------------ engagements */
+
+const ENGAGEMENT_SEEDS: Array<{
+  client: string;
+  name: string;
+  industry: Industry;
+  capability: Capability;
+  clearance: Clearance;
+}> = [
+  { client: "Bank A", name: "Core Banking Cloud Migration", industry: "Banking", capability: "Cloud", clearance: "Baseline" },
+  { client: "Bank A", name: "MAS TRM Uplift", industry: "Banking", capability: "Cyber", clearance: "Baseline" },
+  { client: "Statutory Board B", name: "National Data Platform", industry: "Government", capability: "AI & Data", clearance: "Secret" },
+  { client: "Statutory Board B", name: "Digital Services Review", industry: "Government", capability: "Strategy", clearance: "Baseline" },
+  { client: "Telco C", name: "Network AI Operations", industry: "Telco", capability: "AI & Data", clearance: "None" },
+  { client: "Telco C", name: "Finance Close Automation", industry: "Telco", capability: "Finance Transformation", clearance: "None" },
+  { client: "Healthcare Cluster D", name: "Patient Data Governance", industry: "Healthcare", capability: "Risk", clearance: "Baseline" },
+  { client: "Healthcare Cluster D", name: "Clinical Cloud Landing Zone", industry: "Healthcare", capability: "Cloud", clearance: "Baseline" },
+  { client: "Logistics Group E", name: "Supply Chain Control Tower", industry: "Logistics", capability: "AI & Data", clearance: "None" },
+  { client: "Logistics Group E", name: "Cyber Resilience Programme", industry: "Logistics", capability: "Cyber", clearance: "None" },
+  { client: "Insurer F", name: "IFRS 17 Remediation", industry: "Banking", capability: "Finance Transformation", clearance: "None" },
+  { client: "Ministry G", name: "Zero Trust Architecture", industry: "Government", capability: "Cyber", clearance: "Secret" },
+];
+
+export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
+  const startWeek = rng.int(-6, 2);
+  const endWeek = startWeek + rng.int(10, 24);
+  const soldMarginPct = rng.int(28, 46);
+  return {
+    id: `E-${String(i + 1).padStart(3, "0")}`,
+    name: seed.name,
+    client: seed.client,
+    industry: seed.industry,
+    capability: seed.capability,
+    startDate: weekDate(Math.max(0, startWeek)),
+    endDate: weekDate(Math.min(WINDOW_WEEKS - 1, endWeek)),
+    soldMarginPct,
+    marginFloorPct: soldMarginPct - rng.int(6, 12),
+    partner: rng.pick(LEADERS),
+    projectManager: rng.pick(LEADERS),
+    clientConstraints: {
+      clearance: seed.clearance,
+      onsiteDays: rng.int(0, 4),
+      namedTeam: rng.chance(0.4),
+      noOffshoreData: seed.industry === "Government" || rng.chance(0.3),
+    },
+  } satisfies Engagement;
+});
+
+/* ------------------------------------------------------------ allocations */
+
+/**
+ * Allocations are seeded to land overall utilisation near 74%, with a
+ * deliberate Manager dip in weeks 3-5 and a visible bench cohort.
+ */
+function buildAllocations(): Allocation[] {
+  const out: Allocation[] = [];
+  let counter = 1;
+
+  const add = (
+    practitionerId: string,
+    engagementId: string,
+    startWeek: number,
+    endWeek: number,
+    percent: number,
+  ) => {
+    if (endWeek < startWeek) return;
+    const softHold = rng.chance(0.18);
+    out.push({
+      id: `A-${String(counter++).padStart(4, "0")}`,
+      practitionerId,
+      engagementId,
+      startWeek,
+      endWeek,
+      percent,
+      status: softHold ? "soft-hold" : "confirmed",
+      holdExpiresAt: softHold ? weekDate(Math.min(WINDOW_WEEKS - 1, startWeek + 1)) : undefined,
+    });
+  };
+
+  // Bench cohort: 12 practitioners with >5 unallocated days over weeks 0-2.
+  const benchIds = new Set(
+    practitioners.filter((_, i) => i % 10 === 4).slice(0, 12).map((p) => p.id),
+  );
+
+  practitioners.forEach((p, i) => {
+    const matching = engagements.filter(
+      (e) => e.capability === p.capability || e.industry === p.industry,
+    );
+    const engagement = matching.length > 0 ? rng.pick(matching) : rng.pick(engagements);
+    const isBench = benchIds.has(p.id);
+    const managerDip = p.grade === "Manager" && i % 3 !== 0;
+
+    if (isBench) {
+      // Only lightly loaded later in the window.
+      add(p.id, engagement.id, rng.int(4, 7), WINDOW_WEEKS - 1, rng.int(50, 80));
+      return;
+    }
+
+    if (!rng.chance(0.86)) return; // fully unallocated tail
+
+    const start = rng.chance(0.75) ? 0 : rng.int(1, 3);
+    const end = rng.chance(0.7) ? WINDOW_WEEKS - 1 : rng.int(6, WINDOW_WEEKS - 1);
+    const percent = rng.pick([60, 80, 80, 90, 100, 100]);
+
+    if (managerDip) {
+      // Split around weeks 3-5 to create the Manager availability dip.
+      add(p.id, engagement.id, start, 2, percent);
+      add(p.id, engagement.id, 6, end, percent);
+    } else {
+      add(p.id, engagement.id, start, end, percent);
+      if (rng.chance(0.18)) {
+        const second = rng.pick(engagements);
+        add(p.id, second.id, rng.int(2, 8), WINDOW_WEEKS - 1, 20);
+      }
+    }
+  });
+
+  return out;
+}
+
+export const allocations: Allocation[] = buildAllocations();
+
+/* ----------------------------------------------------------- opportunities */
+
+export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) => {
+  const seed = ENGAGEMENT_SEEDS[(i * 3) % ENGAGEMENT_SEEDS.length]!;
+  const capability = CAPABILITIES[i % CAPABILITIES.length]!;
+  const roleCount = rng.int(2, 3);
+  return {
+    id: `O-${String(i + 1).padStart(3, "0")}`,
+    name: `${capability} Programme — Phase ${rng.int(1, 3)}`,
+    client: seed.client,
+    industry: seed.industry,
+    capability,
+    probabilityPct: rng.pick([20, 30, 40, 50, 60, 70, 80, 90]),
+    expectedStartWeek: rng.int(2, WINDOW_WEEKS - 2),
+    durationWeeks: rng.int(6, 20),
+    estimatedValueSgd: rng.int(4, 32) * 100_000,
+    partner: rng.pick(LEADERS),
+    requiredRoles: Array.from({ length: roleCount }, () => ({
+      grade: rng.pick(GRADES),
+      skills: rng.pickMany(CAPABILITY_SKILLS[capability], rng.int(1, 3)),
+      clearance: rng.pick(["None", "Baseline", "Secret"] as const),
+      count: rng.int(1, 4),
+      percent: rng.pick([50, 80, 100]),
+    })),
+  } satisfies Opportunity;
+});
+
+/* ------------------------------------------------------------ independence */
+
+export const independenceFlags: IndependenceFlag[] = practitioners
+  .filter((_, i) => i % 7 === 0)
+  .map((p, i) => {
+    const client = engagements[(i * 3) % engagements.length]!.client;
+    const red = i % 4 === 0;
+    return {
+      practitionerId: p.id,
+      client,
+      status: red ? "red" : "green",
+      reason: red
+        ? "Personal financial interest declared against this client group"
+        : "Independence check cleared — no conflicts on record",
+    } satisfies IndependenceFlag;
+  });
+
+/* --------------------------------------------------------------- approvals */
+
+const AGENTS = ["Scheduler Agent", "Bench Agent", "Margin Agent", "Compliance Agent"];
+
+function isoAgo(hours: number): string {
+  return new Date(Date.now() - hours * 3600_000).toISOString();
+}
+
+export const approvals: Approval[] = Array.from({ length: 14 }, (_, i) => {
+  const p = practitioners[(i * 9) % practitioners.length]!;
+  const e = engagements[(i * 5) % engagements.length]!;
+  const status: Approval["status"] =
+    i < 6
+      ? "pending"
+      : (["approved", "approved-with-change", "rejected", "escalated"] as const)[i % 4]!;
+  return {
+    id: `AP-${String(i + 1).padStart(3, "0")}`,
+    type: (["Allocation", "Soft-hold release", "Margin exception", "Independence override", "Bench action"] as const)[i % 5]!,
+    subject: `${p.name} → ${e.client}: ${e.name}`,
+    proposedBy: AGENTS[i % AGENTS.length]!,
+    rationale: `Best-fit match on ${p.capability} skills with ${p.grade} pyramid headroom; projected margin stays above the ${e.marginFloorPct}% floor.`,
+    status,
+    decisionRationale:
+      status === "pending"
+        ? undefined
+        : "Reviewed against client constraints and practitioner development plan.",
+    decidedBy: status === "pending" ? undefined : rng.pick(LEADERS),
+    createdAt: isoAgo(6 + i * 5),
+    decidedAt: status === "pending" ? undefined : isoAgo(2 + i * 4),
+  } satisfies Approval;
+});
+
+/* ------------------------------------------------------------ audit events */
+
+export const auditEvents: AuditEvent[] = Array.from({ length: 30 }, (_, i) => {
+  const p = practitioners[(i * 13) % practitioners.length]!;
+  const e = engagements[(i * 7) % engagements.length]!;
+  return {
+    id: `AU-${String(i + 1).padStart(4, "0")}`,
+    timestamp: isoAgo(i * 3 + 1),
+    agent: AGENTS[i % AGENTS.length]!,
+    action: (
+      [
+        "Proposed allocation",
+        "Scanned bench availability",
+        "Checked independence",
+        "Recalculated engagement margin",
+        "Expired soft-hold",
+      ] as const
+    )[i % 5]!,
+    dataAccessed: [`practitioner:${p.id}`, `engagement:${e.id}`, "utilisation:13w"],
+    outcome: i % 5 === 2 ? "Blocked — independence conflict" : "Proposal sent for human approval",
+    humanOverride: i % 6 === 0,
+  } satisfies AuditEvent;
+});
+
+export { weeks };
