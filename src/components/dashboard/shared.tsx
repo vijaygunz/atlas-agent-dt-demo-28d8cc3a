@@ -70,7 +70,7 @@ export function HeroHeader({
           <p className="text-xs uppercase tracking-wider text-white/50">
             {dateLabel} · {role}
           </p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">
+          <h2 data-tour="hero-headline" className="mt-2 text-3xl font-semibold tracking-tight">
             {greeting}, {name}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">{headline}</p>
