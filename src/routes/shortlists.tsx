@@ -124,10 +124,8 @@ function ShortlistsPage() {
   const activeId = selectedId ?? search.request ?? requests[0]?.id ?? null;
   const request = requests.find((r) => r.id === activeId) ?? null;
 
-  const result = useMemo(
-    () => (request ? buildShortlist(request) : null),
-    [request, version],
-  );
+  // Built once per request: placing a soft-hold must not reshuffle the list.
+  const result = useMemo(() => (request ? buildShortlist(request) : null), [request]);
 
   const comparePair =
     result?.candidates.filter((c) => compare.includes(c.practitioner.id)) ?? [];
