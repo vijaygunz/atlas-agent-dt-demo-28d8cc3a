@@ -2,6 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { allocations, approvals, auditEvents, engagements, independenceFlags, practitioners } from "./seed";
 import { getAllHolds, subscribeRequests, getRequest } from "./request-store";
+import { registerEmitter } from "./remote/bus";
+import { saveDemoRecord } from "./remote/demo-records";
+import { persistUpdate } from "./remote/sync";
 import type { Engagement, Grade, Practitioner } from "./types";
 
 /** A soft-hold lasts up to 5 business days and can be placed without approval. */
@@ -75,6 +78,13 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
+registerEmitter(emit);
+
+/** Restores confirmation chains opened earlier or in another tab. */
+export function hydrateConfirmations(list: ConfirmationRecord[]): void {
+  list.forEach((record) => confirmations.set(record.holdId, record));
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const off = subscribeRequests(listener);
@@ -120,6 +130,7 @@ function seedDemoIndependenceFlag(softHolds: { practitionerId: string; engagemen
   if (existing) {
     existing.status = "red";
     existing.reason = `Personal financial interest declared against ${engagement.client}.`;
+    persistUpdate(independenceFlags, existing);
     return;
   }
   independenceFlags.push({
@@ -275,6 +286,7 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
     humanOverride: false,
   });
 
+  saveDemoRecord("confirmation", `conf-${hold.id}`, record);
   emit();
   return record;
 }
@@ -295,6 +307,7 @@ export function approveConfirmationStep(holdId: string, role: string) {
       if (alloc) {
         alloc.status = "confirmed";
         alloc.holdExpiresAt = undefined;
+        persistUpdate(allocations, alloc);
       }
       if (!confirmedHolds.some((c) => c.id === hold.id)) confirmedHolds.push(hold);
       auditEvents.push({
@@ -308,6 +321,7 @@ export function approveConfirmationStep(holdId: string, role: string) {
       });
     }
   }
+  saveDemoRecord("confirmation", `conf-${holdId}`, record);
   emit();
 }
 

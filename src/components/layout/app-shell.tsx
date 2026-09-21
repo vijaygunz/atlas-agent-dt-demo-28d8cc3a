@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
+import { DataBoundary } from "@/components/layout/data-boundary";
 import { AskAtlas } from "@/components/layout/ask-atlas";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -322,7 +323,7 @@ export function AppShell({
               <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             </div>
-            {children}
+            <DataBoundary>{children}</DataBoundary>
           </main>
         </div>
       </div>

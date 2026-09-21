@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 import { allocations, approvals, auditEvents } from "./seed";
+import { registerEmitter } from "./remote/bus";
+import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
 import type { Approval, AuditEvent } from "./types";
 
 export type Decision = "endorsed" | "endorsed-with-change" | "rejected";
@@ -30,6 +32,13 @@ const listeners = new Set<() => void>();
 function emit() {
   version += 1;
   listeners.forEach((l) => l());
+}
+
+registerEmitter(emit);
+
+/** Restores endorsements recorded in an earlier session or another tab. */
+export function hydrateEndorsements(list: EndorsementRecord[]): void {
+  records = [...list].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 function subscribe(listener: () => void) {
@@ -134,6 +143,7 @@ export function recordDecision(input: {
     allocationId,
   };
   records = [record, ...records];
+  saveDemoRecord("endorsement", record.id, record);
   emit();
   return record;
 }
@@ -159,6 +169,7 @@ export function undoDecision(recordId: string) {
     humanOverride: true,
   });
 
+  deleteDemoRecord(record.id);
   records = records.filter((r) => r.id !== recordId);
   emit();
 }

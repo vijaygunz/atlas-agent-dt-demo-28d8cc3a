@@ -1,5 +1,13 @@
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
 import { createRng } from "./random";
+import { independenceId } from "./remote/mappers";
+import {
+  allocationToRow,
+  approvalToRow,
+  auditToRow,
+  independenceToRow,
+} from "./remote/mappers";
+import { makeSynced } from "./remote/sync";
 import {
   CAPABILITIES,
   GRADES,
@@ -247,7 +255,10 @@ function buildAllocations(): Allocation[] {
   return out;
 }
 
-export const allocations: Allocation[] = buildAllocations();
+export const allocations: Allocation[] = makeSynced(buildAllocations(), {
+  table: "allocations",
+  toRow: allocationToRow,
+});
 
 /* ----------------------------------------------------------- opportunities */
 
@@ -295,7 +306,8 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
 
 /* ------------------------------------------------------------ independence */
 
-export const independenceFlags: IndependenceFlag[] = practitioners
+export const independenceFlags: IndependenceFlag[] = makeSynced(
+  practitioners
   .filter((_, i) => i % 7 === 0)
   .map((p, i) => {
     const client = engagements[(i * 3) % engagements.length]!.client;
@@ -308,7 +320,9 @@ export const independenceFlags: IndependenceFlag[] = practitioners
         ? "Personal financial interest declared against this client group"
         : "Independence check cleared — no conflicts on record",
     } satisfies IndependenceFlag;
-  });
+  }),
+  { table: "independence_flags", toRow: independenceToRow, keyOf: independenceId },
+);
 
 /* --------------------------------------------------------------- approvals */
 
@@ -318,7 +332,8 @@ function isoAgo(hours: number): string {
   return new Date(Date.now() - hours * 3600_000).toISOString();
 }
 
-export const approvals: Approval[] = Array.from({ length: 14 }, (_, i) => {
+export const approvals: Approval[] = makeSynced(
+  Array.from({ length: 14 }, (_, i) => {
   const p = practitioners[(i * 9) % practitioners.length]!;
   const e = engagements[(i * 5) % engagements.length]!;
   const status: Approval["status"] =
@@ -340,11 +355,14 @@ export const approvals: Approval[] = Array.from({ length: 14 }, (_, i) => {
     createdAt: isoAgo(6 + i * 5),
     decidedAt: status === "pending" ? undefined : isoAgo(2 + i * 4),
   } satisfies Approval;
-});
+  }),
+  { table: "approvals", toRow: approvalToRow },
+);
 
 /* ------------------------------------------------------------ audit events */
 
-export const auditEvents: AuditEvent[] = Array.from({ length: 30 }, (_, i) => {
+export const auditEvents: AuditEvent[] = makeSynced(
+  Array.from({ length: 30 }, (_, i) => {
   const p = practitioners[(i * 13) % practitioners.length]!;
   const e = engagements[(i * 7) % engagements.length]!;
   return {
@@ -364,6 +382,8 @@ export const auditEvents: AuditEvent[] = Array.from({ length: 30 }, (_, i) => {
     outcome: i % 5 === 2 ? "Blocked — independence conflict" : "Proposal sent for human approval",
     humanOverride: i % 6 === 0,
   } satisfies AuditEvent;
-});
+  }),
+  { table: "audit_events", toRow: auditToRow },
+);
 
 export { weeks };
