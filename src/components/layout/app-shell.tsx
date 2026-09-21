@@ -7,7 +7,9 @@ import {
   FlaskConical,
   Inbox,
   ListChecks,
+  Activity,
   FileBarChart,
+  ScrollText,
   Newspaper,
   PauseCircle,
   PiggyBank,
@@ -34,6 +36,8 @@ const NAV = [
   { to: "/digest", label: "Digest", icon: Newspaper },
   { to: "/economics", label: "Economics", icon: PiggyBank },
   { to: "/reports", label: "Reports", icon: FileBarChart },
+  { to: "/audit", label: "Audit Log", icon: ScrollText },
+  { to: "/agent-activity", label: "Agent Activity", icon: Activity },
 ] as const;
 
 export function AppShell({
