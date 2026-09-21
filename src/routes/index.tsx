@@ -45,8 +45,16 @@ function LoginPage() {
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    enter("practice-manager");
+    // Mock sign-in: if the typed address looks like one of the demo profiles,
+    // land on that persona, otherwise default to the Practice Manager.
+    const typed = email.trim().toLowerCase();
+    const local = typed.split("@")[0] ?? "";
+    const match = DEMO_PERSONAS.find(
+      (p) => p.email.toLowerCase() === typed || (local.length > 2 && p.email.toLowerCase().startsWith(`${local}@`)),
+    );
+    enter(match?.id ?? "practice-manager");
   }
+
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
