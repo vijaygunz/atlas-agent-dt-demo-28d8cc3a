@@ -84,7 +84,7 @@ const SLICE_COLORS = [
 
 const sgd = (n: number) => `SGD ${Math.round(n).toLocaleString("en-SG")}`;
 
-function MyEngagementPage() {
+export function MyEngagementPage() {
   const [engagementId, setEngagementId] = useState(engagements[0]!.id);
   const fin = useMemo(() => getEngagementFinancials(engagementId)!, [engagementId]);
 

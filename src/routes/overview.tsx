@@ -23,7 +23,7 @@ import {
   type InsightSeverity,
 } from "@/data";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/overview")({
   component: OverviewPage,
   head: () => ({
     meta: [
@@ -79,7 +79,7 @@ function DonutTooltip({ active, payload }: any) {
   );
 }
 
-function OverviewPage() {
+export function OverviewPage() {
   const [dismissed, setDismissed] = useState<string[]>([]);
 
   const data = useMemo(() => {
