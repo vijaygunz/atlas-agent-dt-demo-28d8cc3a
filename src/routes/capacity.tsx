@@ -254,7 +254,7 @@ function CapacityPage() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-card">
+        <Card className="shadow-card" data-tour="capacity-chart">
           <CardHeader>
             <CardTitle className="text-base">Forecast utilisation vs target</CardTitle>
             <CardDescription>Target {TARGET}%, shaded band ±5 percentage points</CardDescription>
@@ -321,7 +321,10 @@ function CapacityPage() {
               </thead>
               <tbody>
                 {heatmap.map((row) => (
-                  <tr key={row.grade}>
+                  <tr
+                    key={row.grade}
+                    {...(row.grade === "Manager" ? { "data-tour": "capacity-manager-dip" } : {})}
+                  >
                     <td className="px-2 py-1 text-sm font-medium">{row.grade}</td>
                     {row.cells.map((cell) => (
                       <td key={cell.week} className="p-0">

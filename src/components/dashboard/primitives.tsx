@@ -99,7 +99,15 @@ function Ring({ pct, tone }: { pct: number; tone: StatusTone }) {
   );
 }
 
-export function HeroMetric({ tile, delay }: { tile: HeroTile; delay: number }) {
+export function HeroMetric({
+  tile,
+  delay,
+  tour,
+}: {
+  tile: HeroTile;
+  delay: number;
+  tour?: string;
+}) {
   const decimals = tile.display.includes(".") ? 1 : 0;
   const numeric = Number(tile.display.replace(/[^\d.-]/g, ""));
   const suffix = tile.display.trim().endsWith("%") ? "%" : "";
@@ -107,7 +115,10 @@ export function HeroMetric({ tile, delay }: { tile: HeroTile; delay: number }) {
 
   return (
     <Reveal delay={delay}>
-      <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+      <div
+        data-tour={tour}
+        className="relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-[var(--shadow-card)]"
+      >
         <div className="absolute inset-x-0 bottom-0 h-16 opacity-25">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={tile.spark} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>

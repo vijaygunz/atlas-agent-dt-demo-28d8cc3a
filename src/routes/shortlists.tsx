@@ -220,12 +220,13 @@ function ShortlistsPage() {
       </div>
 
       <div className="space-y-4">
-        {result.candidates.map((c) => {
+        {result.candidates.map((c, ci) => {
           const hold = getHold(request.id, c.practitioner.id);
           return (
             <CandidateCard
               key={c.practitioner.id}
               candidate={c}
+              tour={ci === 0}
               selected={compare.includes(c.practitioner.id)}
               holdExpiresAt={hold ? hold.expiresAt : null}
               onToggleCompare={() =>

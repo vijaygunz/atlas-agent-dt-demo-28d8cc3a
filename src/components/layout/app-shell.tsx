@@ -19,6 +19,7 @@ import {
   Newspaper,
   PauseCircle,
   PiggyBank,
+  Play,
   Scale,
   ScrollText,
   Users,
@@ -43,6 +44,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
 import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/data/session";
+import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
@@ -240,7 +242,11 @@ export function AppShell({
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
-                  <SelectTrigger className="hidden h-9 w-[190px] text-xs sm:flex" aria-label="Persona switcher">
+                  <SelectTrigger
+                    data-tour="persona-switcher"
+                    className="hidden h-9 w-[190px] text-xs sm:flex"
+                    aria-label="Persona switcher"
+                  >
                     <SelectValue />
                   </SelectTrigger>
 
@@ -252,6 +258,16 @@ export function AppShell({
                     ))}
                   </SelectContent>
                 </Select>
+
+                <Button
+                  size="sm"
+                  onClick={() => startDemoTour((opts) => navigate({ to: opts.to }))}
+                  className="shrink-0 rounded-full px-2.5 text-xs font-semibold sm:px-4"
+                  aria-label="Start demo tour"
+                >
+                  <Play className="size-3.5" />
+                  <span className="hidden sm:inline">Start Demo Tour</span>
+                </Button>
 
                 <Link
                   to="/approvals"

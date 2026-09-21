@@ -71,7 +71,10 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
   }
 
   return (
-    <Card className="shadow-card">
+    <Card
+      className="shadow-card"
+      {...(index === 0 ? { "data-tour": "bench-proposal" } : {})}
+    >
       <CardHeader className="gap-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -165,7 +168,11 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" onClick={() => decide("endorsed", option)}>
+            <Button
+              size="sm"
+              onClick={() => decide("endorsed", option)}
+              {...(index === 0 ? { "data-tour": "bench-endorse" } : {})}
+            >
               <Check className="size-3.5" />
               Endorse
             </Button>

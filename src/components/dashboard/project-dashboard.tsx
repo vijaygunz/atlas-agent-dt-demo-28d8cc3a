@@ -129,7 +129,12 @@ export function ProjectDashboard({ name }: { name: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {periodTiles.tiles.map((t, i) => (
-          <HeroMetric key={t.id} tile={t} delay={60 + i * 70} />
+          <HeroMetric
+            key={t.id}
+            tile={t}
+            delay={60 + i * 70}
+            {...(i === 0 ? { tour: "hero-metric" } : {})}
+          />
         ))}
       </div>
 

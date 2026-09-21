@@ -128,7 +128,7 @@ function LoginPage() {
             <span className="h-px flex-1 bg-border" />
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3" data-tour="persona-cards">
             {DEMO_PERSONAS.map((p) => (
               <button
                 key={p.id}

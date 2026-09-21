@@ -35,6 +35,7 @@ export function CandidateCard({
   onSoftHold,
   onRelease,
   holdExpiresAt,
+  tour = false,
 }: {
   candidate: ShortlistCandidate;
   selected: boolean;
@@ -42,6 +43,8 @@ export function CandidateCard({
   onSoftHold: () => void;
   onRelease: () => void;
   holdExpiresAt: number | null;
+  /** Marks this card as the one the presenter demo tour points at. */
+  tour?: boolean;
 }) {
   const p = candidate.practitioner;
   return (
@@ -72,7 +75,12 @@ export function CandidateCard({
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm leading-relaxed text-muted-foreground">{candidate.summary}</p>
+        <p
+          className="text-sm leading-relaxed text-muted-foreground"
+          {...(tour ? { "data-tour": "shortlist-fit" } : {})}
+        >
+          {candidate.summary}
+        </p>
 
         <FactorBars candidate={candidate} />
 
@@ -96,7 +104,11 @@ export function CandidateCard({
               <Undo2 className="size-4" /> Release soft-hold
             </Button>
           ) : (
-            <Button size="sm" onClick={onSoftHold}>
+            <Button
+              size="sm"
+              onClick={onSoftHold}
+              {...(tour ? { "data-tour": "shortlist-confirm" } : {})}
+            >
               Place soft-hold
             </Button>
           )}
