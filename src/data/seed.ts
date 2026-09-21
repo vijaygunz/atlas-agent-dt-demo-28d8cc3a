@@ -267,10 +267,19 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
     estimatedValueSgd: rng.int(4, 32) * 100_000,
     partner: rng.pick(LEADERS),
     requiredRoles: Array.from({ length: roleCount }, () => ({
-      grade: rng.pick(GRADES),
+      // Weighted to the delivery grades a pursuit actually asks for.
+      grade: rng.pick([
+        "Analyst",
+        "Consultant",
+        "Consultant",
+        "Senior Consultant",
+        "Senior Consultant",
+        "Manager",
+        "Senior Manager",
+      ] as const),
       skills: rng.pickMany(CAPABILITY_SKILLS[capability], rng.int(1, 3)),
-      clearance: rng.pick(["None", "Baseline", "Secret"] as const),
-      count: rng.int(1, 4),
+      clearance: rng.pick(["None", "None", "Baseline", "Baseline", "Secret"] as const),
+      count: rng.int(1, 3),
       percent: rng.pick([50, 80, 100]),
     })),
   } satisfies Opportunity;
