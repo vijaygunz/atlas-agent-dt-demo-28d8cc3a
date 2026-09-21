@@ -116,7 +116,7 @@ function FilterSelect<T extends string>({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>All {label.toLowerCase()}</SelectItem>
+          <SelectItem value={ALL}>All</SelectItem>
           {options.map((o) => (
             <SelectItem key={o} value={o}>
               {o}
@@ -276,7 +276,7 @@ function CapacityPage() {
                     y={TARGET}
                     stroke="var(--primary)"
                     strokeDasharray="4 4"
-                    label={{ value: `Target ${TARGET}%`, position: "right", fontSize: 11 }}
+                    label={{ value: `Target ${TARGET}%`, position: "insideTopRight", fontSize: 11, fill: "var(--muted-foreground)" }}
                   />
                   <Tooltip content={<ChartTooltip suffix="%" />} />
                   <Line
