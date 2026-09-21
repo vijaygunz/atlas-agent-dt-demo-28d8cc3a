@@ -52,30 +52,25 @@ function isAvailable(p: Practitioner, opp: Opportunity): boolean {
 }
 
 function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
-  // Capability fit is the named capability or a demonstrable skill overlap.
+  const needed = Math.ceil(role.skills.length / 2);
+  const skillFit = (p: Practitioner) =>
+    role.skills.filter((sk) => p.skills.includes(sk)).length >= needed;
+
+  // Layered funnel: capability, then skills, then grade, then clearance, then diary.
   const byCapability = practitioners.filter(
-    (p) =>
-      !isBlocked(p, opp.client) &&
-      (p.capability === opp.capability || role.skills.some((s) => p.skills.includes(s))),
+    (p) => !isBlocked(p, opp.client) && (p.capability === opp.capability || skillFit(p)),
   );
-  const byGrade = byCapability.filter((p) => p.grade === role.grade);
+  const bySkills = byCapability.filter(skillFit);
+  const byGrade = bySkills.filter((p) => p.grade === role.grade);
   const byClearance = byGrade.filter(
     (p) => CLEARANCE_RANK[p.clearance] >= CLEARANCE_RANK[role.clearance],
   );
   const available = byClearance.filter((p) => isAvailable(p, opp));
 
-  // Attribute the shortfall to the first constraint that bites, using the
-  // strict capability + skills pool so genuine skill gaps read as "Capability".
-  const strictCapability = practitioners.filter(
-    (p) =>
-      !isBlocked(p, opp.client) &&
-      p.capability === opp.capability &&
-      role.skills.every((s) => p.skills.includes(s)),
-  );
-
+  // Attribute the shortfall to the first constraint that bites.
   let reason: MismatchReason | null = null;
   if (available.length < role.count) {
-    if (strictCapability.length < role.count) reason = "Capability";
+    if (bySkills.length < role.count) reason = "Capability";
     else if (byGrade.length < role.count) reason = "Seniority";
     else if (byClearance.length < role.count) reason = "Clearance";
     else reason = "Seniority";
