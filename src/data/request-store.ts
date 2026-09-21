@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 import { allocations, approvals, auditEvents, engagements } from "./seed";
+import { registerEmitter } from "./remote/bus";
+import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
 import type { RequestDraft, ResourceRequest } from "./request";
 
 export interface SoftHoldRecord {
@@ -43,6 +45,16 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+registerEmitter(emit);
+
+export function hydrateRequests(list: ResourceRequest[]): void {
+  requests = [...list].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export function hydrateHolds(list: SoftHoldRecord[]): void {
+  holds = [...list].sort((a, b) => b.createdAt - a.createdAt);
+}
+
 export function useRequestVersion(): number {
   return useSyncExternalStore(
     subscribe,
@@ -82,6 +94,7 @@ export function submitRequest(draft: RequestDraft): ResourceRequest {
     humanOverride: false,
   });
 
+  saveDemoRecord("request", request.id, request);
   emit();
   return request;
 }
@@ -151,6 +164,7 @@ export function placeSoftHold(input: {
     expiresAt,
   };
   holds = [record, ...holds];
+  saveDemoRecord("soft-hold", record.id, record);
   emit();
   return record;
 }
@@ -174,6 +188,7 @@ export function releaseSoftHold(holdId: string) {
     humanOverride: true,
   });
 
+  deleteDemoRecord(hold.id);
   holds = holds.filter((h) => h.id !== holdId);
   emit();
 }

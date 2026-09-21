@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 import { inboxItems, type ChainStep, type InboxItem } from "./approvals";
 import { approvals, auditEvents } from "./seed";
+import { registerEmitter } from "./remote/bus";
+import { saveDemoRecord } from "./remote/demo-records";
 import type { ApprovalStatus } from "./types";
 
 export type InboxDecision = "approve" | "approve-with-change" | "reject" | "escalate";
@@ -37,6 +39,13 @@ const listeners = new Set<() => void>();
 function emit() {
   version += 1;
   listeners.forEach((l) => l());
+}
+
+registerEmitter(emit);
+
+/** Restores inbox decisions made earlier or in another tab. */
+export function hydrateInboxDecisions(list: InboxDecisionRecord[]): void {
+  decisions = Object.fromEntries(list.map((r) => [r.itemId, r]));
 }
 
 export function useInboxVersion(): number {
@@ -126,6 +135,7 @@ export function decideInboxItem(input: {
     chain: nextChain(item, decision, decidedBy),
   };
   decisions = { ...decisions, [item.id]: record };
+  saveDemoRecord("inbox-decision", `inbox-${item.id}`, record);
   emit();
   return record;
 }

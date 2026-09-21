@@ -16,3 +16,6 @@ export * from "./reports";
 export * from "./audit";
 export * from "./period";
 export * from "./dashboard-period";
+
+export * from "./remote/db";
+export * from "./remote/status";

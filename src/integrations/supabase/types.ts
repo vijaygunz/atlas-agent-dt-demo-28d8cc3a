@@ -14,7 +14,342 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      allocations: {
+        Row: {
+          end_week: number
+          engagement_id: string
+          hold_expires_at: string | null
+          id: string
+          percent: number
+          practitioner_id: string
+          start_week: number
+          status: string
+        }
+        Insert: {
+          end_week: number
+          engagement_id: string
+          hold_expires_at?: string | null
+          id: string
+          percent: number
+          practitioner_id: string
+          start_week: number
+          status: string
+        }
+        Update: {
+          end_week?: number
+          engagement_id?: string
+          hold_expires_at?: string | null
+          id?: string
+          percent?: number
+          practitioner_id?: string
+          start_week?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      approvals: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_rationale: string | null
+          id: string
+          proposed_by: string
+          rationale: string
+          status: string
+          subject: string
+          type: string
+        }
+        Insert: {
+          created_at: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_rationale?: string | null
+          id: string
+          proposed_by: string
+          rationale: string
+          status: string
+          subject: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_rationale?: string | null
+          id?: string
+          proposed_by?: string
+          rationale?: string
+          status?: string
+          subject?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      audit_events: {
+        Row: {
+          action: string
+          agent: string
+          data_accessed: string[]
+          human_override: boolean
+          id: string
+          outcome: string
+          timestamp: string
+        }
+        Insert: {
+          action: string
+          agent: string
+          data_accessed?: string[]
+          human_override?: boolean
+          id: string
+          outcome: string
+          timestamp: string
+        }
+        Update: {
+          action?: string
+          agent?: string
+          data_accessed?: string[]
+          human_override?: boolean
+          id?: string
+          outcome?: string
+          timestamp?: string
+        }
+        Relationships: []
+      }
+      demo_records: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          payload: Json
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          kind: string
+          payload?: Json
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          payload?: Json
+        }
+        Relationships: []
+      }
+      engagements: {
+        Row: {
+          capability: string
+          client: string
+          client_constraints: Json
+          end_date: string
+          id: string
+          industry: string
+          margin_floor_pct: number
+          name: string
+          partner: string
+          project_manager: string
+          sold_margin_pct: number
+          start_date: string
+        }
+        Insert: {
+          capability: string
+          client: string
+          client_constraints?: Json
+          end_date: string
+          id: string
+          industry: string
+          margin_floor_pct: number
+          name: string
+          partner: string
+          project_manager: string
+          sold_margin_pct: number
+          start_date: string
+        }
+        Update: {
+          capability?: string
+          client?: string
+          client_constraints?: Json
+          end_date?: string
+          id?: string
+          industry?: string
+          margin_floor_pct?: number
+          name?: string
+          partner?: string
+          project_manager?: string
+          sold_margin_pct?: number
+          start_date?: string
+        }
+        Relationships: []
+      }
+      independence_flags: {
+        Row: {
+          client: string
+          id: string
+          practitioner_id: string
+          reason: string
+          status: string
+        }
+        Insert: {
+          client: string
+          id: string
+          practitioner_id: string
+          reason: string
+          status: string
+        }
+        Update: {
+          client?: string
+          id?: string
+          practitioner_id?: string
+          reason?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      opportunities: {
+        Row: {
+          capability: string
+          client: string
+          duration_weeks: number
+          estimated_value_sgd: number
+          expected_start_week: number
+          id: string
+          industry: string
+          name: string
+          partner: string
+          probability_pct: number
+          required_roles: Json
+        }
+        Insert: {
+          capability: string
+          client: string
+          duration_weeks: number
+          estimated_value_sgd: number
+          expected_start_week: number
+          id: string
+          industry: string
+          name: string
+          partner: string
+          probability_pct: number
+          required_roles?: Json
+        }
+        Update: {
+          capability?: string
+          client?: string
+          duration_weeks?: number
+          estimated_value_sgd?: number
+          expected_start_week?: number
+          id?: string
+          industry?: string
+          name?: string
+          partner?: string
+          probability_pct?: number
+          required_roles?: Json
+        }
+        Relationships: []
+      }
+      practitioners: {
+        Row: {
+          capability: string
+          career_coach: string
+          clearance: string
+          grade: string
+          id: string
+          industry: string
+          location: string
+          name: string
+          notice_period: boolean
+          on_leave: Json
+          practice_manager: string
+          skills: string[]
+        }
+        Insert: {
+          capability: string
+          career_coach: string
+          clearance: string
+          grade: string
+          id: string
+          industry: string
+          location: string
+          name: string
+          notice_period?: boolean
+          on_leave?: Json
+          practice_manager: string
+          skills?: string[]
+        }
+        Update: {
+          capability?: string
+          career_coach?: string
+          clearance?: string
+          grade?: string
+          id?: string
+          industry?: string
+          location?: string
+          name?: string
+          notice_period?: boolean
+          on_leave?: Json
+          practice_manager?: string
+          skills?: string[]
+        }
+        Relationships: []
+      }
+      weekly_snapshots: {
+        Row: {
+          approvals: Json
+          approvals_count: number
+          avg_projected_margin_pct: number
+          avg_time_to_staff_days: number
+          bench_days_total: number
+          chargeability_pct: number
+          forecast: boolean
+          independence_breaches: number
+          iso_week_label: string
+          month: number
+          month_label: string
+          pyramid_deviation_pct: number
+          quarter: number
+          utilisation_pct: number
+          week_start: string
+          year: number
+        }
+        Insert: {
+          approvals?: Json
+          approvals_count?: number
+          avg_projected_margin_pct: number
+          avg_time_to_staff_days: number
+          bench_days_total: number
+          chargeability_pct: number
+          forecast?: boolean
+          independence_breaches?: number
+          iso_week_label: string
+          month: number
+          month_label: string
+          pyramid_deviation_pct: number
+          quarter: number
+          utilisation_pct: number
+          week_start: string
+          year: number
+        }
+        Update: {
+          approvals?: Json
+          approvals_count?: number
+          avg_projected_margin_pct?: number
+          avg_time_to_staff_days?: number
+          bench_days_total?: number
+          chargeability_pct?: number
+          forecast?: boolean
+          independence_breaches?: number
+          iso_week_label?: string
+          month?: number
+          month_label?: string
+          pyramid_deviation_pct?: number
+          quarter?: number
+          utilisation_pct?: number
+          week_start?: string
+          year?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
