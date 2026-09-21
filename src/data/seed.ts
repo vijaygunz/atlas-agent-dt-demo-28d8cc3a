@@ -266,13 +266,30 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
     durationWeeks: rng.int(6, 20),
     estimatedValueSgd: rng.int(4, 32) * 100_000,
     partner: rng.pick(LEADERS),
-    requiredRoles: Array.from({ length: roleCount }, () => ({
-      grade: rng.pick(GRADES),
-      skills: rng.pickMany(CAPABILITY_SKILLS[capability], rng.int(1, 3)),
-      clearance: rng.pick(["None", "Baseline", "Secret"] as const),
-      count: rng.int(1, 4),
+    requiredRoles: Array.from({ length: roleCount }, (_unused, r) => {
+      // Every third pursuit carries one deliberately hard-to-fill role.
+      const hard = i % 3 === 1 && r === 0;
+      return {
+      // Weighted to the delivery grades a pursuit actually asks for.
+      grade: hard
+        ? "Senior Manager"
+        : rng.pick([
+        "Analyst",
+        "Consultant",
+        "Consultant",
+        "Senior Consultant",
+        "Senior Consultant",
+        "Manager",
+        "Senior Manager",
+      ] as const),
+      skills: rng.pickMany(CAPABILITY_SKILLS[capability], hard ? 4 : rng.int(1, 3)),
+      clearance: hard
+        ? ("Secret" as const)
+        : rng.pick(["None", "None", "Baseline", "Baseline", "Secret"] as const),
+      count: hard ? 3 : rng.int(2, 4),
       percent: rng.pick([50, 80, 100]),
-    })),
+      };
+    }),
   } satisfies Opportunity;
 });
 
