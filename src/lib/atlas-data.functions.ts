@@ -40,14 +40,17 @@ const tableSchema = z.enum(TABLES);
 
 const rowSchema = z.record(z.string(), z.unknown());
 
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+type Row = Record<string, Json>;
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
-async function selectAll(table: AtlasTable): Promise<Record<string, unknown>[]> {
+async function selectAll(table: AtlasTable): Promise<Row[]> {
   const client = await admin();
-  const rows: Record<string, unknown>[] = [];
+  const rows: Row[] = [];
   const pageSize = 1000;
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await client
@@ -55,7 +58,7 @@ async function selectAll(table: AtlasTable): Promise<Record<string, unknown>[]> 
       .select("*")
       .range(from, from + pageSize - 1);
     if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as Record<string, unknown>[];
+    const page = (data ?? []) as Row[];
     rows.push(...page);
     if (page.length < pageSize) break;
   }
