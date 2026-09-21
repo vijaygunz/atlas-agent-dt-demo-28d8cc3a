@@ -451,7 +451,8 @@ function ReportsPage() {
             delta={k.delta}
             deltaSuffix={k.deltaSuffix}
             invertDelta={k.invertDelta}
-            footnote={k.deltaBasis ? `${k.footnote} · ${k.deltaBasis}` : k.footnote}
+            {...(k.deltaBasis ? { deltaBasis: k.deltaBasis } : {})}
+            footnote={k.footnote}
           />
         ))}
       </div>
