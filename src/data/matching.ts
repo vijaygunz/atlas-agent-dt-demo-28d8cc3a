@@ -48,12 +48,15 @@ function isAvailable(p: Practitioner, opp: Opportunity): boolean {
     count += 1;
   }
   if (count === 0) return false;
-  return total / count < 80;
+  return total / count < 90;
 }
 
 function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
+  // Capability fit is the named capability or a demonstrable skill overlap.
   const byCapability = practitioners.filter(
-    (p) => p.capability === opp.capability && !isBlocked(p, opp.client),
+    (p) =>
+      !isBlocked(p, opp.client) &&
+      (p.capability === opp.capability || role.skills.some((s) => p.skills.includes(s))),
   );
   const byGrade = byCapability.filter((p) => p.grade === role.grade);
   const byClearance = byGrade.filter(
@@ -63,10 +66,10 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
 
   let reason: MismatchReason | null = null;
   if (available.length < role.count) {
-    if (byCapability.length === 0) reason = "Capability";
-    else if (byGrade.length === 0) reason = "Seniority";
-    else if (byClearance.length === 0) reason = "Clearance";
-    else reason = byClearance.length < role.count ? "Seniority" : "Capability";
+    if (byCapability.length < role.count) reason = "Capability";
+    else if (byGrade.length < role.count) reason = "Seniority";
+    else if (byClearance.length < role.count) reason = "Clearance";
+    else reason = "Seniority";
   }
 
   return { role, candidates: available.length, required: role.count, reason };
