@@ -57,7 +57,8 @@ export function getWeeklyDigest(): WeeklyDigest {
   const drift = [...pyramid].sort((a, b) => Math.abs(b.deviationPct) - Math.abs(a.deviationPct))[0]!;
 
   // --- Bench trend: this window vs a 6-week horizon.
-  const benchLater = getBench(6, 5);
+  // Like-for-like: same share of the horizon unallocated (5 of 15 days, 10 of 30).
+  const benchLater = getBench(6, 10);
   const benchDelta = benchLater.length - bench.length;
 
   // --- Forecast accuracy: how close last plan came to the current read.
