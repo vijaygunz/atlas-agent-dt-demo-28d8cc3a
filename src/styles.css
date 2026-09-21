@@ -237,3 +237,27 @@
 @media (prefers-reduced-motion: reduce) {
   .atlas-aurora, .atlas-dots { animation: none; }
 }
+
+/* Dashboard load-in animations */
+@keyframes atlas-reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.atlas-reveal {
+  opacity: 0;
+  animation: atlas-reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes atlas-ring {
+  from { stroke-dashoffset: var(--ring-len); }
+}
+
+.atlas-ring {
+  animation: atlas-ring 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-reveal { opacity: 1; animation: none; }
+  .atlas-ring { animation: none; }
+}
