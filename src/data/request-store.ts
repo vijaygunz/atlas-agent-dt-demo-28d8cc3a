@@ -1,0 +1,159 @@
+import { useSyncExternalStore } from "react";
+
+import { allocations, approvals, auditEvents, engagements } from "./seed";
+import type { RequestDraft, ResourceRequest } from "./request";
+
+export interface SoftHoldRecord {
+  id: string;
+  requestId: string;
+  practitionerId: string;
+  practitionerName: string;
+  allocationId: string;
+  approvalId: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+const HOLD_MS = 48 * 60 * 60 * 1000;
+
+let version = 0;
+let requests: ResourceRequest[] = [];
+let holds: SoftHoldRecord[] = [];
+const listeners = new Set<() => void>();
+
+function emit() {
+  version += 1;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useRequestVersion(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0,
+  );
+}
+
+export function getRequests(): ResourceRequest[] {
+  return requests;
+}
+
+export function getRequest(id: string): ResourceRequest | undefined {
+  return requests.find((r) => r.id === id);
+}
+
+export function submitRequest(draft: RequestDraft): ResourceRequest {
+  const now = Date.now();
+  const request: ResourceRequest = { ...draft, id: `req-${now}`, createdAt: now };
+  requests = [request, ...requests];
+
+  auditEvents.push({
+    id: `aud-${request.id}`,
+    timestamp: new Date(now).toISOString(),
+    agent: "Request Agent",
+    action: `Resource request raised: ${request.title}`,
+    dataAccessed: ["engagement.clientConstraints", "practitioner.skills", "practitioner.allocations"],
+    outcome: `Shortlist generated for ${request.client}`,
+    humanOverride: false,
+  });
+
+  emit();
+  return request;
+}
+
+export function getHoldsForRequest(requestId: string): SoftHoldRecord[] {
+  return holds.filter((h) => h.requestId === requestId);
+}
+
+export function getHold(requestId: string, practitionerId: string): SoftHoldRecord | undefined {
+  return holds.find((h) => h.requestId === requestId && h.practitionerId === practitionerId);
+}
+
+export function placeSoftHold(input: {
+  request: ResourceRequest;
+  practitionerId: string;
+  practitionerName: string;
+}): SoftHoldRecord {
+  const now = Date.now();
+  const stamp = new Date(now).toISOString();
+  const id = `hold-${input.request.id}-${input.practitionerId}`;
+  const engagement = engagements.find((e) => e.client === input.request.client);
+  const expiresAt = now + HOLD_MS;
+
+  const allocationId = `alloc-${id}`;
+  allocations.push({
+    id: allocationId,
+    practitionerId: input.practitionerId,
+    engagementId: engagement?.id ?? "ENG-PIPELINE",
+    startWeek: input.request.startWeek,
+    endWeek: input.request.endWeek,
+    percent: input.request.effortPct,
+    status: "soft-hold",
+    holdExpiresAt: new Date(expiresAt).toISOString(),
+  });
+
+  const approvalId = `apr-${id}`;
+  approvals.push({
+    id: approvalId,
+    type: "Allocation",
+    subject: `${input.practitionerName} → ${input.request.title}`,
+    proposedBy: "Matching Agent",
+    rationale: `Soft-hold placed by the Project Manager against ${input.request.client} for weeks ${
+      input.request.startWeek + 1
+    }-${input.request.endWeek + 1} at ${input.request.effortPct}%.`,
+    status: "pending",
+    createdAt: stamp,
+  });
+
+  auditEvents.push({
+    id: `aud-${id}`,
+    timestamp: stamp,
+    agent: "Matching Agent",
+    action: `Soft-hold placed on ${input.practitionerName} for ${input.request.title}`,
+    dataAccessed: ["practitioner.allocations", "independence.register", "engagement.clientConstraints"],
+    outcome: "Pending Practice Manager confirmation",
+    humanOverride: false,
+  });
+
+  const record: SoftHoldRecord = {
+    id,
+    requestId: input.request.id,
+    practitionerId: input.practitionerId,
+    practitionerName: input.practitionerName,
+    allocationId,
+    approvalId,
+    createdAt: now,
+    expiresAt,
+  };
+  holds = [record, ...holds];
+  emit();
+  return record;
+}
+
+export function releaseSoftHold(holdId: string) {
+  const hold = holds.find((h) => h.id === holdId);
+  if (!hold) return;
+
+  const ai = allocations.findIndex((a) => a.id === hold.allocationId);
+  if (ai >= 0) allocations.splice(ai, 1);
+  const pi = approvals.findIndex((a) => a.id === hold.approvalId);
+  if (pi >= 0) approvals.splice(pi, 1);
+
+  auditEvents.push({
+    id: `aud-release-${hold.id}`,
+    timestamp: new Date().toISOString(),
+    agent: "Matching Agent",
+    action: `Soft-hold released for ${hold.practitionerName}`,
+    dataAccessed: ["allocation.record", "approval.record"],
+    outcome: "Capacity returned to the pool",
+    humanOverride: true,
+  });
+
+  holds = holds.filter((h) => h.id !== holdId);
+  emit();
+}
