@@ -1,12 +1,15 @@
 /**
- * Hydration + realtime for the Atlas demo data layer.
+ * Hydration + live refresh for the Atlas demo data layer.
  *
  * Everything the app reads lives in the seeded in-memory arrays. On boot we
- * replace their contents with what Supabase holds, turn on write mirroring,
- * and subscribe to realtime so a second browser (or a second device) sees an
- * approval or an allocation change within a second or two.
+ * replace their contents with what the database holds, turn on write
+ * mirroring, and poll the fast-moving slices so a second browser (or a second
+ * device) sees an approval or an allocation change within a few seconds.
+ *
+ * All database access goes through server functions — the browser has no
+ * direct access to the tables.
  */
-import { supabase } from "@/integrations/supabase/client";
+import { loadAtlasData, loadAtlasLive } from "@/lib/atlas-data.functions";
 
 import { weeklySnapshots } from "../history";
 import {
@@ -25,7 +28,7 @@ import { hydrateEndorsements, type EndorsementRecord } from "../store";
 import type { ResourceRequest } from "../request";
 import type { ConfirmationRecord } from "../holds";
 import { bumpAll } from "./bus";
-import { loadDemoRecords } from "./demo-records";
+import type { DemoRecordKind, DemoRecordRow } from "./demo-records";
 import {
   rowToAllocation,
   rowToApproval,
@@ -39,26 +42,22 @@ import {
 import { setStatus } from "./status";
 import { enablePersistence, replaceContents, withoutSync } from "./sync";
 
-let started = false;
-let channel: ReturnType<typeof supabase.channel> | null = null;
+const LIVE_POLL_MS = 5000;
 
-async function selectAll(table: string): Promise<Record<string, unknown>[]> {
-  const rows: Record<string, unknown>[] = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await supabase
-      .from(table as never)
-      .select("*")
-      .range(from, from + pageSize - 1);
-    if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as Record<string, unknown>[];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return rows;
+let started = false;
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+type Row = Record<string, unknown>;
+
+function toDemoRecords(rows: Row[]): DemoRecordRow[] {
+  return rows.map((r) => ({
+    id: r['id'] as string,
+    kind: r['kind'] as DemoRecordKind,
+    payload: r['payload'],
+  }));
 }
 
-function applyDemoRecords(records: Awaited<ReturnType<typeof loadDemoRecords>>) {
+function applyDemoRecords(records: DemoRecordRow[]) {
   hydrateRequests(records.filter((r) => r.kind === "request").map((r) => r.payload as ResourceRequest));
   hydrateHolds(records.filter((r) => r.kind === "soft-hold").map((r) => r.payload as SoftHoldRecord));
   hydrateEndorsements(
@@ -75,102 +74,60 @@ function applyDemoRecords(records: Awaited<ReturnType<typeof loadDemoRecords>>) 
 export async function loadAll(): Promise<void> {
   setStatus({ state: "loading", error: null });
   try {
-    const [
-      practitionerRows,
-      engagementRows,
-      allocationRows,
-      opportunityRows,
-      independenceRows,
-      approvalRows,
-      auditRows,
-      snapshotRows,
-      demoRows,
-    ] = await Promise.all([
-      selectAll("practitioners"),
-      selectAll("engagements"),
-      selectAll("allocations"),
-      selectAll("opportunities"),
-      selectAll("independence_flags"),
-      selectAll("approvals"),
-      selectAll("audit_events"),
-      selectAll("weekly_snapshots"),
-      loadDemoRecords(),
-    ]);
+    const data = await loadAtlasData();
 
     // An empty table means the one-time seed has not run yet — in that case we
     // keep the locally generated dataset so the demo never shows blank charts.
-    if (practitionerRows.length) replaceContents(practitioners, practitionerRows.map(rowToPractitioner));
-    if (engagementRows.length) replaceContents(engagements, engagementRows.map(rowToEngagement));
-    if (allocationRows.length) replaceContents(allocations, allocationRows.map(rowToAllocation));
-    if (opportunityRows.length) replaceContents(opportunities, opportunityRows.map(rowToOpportunity));
-    if (independenceRows.length)
-      replaceContents(independenceFlags, independenceRows.map(rowToIndependence));
-    if (approvalRows.length) replaceContents(approvals, approvalRows.map(rowToApproval));
-    if (auditRows.length) replaceContents(auditEvents, auditRows.map(rowToAudit));
-    if (snapshotRows.length)
+    if (data.practitioners.length)
+      replaceContents(practitioners, data.practitioners.map(rowToPractitioner));
+    if (data.engagements.length)
+      replaceContents(engagements, data.engagements.map(rowToEngagement));
+    if (data.allocations.length)
+      replaceContents(allocations, data.allocations.map(rowToAllocation));
+    if (data.opportunities.length)
+      replaceContents(opportunities, data.opportunities.map(rowToOpportunity));
+    if (data.independence_flags.length)
+      replaceContents(independenceFlags, data.independence_flags.map(rowToIndependence));
+    if (data.approvals.length) replaceContents(approvals, data.approvals.map(rowToApproval));
+    if (data.audit_events.length) replaceContents(auditEvents, data.audit_events.map(rowToAudit));
+    if (data.weekly_snapshots.length)
       replaceContents(
         weeklySnapshots,
-        snapshotRows.map(rowToSnapshot).sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
+        data.weekly_snapshots
+          .map(rowToSnapshot)
+          .sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
       );
 
-    applyDemoRecords(demoRows);
+    applyDemoRecords(toDemoRecords(data.demo_records));
 
     enablePersistence();
     setStatus({ state: "ready", error: null });
     bumpAll();
-    subscribeRealtime();
+    startLivePolling();
   } catch (err) {
     setStatus({ state: "error", error: err instanceof Error ? err.message : String(err) });
   }
 }
 
-function upsertLocal<T extends { id: string }>(arr: T[], item: T) {
-  withoutSync(() => {
-    const i = arr.findIndex((x) => x.id === item.id);
-    if (i >= 0) arr[i] = item;
-    else arr.push(item);
-  });
+function startLivePolling() {
+  if (pollTimer) return;
+  pollTimer = setInterval(() => {
+    void refreshLive();
+  }, LIVE_POLL_MS);
 }
 
-function removeLocal<T extends { id: string }>(arr: T[], id: string) {
-  withoutSync(() => {
-    const i = arr.findIndex((x) => x.id === id);
-    if (i >= 0) arr.splice(i, 1);
-  });
-}
-
-function subscribeRealtime() {
-  if (channel) return;
-  channel = supabase
-    .channel("atlas-live")
-    .on("postgres_changes", { event: "*", schema: "public", table: "approvals" }, (payload) => {
-      if (payload.eventType === "DELETE") {
-        removeLocal(approvals, (payload.old as { id: string }).id);
-      } else {
-        upsertLocal(approvals, rowToApproval(payload.new as Record<string, unknown>));
-      }
-      bumpAll();
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "allocations" }, (payload) => {
-      if (payload.eventType === "DELETE") {
-        removeLocal(allocations, (payload.old as { id: string }).id);
-      } else {
-        upsertLocal(allocations, rowToAllocation(payload.new as Record<string, unknown>));
-      }
-      bumpAll();
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "demo_records" }, () => {
-      void refreshDemoRecords();
-    })
-    .subscribe();
-}
-
-async function refreshDemoRecords() {
+async function refreshLive() {
+  if (typeof document !== "undefined" && document.hidden) return;
   try {
-    applyDemoRecords(await loadDemoRecords());
+    const live = await loadAtlasLive();
+    withoutSync(() => {
+      replaceContents(approvals, live.approvals.map(rowToApproval));
+      replaceContents(allocations, live.allocations.map(rowToAllocation));
+    });
+    applyDemoRecords(toDemoRecords(live.demo_records));
     bumpAll();
   } catch {
-    /* transient — the next event will catch up */
+    /* transient — the next poll will catch up */
   }
 }
 
