@@ -279,7 +279,7 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
       ] as const),
       skills: rng.pickMany(CAPABILITY_SKILLS[capability], rng.int(1, 3)),
       clearance: rng.pick(["None", "None", "Baseline", "Baseline", "Secret"] as const),
-      count: rng.int(1, 3),
+      count: rng.int(2, 4),
       percent: rng.pick([50, 80, 100]),
     })),
   } satisfies Opportunity;
