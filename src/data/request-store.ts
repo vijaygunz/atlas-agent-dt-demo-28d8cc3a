@@ -14,7 +14,19 @@ export interface SoftHoldRecord {
   expiresAt: number;
 }
 
-const HOLD_MS = 48 * 60 * 60 * 1000;
+/** Soft-holds last up to 5 business days. */
+const HOLD_BUSINESS_DAYS = 5;
+
+function addBusinessDays(from: number, days: number): number {
+  const d = new Date(from);
+  let left = days;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    const day = d.getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
+  return d.getTime();
+}
 
 let version = 0;
 let requests: ResourceRequest[] = [];
@@ -37,6 +49,14 @@ export function useRequestVersion(): number {
     () => version,
     () => 0,
   );
+}
+
+export function subscribeRequests(listener: () => void) {
+  return subscribe(listener);
+}
+
+export function getAllHolds(): SoftHoldRecord[] {
+  return holds;
 }
 
 export function getRequests(): ResourceRequest[] {
@@ -83,7 +103,7 @@ export function placeSoftHold(input: {
   const stamp = new Date(now).toISOString();
   const id = `hold-${input.request.id}-${input.practitionerId}`;
   const engagement = engagements.find((e) => e.client === input.request.client);
-  const expiresAt = now + HOLD_MS;
+  const expiresAt = addBusinessDays(now, HOLD_BUSINESS_DAYS);
 
   const allocationId = `alloc-${id}`;
   allocations.push({

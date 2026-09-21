@@ -14,6 +14,8 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as DemandRouteImport } from './routes/demand'
+import { Route as EconomicsRouteImport } from './routes/economics'
+import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
@@ -42,6 +44,16 @@ const DemandRoute = DemandRouteImport.update({
   path: '/demand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EconomicsRoute = EconomicsRouteImport.update({
+  id: '/economics',
+  path: '/economics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HoldsRoute = HoldsRouteImport.update({
+  id: '/holds',
+  path: '/holds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RequestRoute = RequestRouteImport.update({
   id: '/request',
   path: '/request',
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/economics': typeof EconomicsRoute
+  '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
   '/shortlists': typeof ShortlistsRoute
 }
@@ -68,6 +82,8 @@ export interface FileRoutesByTo {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/economics': typeof EconomicsRoute
+  '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
   '/shortlists': typeof ShortlistsRoute
 }
@@ -78,6 +94,8 @@ export interface FileRoutesById {
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
   '/demand': typeof DemandRoute
+  '/economics': typeof EconomicsRoute
+  '/holds': typeof HoldsRoute
   '/request': typeof RequestRoute
   '/shortlists': typeof ShortlistsRoute
 }
@@ -89,6 +107,8 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/economics'
+    | '/holds'
     | '/request'
     | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +118,8 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/economics'
+    | '/holds'
     | '/request'
     | '/shortlists'
   id:
@@ -107,6 +129,8 @@ export interface FileRouteTypes {
     | '/bench'
     | '/capacity'
     | '/demand'
+    | '/economics'
+    | '/holds'
     | '/request'
     | '/shortlists'
   fileRoutesById: FileRoutesById
@@ -117,6 +141,8 @@ export interface RootRouteChildren {
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
   DemandRoute: typeof DemandRoute
+  EconomicsRoute: typeof EconomicsRoute
+  HoldsRoute: typeof HoldsRoute
   RequestRoute: typeof RequestRoute
   ShortlistsRoute: typeof ShortlistsRoute
 }
@@ -158,6 +184,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/economics': {
+      id: '/economics'
+      path: '/economics'
+      fullPath: '/economics'
+      preLoaderRoute: typeof EconomicsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/holds': {
+      id: '/holds'
+      path: '/holds'
+      fullPath: '/holds'
+      preLoaderRoute: typeof HoldsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/request': {
       id: '/request'
       path: '/request'
@@ -181,6 +221,8 @@ const rootRouteChildren: RootRouteChildren = {
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
   DemandRoute: DemandRoute,
+  EconomicsRoute: EconomicsRoute,
+  HoldsRoute: HoldsRoute,
   RequestRoute: RequestRoute,
   ShortlistsRoute: ShortlistsRoute,
 }

@@ -1,5 +1,15 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CalendarRange, FilePlus2, Inbox, ListChecks, Scale, Users } from "lucide-react";
+import {
+  BarChart3,
+  CalendarRange,
+  FilePlus2,
+  Inbox,
+  ListChecks,
+  PauseCircle,
+  PiggyBank,
+  Scale,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -14,6 +24,8 @@ const NAV = [
   { to: "/approvals", label: "Approvals", icon: Inbox },
   { to: "/request", label: "Request", icon: FilePlus2 },
   { to: "/shortlists", label: "Shortlists", icon: ListChecks },
+  { to: "/holds", label: "Holds", icon: PauseCircle },
+  { to: "/economics", label: "Economics", icon: PiggyBank },
 ] as const;
 
 export function AppShell({
