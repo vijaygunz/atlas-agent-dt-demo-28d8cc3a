@@ -12,3 +12,4 @@ export * from "./engagement-financials";
 export * from "./scenarios";
 export * from "./digest";
 export * from "./reports";
+export * from "./audit";
