@@ -802,15 +802,19 @@ function applyPeriod(
   ].filter((d) => d.value > 0);
 
   /* time to staff rows rescaled so the period average matches the history */
-  const meanAfter =
-    base.timeToStaff.reduce((s, r) => s + r.afterDays, 0) / Math.max(base.timeToStaff.length, 1);
-  const scale = meanAfter > 0 ? now.avgTimeToStaffDays / meanAfter : 1;
+  const n = Math.max(base.timeToStaff.length, 1);
+  const meanAfter = base.timeToStaff.reduce((s, r) => s + r.afterDays, 0) / n;
+  const meanBefore = base.timeToStaff.reduce((s, r) => s + r.beforeDays, 0) / n;
+  const afterScale = meanAfter > 0 ? now.avgTimeToStaffDays / meanAfter : 1;
+  const beforeScale = meanBefore > 0 ? ttsBaseline / meanBefore : 1;
   const timeToStaff = base.timeToStaff.map((r) => {
-    const afterDays = Math.round(r.afterDays * scale * 10) / 10;
+    const afterDays = Math.round(r.afterDays * afterScale * 10) / 10;
+    const beforeDays = Math.round(r.beforeDays * beforeScale * 10) / 10;
     return {
       ...r,
+      beforeDays,
       afterDays,
-      reductionPct: Math.round(((r.beforeDays - afterDays) / r.beforeDays) * 1000) / 10,
+      reductionPct: Math.round(((beforeDays - afterDays) / beforeDays) * 1000) / 10,
     };
   });
 
