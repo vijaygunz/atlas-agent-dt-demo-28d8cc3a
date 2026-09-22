@@ -29,6 +29,13 @@
       "when": 1790091869277,
       "tag": "0003_add_skill_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790092319653,
+      "tag": "0004_add_product_platforms",
+      "breakpoints": true
     }
   ]
 }

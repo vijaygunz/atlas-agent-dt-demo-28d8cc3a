@@ -261,6 +261,7 @@ export type Database = {
           notice_period: boolean
           on_leave: Json
           practice_manager: string
+          product: string
           skill_set: string
           skills: string[]
         }
@@ -276,6 +277,7 @@ export type Database = {
           notice_period?: boolean
           on_leave?: Json
           practice_manager: string
+          product?: string
           skill_set?: string
           skills?: string[]
         }
@@ -291,6 +293,7 @@ export type Database = {
           notice_period?: boolean
           on_leave?: Json
           practice_manager?: string
+          product?: string
           skill_set?: string
           skills?: string[]
         }
