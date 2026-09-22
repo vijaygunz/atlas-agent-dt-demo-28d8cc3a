@@ -87,12 +87,24 @@ export function AskAtlas() {
                 {m.text}
               </div>
             ))}
+            {thinking ? (
+              <div className="max-w-[85%] rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                Atlas is thinking…
+              </div>
+            ) : null}
           </div>
 
           <div className="space-y-3 border-t border-border p-4">
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <Button key={s} variant="outline" size="sm" className="font-normal" onClick={() => send(s)}>
+                <Button
+                  key={s}
+                  variant="outline"
+                  size="sm"
+                  className="font-normal"
+                  disabled={thinking}
+                  onClick={() => void send(s)}
+                >
                   {s}
                 </Button>
               ))}
