@@ -12,6 +12,7 @@ import {
   CAPABILITIES,
   GRADES,
   INDUSTRIES,
+  type Product,
   type SkillSet,
   type Allocation,
   type Approval,
@@ -114,6 +115,42 @@ const OPPORTUNITY_SKILL_SET_CYCLE: SkillSet[] = [
   "Back End Developer",
 ];
 
+const PRACTITIONER_PRODUCT_CYCLE: Product[] = [
+  "Sitecore",
+  "Oracle",
+  "Oracle",
+  "Adobe",
+  "Adobe",
+  "Adobe",
+  "Platform-agnostic",
+  "Platform-agnostic",
+  "Platform-agnostic",
+  "SAP",
+  "SAP",
+  "SAP",
+  "SAP",
+  "SAP",
+  "Salesforce",
+  "Salesforce",
+  "Salesforce",
+  "Salesforce",
+  "Salesforce",
+  "Salesforce",
+];
+
+const OPPORTUNITY_PRODUCT_CYCLE: Product[] = [
+  "Sitecore",
+  "Sitecore",
+  "Adobe",
+  "Sitecore",
+  "Salesforce",
+  "SAP",
+  "Sitecore",
+  "Adobe",
+  "Salesforce",
+  "SAP",
+];
+
 function makeName(index: number): string {
   const first = FIRST_NAMES[(index * 7 + rng.int(0, 3)) % FIRST_NAMES.length]!;
   const last = LAST_NAMES[(index * 5 + rng.int(0, 2)) % LAST_NAMES.length]!;
@@ -160,6 +197,7 @@ function buildPractitioners(): Practitioner[] {
       industry,
       location: rng.chance(0.3) ? "Client site" : "Singapore",
       skillSet: PRACTITIONER_SKILL_SET_CYCLE[i % PRACTITIONER_SKILL_SET_CYCLE.length]!,
+      product: PRACTITIONER_PRODUCT_CYCLE[i % PRACTITIONER_PRODUCT_CYCLE.length]!,
       skills,
       clearance,
       onLeave,
@@ -335,6 +373,7 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
         OPPORTUNITY_SKILL_SET_CYCLE[
           (i * 2 + r) % OPPORTUNITY_SKILL_SET_CYCLE.length
         ]!,
+      product: OPPORTUNITY_PRODUCT_CYCLE[(i * 2 + r) % OPPORTUNITY_PRODUCT_CYCLE.length]!,
       skills: rng.pickMany(CAPABILITY_SKILLS[capability], hard ? 4 : rng.int(1, 3)),
       clearance: hard
         ? ("Secret" as const)

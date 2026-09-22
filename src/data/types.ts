@@ -59,6 +59,17 @@ export const SKILL_SETS = [
 
 export type SkillSet = (typeof SKILL_SETS)[number];
 
+export const PRODUCTS = [
+  "Salesforce",
+  "Adobe",
+  "SAP",
+  "Sitecore",
+  "Oracle",
+  "Platform-agnostic",
+] as const;
+
+export type Product = (typeof PRODUCTS)[number];
+
 export interface LeavePeriod {
   /** Inclusive week index within the rolling 13-week window. */
   startWeek: number;
@@ -74,6 +85,7 @@ export interface Practitioner {
   industry: Industry;
   location: Location;
   skillSet: SkillSet;
+  product: Product;
   skills: string[];
   clearance: Clearance;
   onLeave: LeavePeriod[];
@@ -121,6 +133,7 @@ export interface Engagement {
 export interface RequiredRole {
   grade: Grade;
   skillSet: SkillSet;
+  product: Product;
   skills: string[];
   clearance: Clearance;
   count: number;

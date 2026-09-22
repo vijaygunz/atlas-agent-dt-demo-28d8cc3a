@@ -27,10 +27,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  getDemandSupplyByProduct,
   getDemandSupplyBySkillSet,
   getDemandVsSupply,
   getMismatchReasonCounts,
   getOpportunityMatches,
+  type DemandSupplyByProductRow,
   type DemandSupplyBySkillSetRow,
 } from "@/data";
 import { useSessionVersion } from "@/data/store";
@@ -109,6 +111,37 @@ function SkillSetTooltip({ active, payload }: { active?: boolean; payload?: Arra
   );
 }
 
+function ProductTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const row = getDemandSupplyByProduct().find((item) => item.product === payload?.value);
+  if (!row || !payload) return null;
+  const status = GAP_STATUS[row.gapStatus];
+  const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={-8} y={-6} textAnchor="end" fill="var(--foreground)" fontSize={12}>
+        {payload.value}
+      </text>
+      <rect x={-width - 8} y={1} width={width} height={17} rx={4} fill={status.fill} />
+      <text x={-width / 2 - 8} y={13} textAnchor="middle" fill={status.text} fontSize={10} fontWeight={600}>
+        {status.label}
+      </text>
+    </g>
+  );
+}
+
+function ProductTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: DemandSupplyByProductRow }> }) {
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-card">
+      <p className="mb-1 font-medium">{row.product}</p>
+      <p>Demand: {row.demandFTE.toFixed(1)} FTE</p>
+      <p>Supply: {row.supplyFTE.toFixed(1)} FTE</p>
+      <p>Gap: {row.gap > 0 ? "+" : ""}{row.gap.toFixed(1)} FTE</p>
+    </div>
+  );
+}
+
 function DemandPage() {
   useSessionVersion();
   const isMobile = useIsMobile();
@@ -126,11 +159,17 @@ function DemandPage() {
   const matches = useMemo(() => getOpportunityMatches(), []);
   const reasons = useMemo(() => getMismatchReasonCounts(), []);
   const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), []);
+  const productRows = useMemo(() => getDemandSupplyByProduct(), []);
   const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
   const skillSetCallout =
     topGaps.length > 0
       ? `${topGaps.map((row) => row.skillSet).join(" and ")} ${topGaps.length === 1 ? "has" : "have"} the largest demand-supply gap this quarter.`
       : "Supply currently covers demand across all skill sets this quarter.";
+  const topProductGaps = productRows.filter((row) => row.gap > 0).slice(0, 2);
+  const productCallout =
+    topProductGaps.length > 0
+      ? `${topProductGaps.map((row) => row.product).join(" and ")} demand is outpacing available supply this quarter.`
+      : "Available supply currently covers demand across all products and platforms this quarter.";
   const atRisk = matches.filter((m) => m.status !== "Matched").length;
 
   return (
@@ -173,6 +212,45 @@ function DemandPage() {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mb-6 shadow-card">
+        <CardHeader>
+          <CardTitle>Demand vs supply by product/platform</CardTitle>
+          <CardDescription>{productCallout}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[390px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={productRows}
+                layout="vertical"
+                margin={{ top: 4, right: isMobile ? 34 : 54, left: isMobile ? 0 : 42, bottom: 4 }}
+                barCategoryGap="24%"
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} unit=" FTE" />
+                <YAxis
+                  type="category"
+                  dataKey="product"
+                  width={isMobile ? 125 : 180}
+                  tickLine={false}
+                  axisLine={false}
+                  interval={0}
+                  tick={<ProductTick />}
+                />
+                <Tooltip content={<ProductTooltip />} cursor={{ fill: "var(--muted)" }} />
+                <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                  <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
+                </Bar>
+                <Bar dataKey="supplyFTE" name="Supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}>
+                  <LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </CardContent>
       </Card>
