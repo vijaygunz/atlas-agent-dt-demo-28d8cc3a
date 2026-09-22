@@ -23,6 +23,8 @@ export interface ApprovalCounts {
 export interface WeeklySnapshot {
   /** ISO date (Monday) of the snapshot week. */
   weekStart: string;
+  /** Market this week of history belongs to. */
+  country: string;
   year: number;
   quarter: Quarter;
   /** 1-12 */
