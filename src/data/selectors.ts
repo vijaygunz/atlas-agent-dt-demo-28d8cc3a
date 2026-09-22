@@ -10,6 +10,7 @@ import {
   opportunities,
   practitioners,
 } from "./seed";
+import { getEngagementEconomics } from "./economics";
 import {
   CAPABILITIES,
   GRADES,
@@ -549,11 +550,14 @@ export interface CountryComparisonRow {
 
 export function getRegionalSummary(): RegionalSummary {
   const bench = getBench(3, 5);
-  const projectedMarginPct = engagements.length === 0
+  const projectedMargins = engagements
+    .map((engagement) => getEngagementEconomics(engagement.id)?.projectedMarginPct)
+    .filter((value): value is number => value !== undefined);
+  const projectedMarginPct = projectedMargins.length === 0
     ? 0
     : Math.round(
-        (engagements.reduce((sum, engagement) => sum + engagement.soldMarginPct, 0) /
-          engagements.length) * 10,
+        (projectedMargins.reduce((sum, margin) => sum + margin, 0) /
+          projectedMargins.length) * 10,
       ) / 10;
   return {
     utilisationPct: getOverallUtilisation(),
