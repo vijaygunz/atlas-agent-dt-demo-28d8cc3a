@@ -200,7 +200,8 @@ export const inboxItems: InboxItem[] = buildItems();
 export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
   return items.filter(
     (item) =>
-      GRADE_RANK[item.grade] >= GRADE_RANK.Manager ||
+      (item.type === "Allocation confirmation" &&
+        GRADE_RANK[item.grade] >= GRADE_RANK.Manager) ||
       item.guardrails.some((guardrail) => !guardrail.passed),
   );
 }
