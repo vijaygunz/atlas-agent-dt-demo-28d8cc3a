@@ -73,10 +73,23 @@ function applyDemoRecords(incoming: DemoRecordRow[]) {
   );
 }
 
+async function fetchWithRetry() {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await loadAtlasData();
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
+
 export async function loadAll(): Promise<void> {
   setStatus({ state: "loading", error: null });
   try {
-    const data = await loadAtlasData();
+    const data = await fetchWithRetry();
 
     // An empty table means the one-time seed has not run yet — in that case we
     // keep the locally generated dataset so the demo never shows blank charts.
