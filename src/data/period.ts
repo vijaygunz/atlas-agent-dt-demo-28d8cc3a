@@ -76,15 +76,21 @@ export function summarise(snaps: WeeklySnapshot[]): PeriodSummary {
   };
 }
 
-export function periodSnapshots(sel: PeriodSelection): WeeklySnapshot[] {
+export function periodSnapshots(
+  sel: PeriodSelection,
+  country: string = "Singapore",
+): WeeklySnapshot[] {
   return sel.quarter === "full"
-    ? getSnapshotsForYear(sel.year)
-    : getSnapshotsForQuarter(sel.year, sel.quarter);
+    ? getSnapshotsForYear(sel.year, country)
+    : getSnapshotsForQuarter(sel.year, sel.quarter, country);
 }
 
 /** Same window one year earlier. */
-export function comparisonSnapshots(sel: PeriodSelection): WeeklySnapshot[] {
-  return periodSnapshots({ year: sel.year - 1, quarter: sel.quarter });
+export function comparisonSnapshots(
+  sel: PeriodSelection,
+  country: string = "Singapore",
+): WeeklySnapshot[] {
+  return periodSnapshots({ year: sel.year - 1, quarter: sel.quarter }, country);
 }
 
 export function periodLabel(sel: PeriodSelection): string {
