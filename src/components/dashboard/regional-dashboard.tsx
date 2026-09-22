@@ -290,7 +290,7 @@ export function RegionalDashboard({ name }: { name: string }) {
                         <Badge variant="outline" className="h-4 text-[10px]">{person?.country ?? "AP"}</Badge>
                         <span className="text-[10px] text-muted-foreground">Raised by {person?.practiceManager ?? "Offering Lead"}</span>
                       </div>
-                      <p className="mt-2 text-xs font-medium leading-relaxed group-hover:text-primary">{item.proposedBy}: {item.subject}</p>
+                      <p className="mt-2 text-xs font-medium leading-relaxed group-hover:text-primary">{item.proposedBy}: {item.proposal}</p>
                     </div>
                   );
                 })}
