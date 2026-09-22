@@ -13,3 +13,9 @@
 - [x] Rename all Project Manager display labels to Engagement Partner
 - [x] Clarify the separate approval-chain Partner role as Client Partner
 - [x] Verify both personas, affected flows, and responsive presentation
+
+- [x] Add the extensible regional data model, persistence, and deterministic seed data
+- [x] Add regional summary, comparison, mobility, escalation, and pyramid selectors
+- [x] Add Kim Lao, regional navigation, and the regional dashboard
+- [x] Add Country Comparison, Cross-Border Mobility, Escalated Approvals, and Regional Pyramid pages
+- [x] Verify all three personas and regional actions on desktop, tablet, and mobile

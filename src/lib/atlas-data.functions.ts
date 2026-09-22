@@ -19,6 +19,7 @@ const TABLES = [
   "audit_events",
   "weekly_snapshots",
   "demo_records",
+  "cross_border_secondments",
 ] as const;
 
 type AtlasTable = (typeof TABLES)[number];
@@ -34,6 +35,7 @@ const PRIMARY_KEY: Record<AtlasTable, string> = {
   audit_events: "id",
   weekly_snapshots: "week_start",
   demo_records: "id",
+  cross_border_secondments: "id",
 };
 
 const tableSchema = z.enum(TABLES);
@@ -94,6 +96,7 @@ export const loadAtlasData = createServerFn({ method: "GET" }).handler(async () 
     audit_events,
     weekly_snapshots,
     demo_records,
+    cross_border_secondments,
   ] = await Promise.all([
     selectAll("practitioners"),
     selectAll("engagements"),
@@ -104,6 +107,7 @@ export const loadAtlasData = createServerFn({ method: "GET" }).handler(async () 
     selectAll("audit_events"),
     selectAll("weekly_snapshots"),
     selectAll("demo_records"),
+    selectAll("cross_border_secondments"),
   ]);
 
 
@@ -117,6 +121,7 @@ export const loadAtlasData = createServerFn({ method: "GET" }).handler(async () 
     audit_events,
     weekly_snapshots,
     demo_records,
+    cross_border_secondments,
   };
 });
 

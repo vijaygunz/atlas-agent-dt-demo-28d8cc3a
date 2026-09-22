@@ -6,6 +6,7 @@ import {
   approvalToRow,
   auditToRow,
   independenceToRow,
+  secondmentToRow,
 } from "./remote/mappers";
 import { makeSynced } from "./remote/sync";
 import {
@@ -19,6 +20,8 @@ import {
   type AuditEvent,
   type Capability,
   type Clearance,
+  type Country,
+  type CrossBorderSecondment,
   type Engagement,
   type Grade,
   type IndependenceFlag,
@@ -29,6 +32,21 @@ import {
 } from "./types";
 
 const rng = createRng(20260921);
+
+export interface CountryProfile {
+  country: Country;
+  offeringLead: string;
+}
+
+/** The current demo markets live in data, so selectors and screens remain list-agnostic. */
+export const countryProfiles: CountryProfile[] = [
+  { country: "Singapore", offeringLead: "Priya Nair" },
+  { country: "Malaysia", offeringLead: "Aisha Rahman" },
+  { country: "Indonesia", offeringLead: "Bima Santoso" },
+  { country: "Thailand", offeringLead: "Nicha Srisuk" },
+  { country: "Philippines", offeringLead: "Miguel Santos" },
+  { country: "Vietnam", offeringLead: "Linh Nguyen" },
+];
 
 /* ------------------------------------------------------------------ names */
 
@@ -196,6 +214,7 @@ function buildPractitioners(): Practitioner[] {
       capability,
       industry,
       location: rng.chance(0.3) ? "Client site" : "Singapore",
+      country: "Singapore",
       skillSet: PRACTITIONER_SKILL_SET_CYCLE[i % PRACTITIONER_SKILL_SET_CYCLE.length]!,
       product: PRACTITIONER_PRODUCT_CYCLE[i % PRACTITIONER_PRODUCT_CYCLE.length]!,
       skills,
@@ -210,6 +229,48 @@ function buildPractitioners(): Practitioner[] {
 
 export const practitioners: Practitioner[] = buildPractitioners();
 
+const REGIONAL_FIRST_NAMES: Record<string, string[]> = {
+  Malaysia: ["Amir", "Nur Aina", "Wei Jian", "Farah", "Haris", "Mei Xin"],
+  Indonesia: ["Adi", "Putri", "Dimas", "Sari", "Rizky", "Ayu"],
+  Thailand: ["Anan", "Pim", "Kiet", "Mali", "Narin", "Suda"],
+  Philippines: ["Paolo", "Mika", "Luis", "Ana", "Rafael", "Bea"],
+  Vietnam: ["Minh", "Trang", "Quang", "Mai", "Duc", "Lan"],
+};
+
+const REGIONAL_LAST_NAMES: Record<string, string[]> = {
+  Malaysia: ["Rahman", "Tan", "Ismail", "Lim", "Aziz", "Ong"],
+  Indonesia: ["Pratama", "Sari", "Wijaya", "Putri", "Santoso", "Halim"],
+  Thailand: ["Chai", "Sukhum", "Kittisak", "Srisuk", "Wattan", "Anan"],
+  Philippines: ["Santos", "Reyes", "Cruz", "Garcia", "Mendoza", "Ramos"],
+  Vietnam: ["Nguyen", "Tran", "Le", "Pham", "Hoang", "Vo"],
+};
+
+countryProfiles.slice(1).forEach(({ country, offeringLead }, countryIndex) => {
+  const firstNames = REGIONAL_FIRST_NAMES[country] ?? ["Alex"];
+  const lastNames = REGIONAL_LAST_NAMES[country] ?? ["Lee"];
+  for (let i = 0; i < 8; i += 1) {
+    const capability = CAPABILITIES[(i + countryIndex) % CAPABILITIES.length]!;
+    const industry = INDUSTRIES[(i * 2 + countryIndex) % INDUSTRIES.length]!;
+    practitioners.push({
+      id: `P-${country.slice(0, 2).toUpperCase()}-${String(i + 1).padStart(2, "0")}`,
+      name: `${firstNames[i % firstNames.length]} ${lastNames[(i + countryIndex) % lastNames.length]}`,
+      grade: GRADES[(i + countryIndex * 2) % GRADES.length]!,
+      capability,
+      industry,
+      location: i % 3 === 0 ? "Client site" : "Singapore",
+      country,
+      skillSet: PRACTITIONER_SKILL_SET_CYCLE[(i * 3 + countryIndex) % PRACTITIONER_SKILL_SET_CYCLE.length]!,
+      product: PRACTITIONER_PRODUCT_CYCLE[(i * 2 + countryIndex) % PRACTITIONER_PRODUCT_CYCLE.length]!,
+      skills: rng.pickMany(CAPABILITY_SKILLS[capability], 3),
+      clearance: i % 4 === 0 ? "Baseline" : "None",
+      onLeave: i === 6 ? [{ startWeek: 4, endWeek: 5, type: "Annual" }] : [],
+      noticePeriod: false,
+      careerCoach: offeringLead,
+      practiceManager: offeringLead,
+    });
+  }
+});
+
 /* ------------------------------------------------------------ engagements */
 
 const ENGAGEMENT_SEEDS: Array<{
@@ -218,6 +279,7 @@ const ENGAGEMENT_SEEDS: Array<{
   industry: Industry;
   capability: Capability;
   clearance: Clearance;
+  country?: Country;
 }> = [
   { client: "Bank A", name: "Core Banking Cloud Migration", industry: "Banking", capability: "Cloud", clearance: "Baseline" },
   { client: "Bank A", name: "MAS TRM Uplift", industry: "Banking", capability: "Cyber", clearance: "Baseline" },
@@ -231,6 +293,16 @@ const ENGAGEMENT_SEEDS: Array<{
   { client: "Logistics Group E", name: "Cyber Resilience Programme", industry: "Logistics", capability: "Cyber", clearance: "None" },
   { client: "Insurer F", name: "IFRS 17 Remediation", industry: "Banking", capability: "Finance Transformation", clearance: "None" },
   { client: "Ministry G", name: "Zero Trust Architecture", industry: "Government", capability: "Cyber", clearance: "Secret" },
+  { client: "Malaysia Bank H", name: "Digital Lending Modernisation", industry: "Banking", capability: "Cloud", clearance: "Baseline", country: "Malaysia" },
+  { client: "Malaysia Energy I", name: "Data Platform Renewal", industry: "Government", capability: "AI & Data", clearance: "None", country: "Malaysia" },
+  { client: "Indonesia Bank J", name: "Risk Analytics Transformation", industry: "Banking", capability: "Risk", clearance: "Baseline", country: "Indonesia" },
+  { client: "Indonesia Telco K", name: "Customer AI Programme", industry: "Telco", capability: "AI & Data", clearance: "None", country: "Indonesia" },
+  { client: "Thailand Retail L", name: "Cloud Commerce Platform", industry: "Logistics", capability: "Cloud", clearance: "None", country: "Thailand" },
+  { client: "Thailand Health M", name: "Cyber Resilience Review", industry: "Healthcare", capability: "Cyber", clearance: "Baseline", country: "Thailand" },
+  { client: "Philippines Bank N", name: "Finance Transformation", industry: "Banking", capability: "Finance Transformation", clearance: "None", country: "Philippines" },
+  { client: "Philippines Telco O", name: "Operating Model Reset", industry: "Telco", capability: "Strategy", clearance: "None", country: "Philippines" },
+  { client: "Vietnam Logistics P", name: "Supply Chain Intelligence", industry: "Logistics", capability: "AI & Data", clearance: "None", country: "Vietnam" },
+  { client: "Vietnam Bank Q", name: "Core Security Uplift", industry: "Banking", capability: "Cyber", clearance: "Baseline", country: "Vietnam" },
 ];
 
 export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
@@ -243,6 +315,7 @@ export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
     client: seed.client,
     industry: seed.industry,
     capability: seed.capability,
+    country: seed.country ?? "Singapore",
     startDate: weekDate(Math.max(0, startWeek)),
     endDate: weekDate(Math.min(WINDOW_WEEKS - 1, endWeek)),
     soldMarginPct,
@@ -348,6 +421,7 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
     client: seed.client,
     industry: seed.industry,
     capability,
+    country: "Singapore",
     probabilityPct: rng.pick([20, 30, 40, 50, 60, 70, 80, 90]),
     expectedStartWeek: rng.int(2, WINDOW_WEEKS - 2),
     durationWeeks: rng.int(6, 20),
@@ -384,6 +458,51 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
     }),
   } satisfies Opportunity;
 });
+
+countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
+  const localEngagements = engagements.filter((engagement) => engagement.country === country);
+  for (let i = 0; i < 3; i += 1) {
+    const engagement = localEngagements[i % localEngagements.length];
+    if (!engagement) continue;
+    const capability = CAPABILITIES[(countryIndex + i + 1) % CAPABILITIES.length]!;
+    opportunities.push({
+      id: `O-${country.slice(0, 2).toUpperCase()}-${i + 1}`,
+      name: `${capability} Growth Programme — ${country}`,
+      client: engagement.client,
+      industry: engagement.industry,
+      capability,
+      country,
+      probabilityPct: [35, 60, 80][(countryIndex + i) % 3]!,
+      expectedStartWeek: 2 + ((countryIndex + i * 2) % 7),
+      durationWeeks: 8 + i * 2,
+      estimatedValueSgd: (8 + countryIndex * 2 + i * 3) * 100_000,
+      partner: engagement.partner,
+      requiredRoles: [
+        {
+          grade: GRADES[(countryIndex + i + 2) % GRADES.length]!,
+          skillSet: country === "Vietnam" && i === 0 ? "Architect" : PRACTITIONER_SKILL_SET_CYCLE[(countryIndex + i * 4) % PRACTITIONER_SKILL_SET_CYCLE.length]!,
+          product: PRACTITIONER_PRODUCT_CYCLE[(countryIndex * 3 + i) % PRACTITIONER_PRODUCT_CYCLE.length]!,
+          skills: rng.pickMany(CAPABILITY_SKILLS[capability], 2),
+          clearance: i === 2 ? "Baseline" : "None",
+          count: country === "Vietnam" && i === 0 ? 4 : 2 + (i % 2),
+          percent: i === 1 ? 80 : 100,
+        },
+      ],
+    });
+  }
+});
+
+export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
+  [
+    { id: "CBS-001", practitionerId: "P-MA-01", fromCountry: "Malaysia", toCountry: "Singapore", startWeek: 1, endWeek: 7, status: "approved" },
+    { id: "CBS-002", practitionerId: "P-007", fromCountry: "Singapore", toCountry: "Vietnam", startWeek: 3, endWeek: 10, status: "proposed" },
+    { id: "CBS-003", practitionerId: "P-IN-03", fromCountry: "Indonesia", toCountry: "Thailand", startWeek: 2, endWeek: 8, status: "approved" },
+    { id: "CBS-004", practitionerId: "P-TH-05", fromCountry: "Thailand", toCountry: "Malaysia", startWeek: 5, endWeek: 12, status: "proposed" },
+    { id: "CBS-005", practitionerId: "P-PH-02", fromCountry: "Philippines", toCountry: "Vietnam", startWeek: 0, endWeek: 6, status: "approved" },
+    { id: "CBS-006", practitionerId: "P-VI-04", fromCountry: "Vietnam", toCountry: "Indonesia", startWeek: 6, endWeek: 12, status: "proposed" },
+  ],
+  { table: "cross_border_secondments", toRow: secondmentToRow },
+);
 
 /* ------------------------------------------------------------ independence */
 

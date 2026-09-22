@@ -36,6 +36,13 @@
       "when": 1790092319653,
       "tag": "0004_add_product_platforms",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1790111831421,
+      "tag": "0005_add_regional_resourcing",
+      "breakpoints": true
     }
   ]
 }

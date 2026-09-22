@@ -61,6 +61,7 @@ import {
 } from "@/data/reports";
 import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { useSession } from "@/data/session";
 
 type ReportsSearch = { metric?: string; year?: number; quarter?: string };
 
@@ -168,8 +169,15 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 
 function ReportsPage() {
   const search = Route.useSearch();
+  const session = useSession();
   const years = getAvailableYears();
-  const [persona, setPersona] = useState<Persona>("Practice Manager");
+  const [persona, setPersona] = useState<Persona>(() =>
+    session?.id === "project-manager"
+      ? "Project Manager"
+      : session?.id === "regional-managing-partner"
+        ? "Regional Managing Partner"
+        : "Practice Manager",
+  );
   const [year, setYear] = useState<number>(search.year ?? currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>(
     search.quarter && search.quarter !== "full" ? (Number(search.quarter) as QuarterSelection) : "full",

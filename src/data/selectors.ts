@@ -3,6 +3,8 @@ import {
   allocations,
   approvals,
   auditEvents,
+  countryProfiles,
+  crossBorderSecondments,
   engagements,
   independenceFlags,
   opportunities,
@@ -14,6 +16,8 @@ import {
   PRODUCTS,
   SKILL_SETS,
   type Capability,
+  type Country,
+  type CrossBorderSecondment,
   type Grade,
   type Industry,
   type Location,
@@ -28,6 +32,7 @@ export interface PractitionerFilter {
   industry?: Industry | undefined;
   location?: Location | undefined;
   skills?: string[] | undefined;
+  country?: Country | undefined;
 }
 
 function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
@@ -36,6 +41,7 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (filter.capability && p.capability !== filter.capability) return false;
   if (filter.industry && p.industry !== filter.industry) return false;
   if (filter.location && p.location !== filter.location) return false;
+  if (filter.country && p.country !== filter.country) return false;
   if (filter.skills?.length && !filter.skills.every((s) => p.skills.includes(s))) return false;
   return true;
 }
@@ -167,7 +173,8 @@ export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoin
   const opps = opportunities.filter(
     (o) =>
       (!filter?.capability || o.capability === filter.capability) &&
-      (!filter?.industry || o.industry === filter.industry),
+      (!filter?.industry || o.industry === filter.industry) &&
+      (!filter?.country || o.country === filter.country),
   );
 
   return weeks.map((w) => {
@@ -463,6 +470,90 @@ export function getOpenDemandFte(filter?: PractitionerFilter): number {
   const points = getDemandVsSupply(filter);
   const sum = points.reduce((s, p) => s + p.pipelineFte, 0);
   return Math.round((sum / points.length) * 10) / 10;
+}
+
+export type RegionalStatus = "critical" | "watch" | "healthy";
+
+export interface RegionalSummary {
+  utilisationPct: number;
+  benchPeople: number;
+  benchDays: number;
+  pipelineFte: number;
+  independenceBreaches: number;
+}
+
+export interface CountryComparisonRow {
+  country: Country;
+  offeringLead: string;
+  utilisationPct: number;
+  marginPct: number;
+  benchDays: number;
+  pyramidDeviationPct: number;
+  openPipelineFte: number;
+  attentionScore: number;
+  status: RegionalStatus;
+}
+
+export function getRegionalSummary(): RegionalSummary {
+  const bench = getBench(3, 5);
+  return {
+    utilisationPct: getOverallUtilisation(),
+    benchPeople: bench.length,
+    benchDays: Math.round(bench.reduce((sum, row) => sum + row.unallocatedDays, 0)),
+    pipelineFte: getOpenDemandFte(),
+    independenceBreaches: independenceFlags.filter((flag) => flag.status === "red").length,
+  };
+}
+
+export function getCountryComparison(): CountryComparisonRow[] {
+  return countryProfiles
+    .map(({ country, offeringLead }) => {
+      const utilisationPct = getOverallUtilisation({ country });
+      const benchDays = Math.round(
+        getBench(3, 0, { country }).reduce((sum, row) => sum + row.unallocatedDays, 0),
+      );
+      const localEngagements = engagements.filter((engagement) => engagement.country === country);
+      const marginPct = localEngagements.length
+        ? Math.round(
+            (localEngagements.reduce((sum, engagement) => sum + engagement.soldMarginPct, 0) /
+              localEngagements.length) *
+              10,
+          ) / 10
+        : 0;
+      const pyramidDeviationPct = Math.round(getPyramidDeviation({ country }) * 10) / 10;
+      const openPipelineFte = getOpenDemandFte({ country });
+      const headcount = practitioners.filter((person) => person.country === country).length;
+      const benchRate = headcount === 0 ? 0 : benchDays / Math.max(1, headcount * 15) * 100;
+      const attentionScore = Math.round(
+        (Math.max(0, 75 - utilisationPct) * 1.4 +
+          Math.max(0, 35 - marginPct) * 1.1 +
+          benchRate * 0.7 +
+          pyramidDeviationPct * 0.5) *
+          10,
+      ) / 10;
+      return {
+        country,
+        offeringLead,
+        utilisationPct,
+        marginPct,
+        benchDays,
+        pyramidDeviationPct,
+        openPipelineFte,
+        attentionScore,
+        status: attentionScore >= 28 ? "critical" : attentionScore >= 14 ? "watch" : "healthy",
+      } satisfies CountryComparisonRow;
+    })
+    .sort((a, b) => b.attentionScore - a.attentionScore || a.country.localeCompare(b.country));
+}
+
+export function getCrossBorderSecondments(): CrossBorderSecondment[] {
+  return [...crossBorderSecondments].sort(
+    (a, b) => (a.status === "proposed" ? -1 : 1) - (b.status === "proposed" ? -1 : 1) || a.startWeek - b.startWeek,
+  );
+}
+
+export function getRegionalPyramid(): PyramidVsPlanRow[] {
+  return getPyramidVsPlan();
 }
 
 export type InsightSeverity = "high" | "medium" | "low";

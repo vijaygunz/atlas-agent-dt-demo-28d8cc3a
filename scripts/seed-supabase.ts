@@ -13,6 +13,7 @@ import {
   allocations,
   approvals,
   auditEvents,
+  crossBorderSecondments,
   engagements,
   independenceFlags,
   opportunities,
@@ -27,6 +28,7 @@ import {
   opportunityToRow,
   practitionerToRow,
   snapshotToRow,
+  secondmentToRow,
 } from "../src/data/remote/mappers";
 
 const url = process.env["SUPABASE_URL"]!;
@@ -61,6 +63,7 @@ async function main() {
   await seed("approvals", approvals.map(approvalToRow));
   await seed("audit_events", auditEvents.map(auditToRow));
   await seed("weekly_snapshots", weeklySnapshots.map(snapshotToRow), "week_start");
+  await seed("cross_border_secondments", crossBorderSecondments.map(secondmentToRow));
   console.log("Seed complete.");
 }
 

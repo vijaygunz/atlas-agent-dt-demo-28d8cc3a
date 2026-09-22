@@ -44,6 +44,9 @@ export const INDUSTRIES: Industry[] = [
 
 export type Location = "Singapore" | "Client site";
 
+/** Extensible market identifier; the seeded registry owns the current country list. */
+export type Country = string;
+
 export type Clearance = "None" | "Baseline" | "Secret";
 
 export const SKILL_SETS = [
@@ -84,6 +87,7 @@ export interface Practitioner {
   capability: Capability;
   industry: Industry;
   location: Location;
+  country: Country;
   skillSet: SkillSet;
   product: Product;
   skills: string[];
@@ -121,6 +125,7 @@ export interface Engagement {
   client: string;
   industry: Industry;
   capability: Capability;
+  country: Country;
   startDate: string;
   endDate: string;
   soldMarginPct: number;
@@ -146,12 +151,25 @@ export interface Opportunity {
   client: string;
   industry: Industry;
   capability: Capability;
+  country: Country;
   probabilityPct: number;
   expectedStartWeek: number;
   durationWeeks: number;
   estimatedValueSgd: number;
   partner: string;
   requiredRoles: RequiredRole[];
+}
+
+export type SecondmentStatus = "proposed" | "approved" | "rejected";
+
+export interface CrossBorderSecondment {
+  id: string;
+  practitionerId: string;
+  fromCountry: Country;
+  toCountry: Country;
+  startWeek: number;
+  endWeek: number;
+  status: SecondmentStatus;
 }
 
 export interface IndependenceFlag {

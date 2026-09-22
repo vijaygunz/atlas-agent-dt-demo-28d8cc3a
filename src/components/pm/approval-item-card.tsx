@@ -14,6 +14,7 @@ import {
 } from "@/data/inbox-store";
 import { displayApprovalRole, displayInboxType, displayPersonaLabel } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
+import { useSession } from "@/data/session";
 
 const DECISIONS: { key: InboxDecision; label: string; icon: typeof Check }[] = [
   { key: "approve", label: "Approve", icon: Check },
@@ -101,6 +102,7 @@ function ChainRow({ step, index }: { step: ChainStep; index: number }) {
 }
 
 export function ApprovalItemCard({ item }: { item: InboxItem }) {
+  const session = useSession();
   const record = getInboxDecision(item.id);
   const [rationale, setRationale] = useState("");
   const [attempted, setAttempted] = useState(false);
@@ -112,7 +114,12 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       setAttempted(true);
       return;
     }
-    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: "Priya Raman (Offering Lead)" });
+    decideInboxItem({
+      item,
+      decision,
+      rationale: rationale.trim(),
+      decidedBy: session ? `${session.name} (${session.role})` : "Demo reviewer",
+    });
     setRationale("");
     setAttempted(false);
   }

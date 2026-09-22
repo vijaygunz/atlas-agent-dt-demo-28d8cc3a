@@ -16,6 +16,7 @@ import {
   allocations,
   approvals,
   auditEvents,
+  crossBorderSecondments,
   engagements,
   independenceFlags,
   opportunities,
@@ -34,6 +35,7 @@ import {
   rowToAllocation,
   rowToApproval,
   rowToAudit,
+  rowToSecondment,
   rowToEngagement,
   rowToIndependence,
   rowToOpportunity,
@@ -44,6 +46,13 @@ import { setStatus } from "./status";
 import { enablePersistence, replaceContents, withoutSync } from "./sync";
 
 const LIVE_POLL_MS = 5000;
+
+// Existing hosted demo databases predate the regional seed. Preserve the
+// locally seeded non-Singapore markets until the one-time database seed is run.
+const regionalPractitionerSeed = practitioners.filter((person) => person.country !== "Singapore");
+const regionalEngagementSeed = engagements.filter((engagement) => engagement.country !== "Singapore");
+const regionalOpportunitySeed = opportunities.filter((opportunity) => opportunity.country !== "Singapore");
+const regionalSecondmentSeed = [...crossBorderSecondments];
 
 let started = false;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -93,18 +102,44 @@ export async function loadAll(): Promise<void> {
 
     // An empty table means the one-time seed has not run yet — in that case we
     // keep the locally generated dataset so the demo never shows blank charts.
-    if (data.practitioners.length)
-      replaceContents(practitioners, data.practitioners.map(rowToPractitioner));
-    if (data.engagements.length)
-      replaceContents(engagements, data.engagements.map(rowToEngagement));
+    if (data.practitioners.length) {
+      const remote = data.practitioners.map(rowToPractitioner);
+      const remoteIds = new Set(remote.map((person) => person.id));
+      replaceContents(practitioners, [
+        ...remote,
+        ...regionalPractitionerSeed.filter((person) => !remoteIds.has(person.id)),
+      ]);
+    }
+    if (data.engagements.length) {
+      const remote = data.engagements.map(rowToEngagement);
+      const remoteIds = new Set(remote.map((engagement) => engagement.id));
+      replaceContents(engagements, [
+        ...remote,
+        ...regionalEngagementSeed.filter((engagement) => !remoteIds.has(engagement.id)),
+      ]);
+    }
     if (data.allocations.length)
       replaceContents(allocations, data.allocations.map(rowToAllocation));
-    if (data.opportunities.length)
-      replaceContents(opportunities, data.opportunities.map(rowToOpportunity));
+    if (data.opportunities.length) {
+      const remote = data.opportunities.map(rowToOpportunity);
+      const remoteIds = new Set(remote.map((opportunity) => opportunity.id));
+      replaceContents(opportunities, [
+        ...remote,
+        ...regionalOpportunitySeed.filter((opportunity) => !remoteIds.has(opportunity.id)),
+      ]);
+    }
     if (data.independence_flags.length)
       replaceContents(independenceFlags, data.independence_flags.map(rowToIndependence));
     if (data.approvals.length) replaceContents(approvals, data.approvals.map(rowToApproval));
     if (data.audit_events.length) replaceContents(auditEvents, data.audit_events.map(rowToAudit));
+    if (data.cross_border_secondments.length) {
+      const remote = data.cross_border_secondments.map(rowToSecondment);
+      const remoteIds = new Set(remote.map((secondment) => secondment.id));
+      replaceContents(
+        crossBorderSecondments,
+        [...remote, ...regionalSecondmentSeed.filter((secondment) => !remoteIds.has(secondment.id))],
+      );
+    }
     if (data.weekly_snapshots.length)
       replaceContents(
         weeklySnapshots,

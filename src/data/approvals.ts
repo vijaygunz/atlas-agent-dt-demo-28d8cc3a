@@ -61,7 +61,7 @@ const AGENT_FOR_TYPE: Record<InboxItemType, string> = {
   "Over-servicing beyond budget": "Margin Agent",
 };
 
-const GRADE_RANK: Record<Grade, number> = {
+export const GRADE_RANK: Record<Grade, number> = {
   Analyst: 0,
   Consultant: 1,
   "Senior Consultant": 2,
@@ -195,3 +195,12 @@ function buildItems(): InboxItem[] {
 }
 
 export const inboxItems: InboxItem[] = buildItems();
+
+/** Region-wide items that genuinely require executive sign-off. */
+export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
+  return items.filter(
+    (item) =>
+      GRADE_RANK[item.grade] >= GRADE_RANK.Manager ||
+      item.guardrails.some((guardrail) => !guardrail.passed),
+  );
+}
