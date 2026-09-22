@@ -18,4 +18,4 @@
 - [x] Add regional summary, comparison, mobility, escalation, and pyramid selectors
 - [x] Add Kim Lao, regional navigation, and the regional dashboard
 - [x] Add Country Comparison, Cross-Border Mobility, Escalated Approvals, and Regional Pyramid pages
-- [ ] Verify all three personas and regional actions on desktop, tablet, and mobile
+- [x] Verify all three personas and regional actions on desktop, tablet, and mobile
