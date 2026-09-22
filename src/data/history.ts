@@ -94,6 +94,79 @@ const END = {
   margin: 38.5,
 };
 
+type Curve = typeof START;
+
+interface CountryHistoryProfile {
+  country: string;
+  /** Practitioner headcount, used to weight aggregate rollups and scale volumes. */
+  headcount: number;
+  seed: number;
+  start: Curve;
+  end: Curve;
+  /** Weeks (counting back from the latest actual week) that carry an independence breach. */
+  breachWeeks?: number;
+}
+
+/**
+ * Each market trends toward the state its current seeded data shows: India runs
+ * hot with a thin bench, Australia carries a senior-skewed pyramid and a margin
+ * under the floor, the Philippines sits under target with bench to spare, and
+ * Vietnam stays junior-heavy. Singapore keeps the original pilot curve exactly.
+ */
+const COUNTRY_HISTORY: CountryHistoryProfile[] = [
+  { country: "Singapore", headcount: 120, seed: 20260921, start: START, end: END },
+  {
+    country: "Malaysia",
+    headcount: 24,
+    seed: 20260922,
+    start: { utilisation: 61, benchDays: 92, chargeability: 65, timeToStaff: 19.4, pyramidDeviation: 8.2, margin: 29.5 },
+    end: { utilisation: 74, benchDays: 54, chargeability: 79, timeToStaff: 12.2, pyramidDeviation: 3.4, margin: 36.8 },
+  },
+  {
+    country: "Indonesia",
+    headcount: 23,
+    seed: 20260923,
+    start: { utilisation: 59, benchDays: 104, chargeability: 62, timeToStaff: 21.0, pyramidDeviation: 10.5, margin: 27.8 },
+    end: { utilisation: 71, benchDays: 66, chargeability: 76, timeToStaff: 13.6, pyramidDeviation: 6.1, margin: 34.2 },
+  },
+  {
+    country: "Thailand",
+    headcount: 22,
+    seed: 20260924,
+    start: { utilisation: 60, benchDays: 88, chargeability: 64, timeToStaff: 19.8, pyramidDeviation: 7.9, margin: 29.0 },
+    end: { utilisation: 73, benchDays: 52, chargeability: 78, timeToStaff: 12.8, pyramidDeviation: 3.8, margin: 36.0 },
+  },
+  {
+    country: "Philippines",
+    headcount: 25,
+    seed: 20260925,
+    start: { utilisation: 57, benchDays: 118, chargeability: 60, timeToStaff: 22.4, pyramidDeviation: 9.8, margin: 27.0 },
+    end: { utilisation: 64, benchDays: 96, chargeability: 68, timeToStaff: 16.4, pyramidDeviation: 6.8, margin: 32.4 },
+  },
+  {
+    country: "Vietnam",
+    headcount: 24,
+    seed: 20260926,
+    start: { utilisation: 62, benchDays: 96, chargeability: 64, timeToStaff: 20.2, pyramidDeviation: 12.0, margin: 28.6 },
+    end: { utilisation: 72, benchDays: 60, chargeability: 77, timeToStaff: 13.2, pyramidDeviation: 9.4, margin: 35.1 },
+  },
+  {
+    country: "Australia",
+    headcount: 26,
+    seed: 20260927,
+    start: { utilisation: 63, benchDays: 86, chargeability: 66, timeToStaff: 17.6, pyramidDeviation: 10.8, margin: 32.0 },
+    end: { utilisation: 70, benchDays: 64, chargeability: 74, timeToStaff: 12.6, pyramidDeviation: 11.6, margin: 33.4 },
+    breachWeeks: 9,
+  },
+  {
+    country: "India",
+    headcount: 30,
+    seed: 20260928,
+    start: { utilisation: 68, benchDays: 96, chargeability: 70, timeToStaff: 16.2, pyramidDeviation: 7.4, margin: 30.4 },
+    end: { utilisation: 88, benchDays: 28, chargeability: 90, timeToStaff: 9.4, pyramidDeviation: 4.2, margin: 37.6 },
+  },
+];
+
 /** Slow at first, faster through year 2 — an S-shaped improvement curve. */
 function progress(t: number): number {
   const eased = 1 / (1 + Math.exp(-9 * (t - 0.45)));
@@ -107,8 +180,14 @@ function round(value: number, dp = 1): number {
   return Math.round(value * f) / f;
 }
 
-function buildSnapshots(from: Date = new Date()): WeeklySnapshot[] {
-  const rng = createRng(20260921);
+function buildSnapshots(
+  profile: CountryHistoryProfile = COUNTRY_HISTORY[0]!,
+  from: Date = new Date(),
+): WeeklySnapshot[] {
+  const { country, seed, start: from0, end: to0 } = profile;
+  const scale = profile.headcount / 120;
+  const benchFloor = Math.max(20, Math.round(120 * scale));
+  const rng = createRng(seed);
   const base = startOfWeek(from);
   const first = new Date(base);
   first.setUTCDate(first.getUTCDate() - HISTORY_WEEKS * 7);
@@ -126,36 +205,44 @@ function buildSnapshots(from: Date = new Date()): WeeklySnapshot[] {
     const noise = (n: number) => (rng.next() - 0.5) * n;
 
     const utilisationPct = round(
-      START.utilisation + (END.utilisation - START.utilisation) * p + seasonal + noise(3.4),
+      from0.utilisation + (to0.utilisation - from0.utilisation) * p + seasonal + noise(3.4),
     );
     const benchDaysTotal = Math.max(
-      120,
-      Math.round(START.benchDays + (END.benchDays - START.benchDays) * p - seasonal * 6 + noise(46)),
+      benchFloor,
+      Math.round(from0.benchDays + (to0.benchDays - from0.benchDays) * p - seasonal * 6 * Math.max(scale, 0.3) + noise(46 * Math.max(scale, 0.3))),
     );
     const chargeabilityPct = round(
-      START.chargeability + (END.chargeability - START.chargeability) * p + seasonal * 0.8 + noise(2.8),
+      from0.chargeability + (to0.chargeability - from0.chargeability) * p + seasonal * 0.8 + noise(2.8),
     );
     const avgTimeToStaffDays = round(
-      Math.max(6, START.timeToStaff + (END.timeToStaff - START.timeToStaff) * p + noise(1.9)),
+      Math.max(6, from0.timeToStaff + (to0.timeToStaff - from0.timeToStaff) * p + noise(1.9)),
     );
     const pyramidDeviationPct = round(
       Math.max(
         0.4,
-        START.pyramidDeviation + (END.pyramidDeviation - START.pyramidDeviation) * p + noise(1.5),
+        from0.pyramidDeviation + (to0.pyramidDeviation - from0.pyramidDeviation) * p + noise(1.5),
       ),
     );
     const avgProjectedMarginPct = round(
-      START.margin + (END.margin - START.margin) * p + noise(2.2),
+      from0.margin + (to0.margin - from0.margin) * p + noise(2.2),
     );
 
-    const total = 6 + Math.round(p * 9) + rng.int(0, 5);
+    const rawTotal = 6 + Math.round(p * 9) + rng.int(0, 5);
+    const total = country === "Singapore" ? rawTotal : Math.max(1, Math.round(rawTotal * scale));
     const rejected = Math.max(0, Math.round(total * (0.22 - 0.12 * p)) + rng.int(-1, 1));
     const escalated = Math.max(0, Math.round(total * (0.14 - 0.08 * p)));
     const approvedWithChange = Math.max(0, Math.round(total * 0.18) + rng.int(-1, 1));
     const approved = Math.max(0, total - rejected - escalated - approvedWithChange);
 
+    const weeksFromLatestActual = HISTORY_WEEKS - 1 - i;
+    const independenceBreaches =
+      profile.breachWeeks && weeksFromLatestActual >= 0 && weeksFromLatestActual < profile.breachWeeks
+        ? 1
+        : 0;
+
     out.push({
       weekStart: d.toISOString().slice(0, 10),
+      country,
       year: d.getUTCFullYear(),
       quarter: quarterOf(month),
       month,
@@ -170,13 +257,91 @@ function buildSnapshots(from: Date = new Date()): WeeklySnapshot[] {
       avgProjectedMarginPct,
       approvals: { approved, approvedWithChange, rejected, escalated },
       approvalsCount: approved + approvedWithChange + rejected + escalated,
-      independenceBreaches: 0,
+      independenceBreaches,
     });
   }
   return out;
 }
 
+/**
+ * Singapore's history stays the live, remote-synced array every existing caller
+ * reads. The other markets are seeded locally alongside it.
+ */
 export const weeklySnapshots: WeeklySnapshot[] = buildSnapshots();
+
+export const regionalSnapshotSeed: WeeklySnapshot[] = COUNTRY_HISTORY.slice(1).flatMap((profile) =>
+  buildSnapshots(profile),
+);
+
+export const SNAPSHOT_COUNTRIES: string[] = COUNTRY_HISTORY.map((c) => c.country);
+
+const HEADCOUNT_BY_COUNTRY: Record<string, number> = Object.fromEntries(
+  COUNTRY_HISTORY.map((c) => [c.country, c.headcount]),
+);
+
+/** Every market's history: Singapore's live array plus the regional seed. */
+export function allSnapshots(): WeeklySnapshot[] {
+  return [...weeklySnapshots.map((s) => ({ ...s, country: s.country ?? "Singapore" })), ...regionalSnapshotSeed];
+}
+
+/**
+ * Aggregate one week across every market: rates weighted by headcount, counts summed.
+ * The result is shaped like a snapshot so every existing chart reads it unchanged.
+ */
+function aggregateWeek(group: WeeklySnapshot[]): WeeklySnapshot {
+  const first = group[0]!;
+  const weight = (s: WeeklySnapshot) => HEADCOUNT_BY_COUNTRY[s.country] ?? 20;
+  const totalWeight = group.reduce((sum, s) => sum + weight(s), 0) || 1;
+  const wavg = (pick: (s: WeeklySnapshot) => number) =>
+    round(group.reduce((sum, s) => sum + pick(s) * weight(s), 0) / totalWeight);
+  const sum = (pick: (s: WeeklySnapshot) => number) =>
+    Math.round(group.reduce((total, s) => total + pick(s), 0));
+
+  const approvals = group.reduce(
+    (acc, s) => ({
+      approved: acc.approved + s.approvals.approved,
+      approvedWithChange: acc.approvedWithChange + s.approvals.approvedWithChange,
+      rejected: acc.rejected + s.approvals.rejected,
+      escalated: acc.escalated + s.approvals.escalated,
+    }),
+    { approved: 0, approvedWithChange: 0, rejected: 0, escalated: 0 },
+  );
+
+  return {
+    ...first,
+    country: AP,
+    utilisationPct: wavg((s) => s.utilisationPct),
+    chargeabilityPct: wavg((s) => s.chargeabilityPct),
+    avgTimeToStaffDays: wavg((s) => s.avgTimeToStaffDays),
+    pyramidDeviationPct: wavg((s) => s.pyramidDeviationPct),
+    avgProjectedMarginPct: wavg((s) => s.avgProjectedMarginPct),
+    benchDaysTotal: sum((s) => s.benchDaysTotal),
+    approvals,
+    approvalsCount: approvals.approved + approvals.approvedWithChange + approvals.rejected + approvals.escalated,
+    independenceBreaches: sum((s) => s.independenceBreaches),
+  };
+}
+
+/** Special country value meaning "every seeded market, rolled up". */
+export const AP = "AP";
+
+/** Snapshots for one market, or the region-wide rollup when country is "AP". */
+export function snapshotsFor(country: string = "Singapore"): WeeklySnapshot[] {
+  if (country !== AP) {
+    return country === "Singapore"
+      ? weeklySnapshots
+      : regionalSnapshotSeed.filter((s) => s.country === country);
+  }
+  const byWeek = new Map<string, WeeklySnapshot[]>();
+  allSnapshots().forEach((s) => {
+    const group = byWeek.get(s.weekStart) ?? [];
+    group.push(s);
+    byWeek.set(s.weekStart, group);
+  });
+  return [...byWeek.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([, group]) => aggregateWeek(group));
+}
 
 export type SnapshotMetric =
   | "utilisationPct"
