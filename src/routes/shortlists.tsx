@@ -229,6 +229,8 @@ function ShortlistsPage() {
               tour={ci === 0}
               selected={compare.includes(c.practitioner.id)}
               holdExpiresAt={hold ? hold.expiresAt : null}
+              evaluatedCount={result.evaluatedCount}
+              rankedCount={result.rankedCount}
               onToggleCompare={() =>
                 setCompare((prev) =>
                   prev.includes(c.practitioner.id)

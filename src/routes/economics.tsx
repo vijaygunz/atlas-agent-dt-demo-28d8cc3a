@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { MarginWaterfall } from "@/components/pm/margin-waterfall";
+import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import { getEngagementFinancials } from "@/data/engagement-financials";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -220,6 +221,33 @@ function EconomicsPage() {
                 Adds SGD {impact.costSgd.toLocaleString("en-SG")} of delivery cost at rate card.
               </p>
             </div>
+
+            <ReasoningTrace
+              label="How did Atlas check this allocation?"
+              steps={[
+                {
+                  label: "Calculated added delivery cost",
+                  detail: `${grade} for ${weeksToAdd} weeks at 80% adds SGD ${impact.costSgd.toLocaleString("en-SG")} at rate card.`,
+                },
+                {
+                  label: "Margin check",
+                  detail: `${impact.projectedMarginPct}% projected margin against the ${eco.floorPct}% Client Partner-approved floor.`,
+                  status: impact.breachesFloor ? "failed" : "passed",
+                },
+                ...eco.constraints.map((constraint) => ({
+                  label: `${constraint.label} check`,
+                  detail: constraint.detail,
+                  status: constraint.passed ? ("passed" as const) : ("failed" as const),
+                })),
+                {
+                  label: "Result",
+                  detail: impact.breachesFloor
+                    ? "Blocked pending a Client Partner override with a written rationale."
+                    : "The allocation is inside the margin floor; the existing client constraints remain visible below.",
+                  status: impact.breachesFloor ? ("failed" as const) : ("passed" as const),
+                },
+              ]}
+            />
 
             {impact.breachesFloor ? (
               <div className="space-y-2">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import type { BenchEntry } from "@/data";
 import { getBenchProposal, type BenchProposalOption, type ProposalKind } from "@/data/matching";
 import { getEndorsementFor, recordDecision, undoDecision, type Decision } from "@/data/store";
@@ -107,6 +108,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
             Atlas proposal · {proposal.agent}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{proposal.headline}</p>
+          <ReasoningTrace steps={option.reasoning} />
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">

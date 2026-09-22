@@ -1,9 +1,10 @@
-import { AlertTriangle, ArrowUpRight, Check, Database, PencilLine, X } from "lucide-react";
+import { ArrowUpRight, Check, Database, PencilLine, X } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import { Textarea } from "@/components/ui/textarea";
 import type { ChainStep, GuardrailCheck, InboxItem } from "@/data/approvals";
 import {
@@ -38,37 +39,6 @@ const STATUS_LABEL: Record<string, string> = {
   rejected: "Rejected",
   escalated: "Escalated",
 };
-
-function Guardrail({ check }: { check: GuardrailCheck }) {
-  return (
-    <div
-      className={cn(
-        "rounded-lg border p-3",
-        check.passed
-          ? "border-primary/30 bg-primary/5"
-          : "border-destructive/40 bg-destructive/5",
-      )}
-    >
-      <div className="flex items-center gap-2 text-sm font-medium">
-        {check.passed ? (
-          <Check className="size-4 text-primary" />
-        ) : (
-          <AlertTriangle className="size-4 text-destructive" />
-        )}
-        {check.name}
-        <span
-          className={cn(
-            "ml-auto text-xs font-normal",
-            check.passed ? "text-primary" : "text-destructive",
-          )}
-        >
-          {check.passed ? "Passed" : "Failed"}
-        </span>
-      </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{check.detail}</p>
-    </div>
-  );
-}
 
 function ChainRow({ step, index }: { step: ChainStep; index: number }) {
   const tone =
@@ -166,14 +136,23 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Guardrail checks
-          </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {item.guardrails.map((g) => (
-              <Guardrail key={g.name} check={g} />
-            ))}
-          </div>
+          <ReasoningTrace
+            label="How did Atlas check the guardrails?"
+            steps={[
+              ...item.guardrails.map((check: GuardrailCheck) => ({
+                label: `${check.name} check`,
+                detail: check.detail,
+                status: check.passed ? ("passed" as const) : ("failed" as const),
+              })),
+              {
+                label: "Result",
+                detail: failing.length
+                  ? `Blocked pending resolution or the required human override because ${failing.length} guardrail ${failing.length === 1 ? "failed" : "failed"}.`
+                  : "All guardrail checks passed; the approval chain can continue.",
+                status: failing.length ? ("failed" as const) : ("passed" as const),
+              },
+            ]}
+          />
         </div>
 
         <div>

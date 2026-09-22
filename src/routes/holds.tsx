@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Clock, ShieldCheck, ShieldX, UserCheck } from "lu
 import { useEffect, useMemo } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -128,6 +129,31 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
             <p className="text-muted-foreground">{hold.independenceReason}</p>
           </div>
         </div>
+
+        <ReasoningTrace
+          label="How did Atlas check this allocation?"
+          steps={[
+            {
+              label: "Independence check",
+              detail: hold.independenceReason,
+              status: hold.independenceGreen ? "passed" : "failed",
+            },
+            {
+              label: "Confirmation route check",
+              detail: hold.requiresPartner
+                ? `${hold.practitioner.grade} is Manager grade or above, so Offering Lead and Client Partner approval are required.`
+                : `${hold.practitioner.grade} is below Manager grade, so Offering Lead approval is required and Client Partner approval is not required.`,
+              status: "passed",
+            },
+            {
+              label: "Result",
+              detail: hold.independenceGreen
+                ? "The allocation can enter the human confirmation chain."
+                : "Confirmation is blocked until Risk clears the independence conflict.",
+              status: hold.independenceGreen ? "passed" : "failed",
+            },
+          ]}
+        />
 
         {confirmation ? (
           <div className="space-y-3">
