@@ -113,7 +113,7 @@ export function AskAtlas() {
               className="flex items-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                send(draft);
+                void send(draft);
               }}
             >
               <Input
@@ -121,7 +121,7 @@ export function AskAtlas() {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about capacity, bench, margin…"
               />
-              <Button type="submit" size="icon" aria-label="Send">
+              <Button type="submit" size="icon" aria-label="Send" disabled={thinking}>
                 <Send className="size-4" />
               </Button>
             </form>
