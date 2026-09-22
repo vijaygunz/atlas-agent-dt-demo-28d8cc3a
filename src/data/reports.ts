@@ -791,6 +791,19 @@ function applyPeriod(
         detail: `${perPractitionerQuarter(now)} unallocated days per practitioner per quarter.`,
       };
     }
+    if (m.id === "independence") {
+      const breaches = now.independenceBreaches;
+      return {
+        ...m,
+        current: `${breaches}`,
+        progressPct: breaches === 0 ? 100 : 0,
+        status: breaches === 0 ? ("green" as const) : ("red" as const),
+        detail:
+          breaches === 0
+            ? "No scheduling-attributable breaches in this period."
+            : `${breaches} flagged week${breaches === 1 ? "" : "s"} in ${periodLabelFor(selection)}, pending remediation sign-off.`,
+      };
+    }
     return m;
   });
 
