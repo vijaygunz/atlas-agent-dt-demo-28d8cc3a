@@ -106,7 +106,9 @@ export function RegionalDashboard({ name }: { name: string }) {
         <Reveal delay={160}>
           <Card className="h-full"><CardHeader><CardTitle className="flex items-center gap-2"><ArrowRightLeft className="size-4 text-primary" />Cross-border mobility</CardTitle><CardDescription>Active and proposed AP secondments.</CardDescription></CardHeader><CardContent className="space-y-3">{secondments.slice(0, 5).map((item) => { const person = practitioners.find((entry) => entry.id === item.practitionerId); return <div key={item.id} className="flex items-center gap-3 rounded-md bg-secondary/50 p-3"><span className="flex size-8 items-center justify-center rounded-full bg-primary/10"><Map className="size-4 text-primary" /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{person?.name ?? item.practitionerId}</p><p className="text-xs text-muted-foreground">{item.fromCountry} → {item.toCountry} · Weeks {item.startWeek + 1}-{item.endWeek + 1}</p></div><Badge variant="outline" className={item.status === "approved" ? "border-primary/40 bg-primary/10 text-primary" : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"}>{item.status}</Badge></div>; })}<Button asChild variant="outline" className="w-full"><Link to="/cross-border-mobility">Manage mobility</Link></Button></CardContent></Card>
         </Reveal>
-        <ActivityStrip lines={activity} />
+        <div className="min-w-0">
+          <ActivityStrip lines={activity} />
+        </div>
       </div>
     </div>
   );
