@@ -566,7 +566,7 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
     if (!engagement) continue;
     const capability = CAPABILITIES[(countryIndex + i + 1) % CAPABILITIES.length]!;
     opportunities.push({
-      id: `O-${country.slice(0, 2).toUpperCase()}-${i + 1}`,
+      id: `O-${COUNTRY_CODES[country] ?? country.slice(0, 2).toUpperCase()}-${i + 1}`,
       name: `${capability} Growth Programme — ${country}`,
       client: engagement.client,
       industry: engagement.industry,

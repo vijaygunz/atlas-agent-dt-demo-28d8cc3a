@@ -141,7 +141,7 @@ export async function loadAll(): Promise<void> {
       const remote = data.independence_flags.map(rowToIndependence);
       const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
       replaceContents(independenceFlags, [
-        ...remote.filter((flag) => !regionalIds.has(flag.practitionerId)),
+        ...remote.filter((flag) => !regionalIds.has(flag.practitionerId) && flag.status === "green"),
         ...regionalIndependenceSeed,
       ]);
     }
