@@ -142,7 +142,15 @@ function seedDemoIndependenceFlag(softHolds: { practitionerId: string; engagemen
 }
 
 function seedHoldViews(): HoldView[] {
-  const softHolds = allocations.filter((a) => a.status === "soft-hold" && !a.id.startsWith("alloc-hold-"));
+  const singaporeIds = new Set(
+    practitioners.filter((p) => p.country === "Singapore").map((p) => p.id),
+  );
+  const softHolds = allocations.filter(
+    (a) =>
+      a.status === "soft-hold" &&
+      !a.id.startsWith("alloc-hold-") &&
+      singaporeIds.has(a.practitionerId),
+  );
   seedDemoIndependenceFlag(softHolds);
   return softHolds.slice(0, SEED_AGE_HOURS.length).flatMap((a, i) => {
     if (releasedSeedHolds.has(a.id)) return [];

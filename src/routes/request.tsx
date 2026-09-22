@@ -103,7 +103,12 @@ function RequestPage() {
   }
 
   const clients = useMemo(
-    () => Array.from(new Set(engagements.map((e) => e.client))).sort(),
+    () =>
+      Array.from(
+        new Set(
+          engagements.filter((engagement) => engagement.country === "Singapore").map((e) => e.client),
+        ),
+      ).sort(),
     [],
   );
 

@@ -75,7 +75,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
 
   const scored: Array<{ c: ShortlistCandidate; score: number }> = [];
 
-  practitioners.forEach((p) => {
+  practitioners.filter((p) => p.country === "Singapore").forEach((p) => {
     const gradeGap = GRADES.indexOf(p.grade) - GRADES.indexOf(req.grade);
     const matchedSkills = req.skills.filter((s) => p.skills.includes(s));
     const missingSkills = req.skills.filter((s) => !p.skills.includes(s));

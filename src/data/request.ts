@@ -40,9 +40,10 @@ export function dateFromWeekIndex(index: number): string {
 }
 
 export function defaultDraft(): RequestDraft {
+  const singaporeEngagement = engagements.find((engagement) => engagement.country === "Singapore");
   return {
     title: "New resource request",
-    client: engagements[0]!.client,
+    client: singaporeEngagement?.client ?? engagements[0]!.client,
     capability: "AI & Data",
     grade: "Senior Consultant",
     skills: [],

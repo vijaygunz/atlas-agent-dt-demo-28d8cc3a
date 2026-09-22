@@ -36,6 +36,13 @@ export interface PractitionerFilter {
   country?: Country | undefined;
 }
 
+const SINGAPORE_FILTER: PractitionerFilter = { country: "Singapore" };
+
+/** Legacy practice views are Singapore-only unless a caller explicitly supplies a scope. */
+function legacyFilter(filter?: PractitionerFilter): PractitionerFilter {
+  return filter ?? SINGAPORE_FILTER;
+}
+
 function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (!filter) return true;
   if (filter.grade && p.grade !== filter.grade) return false;
@@ -70,7 +77,7 @@ export interface UtilisationPoint {
 }
 
 export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPoint[] {
-  const pool = practitioners.filter((p) => matches(p, filter));
+  const pool = practitioners.filter((p) => matches(p, legacyFilter(filter)));
   return weeks.map((w) => {
     let allocated = 0;
     let capacity = 0;
@@ -111,7 +118,7 @@ export function getBench(
 ): BenchEntry[] {
   const horizon = Math.min(horizonWeeks, WINDOW_WEEKS);
   return practitioners
-    .filter((p) => matches(p, filter))
+    .filter((p) => matches(p, legacyFilter(filter)))
     .map((p) => {
       let unallocatedDays = 0;
       let allocatedSum = 0;
@@ -145,10 +152,11 @@ export interface PyramidRow {
 }
 
 export function getPyramid(filter?: Omit<PractitionerFilter, "grade">): PyramidRow[] {
-  const pool = practitioners.filter((p) => matches(p, filter));
+  const scopedFilter = legacyFilter(filter);
+  const pool = practitioners.filter((p) => matches(p, scopedFilter));
   return GRADES.map((grade) => {
     const inGrade = pool.filter((p) => p.grade === grade);
-    const util = getUtilisationByWeek({ ...filter, grade });
+    const util = getUtilisationByWeek({ ...scopedFilter, grade });
     const avg = util.reduce((s, u) => s + u.utilisationPct, 0) / util.length;
     return {
       grade,
@@ -170,12 +178,13 @@ export interface DemandSupplyPoint {
 
 /** Confirmed demand plus probability-weighted pipeline against available supply. */
 export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoint[] {
-  const pool = practitioners.filter((p) => matches(p, filter));
+  const scopedFilter = legacyFilter(filter);
+  const pool = practitioners.filter((p) => matches(p, scopedFilter));
   const opps = opportunities.filter(
     (o) =>
-      (!filter?.capability || o.capability === filter.capability) &&
-      (!filter?.industry || o.industry === filter.industry) &&
-      (!filter?.country || o.country === filter.country),
+      (!scopedFilter.capability || o.capability === scopedFilter.capability) &&
+      (!scopedFilter.industry || o.industry === scopedFilter.industry) &&
+      (!scopedFilter.country || o.country === scopedFilter.country),
   );
 
   return weeks.map((w) => {
@@ -226,13 +235,15 @@ export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
 
     weeks.forEach((week) => {
       practitioners
-        .filter((practitioner) => practitioner.skillSet === skillSet)
+        .filter(
+          (practitioner) => practitioner.country === "Singapore" && practitioner.skillSet === skillSet,
+        )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
           supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
         });
 
-      opportunities.forEach((opportunity) => {
+      opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
         const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
         if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
         opportunity.requiredRoles
@@ -276,13 +287,15 @@ export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
 
     weeks.forEach((week) => {
       practitioners
-        .filter((practitioner) => practitioner.product === product)
+        .filter(
+          (practitioner) => practitioner.country === "Singapore" && practitioner.product === product,
+        )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
           supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
         });
 
-      opportunities.forEach((opportunity) => {
+      opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
         const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
         if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
         opportunity.requiredRoles
@@ -377,7 +390,10 @@ export function getAllocationsForEngagement(id: string) {
 }
 
 export function getSoftHolds() {
-  return allocations.filter((a) => a.status === "soft-hold");
+  const singaporeIds = new Set(
+    practitioners.filter((p) => p.country === "Singapore").map((p) => p.id),
+  );
+  return allocations.filter((a) => a.status === "soft-hold" && singaporeIds.has(a.practitionerId));
 }
 
 export function getPendingApprovals() {
@@ -385,7 +401,10 @@ export function getPendingApprovals() {
 }
 
 export function getIndependenceConflicts() {
-  return independenceFlags.filter((f) => f.status === "red");
+  const singaporeIds = new Set(
+    practitioners.filter((p) => p.country === "Singapore").map((p) => p.id),
+  );
+  return independenceFlags.filter((f) => f.status === "red" && singaporeIds.has(f.practitionerId));
 }
 
 export function getAuditTrail(limit = 20) {
@@ -417,7 +436,7 @@ export interface CapacityPoint {
 
 /** Billable capacity in FTE split into confirmed, soft-hold and gap. */
 export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] {
-  const pool = practitioners.filter((p) => matches(p, filter));
+  const pool = practitioners.filter((p) => matches(p, legacyFilter(filter)));
   const ids = new Set(pool.map((p) => p.id));
   const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -549,7 +568,7 @@ export interface CountryComparisonRow {
 }
 
 export function getRegionalSummary(): RegionalSummary {
-  const bench = getBench(3, 5);
+  const bench = getBench(3, 5, {});
   const projectedMargins = engagements
     .map((engagement) => getEngagementEconomics(engagement.id)?.projectedMarginPct)
     .filter((value): value is number => value !== undefined);
@@ -560,11 +579,11 @@ export function getRegionalSummary(): RegionalSummary {
           projectedMargins.length) * 10,
       ) / 10;
   return {
-    utilisationPct: getOverallUtilisation(),
+    utilisationPct: getOverallUtilisation({}),
     projectedMarginPct,
     benchPeople: bench.length,
     benchDays: Math.round(bench.reduce((sum, row) => sum + row.unallocatedDays, 0)),
-    pipelineFte: getOpenDemandFte(),
+    pipelineFte: getOpenDemandFte({}),
     independenceBreaches: independenceFlags.filter((flag) => flag.status === "red").length,
   };
 }
@@ -617,7 +636,7 @@ export function getCrossBorderSecondments(): CrossBorderSecondment[] {
 }
 
 export function getRegionalPyramid(): PyramidVsPlanRow[] {
-  return getPyramidVsPlan();
+  return getPyramidVsPlan({});
 }
 
 export type InsightSeverity = "high" | "medium" | "low";

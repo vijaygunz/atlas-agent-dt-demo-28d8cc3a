@@ -59,7 +59,10 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
 
   // Layered funnel: capability, then skills, then grade, then clearance, then diary.
   const byCapability = practitioners.filter(
-    (p) => !isBlocked(p, opp.client) && (p.capability === opp.capability || skillFit(p)),
+    (p) =>
+      p.country === "Singapore" &&
+      !isBlocked(p, opp.client) &&
+      (p.capability === opp.capability || skillFit(p)),
   );
   const bySkills = byCapability.filter(skillFit);
   // Exact grade or one grade above — a senior can cover a junior slot.
@@ -85,7 +88,7 @@ function matchRole(opp: Opportunity, role: RequiredRole): RoleMatch {
 }
 
 export function getOpportunityMatches(): OpportunityMatch[] {
-  return opportunities.map((opportunity) => {
+  return opportunities.filter((opportunity) => opportunity.country === "Singapore").map((opportunity) => {
     const roles = opportunity.requiredRoles.map((role) => matchRole(opportunity, role));
     const required = roles.reduce((s, r) => s + r.required, 0);
     const covered = roles.reduce((s, r) => s + Math.min(r.candidates, r.required), 0);
@@ -168,7 +171,7 @@ function gradeDistance(a: Grade, b: Grade): number {
 function bestOpportunityOption(p: Practitioner): BenchProposalOption | null {
   let best: { opp: Opportunity; role: RequiredRole; score: number; overlap: string[] } | null = null;
 
-  opportunities.forEach((opp) => {
+  opportunities.filter((opp) => opp.country === "Singapore").forEach((opp) => {
     if (isBlocked(p, opp.client)) return;
     opp.requiredRoles.forEach((role) => {
       const overlap = role.skills.filter((s) => p.skills.includes(s));

@@ -81,10 +81,12 @@ function hoursAgo(h: number): string {
  * same queue. Each item carries its own guardrail evidence and approval chain.
  */
 function buildItems(): InboxItem[] {
+  const localPractitioners = practitioners.filter((p) => p.country === "Singapore");
+  const localEngagements = engagements.filter((e) => e.country === "Singapore");
   return Array.from({ length: 15 }, (_, i) => {
     const type = INBOX_TYPES[i % INBOX_TYPES.length]!;
-    const p = practitioners[(i * 11) % practitioners.length]!;
-    const e = engagements[(i * 5) % engagements.length]!;
+    const p = localPractitioners[(i * 11) % localPractitioners.length]!;
+    const e = localEngagements[(i * 5) % localEngagements.length]!;
     const requiresPartner = GRADE_RANK[p.grade] >= GRADE_RANK.Manager;
 
     const independenceRed = independenceFlags.some(
