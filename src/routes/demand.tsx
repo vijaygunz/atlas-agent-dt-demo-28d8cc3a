@@ -168,7 +168,7 @@ function DemandPage() {
   const topProductGaps = productRows.filter((row) => row.gap > 0).slice(0, 2);
   const productCallout =
     topProductGaps.length > 0
-      ? `${topProductGaps.map((row) => row.product).join(" and ")} demand ${topProductGaps.length === 1 ? "is" : "is"} outpacing available supply this quarter.`
+      ? `${topProductGaps.map((row) => row.product).join(" and ")} demand is outpacing available supply this quarter.`
       : "Available supply currently covers demand across all products and platforms this quarter.";
   const atRisk = matches.filter((m) => m.status !== "Matched").length;
 
