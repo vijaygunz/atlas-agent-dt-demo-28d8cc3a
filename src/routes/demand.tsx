@@ -81,12 +81,16 @@ const GAP_STATUS = {
 } as const;
 
 function SkillSetTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const row = getDemandSupplyBySkillSet().find((item) => item.skillSet === payload?.value);
+  const rows = getDemandSupplyBySkillSet();
+  const row = rows.find((item) => item.skillSet === payload?.value);
   if (!row || !payload) return null;
   const status = GAP_STATUS[row.gapStatus];
   const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
   return (
-    <g transform={`translate(${x},${y})`}>
+    <g
+      transform={`translate(${x},${y})`}
+      {...(rows[0]?.skillSet === row.skillSet ? { "data-tour": "demand-gap-top-row" } : {})}
+    >
       <text x={-8} y={-6} textAnchor="end" fill="var(--foreground)" fontSize={12}>
         {payload.value}
       </text>

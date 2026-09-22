@@ -22,9 +22,9 @@ export const TOUR_STEPS: TourStep[] = [
   {
     route: "/",
     selector: '[data-tour="persona-cards"]',
-    title: "Two points of view",
+    title: "Three points of view",
     caption:
-      "This is a fictional Offering Lead and Engagement Partner, so you can see both sides of how Atlas works.",
+      "Choose a fictional Offering Lead, Engagement Partner, or Regional Managing Partner — the third view is built for a regional executive.",
   },
   {
     route: "/dashboard",
@@ -47,11 +47,25 @@ export const TOUR_STEPS: TourStep[] = [
       "Atlas proactively flags capacity risk 6+ weeks out — here, Manager-grade utilisation dips below target in weeks 3 to 5.",
   },
   {
+    route: "/demand",
+    selector: '[data-tour="demand-gap-top-row"]',
+    title: "Biggest shortage first",
+    caption:
+      "Atlas sorts this by the biggest gap automatically, so the worst shortage is always what you see first.",
+  },
+  {
     route: "/bench",
     selector: '[data-tour="bench-endorse"]',
     title: "Agents propose, people decide",
     caption:
       "Bench proposals are one-click to endorse, and reversible for 24 hours — agents propose, a human approves.",
+  },
+  {
+    route: "/bench",
+    selector: '[data-tour="bench-reasoning"]',
+    title: "Reasoning, not a black box",
+    caption:
+      "Every recommendation can show its own reasoning, step by step — not a black-box score.",
   },
   {
     selector: '[data-tour="persona-switcher"]',
@@ -71,6 +85,45 @@ export const TOUR_STEPS: TourStep[] = [
     title: "Explained, and guarded",
     caption:
       "Every recommendation is explained, never a black-box score — and confirming an allocation is blocked automatically if it would breach independence or margin guardrails.",
+  },
+  {
+    route: "/holds",
+    selector: '[data-tour="guardrail-block"]',
+    title: "Guardrails stop unsafe allocations",
+    caption:
+      "Atlas blocks confirmation when an allocation fails independence, margin, or a client constraint — it never overrides the rule itself.",
+  },
+  {
+    route: "/holds",
+    selector: '[data-tour="guardrail-reasoning"]',
+    title: "See the failed check",
+    caption:
+      "The same applies when something's blocked — you can see exactly which check failed.",
+  },
+  {
+    selector: '[data-tour="persona-switcher"]',
+    title: "The regional view",
+    caption:
+      "Now switch to Kim Lao — a very different kind of dashboard, built for an executive, not an operator.",
+  },
+  {
+    route: "/dashboard",
+    selector: '[data-tour="regional-country-comparison"]',
+    title: "Country comparison",
+    caption: "Every country compared at a glance, worst first.",
+  },
+  {
+    route: "/dashboard",
+    selector: '[data-tour="regional-demand-supply"]',
+    title: "Regional gap analysis",
+    caption: "The same gap analysis, now at a regional level.",
+  },
+  {
+    route: "/dashboard",
+    selector: '[data-tour="leadership-decisions"]',
+    title: "Leadership decisions only",
+    caption:
+      "Only genuine executive-level items ever reach him — routine approvals stay with the Offering Lead and Engagement Partner.",
   },
   {
     route: "/reports",

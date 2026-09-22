@@ -108,7 +108,10 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
             Atlas proposal · {proposal.agent}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{proposal.headline}</p>
-          <ReasoningTrace steps={option.reasoning} />
+          <ReasoningTrace
+            steps={option.reasoning}
+            {...(index === 0 ? { tour: "bench-reasoning" } : {})}
+          />
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
