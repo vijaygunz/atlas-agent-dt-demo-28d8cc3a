@@ -495,7 +495,7 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
 export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
   [
     { id: "CBS-001", practitionerId: "P-MA-01", fromCountry: "Malaysia", toCountry: "Singapore", startWeek: 1, endWeek: 7, status: "approved" },
-    { id: "CBS-002", practitionerId: "P-SI-07", fromCountry: "Singapore", toCountry: "Vietnam", startWeek: 3, endWeek: 10, status: "proposed" },
+    { id: "CBS-002", practitionerId: "P-007", fromCountry: "Singapore", toCountry: "Vietnam", startWeek: 3, endWeek: 10, status: "proposed" },
     { id: "CBS-003", practitionerId: "P-IN-03", fromCountry: "Indonesia", toCountry: "Thailand", startWeek: 2, endWeek: 8, status: "approved" },
     { id: "CBS-004", practitionerId: "P-TH-05", fromCountry: "Thailand", toCountry: "Malaysia", startWeek: 5, endWeek: 12, status: "proposed" },
     { id: "CBS-005", practitionerId: "P-PH-02", fromCountry: "Philippines", toCountry: "Vietnam", startWeek: 0, endWeek: 6, status: "approved" },

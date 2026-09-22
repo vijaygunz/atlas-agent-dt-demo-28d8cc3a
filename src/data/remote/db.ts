@@ -16,6 +16,7 @@ import {
   allocations,
   approvals,
   auditEvents,
+  crossBorderSecondments,
   engagements,
   independenceFlags,
   opportunities,
@@ -34,6 +35,7 @@ import {
   rowToAllocation,
   rowToApproval,
   rowToAudit,
+  rowToSecondment,
   rowToEngagement,
   rowToIndependence,
   rowToOpportunity,
@@ -105,6 +107,11 @@ export async function loadAll(): Promise<void> {
       replaceContents(independenceFlags, data.independence_flags.map(rowToIndependence));
     if (data.approvals.length) replaceContents(approvals, data.approvals.map(rowToApproval));
     if (data.audit_events.length) replaceContents(auditEvents, data.audit_events.map(rowToAudit));
+    if (data.cross_border_secondments.length)
+      replaceContents(
+        crossBorderSecondments,
+        data.cross_border_secondments.map(rowToSecondment),
+      );
     if (data.weekly_snapshots.length)
       replaceContents(
         weeklySnapshots,

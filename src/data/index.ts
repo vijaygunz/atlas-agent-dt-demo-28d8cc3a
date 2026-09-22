@@ -2,6 +2,7 @@ export * from "./types";
 export * from "./calendar";
 export * from "./seed";
 export * from "./selectors";
+export * from "./regional-actions";
 export * from "./matching";
 export * from "./request";
 export * from "./shortlist";
