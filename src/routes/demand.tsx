@@ -81,16 +81,12 @@ const GAP_STATUS = {
 } as const;
 
 function SkillSetTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const rows = getDemandSupplyBySkillSet();
-  const row = rows.find((item) => item.skillSet === payload?.value);
+  const row = getDemandSupplyBySkillSet().find((item) => item.skillSet === payload?.value);
   if (!row || !payload) return null;
   const status = GAP_STATUS[row.gapStatus];
   const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
   return (
-    <g
-      transform={`translate(${x},${y})`}
-      {...(rows[0]?.skillSet === row.skillSet ? { "data-tour": "demand-gap-top-row" } : {})}
-    >
+    <g transform={`translate(${x},${y})`}>
       <text x={-8} y={-6} textAnchor="end" fill="var(--foreground)" fontSize={12}>
         {payload.value}
       </text>
@@ -187,7 +183,12 @@ function DemandPage() {
           <CardDescription>{skillSetCallout}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-[470px] w-full">
+          <div className="relative h-[470px] w-full">
+              <div
+                data-tour="demand-gap-top-row"
+                className="pointer-events-none absolute left-0 right-0 top-9 z-10 h-12"
+                aria-hidden="true"
+              />
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={skillSetRows}
