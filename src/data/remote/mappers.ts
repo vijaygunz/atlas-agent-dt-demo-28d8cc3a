@@ -299,6 +299,7 @@ export function snapshotToRow(s: WeeklySnapshot) {
 export function rowToSnapshot(r: Record<string, unknown>): WeeklySnapshot {
   return {
     weekStart: r['week_start'] as string,
+    country: (r['country'] as string) ?? "Singapore",
     year: Number(r['year']),
     quarter: Number(r['quarter']) as WeeklySnapshot["quarter"],
     month: Number(r['month']),
