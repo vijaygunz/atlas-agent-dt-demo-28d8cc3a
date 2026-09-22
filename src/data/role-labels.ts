@@ -1,7 +1,7 @@
 export function displayPersonaLabel(role: string): string {
-  if (role === "Practice Manager") return "Offering Lead";
-  if (role === "Project Manager") return "Engagement Partner";
-  return role;
+  return role
+    .replaceAll("Practice Manager", "Offering Lead")
+    .replaceAll("Project Manager", "Engagement Partner");
 }
 
 export function displayApprovalRole(role: string): string {

@@ -192,7 +192,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                       <Chevron className="mt-1 size-4 shrink-0 text-muted-foreground" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold">{e.action}</span>
+                          <span className="text-sm font-semibold">{displayPersonaLabel(e.action)}</span>
                           <Badge variant="outline">{e.agent}</Badge>
                           {e.humanOverride ? (
                             <Badge variant="destructive">
@@ -202,7 +202,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           ) : null}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                          {e.subject} · {e.outcome}
+                           {displayPersonaLabel(e.subject)} · {displayPersonaLabel(e.outcome)}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -216,7 +216,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                             Why the agent did this
                           </p>
-                          <p className="mt-1 text-sm">{e.summary}</p>
+                           <p className="mt-1 text-sm">{displayPersonaLabel(e.summary)}</p>
                         </div>
 
                         <div>
@@ -268,8 +268,12 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
 
                         {e.humanOverride ? (
                           <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
-                            <p className="font-medium">Human override — {e.overrideBy}</p>
-                            <p className="text-muted-foreground">{e.overrideRationale}</p>
+                             <p className="font-medium">
+                               Human override — {displayPersonaLabel(e.overrideBy ?? "")}
+                             </p>
+                             <p className="text-muted-foreground">
+                               {displayPersonaLabel(e.overrideRationale ?? "")}
+                             </p>
                           </div>
                         ) : null}
                       </div>

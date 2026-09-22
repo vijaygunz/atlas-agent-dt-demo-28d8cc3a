@@ -97,7 +97,7 @@ export function recordDecision(input: {
       (input.decision === "rejected"
         ? "Offering Lead rejected the proposal."
         : "Offering Lead endorsed the proposal."),
-    decidedBy: "Offering Lead",
+    decidedBy: "Practice Manager",
     createdAt: stamp,
     decidedAt: stamp,
   };

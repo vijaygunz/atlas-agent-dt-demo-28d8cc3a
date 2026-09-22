@@ -12,7 +12,7 @@ import {
   INBOX_DECISION_LABEL,
   type InboxDecision,
 } from "@/data/inbox-store";
-import { displayApprovalRole, displayInboxType } from "@/data/role-labels";
+import { displayApprovalRole, displayInboxType, displayPersonaLabel } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
 
 const DECISIONS: { key: InboxDecision; label: string; icon: typeof Check }[] = [
@@ -196,7 +196,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
         {record ? (
           <div className="rounded-lg border border-border bg-secondary/40 p-3">
             <p className="text-sm font-medium">
-              {INBOX_DECISION_LABEL[record.decision]} by {record.decidedBy}
+              {INBOX_DECISION_LABEL[record.decision]} by {displayPersonaLabel(record.decidedBy)}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">“{record.rationale}”</p>
             <p className="mt-1 text-xs text-muted-foreground">Written to the audit log.</p>
