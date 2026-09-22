@@ -16,7 +16,7 @@ export const Route = createFileRoute("/agent-activity")({
       { property: "og:title", content: "Agent activity · Atlas Resourcing" },
       {
         property: "og:description",
-        content: "A engagement partner's view of agent actions, with restricted people data masked.",
+        content: "An Engagement Partner's view of agent actions, with restricted people data masked.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

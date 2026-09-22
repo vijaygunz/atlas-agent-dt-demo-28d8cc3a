@@ -63,7 +63,7 @@ export const TOUR_STEPS: TourStep[] = [
     route: "/request",
     selector: '[data-tour="plain-english-tab"]',
     title: "Just say what you need",
-    caption: "A Engagement Partner can just describe what they need in plain English.",
+    caption: "An Engagement Partner can just describe what they need in plain English.",
   },
   {
     route: "/shortlists",
