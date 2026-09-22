@@ -46,6 +46,19 @@ export type Location = "Singapore" | "Client site";
 
 export type Clearance = "None" | "Baseline" | "Secret";
 
+export const SKILL_SETS = [
+  "PMO",
+  "Architect",
+  "Full Stack Developer",
+  "QC",
+  "UI/UX Designer",
+  "Front End Developer",
+  "Back End Developer",
+  "Integration Developer",
+] as const;
+
+export type SkillSet = (typeof SKILL_SETS)[number];
+
 export interface LeavePeriod {
   /** Inclusive week index within the rolling 13-week window. */
   startWeek: number;
@@ -60,6 +73,7 @@ export interface Practitioner {
   capability: Capability;
   industry: Industry;
   location: Location;
+  skillSet: SkillSet;
   skills: string[];
   clearance: Clearance;
   onLeave: LeavePeriod[];
@@ -106,6 +120,7 @@ export interface Engagement {
 
 export interface RequiredRole {
   grade: Grade;
+  skillSet: SkillSet;
   skills: string[];
   clearance: Clearance;
   count: number;

@@ -6,6 +6,7 @@ import {
   CartesianGrid,
   Cell,
   Legend,
+  LabelList,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -25,7 +26,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getDemandVsSupply, getMismatchReasonCounts, getOpportunityMatches } from "@/data";
+import {
+  getDemandSupplyBySkillSet,
+  getDemandVsSupply,
+  getMismatchReasonCounts,
+  getOpportunityMatches,
+  type DemandSupplyBySkillSetRow,
+} from "@/data";
 import { useSessionVersion } from "@/data/store";
 import type { MatchStatus } from "@/data/matching";
 
@@ -64,6 +71,43 @@ const STATUS_STYLE: Record<MatchStatus, string> = {
 
 const REASON_COLORS = ["oklch(0.55 0.2 27)", "oklch(0.78 0.16 75)", "oklch(0.45 0 0)"];
 
+const GAP_STATUS = {
+  critical: { label: "Critical gap", fill: "var(--destructive)", text: "var(--destructive-foreground)" },
+  watch: { label: "Watch", fill: "var(--warning)", text: "var(--warning-foreground)" },
+  healthy: { label: "Healthy", fill: "var(--success)", text: "var(--success-foreground)" },
+} as const;
+
+function SkillSetTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const row = getDemandSupplyBySkillSet().find((item) => item.skillSet === payload?.value);
+  if (!row || !payload) return null;
+  const status = GAP_STATUS[row.gapStatus];
+  const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={-8} y={-6} textAnchor="end" fill="var(--foreground)" fontSize={12}>
+        {payload.value}
+      </text>
+      <rect x={-width - 8} y={1} width={width} height={17} rx={4} fill={status.fill} />
+      <text x={-width / 2 - 8} y={13} textAnchor="middle" fill={status.text} fontSize={10} fontWeight={600}>
+        {status.label}
+      </text>
+    </g>
+  );
+}
+
+function SkillSetTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: DemandSupplyBySkillSetRow }> }) {
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-card">
+      <p className="mb-1 font-medium">{row.skillSet}</p>
+      <p>Demand: {row.demandFTE.toFixed(1)} FTE</p>
+      <p>Supply: {row.supplyFTE.toFixed(1)} FTE</p>
+      <p>Gap: {row.gap > 0 ? "+" : ""}{row.gap.toFixed(1)} FTE</p>
+    </div>
+  );
+}
+
 function DemandPage() {
   useSessionVersion();
 
@@ -79,6 +123,12 @@ function DemandPage() {
 
   const matches = useMemo(() => getOpportunityMatches(), []);
   const reasons = useMemo(() => getMismatchReasonCounts(), []);
+  const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), []);
+  const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
+  const skillSetCallout =
+    topGaps.length > 0
+      ? `${topGaps.map((row) => row.skillSet).join(" and ")} ${topGaps.length === 1 ? "has" : "have"} the largest demand-supply gap this quarter.`
+      : "Supply currently covers demand across all skill sets this quarter.";
   const atRisk = matches.filter((m) => m.status !== "Matched").length;
 
   return (
@@ -86,6 +136,47 @@ function DemandPage() {
       title="Demand vs supply"
       description="Probability-weighted pipeline against the supply that is actually placeable."
     >
+      <Card className="mb-6 shadow-card">
+        <CardHeader>
+          <CardTitle>Demand vs supply by skill set</CardTitle>
+          <CardDescription>{skillSetCallout}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <div className="h-[470px] min-w-[700px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={skillSetRows}
+                  layout="vertical"
+                  margin={{ top: 4, right: 54, left: 42, bottom: 4 }}
+                  barCategoryGap="24%"
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                  <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} unit=" FTE" />
+                  <YAxis
+                    type="category"
+                    dataKey="skillSet"
+                    width={180}
+                    tickLine={false}
+                    axisLine={false}
+                    interval={0}
+                    tick={<SkillSetTick />}
+                  />
+                  <Tooltip content={<SkillSetTooltip />} cursor={{ fill: "var(--muted)" }} />
+                  <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                    <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
+                  </Bar>
+                  <Bar dataKey="supplyFTE" name="Supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}>
+                    <LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card className="shadow-card">
           <CardHeader>

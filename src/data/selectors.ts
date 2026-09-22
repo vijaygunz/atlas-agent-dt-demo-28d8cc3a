@@ -11,11 +11,13 @@ import {
 import {
   CAPABILITIES,
   GRADES,
+  SKILL_SETS,
   type Capability,
   type Grade,
   type Industry,
   type Location,
   type Practitioner,
+  type SkillSet,
 } from "./types";
 
 export interface PractitionerFilter {
@@ -192,6 +194,58 @@ export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoin
       gapFte: round(supply - committed - pipeline),
     };
   });
+}
+
+export type SkillSetGapStatus = "critical" | "watch" | "healthy";
+
+export interface DemandSupplyBySkillSetRow {
+  skillSet: SkillSet;
+  demandFTE: number;
+  supplyFTE: number;
+  gap: number;
+  gapStatus: SkillSetGapStatus;
+}
+
+/** Average weekly open demand and remaining capacity across the next 13 weeks. */
+export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
+  const round = (value: number) => Math.round(value * 10) / 10;
+
+  return SKILL_SETS.map((skillSet) => {
+    let demandWeeks = 0;
+    let supplyWeeks = 0;
+
+    weeks.forEach((week) => {
+      practitioners
+        .filter((practitioner) => practitioner.skillSet === skillSet)
+        .forEach((practitioner) => {
+          if (isOnLeave(practitioner, week.index)) return;
+          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+        });
+
+      opportunities.forEach((opportunity) => {
+        const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
+        if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
+        opportunity.requiredRoles
+          .filter((role) => role.skillSet === skillSet)
+          .forEach((role) => {
+            demandWeeks +=
+              ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+          });
+      });
+    });
+
+    const demandFTE = round(demandWeeks / weeks.length);
+    const supplyFTE = round(supplyWeeks / weeks.length);
+    const gap = round(demandFTE - supplyFTE);
+
+    return {
+      skillSet,
+      demandFTE,
+      supplyFTE,
+      gap,
+      gapStatus: gap > 2 ? "critical" : gap > 0 ? "watch" : "healthy",
+    } satisfies DemandSupplyBySkillSetRow;
+  }).sort((a, b) => b.gap - a.gap || a.skillSet.localeCompare(b.skillSet));
 }
 
 export function getPractitioner(id: string) {
