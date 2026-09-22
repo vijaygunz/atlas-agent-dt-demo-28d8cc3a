@@ -741,7 +741,7 @@ function applyPeriod(
       trend: bucketSeries(snaps, prev, "avgTimeToStaffDays", byMonth).map((b) => b.value),
       deltaBasis: basis,
     },
-    independence: { value: "0", delta: 0, deltaBasis: basis },
+    independence: { value: `${now.independenceBreaches}`, delta: 0, deltaBasis: basis },
     forecast: { deltaBasis: basis },
   };
 
