@@ -36,16 +36,19 @@ const rng = createRng(20260921);
 export interface CountryProfile {
   country: Country;
   offeringLead: string;
+  offeringLeadTitle: string;
 }
 
 /** The current demo markets live in data, so selectors and screens remain list-agnostic. */
 export const countryProfiles: CountryProfile[] = [
-  { country: "Singapore", offeringLead: "Priya Nair" },
-  { country: "Malaysia", offeringLead: "Aisha Rahman" },
-  { country: "Indonesia", offeringLead: "Bima Santoso" },
-  { country: "Thailand", offeringLead: "Nicha Srisuk" },
-  { country: "Philippines", offeringLead: "Miguel Santos" },
-  { country: "Vietnam", offeringLead: "Linh Nguyen" },
+  { country: "Singapore", offeringLead: "Priya Nair", offeringLeadTitle: "Singapore Offering Lead, AI & Data practice" },
+  { country: "Malaysia", offeringLead: "Aisha Rahman", offeringLeadTitle: "Malaysia Offering Lead, Cloud practice" },
+  { country: "Indonesia", offeringLead: "Bima Santoso", offeringLeadTitle: "Indonesia Offering Lead, Strategy practice" },
+  { country: "Thailand", offeringLead: "Nicha Srisuk", offeringLeadTitle: "Thailand Offering Lead, Cyber practice" },
+  { country: "Philippines", offeringLead: "Miguel Santos", offeringLeadTitle: "Philippines Offering Lead, Cloud practice" },
+  { country: "Vietnam", offeringLead: "Linh Nguyen", offeringLeadTitle: "Vietnam Offering Lead, AI & Data practice" },
+  { country: "Australia", offeringLead: "Sophie Bennett", offeringLeadTitle: "Australia Offering Lead, Strategy practice" },
+  { country: "India", offeringLead: "Ananya Iyer", offeringLeadTitle: "India Offering Lead, Cloud practice" },
 ];
 
 /* ------------------------------------------------------------------ names */
@@ -235,6 +238,8 @@ const REGIONAL_FIRST_NAMES: Record<string, string[]> = {
   Thailand: ["Anan", "Pim", "Kiet", "Mali", "Narin", "Suda"],
   Philippines: ["Paolo", "Mika", "Luis", "Ana", "Rafael", "Bea"],
   Vietnam: ["Minh", "Trang", "Quang", "Mai", "Duc", "Lan"],
+  Australia: ["Olivia", "Jack", "Sophie", "Liam", "Amelia", "Noah", "Charlotte", "Ethan"],
+  India: ["Ananya", "Aarav", "Meera", "Rohan", "Ishita", "Vikram", "Kavya", "Arjun"],
 };
 
 const REGIONAL_LAST_NAMES: Record<string, string[]> = {
@@ -243,23 +248,58 @@ const REGIONAL_LAST_NAMES: Record<string, string[]> = {
   Thailand: ["Chai", "Sukhum", "Kittisak", "Srisuk", "Wattan", "Anan"],
   Philippines: ["Santos", "Reyes", "Cruz", "Garcia", "Mendoza", "Ramos"],
   Vietnam: ["Nguyen", "Tran", "Le", "Pham", "Hoang", "Vo"],
+  Australia: ["Bennett", "Clarke", "Nguyen", "Wilson", "Taylor", "Singh"],
+  India: ["Iyer", "Sharma", "Patel", "Rao", "Menon", "Kapoor"],
+};
+
+const COUNTRY_CODES: Record<string, string> = {
+  Malaysia: "MY", Indonesia: "ID", Thailand: "TH", Philippines: "PH",
+  Vietnam: "VN", Australia: "AU", India: "IN",
+};
+
+const COUNTRY_HEADCOUNT: Record<string, number> = {
+  Malaysia: 24, Indonesia: 23, Thailand: 22, Philippines: 25,
+  Vietnam: 24, Australia: 26, India: 30,
+};
+
+const COUNTRY_GRADE_MIX: Record<string, Grade[]> = {
+  Malaysia: ["Analyst", "Consultant", "Consultant", "Senior Consultant", "Senior Consultant", "Manager", "Senior Manager", "Director"],
+  Thailand: ["Analyst", "Consultant", "Consultant", "Senior Consultant", "Senior Consultant", "Manager", "Senior Manager", "Director"],
+  Indonesia: ["Analyst", "Analyst", "Consultant", "Consultant", "Consultant", "Senior Consultant", "Manager", "Senior Manager"],
+  Philippines: ["Analyst", "Analyst", "Analyst", "Consultant", "Consultant", "Senior Consultant", "Manager", "Senior Manager"],
+  Vietnam: ["Analyst", "Analyst", "Consultant", "Consultant", "Consultant", "Senior Consultant", "Manager", "Director"],
+  Australia: ["Consultant", "Senior Consultant", "Manager", "Manager", "Senior Manager", "Senior Manager", "Director", "Director"],
+  India: ["Analyst", "Consultant", "Consultant", "Senior Consultant", "Senior Consultant", "Manager", "Senior Manager", "Director"],
+};
+
+const COUNTRY_SKILL_MIX: Record<string, SkillSet[]> = {
+  Malaysia: ["PMO", "Architect", "Full Stack Developer", "QC", "Front End Developer", "Back End Developer", "Integration Developer"],
+  Thailand: ["PMO", "Architect", "Full Stack Developer", "QC", "UI/UX Designer", "Front End Developer", "Back End Developer", "Integration Developer"],
+  Indonesia: ["Full Stack Developer", "Full Stack Developer", "Front End Developer", "Front End Developer", "Back End Developer", "QC", "Integration Developer", "PMO"],
+  Philippines: ["Full Stack Developer", "Full Stack Developer", "Front End Developer", "Front End Developer", "Back End Developer", "QC", "UI/UX Designer", "Integration Developer"],
+  Vietnam: ["Full Stack Developer", "Full Stack Developer", "Front End Developer", "Front End Developer", "Back End Developer", "Integration Developer", "QC", "Architect"],
+  Australia: ["Architect", "Architect", "Architect", "PMO", "PMO", "PMO", "Full Stack Developer", "Integration Developer"],
+  India: ["Back End Developer", "Back End Developer", "Back End Developer", "Integration Developer", "Integration Developer", "QC", "QC", "Full Stack Developer", "Front End Developer", "Architect"],
 };
 
 countryProfiles.slice(1).forEach(({ country, offeringLead }, countryIndex) => {
   const firstNames = REGIONAL_FIRST_NAMES[country] ?? ["Alex"];
   const lastNames = REGIONAL_LAST_NAMES[country] ?? ["Lee"];
-  for (let i = 0; i < 8; i += 1) {
+  const gradeMix = COUNTRY_GRADE_MIX[country] ?? GRADES;
+  const skillMix = COUNTRY_SKILL_MIX[country] ?? PRACTITIONER_SKILL_SET_CYCLE;
+  const headcount = COUNTRY_HEADCOUNT[country] ?? 24;
+  for (let i = 0; i < headcount; i += 1) {
     const capability = CAPABILITIES[(i + countryIndex) % CAPABILITIES.length]!;
     const industry = INDUSTRIES[(i * 2 + countryIndex) % INDUSTRIES.length]!;
     practitioners.push({
-      id: `P-${country.slice(0, 2).toUpperCase()}-${String(i + 1).padStart(2, "0")}`,
+      id: `P-${COUNTRY_CODES[country] ?? country.slice(0, 2).toUpperCase()}-${String(i + 1).padStart(2, "0")}`,
       name: `${firstNames[i % firstNames.length]} ${lastNames[(i + countryIndex) % lastNames.length]}`,
-      grade: GRADES[(i + countryIndex * 2) % GRADES.length]!,
+      grade: gradeMix[(i + countryIndex) % gradeMix.length]!,
       capability,
       industry,
       location: i % 3 === 0 ? "Client site" : "Singapore",
       country,
-      skillSet: PRACTITIONER_SKILL_SET_CYCLE[(i * 3 + countryIndex) % PRACTITIONER_SKILL_SET_CYCLE.length]!,
+      skillSet: skillMix[(i * 3 + countryIndex) % skillMix.length]!,
       product: PRACTITIONER_PRODUCT_CYCLE[(i * 2 + countryIndex) % PRACTITIONER_PRODUCT_CYCLE.length]!,
       skills: rng.pickMany(CAPABILITY_SKILLS[capability], 3),
       clearance: i % 4 === 0 ? "Baseline" : "None",

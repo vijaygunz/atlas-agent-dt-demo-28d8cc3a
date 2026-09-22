@@ -33,7 +33,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     name: "Kim Lao",
     initials: "KL",
     role: "Regional Managing Partner",
-    context: "AP region",
+    context: "Core AP region",
     email: "kim.lao@atlas-demo.sg",
   },
 ];

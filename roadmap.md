@@ -19,3 +19,7 @@
 - [x] Add Kim Lao, regional navigation, and the regional dashboard
 - [x] Add Country Comparison, Cross-Border Mobility, Escalated Approvals, and Regional Pyramid pages
 - [x] Verify all three personas and regional actions on desktop, tablet, and mobile
+
+- [ ] Replace thin regional seed with differentiated data across eight Core AP markets
+- [ ] Preserve regional allocations and governance flags when hosted Singapore data loads
+- [ ] Update Core AP labels and verify country rollups, contrasts, and secondments
