@@ -48,11 +48,15 @@ function pathBetween(from: Point, to: Point): string {
 function AgentNode({
   agent,
   point,
+  canvasWidth,
+  canvasHeight,
   active,
   center,
 }: {
   agent: (typeof atlasAgents)[number] | typeof orchestratorAgent;
   point: Point;
+  canvasWidth: number;
+  canvasHeight: number;
   active: boolean;
   center?: boolean;
 }) {
@@ -65,7 +69,7 @@ function AgentNode({
         active && !center && "border-primary shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_22%,transparent)]",
         active && center && "shadow-[0_0_0_4px_color-mix(in_oklch,var(--color-primary)_45%,transparent)]",
       )}
-      style={{ left: `${(point.x / (center || point.y ? (point.y > 700 ? 600 : 1000) : 1000)) * 100}%` }}
+      style={{ left: `${(point.x / canvasWidth) * 100}%`, top: `${(point.y / canvasHeight) * 100}%` }}
     >
       <p className="text-[10px] font-semibold leading-tight sm:text-xs">{agent.label}</p>
       <p className={cn("mt-1 text-[9px] leading-snug sm:text-[11px]", center ? "text-background/70" : "text-muted-foreground")}>
@@ -76,8 +80,8 @@ function AgentNode({
 }
 
 function ArchitectureCanvas({ activeNode, previousNode, animationKey, paused }: {
-  activeNode?: AtlasAgentId;
-  previousNode?: AtlasAgentId;
+  activeNode: AtlasAgentId | undefined;
+  previousNode: AtlasAgentId | undefined;
   animationKey: number;
   paused: boolean;
 }) {
@@ -123,13 +127,9 @@ function ArchitectureCanvas({ activeNode, previousNode, animationKey, paused }: 
           ) : null}
         </svg>
         <div className="absolute inset-0">
-          <div style={{ left: `${(points.orchestrator.x / width) * 100}%`, top: `${(points.orchestrator.y / height) * 100}%` }} className="absolute contents">
-            <AgentNode agent={orchestratorAgent} point={{ x: points.orchestrator.x, y: points.orchestrator.y }} active={Boolean(activeNode)} center />
-          </div>
+          <AgentNode agent={orchestratorAgent} point={points.orchestrator} canvasWidth={width} canvasHeight={height} active={Boolean(activeNode)} center />
           {atlasAgents.map((agent) => (
-            <div key={agent.id} style={{ left: `${(points[agent.id].x / width) * 100}%`, top: `${(points[agent.id].y / height) * 100}%` }} className="absolute contents">
-              <AgentNode agent={agent} point={{ x: points[agent.id].x, y: points[agent.id].y }} active={activeNode === agent.id} />
-            </div>
+            <AgentNode key={agent.id} agent={agent} point={points[agent.id]} canvasWidth={width} canvasHeight={height} active={activeNode === agent.id} />
           ))}
         </div>
       </div>
