@@ -25,6 +25,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { KpiCard } from "@/components/pm/kpi-card";
 import { ProgressRing } from "@/components/pm/progress-ring";
+import { CountryDemandSupplyChart } from "@/components/regional/country-demand-supply-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,6 +63,7 @@ import {
 import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/data/session";
+import { getDemandSupplyByCountry } from "@/data/selectors";
 
 type ReportsSearch = { metric?: string; year?: number; quarter?: string };
 
@@ -207,6 +209,10 @@ function ReportsPage() {
 
   const data = useMemo(() => getReportData(persona, filter), [persona, filter]);
   const show = visibleSections(persona);
+  const countryDemand = useMemo(
+    () => getDemandSupplyByCountry({ fromWeek, toWeek: Math.max(fromWeek, toWeek) }),
+    [fromWeek, toWeek, year, quarter],
+  );
 
   const gaugeData = [
     { name: "Score", value: data.experience.current },
@@ -527,6 +533,15 @@ function ReportsPage() {
           </ResponsiveContainer>
         </div>
       </Section>
+
+      {persona === "Regional Managing Partner" ? (
+        <Section
+          title="Demand vs supply by country"
+          description={`Core AP capacity pressure for ${data.periodLabel}, ranked by the largest FTE shortage.`}
+        >
+          <CountryDemandSupplyChart rows={countryDemand} compact />
+        </Section>
+      ) : null}
 
       {/* 3. mix donuts */}
       {show.mix ? (
