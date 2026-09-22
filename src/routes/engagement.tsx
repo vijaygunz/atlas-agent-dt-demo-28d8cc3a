@@ -83,9 +83,10 @@ const SLICE_COLORS = [
 ];
 
 const sgd = (n: number) => `SGD ${Math.round(n).toLocaleString("en-SG")}`;
+const singaporeEngagements = engagements.filter((engagement) => engagement.country === "Singapore");
 
 function MyEngagementPage() {
-  const [engagementId, setEngagementId] = useState(engagements[0]!.id);
+  const [engagementId, setEngagementId] = useState(singaporeEngagements[0]!.id);
   const fin = useMemo(() => getEngagementFinancials(engagementId)!, [engagementId]);
 
   const burnTrend = fin.burn.map((b) => (Number.isNaN(b.actual) ? b.planned : b.actual));
@@ -103,7 +104,7 @@ function MyEngagementPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {engagements.map((e) => (
+            {singaporeEngagements.map((e) => (
               <SelectItem key={e.id} value={e.id}>
                 {e.name} · {e.client}
               </SelectItem>

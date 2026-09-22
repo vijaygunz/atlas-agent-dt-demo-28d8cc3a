@@ -65,17 +65,19 @@ function toPractitionerFilter(f: ReportFilter): PractitionerFilter {
   if (f.capability) out.capability = f.capability;
   if (f.industry) out.industry = f.industry;
   if (f.location) out.location = f.location;
+  if (f.country) out.country = f.country;
   return out;
 }
 
 function matches(
-  p: { grade: Grade; capability: Capability; industry: Industry; location: string },
+  p: { grade: Grade; capability: Capability; industry: Industry; location: string; country: string },
   f: ReportFilter,
 ): boolean {
   if (f.grade && p.grade !== f.grade) return false;
   if (f.capability && p.capability !== f.capability) return false;
   if (f.industry && p.industry !== f.industry) return false;
   if (f.location && p.location !== f.location) return false;
+  if (f.country && p.country !== f.country) return false;
   return true;
 }
 
@@ -245,10 +247,12 @@ export interface ReportData {
 /* --------------------------------------------------------------- builder */
 
 export function getReportData(persona: Persona, filter: ReportFilter = {}): ReportData {
-  const from = Math.max(0, filter.fromWeek ?? 0);
-  const to = Math.min(WINDOW_WEEKS - 1, filter.toWeek ?? WINDOW_WEEKS - 1);
-  const pf = toPractitionerFilter(filter);
-  const people = practitioners.filter((p) => matches(p, filter));
+  const scopedFilter: ReportFilter =
+    persona === "Regional Managing Partner" ? filter : { ...filter, country: "Singapore" };
+  const from = Math.max(0, scopedFilter.fromWeek ?? 0);
+  const to = Math.min(WINDOW_WEEKS - 1, scopedFilter.toWeek ?? WINDOW_WEEKS - 1);
+  const pf = toPractitionerFilter(scopedFilter);
+  const people = practitioners.filter((p) => matches(p, scopedFilter));
   const headcount = people.length || 1;
 
   const util = getUtilisationByWeek(pf).slice(from, to + 1);
@@ -455,6 +459,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
 
   /* ------------------------------------------------------------- pyramid */
   const pyramidFilter: Omit<PractitionerFilter, "grade"> = {};
+  if (pf.country) pyramidFilter.country = pf.country;
   if (pf.capability) pyramidFilter.capability = pf.capability;
   if (pf.industry) pyramidFilter.industry = pf.industry;
   if (pf.location) pyramidFilter.location = pf.location;
@@ -468,8 +473,9 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
 
   /* -------------------------------------------------------------- funnel */
   const pipeline = opportunities.filter(
-    (o) => (!filter.capability || o.capability === filter.capability) &&
-      (!filter.industry || o.industry === filter.industry),
+    (o) => (!scopedFilter.capability || o.capability === scopedFilter.capability) &&
+      (!scopedFilter.industry || o.industry === scopedFilter.industry) &&
+      (!scopedFilter.country || o.country === scopedFilter.country),
   );
   const pipelineRoles = pipeline.reduce(
     (s, o) => s + o.requiredRoles.reduce((r, role) => r + role.count, 0),
@@ -495,7 +501,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
   }));
 
   /* -------------------------------------------------------- time to staff */
-  const capsForRows = filter.capability ? [filter.capability] : CAPABILITIES;
+  const capsForRows = scopedFilter.capability ? [scopedFilter.capability] : CAPABILITIES;
   const timeToStaff: TimeToStaffRow[] = capsForRows.map((c) => {
     const before = seeded(`tts-before-${c}`, 7.2, 9.6, 1);
     const after = Math.round(before * seeded(`tts-ratio-${c}`, 0.5, 0.66, 2) * 10) / 10;

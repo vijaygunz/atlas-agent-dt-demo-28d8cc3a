@@ -55,6 +55,8 @@ export const Route = createFileRoute("/economics")({
   }),
 });
 
+const singaporeEngagements = engagements.filter((engagement) => engagement.country === "Singapore");
+
 function MarginGauge({ eco, projected }: { eco: EngagementEconomics; projected: number }) {
   const max = 60;
   const clamp = (v: number) => Math.max(0, Math.min(max, v));
@@ -97,7 +99,7 @@ function MarginGauge({ eco, projected }: { eco: EngagementEconomics; projected: 
 
 function EconomicsPage() {
   useEconomicsVersion();
-  const [engagementId, setEngagementId] = useState(engagements[0]!.id);
+  const [engagementId, setEngagementId] = useState(singaporeEngagements[0]!.id);
   const eco = getEngagementEconomics(engagementId)!;
 
   const [grade, setGrade] = useState<Grade>("Manager");
