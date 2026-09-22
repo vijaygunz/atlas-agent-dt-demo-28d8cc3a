@@ -3,6 +3,7 @@ import { Check, Clock, Undo2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import type { ShortlistCandidate } from "@/data/shortlist";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +36,8 @@ export function CandidateCard({
   onSoftHold,
   onRelease,
   holdExpiresAt,
+  evaluatedCount,
+  rankedCount,
   tour = false,
 }: {
   candidate: ShortlistCandidate;
@@ -43,6 +46,8 @@ export function CandidateCard({
   onSoftHold: () => void;
   onRelease: () => void;
   holdExpiresAt: number | null;
+  evaluatedCount: number;
+  rankedCount: number;
   /** Marks this card as the one the presenter demo tour points at. */
   tour?: boolean;
 }) {
@@ -81,6 +86,28 @@ export function CandidateCard({
         >
           {candidate.summary}
         </p>
+
+        <ReasoningTrace
+          steps={[
+            {
+              label: "Built the eligible pool",
+              detail: `${evaluatedCount} Singapore practitioners had a relevant capability or skill and were within one grade of the request.`,
+            },
+            {
+              label: "Applied hard eligibility checks",
+              detail: `${rankedCount} cleared independence, required clearance, leave and minimum availability checks.`,
+              status: "passed",
+            },
+            ...candidate.factors.map((factor) => ({
+              label: factor.label,
+              detail: `${factor.detail} (${factor.value}/100 strength for this factor).`,
+            })),
+            {
+              label: "Result",
+              detail: `Ranked ${candidate.rank} of ${rankedCount} eligible candidates; the top ${Math.min(5, rankedCount)} are shown.`,
+            },
+          ]}
+        />
 
         <FactorBars candidate={candidate} />
 

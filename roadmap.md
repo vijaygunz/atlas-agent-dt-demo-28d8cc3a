@@ -30,4 +30,4 @@
 - [x] Scope all legacy persona selectors and calculations to Singapore
 - [x] Preserve all regional selectors as eight-country rollups
 - [x] Verify Offering Lead, Engagement Partner, and Regional Managing Partner outputs
-- [ ] Add reusable inline reasoning traces to shortlist, bench, guardrail blocks, and approvals without changing logic
+- [x] Add reusable inline reasoning traces to shortlist, bench, guardrail blocks, and approvals without changing logic
