@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightLeft, CheckCircle2, Map, ShieldAlert, ChevronDown, ChevronRight, BarChart3, Scale } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Map, ShieldAlert, ChevronDown, ChevronRight, BarChart3, Scale, Info } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -37,7 +37,6 @@ import {
   getPyramidVsPlan,
   getDemandVsSupply,
   type RegionalStatus,
-  type CountryComparisonRow,
 } from "@/data/selectors";
 import { practitioners } from "@/data/seed";
 import { greeting, todayLabel, type HeroTile } from "@/data/dashboard";
@@ -62,49 +61,65 @@ function CountryDetail({ country }: { country: string }) {
       supply: p.supplyFte,
     }));
   }, [country]);
+  
+  const comparison = useMemo(() => getCountryComparison().find(c => c.country === country), [country]);
 
   return (
-    <div className="grid gap-6 py-4 animate-in fade-in slide-in-from-top-2 duration-300 lg:grid-cols-2">
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 px-1">
-          <BarChart3 className="size-4 text-primary" />
-          <h4 className="text-sm font-semibold">Grade Mix vs Plan</h4>
+    <div className="grid gap-6 py-5 animate-in fade-in slide-in-from-top-2 duration-300 xl:grid-cols-2">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="size-4 text-primary" />
+            <h4 className="text-sm font-semibold">Grade Mix vs Plan</h4>
+          </div>
+          {comparison && (
+            <Badge variant="outline" className={cn("text-[10px]", Math.abs(comparison.pyramidDeviationPct) > 5 ? "text-amber-600 border-amber-200" : "text-primary border-primary/20")}>
+              {comparison.pyramidDeviationPct > 0 ? "+" : ""}{comparison.pyramidDeviationPct}pp deviation
+            </Badge>
+          )}
         </div>
-        <div className="h-[240px] w-full rounded-md border border-border bg-card/50 p-2">
+        <div className="h-[220px] w-full rounded-lg border border-border bg-card/40 p-2 shadow-inner">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={pyramidData} margin={{ top: 10, right: 10, bottom: 20, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="grade" interval={0} angle={-15} textAnchor="end" fontSize={10} />
-              <YAxis unit="%" fontSize={10} />
+            <BarChart data={pyramidData} margin={{ top: 10, right: 10, bottom: 20, left: -25 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
+              <XAxis dataKey="grade" interval={0} angle={-15} textAnchor="end" fontSize={9} stroke="var(--muted-foreground)" />
+              <YAxis unit="%" fontSize={9} stroke="var(--muted-foreground)" />
               <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: "11px" }}
+                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
                 formatter={(value: number) => [`${value}%`, ""]}
               />
-              <Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2, 2, 0, 0]} barSize={24} />
+              <Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2, 2, 0, 0]} barSize={24} opacity={0.5} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex items-center gap-2 px-1">
-          <Scale className="size-4 text-primary" />
-          <h4 className="text-sm font-semibold">Demand vs Supply (FTE)</h4>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <Scale className="size-4 text-primary" />
+            <h4 className="text-sm font-semibold">Demand vs Supply</h4>
+          </div>
+          {comparison && (
+            <div className="text-[10px] font-medium text-muted-foreground">
+              Pipeline: <span className="text-foreground">{comparison.openPipelineFte} FTE</span>
+            </div>
+          )}
         </div>
-        <div className="h-[240px] w-full rounded-md border border-border bg-card/50 p-2">
+        <div className="h-[220px] w-full rounded-lg border border-border bg-card/40 p-2 shadow-inner">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={demandData} margin={{ top: 10, right: 10, bottom: 0, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-              <XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} />
-              <YAxis fontSize={10} tickLine={false} axisLine={false} />
+            <BarChart data={demandData} margin={{ top: 10, right: 10, bottom: 0, left: -25 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
+              <XAxis dataKey="label" fontSize={9} tickLine={false} axisLine={false} stroke="var(--muted-foreground)" />
+              <YAxis fontSize={9} tickLine={false} axisLine={false} stroke="var(--muted-foreground)" />
               <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", fontSize: "11px" }}
+                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
                 formatter={(v: number) => [`${v} FTE`, ""]}
               />
-              <Legend iconType="circle" wrapperStyle={{ fontSize: "10px", paddingTop: "10px" }} />
-              <Bar dataKey="demand" name="Demand" fill="var(--primary)" radius={[2, 2, 0, 0]} />
-              <Bar dataKey="supply" name="Supply" fill="oklch(0.72 0 0)" radius={[2, 2, 0, 0]} />
+              <Legend iconType="circle" wrapperStyle={{ fontSize: "9px", paddingTop: "12px" }} />
+              <Bar dataKey="demand" name="Weighted Demand" fill="var(--primary)" radius={[2, 2, 0, 0]} barSize={18} />
+              <Bar dataKey="supply" name="Supply" fill="oklch(0.72 0 0)" radius={[2, 2, 0, 0]} barSize={18} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -119,6 +134,7 @@ export function RegionalDashboard({ name }: { name: string }) {
   const countries = useMemo(() => getCountryComparison(), []);
   const secondments = useMemo(() => getCrossBorderSecondments(), []);
   const escalations = useMemo(() => getEscalatedApprovals(getInboxItems()), [inboxVersion]);
+  const regionalPyramid = useMemo(() => getPyramidVsPlan(), []);
   
   const [expandedCountry, setExpandedCountry] = useState<string | null>(null);
 
@@ -155,25 +171,25 @@ export function RegionalDashboard({ name }: { name: string }) {
 
       <QuickActions actions={REGIONAL_QUICK_ACTIONS} />
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <Reveal>
           <Card className="h-full">
-            <CardHeader className="flex-row items-start justify-between gap-3">
+            <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
               <div>
-                <CardTitle>Country performance & demand</CardTitle>
+                <CardTitle>Country Performance</CardTitle>
                 <CardDescription>Consolidated market health with inline grade mix and pipeline detail.</CardDescription>
               </div>
-              <Button asChild variant="ghost" size="sm" className="-mt-1">
-                <Link to="/country-comparison">Full report</Link>
-              </Button>
+              <Badge variant="secondary" className="font-normal">
+                {countries.length} Markets
+              </Badge>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
                   <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="w-[30px]"></TableHead>
-                      <TableHead>Country</TableHead>
+                    <TableRow className="bg-muted/30 hover:bg-muted/30">
+                      <TableHead className="w-[40px]"></TableHead>
+                      <TableHead>Country / Lead</TableHead>
                       <TableHead className="text-right">Util %</TableHead>
                       <TableHead className="text-right">Margin</TableHead>
                       <TableHead className="text-right">Bench</TableHead>
@@ -181,31 +197,31 @@ export function RegionalDashboard({ name }: { name: string }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {countries.slice(0, 6).map((row) => (
+                    {countries.slice(0, 8).map((row) => (
                       <Fragment key={row.country}>
                         <TableRow 
                           className={cn(
-                            "cursor-pointer transition-colors hover:bg-muted/50",
+                            "group cursor-pointer transition-colors hover:bg-muted/50",
                             expandedCountry === row.country && "bg-muted/30"
                           )}
                           onClick={() => setExpandedCountry(expandedCountry === row.country ? null : row.country)}
                         >
-                          <TableCell>
+                          <TableCell className="text-center">
                             {expandedCountry === row.country ? (
-                              <ChevronDown className="size-4 text-muted-foreground" />
+                              <ChevronDown className="mx-auto size-4 text-primary" />
                             ) : (
-                              <ChevronRight className="size-4 text-muted-foreground" />
+                              <ChevronRight className="mx-auto size-4 text-muted-foreground group-hover:text-primary" />
                             )}
                           </TableCell>
                           <TableCell>
                             <div className="font-medium">{row.country}</div>
-                            <div className="text-xs text-muted-foreground">{row.offeringLead}</div>
+                            <div className="text-[11px] text-muted-foreground">{row.offeringLead}</div>
                           </TableCell>
-                          <TableCell className="text-right tabular-nums">{row.utilisationPct}%</TableCell>
-                          <TableCell className="text-right tabular-nums">{row.marginPct}%</TableCell>
-                          <TableCell className="text-right tabular-nums">{row.benchDays}d</TableCell>
+                          <TableCell className="text-right tabular-nums font-medium">{row.utilisationPct}%</TableCell>
+                          <TableCell className="text-right tabular-nums text-muted-foreground">{row.marginPct}%</TableCell>
+                          <TableCell className="text-right tabular-nums text-muted-foreground">{row.benchDays}d</TableCell>
                           <TableCell className="text-right">
-                            <Badge variant="outline" className={cn("capitalize", STATUS_STYLE[row.status])}>
+                            <Badge variant="outline" className={cn("capitalize text-[11px] h-5", STATUS_STYLE[row.status])}>
                               {row.status}
                             </Badge>
                           </TableCell>
@@ -226,55 +242,85 @@ export function RegionalDashboard({ name }: { name: string }) {
           </Card>
         </Reveal>
 
-        <Reveal delay={100}>
-          <Card className="h-full">
-            <CardHeader className="flex-row items-start justify-between gap-3">
-              <div>
-                <CardTitle>Escalated approvals</CardTitle>
-                <CardDescription>Regional sign-offs awaiting attention.</CardDescription>
-              </div>
-              <ShieldAlert className="size-5 text-destructive" />
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {escalations.slice(0, 4).map((item) => {
-                const person = practitioners.find((entry) => entry.id === item.practitionerId);
-                return (
-                  <div key={item.id} className="rounded-md border border-border p-3 transition-colors hover:border-primary/40">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">{person?.country ?? "AP"}</Badge>
-                      <span className="text-xs text-muted-foreground">Raised by {person?.practiceManager ?? "Offering Lead"}</span>
+        <div className="space-y-6">
+          <Reveal delay={100}>
+            <Card>
+              <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
+                <div>
+                  <CardTitle>Regional Pyramid</CardTitle>
+                  <CardDescription>Aggregate grade mix across AP.</CardDescription>
+                </div>
+                <Info className="size-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="h-[260px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={regionalPyramid} margin={{ top: 0, right: 0, bottom: 20, left: -25 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
+                      <XAxis dataKey="grade" interval={0} angle={-25} textAnchor="end" fontSize={9} stroke="var(--muted-foreground)" />
+                      <YAxis unit="%" fontSize={9} stroke="var(--muted-foreground)" />
+                      <Tooltip
+                        contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
+                        formatter={(value: number) => [`${value}%`, ""]}
+                      />
+                      <Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2, 2, 0, 0]} />
+                      <Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2, 2, 0, 0]} opacity={0.3} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </Reveal>
+
+          <Reveal delay={130}>
+            <Card>
+              <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
+                <div>
+                  <CardTitle>Escalated Approvals</CardTitle>
+                  <CardDescription>Sign-offs requiring attention.</CardDescription>
+                </div>
+                <ShieldAlert className="size-5 text-destructive" />
+              </CardHeader>
+              <CardContent className="space-y-3 pt-4">
+                {escalations.slice(0, 3).map((item) => {
+                  const person = practitioners.find((entry) => entry.id === item.practitionerId);
+                  return (
+                    <div key={item.id} className="group rounded-md border border-border p-3 transition-colors hover:border-primary/40 hover:bg-muted/30">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline" className="h-4 text-[10px]">{person?.country ?? "AP"}</Badge>
+                        <span className="text-[10px] text-muted-foreground">Raised by {person?.practiceManager ?? "Offering Lead"}</span>
+                      </div>
+                      <p className="mt-2 text-xs font-medium leading-relaxed group-hover:text-primary">{item.proposedBy}: {item.subject}</p>
                     </div>
-                    <p className="mt-2 text-sm font-medium">{item.proposedBy}: {item.subject}</p>
-                    <p className="mt-1 text-xs text-muted-foreground line-clamp-1">{item.rationale}</p>
-                  </div>
-                );
-              })}
-              {escalations.length === 0 && (
-                <div className="py-8 text-center text-sm text-muted-foreground">No pending regional escalations.</div>
-              )}
-              <Button asChild className="w-full" variant="outline">
-                <Link to="/escalated-approvals">Review all escalations</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </Reveal>
+                  );
+                })}
+                {escalations.length === 0 && (
+                  <div className="py-8 text-center text-sm text-muted-foreground">No pending regional escalations.</div>
+                )}
+                <Button asChild className="w-full text-xs" variant="outline" size="sm">
+                  <Link to="/escalated-approvals">Review all escalations</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </Reveal>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Reveal delay={160}>
           <Card className="h-full">
-            <CardHeader>
+            <CardHeader className="border-b border-border/50 pb-4">
               <CardTitle className="flex items-center gap-2">
                 <ArrowRightLeft className="size-4 text-primary" />
-                Cross-border mobility
+                Cross-border Mobility
               </CardTitle>
               <CardDescription>Active and proposed Core AP secondments.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {secondments.slice(0, 5).map((item) => {
+            <CardContent className="space-y-3 pt-4">
+              {secondments.slice(0, 4).map((item) => {
                 const person = practitioners.find((entry) => entry.id === item.practitionerId);
                 return (
-                  <div key={item.id} className="flex items-center gap-3 rounded-md bg-secondary/50 p-3">
+                  <div key={item.id} className="flex items-center gap-3 rounded-md bg-muted/50 p-3 transition-colors hover:bg-muted/80">
                     <span className="flex size-8 items-center justify-center rounded-full bg-primary/10">
                       <Map className="size-4 text-primary" />
                     </span>
@@ -282,13 +328,13 @@ export function RegionalDashboard({ name }: { name: string }) {
                       <p className="truncate text-sm font-medium">{person?.name ?? item.practitionerId}</p>
                       <p className="text-xs text-muted-foreground">{item.fromCountry} → {item.toCountry} · Weeks {item.startWeek + 1}-{item.endWeek + 1}</p>
                     </div>
-                    <Badge variant="outline" className={item.status === "approved" ? "border-primary/40 bg-primary/10 text-primary" : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"}>
+                    <Badge variant="outline" className={cn("text-[10px] h-5", item.status === "approved" ? "border-primary/40 bg-primary/10 text-primary" : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400")}>
                       {item.status}
                     </Badge>
                   </div>
                 );
               })}
-              <Button asChild variant="outline" className="w-full">
+              <Button asChild variant="outline" className="w-full text-xs" size="sm">
                 <Link to="/cross-border-mobility">Manage mobility</Link>
               </Button>
             </CardContent>
@@ -301,4 +347,3 @@ export function RegionalDashboard({ name }: { name: string }) {
     </div>
   );
 }
-

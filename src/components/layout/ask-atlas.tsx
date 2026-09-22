@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageSquare, Send, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,12 @@ export function AskAtlas() {
       text: "Hello — I'm Atlas. Ask me about utilisation, the bench, approvals or engagement economics.",
     },
   ]);
+
+  useEffect(() => {
+    const openAtlas = () => setOpen(true);
+    window.addEventListener("atlas:open", openAtlas);
+    return () => window.removeEventListener("atlas:open", openAtlas);
+  }, []);
 
   function send(text: string) {
     const value = text.trim();
