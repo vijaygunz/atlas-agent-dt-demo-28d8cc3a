@@ -67,7 +67,7 @@ function offeringLeadContext(): Ctx {
       source: "Capacity, 13-week window",
       overallUtilisationPct: getOverallUtilisation(),
       targetPct: 75,
-      byWeek: utilisation.map((u) => ({ week: u.label, utilisationPct: u.actualPct })),
+      byWeek: utilisation.map((u) => ({ week: u.label, utilisationPct: u.utilisationPct })),
     },
     bench: {
       source: "Bench, next 3 weeks",
