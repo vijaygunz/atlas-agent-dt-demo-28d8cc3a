@@ -14,7 +14,7 @@ export const SENSITIVE_FIELDS = [
 
 export type SensitiveField = (typeof SENSITIVE_FIELDS)[number];
 
-/** Only the Offering Lead persona is cleared for restricted people data. */
+/** Offering and regional leadership personas are cleared for restricted people data. */
 export function canSeeSensitive(persona: AuditPersona): boolean {
   return persona === "Practice Manager" || persona === "Regional Managing Partner";
 }

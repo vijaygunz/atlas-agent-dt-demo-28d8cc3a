@@ -14,8 +14,8 @@
 - [x] Clarify the separate approval-chain Partner role as Client Partner
 - [x] Verify both personas, affected flows, and responsive presentation
 
-- [ ] Add the extensible regional data model, persistence, and deterministic seed data
-- [ ] Add regional summary, comparison, mobility, escalation, and pyramid selectors
-- [ ] Add Kim Lao, regional navigation, and the regional dashboard
-- [ ] Add Country Comparison, Cross-Border Mobility, Escalated Approvals, and Regional Pyramid pages
+- [x] Add the extensible regional data model, persistence, and deterministic seed data
+- [x] Add regional summary, comparison, mobility, escalation, and pyramid selectors
+- [x] Add Kim Lao, regional navigation, and the regional dashboard
+- [x] Add Country Comparison, Cross-Border Mobility, Escalated Approvals, and Regional Pyramid pages
 - [ ] Verify all three personas and regional actions on desktop, tablet, and mobile
