@@ -597,7 +597,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
       checksRun: 642,
       blocks: 19,
       overrides: 5,
-      detail: "Allocations that would push an engagement below its floor need a Partner override.",
+      detail: "Allocations that would push an engagement below its floor need a Client Partner override.",
     },
     {
       id: "client",
@@ -613,7 +613,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
       checksRun: 418,
       blocks: 11,
       overrides: 0,
-      detail: "No confirmation proceeds without the named Practice Manager and Partner steps.",
+      detail: "No confirmation proceeds without the named Offering Lead and Client Partner steps.",
     },
   ];
 

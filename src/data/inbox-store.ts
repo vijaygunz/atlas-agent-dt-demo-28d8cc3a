@@ -4,6 +4,7 @@ import { inboxItems, type ChainStep, type InboxItem } from "./approvals";
 import { approvals, auditEvents } from "./seed";
 import { registerEmitter } from "./remote/bus";
 import { saveDemoRecord } from "./remote/demo-records";
+import { displayInboxType } from "./role-labels";
 import type { ApprovalStatus } from "./types";
 
 export type InboxDecision = "approve" | "approve-with-change" | "reject" | "escalate";
@@ -77,12 +78,12 @@ function nextChain(item: InboxItem, decision: InboxDecision, actor: string): Cha
     if (step.role !== "Practice Manager") {
       if (step.status === "not required") return step;
       if (decision === "reject") {
-        return { ...step, status: "blocked" as const, note: "Chain stopped at the Practice Manager." };
+        return { ...step, status: "blocked" as const, note: "Chain stopped at the Offering Lead." };
       }
       if (decision === "escalate") {
-        return { ...step, status: "pending" as const, note: "Escalated for partner decision." };
+        return { ...step, status: "pending" as const, note: "Escalated for Client Partner decision." };
       }
-      return { ...step, status: "pending" as const, note: "Awaiting engagement Partner sign-off." };
+      return { ...step, status: "pending" as const, note: "Awaiting Client Partner sign-off." };
     }
     if (decision === "reject") {
       return { ...step, status: "blocked" as const, note: `Rejected by ${actor}.` };
@@ -120,7 +121,7 @@ export function decideInboxItem(input: {
     id: `aud-${item.id}-${Date.now()}`,
     timestamp: now,
     agent: item.proposedBy,
-    action: `${item.type} — ${INBOX_DECISION_LABEL[decision]}: ${item.proposal}`,
+    action: `${displayInboxType(item.type)} — ${INBOX_DECISION_LABEL[decision]}: ${item.proposal}`,
     dataAccessed: item.dataAccessed,
     outcome: `${INBOX_DECISION_LABEL[decision]} by ${decidedBy} — "${rationale}"`,
     humanOverride: decision !== "approve",

@@ -12,6 +12,7 @@ import {
   INBOX_DECISION_LABEL,
   type InboxDecision,
 } from "@/data/inbox-store";
+import { displayApprovalRole, displayInboxType, displayPersonaLabel } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
 
 const DECISIONS: { key: InboxDecision; label: string; icon: typeof Check }[] = [
@@ -86,7 +87,9 @@ function ChainRow({ step, index }: { step: ChainStep; index: number }) {
       <div className="min-w-0">
         <p className="text-sm font-medium">
           {step.name}
-          <span className="ml-2 text-xs font-normal text-muted-foreground">{step.role}</span>
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
+            {displayApprovalRole(step.role)}
+          </span>
         </p>
         <p className="text-xs text-muted-foreground">{step.note}</p>
       </div>
@@ -109,7 +112,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       setAttempted(true);
       return;
     }
-    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: "Priya Raman (Practice Manager)" });
+    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: "Priya Raman (Offering Lead)" });
     setRationale("");
     setAttempted(false);
   }
@@ -119,7 +122,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       <CardHeader className="gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="font-normal">
-            {item.type}
+            {displayInboxType(item.type)}
           </Badge>
           <Badge variant="outline" className={cn("font-normal", STATUS_STYLE[item.status])}>
             {STATUS_LABEL[item.status]}
@@ -193,7 +196,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
         {record ? (
           <div className="rounded-lg border border-border bg-secondary/40 p-3">
             <p className="text-sm font-medium">
-              {INBOX_DECISION_LABEL[record.decision]} by {record.decidedBy}
+              {INBOX_DECISION_LABEL[record.decision]} by {displayPersonaLabel(record.decidedBy)}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">“{record.rationale}”</p>
             <p className="mt-1 text-xs text-muted-foreground">Written to the audit log.</p>

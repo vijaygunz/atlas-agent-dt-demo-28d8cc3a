@@ -229,7 +229,7 @@ export function getHoldViews(): HoldView[] {
 
 /**
  * Request confirmation. The agent never messages the practitioner directly —
- * the first approach always goes via their Career Coach or Practice Manager.
+ * the first approach always goes via their Career Coach or Offering Lead.
  */
 export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefined {
   if (!hold.independenceGreen) return undefined;
@@ -244,15 +244,15 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
       at: now,
     },
     {
-      label: "Practice Manager approval",
+      label: "Offering Lead approval",
       actor: hold.practitioner.practiceManager,
       role: "Practice Manager",
       status: "pending",
       detail: `Owns ${hold.practitioner.name}'s utilisation and development plan.`,
     },
     {
-      label: "Engagement Partner approval",
-      actor: hold.engagement?.partner ?? "Engagement Partner",
+      label: "Client Partner approval",
+      actor: hold.engagement?.partner ?? "Client Partner",
       role: "Engagement Partner",
       status: hold.requiresPartner ? "pending" : "not required",
       detail: hold.requiresPartner
@@ -281,8 +281,8 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
     action: `Confirmation requested for ${hold.practitioner.name} on ${hold.context}`,
     dataAccessed: ["independence.register", "practitioner.careerCoach", "allocation.record"],
     outcome: hold.requiresPartner
-      ? "Two-step chain opened: Practice Manager, then Engagement Partner"
-      : "Practice Manager approval pending",
+      ? "Two-step chain opened: Offering Lead, then Client Partner"
+      : "Offering Lead approval pending",
     humanOverride: false,
   });
 

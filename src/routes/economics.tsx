@@ -42,7 +42,7 @@ export const Route = createFileRoute("/economics")({
       {
         name: "description",
         content:
-          "Projected margin against the sold margin and the Partner-approved floor, client constraint checks and change-management actions.",
+          "Projected margin against the sold margin and the Client Partner-approved floor, client constraint checks and change-management actions.",
       },
       { property: "og:title", content: "Economics & guardrails · Atlas Resourcing" },
       {
@@ -155,7 +155,7 @@ function EconomicsPage() {
                 <p className="font-semibold">{eco.projectedMarginPct}%</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Partner floor</p>
+                <p className="text-xs text-muted-foreground">Client Partner floor</p>
                 <p className="font-semibold text-destructive">{eco.floorPct}%</p>
               </div>
             </div>
@@ -211,7 +211,7 @@ function EconomicsPage() {
             >
               <p className="font-medium">
                 {impact.breachesFloor
-                  ? `Blocked — projected margin ${impact.projectedMarginPct}% falls below the ${eco.floorPct}% Partner floor.`
+                  ? `Blocked — projected margin ${impact.projectedMarginPct}% falls below the ${eco.floorPct}% Client Partner floor.`
                   : `Within guardrail — projected margin ${impact.projectedMarginPct}% stays above the ${eco.floorPct}% floor.`}
               </p>
               <p className="text-muted-foreground">
@@ -222,7 +222,7 @@ function EconomicsPage() {
             {impact.breachesFloor ? (
               <div className="space-y-2">
                 <Label className="text-xs text-muted-foreground">
-                  Partner override rationale (required)
+                  Client Partner override rationale (required)
                 </Label>
                 <Textarea
                   value={rationale}
@@ -247,7 +247,7 @@ function EconomicsPage() {
                   });
                   setDecision(
                     impact.breachesFloor
-                      ? `Partner override recorded by ${eco.engagement.partner}.`
+                      ? `Client Partner override recorded by ${eco.engagement.partner}.`
                       : "Allocation approved inside the guardrail.",
                   );
                   setRationale("");

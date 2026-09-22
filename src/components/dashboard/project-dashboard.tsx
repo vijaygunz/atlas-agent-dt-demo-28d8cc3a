@@ -102,7 +102,7 @@ function MarginGauge({
           Floor {floorPct}%
         </Badge>
         <Badge variant={breaches ? "destructive" : "secondary"} className="font-normal">
-          {breaches ? "Below Partner floor" : "Within guardrail"}
+          {breaches ? "Below Client Partner floor" : "Within guardrail"}
         </Badge>
       </div>
     </div>
@@ -122,7 +122,7 @@ export function ProjectDashboard({ name }: { name: string }) {
         name={name}
         dateLabel={data.dateLabel}
         headline={data.headline}
-        role={`Project Manager · ${fin.engagement.client} programme`}
+        role={`Engagement Partner · ${fin.engagement.client} programme`}
       />
 
       <PeriodSwitch value={period} onChange={setPeriod} />
@@ -241,7 +241,7 @@ export function ProjectDashboard({ name }: { name: string }) {
           <Card className="h-full">
             <CardHeader>
               <CardTitle className="text-base">Margin health</CardTitle>
-              <CardDescription>Projected against sold and the Partner floor</CardDescription>
+              <CardDescription>Projected against sold and the Client Partner floor</CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
               <MarginGauge {...data.margin} />

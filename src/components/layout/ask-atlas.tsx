@@ -11,8 +11,8 @@ type Msg = { id: number; side: "you" | "atlas"; text: string };
 const CANNED = [
   "Utilisation is 73.3% across the 13-week window — about 2pp below the 75% target, with the dip concentrated in Manager grade in weeks 3 to 5.",
   "There are 15 practitioners with more than five unallocated days in the next three weeks. The Bench page has a proposal for each of them.",
-  "Six approvals are waiting on you. Two are allocation confirmations that also need the engagement Partner.",
-  "Projected margin on the Bank A programme sits above the Partner floor, but the over-servicing step in the margin bridge is the biggest drag.",
+  "Six approvals are waiting on you. Two are allocation confirmations that also need the Client Partner.",
+  "Projected margin on the Bank A programme sits above the Client Partner floor, but the over-servicing step in the margin bridge is the biggest drag.",
   "I can only answer from the seeded demo data in this prototype — nothing here is live client information.",
 ];
 

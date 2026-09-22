@@ -31,7 +31,7 @@ export const Route = createFileRoute("/overview")({
       {
         name: "description",
         content:
-          "Practice Manager overview: 13-week utilisation, bench, open demand, pyramid deviation and proactive agent insights for the Singapore practice.",
+          "Offering Lead overview: 13-week utilisation, bench, open demand, pyramid deviation and proactive agent insights for the Singapore practice.",
       },
       { property: "og:title", content: "Overview · Atlas Resourcing" },
       {

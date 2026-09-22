@@ -117,7 +117,7 @@ export function CandidateCard({
           </Button>
           {holdExpiresAt ? (
             <span className="text-xs text-muted-foreground">
-              Hold expires {new Date(holdExpiresAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })} · awaiting Practice Manager confirmation
+              Hold expires {new Date(holdExpiresAt).toLocaleString("en-SG", { dateStyle: "medium", timeStyle: "short" })} · awaiting Offering Lead confirmation
             </span>
           ) : null}
         </div>

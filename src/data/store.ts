@@ -95,8 +95,8 @@ export function recordDecision(input: {
     decisionRationale:
       input.note ??
       (input.decision === "rejected"
-        ? "Practice Manager rejected the proposal."
-        : "Practice Manager endorsed the proposal."),
+        ? "Offering Lead rejected the proposal."
+        : "Offering Lead endorsed the proposal."),
     decidedBy: "Practice Manager",
     createdAt: stamp,
     decidedAt: stamp,
@@ -109,7 +109,7 @@ export function recordDecision(input: {
     agent: "Bench Agent",
     action: `Bench proposal ${input.decision.replace(/-/g, " ")}: ${input.optionTitle}`,
     dataAccessed: ["practitioner.skills", "practitioner.allocations", "opportunity.requiredRoles"],
-    outcome: `${DECISION_LABEL[input.decision]} by Practice Manager`,
+    outcome: `${DECISION_LABEL[input.decision]} by Offering Lead`,
     humanOverride: input.decision !== "endorsed",
   };
   auditEvents.push(audit);

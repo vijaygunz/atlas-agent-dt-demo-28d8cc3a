@@ -28,6 +28,7 @@ import { ProgressRing } from "@/components/pm/progress-ring";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { displayPersonaLabel } from "@/data/role-labels";
 import {
   Select,
   SelectContent,
@@ -323,7 +324,7 @@ function ReportsPage() {
               <SelectContent>
                 {PERSONAS.map((p) => (
                   <SelectItem key={p} value={p}>
-                    {p}
+                    {displayPersonaLabel(p)}
                   </SelectItem>
                 ))}
               </SelectContent>

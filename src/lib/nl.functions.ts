@@ -84,7 +84,7 @@ export const parseRequestAI = createServerFn({ method: "POST" })
     const { callResponses } = await import("./ai-gateway.server");
     const raw = await callResponses({
       instructions: [
-        "You read a resourcing request written in plain English by a professional-services project manager and turn it into structured fields.",
+        "You read a resourcing request written in plain English by a professional-services engagement partner and turn it into structured fields.",
         "Return only fields the text supports; use null when something is not stated. Never guess a date that is not implied.",
         "Match skills to the supplied catalogue exactly, and return only catalogue values.",
         "Notes must be short, factual, and describe how you read the sentence.",
