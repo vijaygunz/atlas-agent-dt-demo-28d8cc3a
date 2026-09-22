@@ -39,7 +39,7 @@ function DashboardPage() {
       title="Dashboard"
       description={
         isRegional
-          ? "Everything Atlas thinks matters across the AP region right now."
+          ? "Everything Atlas thinks matters across the Core AP region right now."
           : isProject
           ? "Everything Atlas thinks matters on your engagement right now."
           : "Everything Atlas thinks matters across the practice right now."
