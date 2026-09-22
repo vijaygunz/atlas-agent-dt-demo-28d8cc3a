@@ -79,11 +79,13 @@ function AgentNode({
   );
 }
 
-function ArchitectureCanvas({ activeNode, previousNode, animationKey, paused }: {
+function ArchitectureCanvas({ activeNode, previousNode, animationKey, paused, speed, reducedMotion }: {
   activeNode: AtlasAgentId | undefined;
   previousNode: AtlasAgentId | undefined;
   animationKey: number;
   paused: boolean;
+  speed: number;
+  reducedMotion: boolean;
 }) {
   const svgDesktop = useRef<SVGSVGElement>(null);
   const svgMobile = useRef<SVGSVGElement>(null);
@@ -119,11 +121,15 @@ function ArchitectureCanvas({ activeNode, previousNode, animationKey, paused }: 
           ))}
           <path d={pathBetween(points.negotiation, points.notification)} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="7 7" className="text-border" />
           {activeNode ? (
-            <g key={`${animationKey}-${mobile ? "m" : "d"}`}>
-              <circle r={mobile ? 9 : 8} className="fill-primary stroke-background" strokeWidth="4">
-                <animateMotion dur={`${STEP_MS / 1000}s`} path={travelPath} fill="freeze" />
-              </circle>
-            </g>
+            reducedMotion ? (
+              <circle cx={points[activeNode].x} cy={points[activeNode].y} r={mobile ? 9 : 8} className="fill-primary stroke-background" strokeWidth="4" />
+            ) : (
+              <g key={`${animationKey}-${speed}-${mobile ? "m" : "d"}`}>
+                <circle r={mobile ? 9 : 8} className="fill-primary stroke-background" strokeWidth="4">
+                  <animateMotion dur={`${STEP_MS / speed / 1000}s`} path={travelPath} fill="freeze" />
+                </circle>
+              </g>
+            )
           ) : null}
         </svg>
         <div className="absolute inset-0">
@@ -146,9 +152,18 @@ export function AgentArchitecture() {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [animationKey, setAnimationKey] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const scenario = scenarios.find((item) => item.id === scenarioId) ?? scenarios[0];
   const step = stepIndex >= 0 ? scenario?.steps[stepIndex] : undefined;
   const previousNode = stepIndex > 0 ? scenario?.steps[stepIndex - 1]?.node : undefined;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (!playing || !scenario) return;
@@ -197,7 +212,7 @@ export function AgentArchitecture() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <ArchitectureCanvas activeNode={step?.node} previousNode={previousNode} animationKey={animationKey} paused={!playing} />
+        <ArchitectureCanvas activeNode={step?.node} previousNode={previousNode} animationKey={animationKey} paused={!playing} speed={speed} reducedMotion={reducedMotion} />
         <aside className="min-h-40 border border-border bg-card p-4 shadow-[var(--shadow-card)]" aria-live="polite">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">Narration</p>
