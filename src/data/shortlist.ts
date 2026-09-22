@@ -45,6 +45,8 @@ export interface ShortlistResult {
   request: ResourceRequest;
   candidates: ShortlistCandidate[];
   filteredOut: FilteredOut[];
+  evaluatedCount: number;
+  rankedCount: number;
 }
 
 function windowWeeks(req: ResourceRequest): number[] {
@@ -72,6 +74,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
   const candidates: ShortlistCandidate[] = [];
   const filteredOut: FilteredOut[] = [];
   const clientEngagement = engagements.find((e) => e.client === req.client);
+  let evaluatedCount = 0;
 
   const scored: Array<{ c: ShortlistCandidate; score: number }> = [];
 
@@ -84,6 +87,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
     const relevant =
       p.capability === req.capability || matchedSkills.length > 0;
     if (!relevant || gradeGap < -1 || gradeGap > 1) return;
+    evaluatedCount += 1;
 
     const block = independenceBlock(p, req.client);
     if (block) {
@@ -234,5 +238,5 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
     ...filteredOut.filter((f) => f.category !== "Independence"),
   ].slice(0, 6);
 
-  return { request: req, candidates, filteredOut: ordered };
+  return { request: req, candidates, filteredOut: ordered, evaluatedCount, rankedCount: scored.length };
 }
