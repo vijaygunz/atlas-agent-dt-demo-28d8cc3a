@@ -85,7 +85,7 @@ function offeringLeadContext(): Ctx {
     pyramid: getPyramidVsPlan().map((r) => ({
       grade: r.grade,
       actualPct: r.sharePct,
-      planPct: r.planPct,
+      planPct: r.planSharePct,
       deviationPct: r.deviationPct,
     })),
     pendingApprovals: {
