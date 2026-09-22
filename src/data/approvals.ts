@@ -198,10 +198,22 @@ export const inboxItems: InboxItem[] = buildItems();
 
 /** Region-wide items that genuinely require executive sign-off. */
 export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
-  return items.filter(
-    (item) =>
-      (item.type === "Allocation confirmation" &&
-        GRADE_RANK[item.grade] >= GRADE_RANK.Manager) ||
-      item.guardrails.some((guardrail) => !guardrail.passed),
-  );
+  return items.filter((item) => {
+    const failedMargin = item.guardrails.find(
+      (guardrail) => guardrail.name === "Margin" && !guardrail.passed,
+    );
+    const marginValues = failedMargin?.detail.match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+    const marginShortfall = marginValues.length >= 2
+      ? (marginValues[1] ?? 0) - (marginValues[0] ?? 0)
+      : 0;
+    const materialMarginOverride =
+      item.type === "Over-servicing beyond budget" && marginShortfall >= 5;
+    const independenceRemediation = item.guardrails.some(
+      (guardrail) => guardrail.name === "Independence" && !guardrail.passed,
+    );
+    const structuralPyramidChange =
+      item.type === "Partner-level assignment" && item.grade === "Director";
+
+    return materialMarginOverride || independenceRemediation || structuralPyramidChange;
+  });
 }

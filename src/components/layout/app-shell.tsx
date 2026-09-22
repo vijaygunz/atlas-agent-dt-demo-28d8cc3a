@@ -22,8 +22,6 @@ import {
   Play,
   Scale,
   ScrollText,
-  Map,
-  Pyramid,
   Users,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
@@ -78,10 +76,6 @@ const PROJECT_NAV: NavItem[] = [
 
 const REGIONAL_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/country-comparison", label: "Country Comparison", icon: Map },
-  { to: "/cross-border-mobility", label: "Cross-Border Mobility", icon: ArrowRightLeft },
-  { to: "/escalated-approvals", label: "Escalated Approvals", icon: Inbox },
-  { to: "/regional-pyramid", label: "Regional Pyramid", icon: Pyramid },
   { to: "/reports", label: "Reports", icon: FileBarChart },
   { to: "/audit", label: "Audit Log", icon: ScrollText },
 ];

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ChevronDown, Printer, ShieldCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -25,6 +25,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { KpiCard } from "@/components/pm/kpi-card";
 import { ProgressRing } from "@/components/pm/progress-ring";
+import { CountryDemandSupplyChart } from "@/components/regional/country-demand-supply-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,6 +63,7 @@ import {
 import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/data/session";
+import { getDemandSupplyByCountry } from "@/data/selectors";
 
 type ReportsSearch = { metric?: string; year?: number; quarter?: string };
 
@@ -190,6 +192,12 @@ function ReportsPage() {
   const [industry, setIndustry] = useState<string>(ALL);
   const [grade, setGrade] = useState<string>(ALL);
 
+  useEffect(() => {
+    if (session?.id === "regional-managing-partner") setPersona("Regional Managing Partner");
+    else if (session?.id === "project-manager") setPersona("Project Manager");
+    else if (session?.id === "practice-manager") setPersona("Practice Manager");
+  }, [session?.id]);
+
   const filter = useMemo<ReportFilter>(() => {
     const f: ReportFilter = {
       fromWeek,
@@ -207,6 +215,10 @@ function ReportsPage() {
 
   const data = useMemo(() => getReportData(persona, filter), [persona, filter]);
   const show = visibleSections(persona);
+  const countryDemand = useMemo(
+    () => getDemandSupplyByCountry({ fromWeek, toWeek: Math.max(fromWeek, toWeek) }),
+    [fromWeek, toWeek, year, quarter],
+  );
 
   const gaugeData = [
     { name: "Score", value: data.experience.current },
@@ -527,6 +539,15 @@ function ReportsPage() {
           </ResponsiveContainer>
         </div>
       </Section>
+
+      {persona === "Regional Managing Partner" ? (
+        <Section
+          title="Demand vs supply by country"
+          description={`Core AP capacity pressure for ${data.periodLabel}, ranked by the largest FTE shortage.`}
+        >
+          <CountryDemandSupplyChart rows={countryDemand} compact />
+        </Section>
+      ) : null}
 
       {/* 3. mix donuts */}
       {show.mix ? (

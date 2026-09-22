@@ -10,6 +10,7 @@ import {
   opportunities,
   practitioners,
 } from "./seed";
+import { getEngagementEconomics } from "./economics";
 import {
   CAPABILITIES,
   GRADES,
@@ -307,6 +308,58 @@ export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
   }).sort((a, b) => b.gap - a.gap || a.product.localeCompare(b.product));
 }
 
+export interface DemandSupplyByCountryRow {
+  country: Country;
+  demandFTE: number;
+  supplyFTE: number;
+  gap: number;
+  gapStatus: SkillSetGapStatus;
+}
+
+/** Average weekly open demand and remaining capacity by country. */
+export function getDemandSupplyByCountry(
+  range: { fromWeek?: number; toWeek?: number } = {},
+): DemandSupplyByCountryRow[] {
+  const fromWeek = Math.max(0, range.fromWeek ?? 0);
+  const toWeek = Math.min(weeks.length - 1, range.toWeek ?? weeks.length - 1);
+  const selectedWeeks = weeks.filter((week) => week.index >= fromWeek && week.index <= toWeek);
+  const divisor = Math.max(1, selectedWeeks.length);
+  const round = (value: number) => Math.round(value * 10) / 10;
+
+  return countryProfiles.map(({ country }) => {
+    let demandWeeks = 0;
+    let supplyWeeks = 0;
+    selectedWeeks.forEach((week) => {
+      practitioners
+        .filter((practitioner) => practitioner.country === country)
+        .forEach((practitioner) => {
+          if (!isOnLeave(practitioner, week.index)) {
+            supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+          }
+        });
+      opportunities
+        .filter((opportunity) => opportunity.country === country)
+        .forEach((opportunity) => {
+          const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
+          if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
+          opportunity.requiredRoles.forEach((role) => {
+            demandWeeks += ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+          });
+        });
+    });
+    const demandFTE = round(demandWeeks / divisor);
+    const supplyFTE = round(supplyWeeks / divisor);
+    const gap = round(demandFTE - supplyFTE);
+    return {
+      country,
+      demandFTE,
+      supplyFTE,
+      gap,
+      gapStatus: gap > 2 ? "critical" : gap > 0 ? "watch" : "healthy",
+    } satisfies DemandSupplyByCountryRow;
+  }).sort((a, b) => b.gap - a.gap || a.country.localeCompare(b.country));
+}
+
 export function getPractitioner(id: string) {
   return practitioners.find((p) => p.id === id);
 }
@@ -476,6 +529,7 @@ export type RegionalStatus = "critical" | "watch" | "healthy";
 
 export interface RegionalSummary {
   utilisationPct: number;
+  projectedMarginPct: number;
   benchPeople: number;
   benchDays: number;
   pipelineFte: number;
@@ -496,8 +550,18 @@ export interface CountryComparisonRow {
 
 export function getRegionalSummary(): RegionalSummary {
   const bench = getBench(3, 5);
+  const projectedMargins = engagements
+    .map((engagement) => getEngagementEconomics(engagement.id)?.projectedMarginPct)
+    .filter((value): value is number => value !== undefined);
+  const projectedMarginPct = projectedMargins.length === 0
+    ? 0
+    : Math.round(
+        (projectedMargins.reduce((sum, margin) => sum + margin, 0) /
+          projectedMargins.length) * 10,
+      ) / 10;
   return {
     utilisationPct: getOverallUtilisation(),
+    projectedMarginPct,
     benchPeople: bench.length,
     benchDays: Math.round(bench.reduce((sum, row) => sum + row.unallocatedDays, 0)),
     pipelineFte: getOpenDemandFte(),
