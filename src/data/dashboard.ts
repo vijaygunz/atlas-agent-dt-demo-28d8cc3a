@@ -138,7 +138,7 @@ export function todayLabel(date = new Date()): string {
 }
 
 function activityFrom(limit: number, now: number): ActivityLine[] {
-  return getAuditEntries()
+  return getAuditEntries("Singapore")
     .slice(0, limit)
     .map((e) => ({
       id: e.id,
@@ -151,14 +151,15 @@ function activityFrom(limit: number, now: number): ActivityLine[] {
 }
 
 export function getPracticeDashboard(name = "Priya", now = Date.now()): PracticeDashboard {
-  const overall = getOverallUtilisation();
-  const util = getUtilisationByWeek();
-  const bench = getBench(3, 5);
+  const singapore = { country: "Singapore" as const };
+  const overall = getOverallUtilisation(singapore);
+  const util = getUtilisationByWeek(singapore);
+  const bench = getBench(3, 5, singapore);
   const pending = getPendingApprovals();
   const holds = getSoftHolds();
   const matches = getOpportunityMatches();
-  const pyramid = getPyramidVsPlan();
-  const split = getAllocationSplit();
+  const pyramid = getPyramidVsPlan(singapore);
+  const split = getAllocationSplit(singapore);
 
   const atRisk = matches.filter((m) => m.status !== "Matched").length;
   const worstDrift = [...pyramid].sort(
@@ -173,7 +174,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
     targetPct: TARGET_UTILISATION,
   }));
 
-  const openDemandFte = getOpenDemandFte();
+  const openDemandFte = getOpenDemandFte(singapore);
 
   const tiles: HeroTile[] = [
     {
@@ -193,7 +194,13 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
       label: "On the bench",
       value: bench.length,
       display: String(bench.length),
-      ringPct: Math.min(100, (bench.length / practitioners.length) * 100 * 6),
+      ringPct: Math.min(
+        100,
+        (bench.length /
+          Math.max(1, practitioners.filter((person) => person.country === "Singapore").length)) *
+          100 *
+          6,
+      ),
       delta: bench.length - 12,
       deltaSuffix: "vs last week",
       tone: bench.length > 15 ? "red" : bench.length > 10 ? "amber" : "green",
@@ -334,7 +341,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
 
 export function getProjectDashboard(
   name = "Daniel",
-  engagementId = engagements[0]!.id,
+  engagementId = engagements.find((engagement) => engagement.country === "Singapore")?.id ?? engagements[0]!.id,
   now = Date.now(),
 ): ProjectDashboard {
   const fin = getEngagementFinancials(engagementId)!;

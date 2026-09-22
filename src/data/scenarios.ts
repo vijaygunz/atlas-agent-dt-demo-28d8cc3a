@@ -61,15 +61,16 @@ export const SUGGESTED_PROMPTS = [
 /** Very light keyword match of a question against the pipeline. */
 export function resolveOpportunity(question: string): Opportunity | undefined {
   const q = question.toLowerCase();
-  const byName = opportunities.find((o) => q.includes(o.name.toLowerCase()));
+  const localOpportunities = opportunities.filter((o) => o.country === "Singapore");
+  const byName = localOpportunities.find((o) => q.includes(o.name.toLowerCase()));
   if (byName) return byName;
-  const byClient = opportunities.filter((o) => q.includes(o.client.toLowerCase()));
+  const byClient = localOpportunities.filter((o) => q.includes(o.client.toLowerCase()));
   if (byClient.length) {
     const byCap = byClient.find((o) => q.includes(o.capability.toLowerCase().split(" ")[0]!));
     return byCap ?? byClient[0]!;
   }
-  const byCapability = opportunities.find((o) => q.includes(o.capability.toLowerCase()));
-  return byCapability ?? opportunities[0];
+  const byCapability = localOpportunities.find((o) => q.includes(o.capability.toLowerCase()));
+  return byCapability ?? localOpportunities[0];
 }
 
 export function defaultAssumptions(opp: Opportunity): ScenarioAssumptions {
@@ -100,6 +101,7 @@ function spareCapacityPct(practitionerId: string, week: number): number {
 function roleAvailability(opp: Opportunity, role: RequiredRole, assumptions: ScenarioAssumptions) {
   const needed = role.skills.length >= 4 ? role.skills.length : Math.ceil(role.skills.length / 2);
   const pool = practitioners.filter((p) => {
+    if (p.country !== "Singapore") return false;
     if (
       independenceFlags.some(
         (f) => f.practitionerId === p.id && f.client === opp.client && f.status === "red",
@@ -162,7 +164,7 @@ export function runScenario(assumptions: ScenarioAssumptions): ScenarioResult {
   const points: ScenarioPoint[] = weeks.map((w) => {
     let capacity = 0;
     let allocated = 0;
-    practitioners.forEach((p) => {
+    practitioners.filter((p) => p.country === "Singapore").forEach((p) => {
       if (isOnLeave(p, w.index)) return;
       capacity += 1;
       allocated += getAllocatedPercent(p.id, w.index) / 100;

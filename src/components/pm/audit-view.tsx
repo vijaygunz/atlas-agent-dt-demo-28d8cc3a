@@ -53,8 +53,9 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
   const [to, setTo] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
-  const all = useMemo(() => getAuditEntries(), []);
-  const threads = useMemo(() => getNegotiationThreads(), []);
+  const country = persona === "Regional Managing Partner" ? undefined : "Singapore";
+  const all = useMemo(() => getAuditEntries(country), [country]);
+  const threads = useMemo(() => getNegotiationThreads(country), [country]);
   const cleared = canSeeSensitive(persona);
 
   const entries = useMemo(

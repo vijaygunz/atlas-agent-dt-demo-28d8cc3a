@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getEscalatedApprovals, type InboxItem } from "@/data/approvals";
 import { greeting, todayLabel, type HeroTile } from "@/data/dashboard";
-import { decideInboxItem, getInboxItems, useInboxVersion, type InboxDecision } from "@/data/inbox-store";
+import { decideInboxItem, getRegionalInboxItems, useInboxVersion, type InboxDecision } from "@/data/inbox-store";
 import {
   getCountryComparison,
   getCrossBorderSecondments,
@@ -87,7 +87,7 @@ export function RegionalDashboard({ name }: { name: string }) {
   const countries = useMemo(() => getCountryComparison(), []);
   const countryDemand = useMemo(() => getDemandSupplyByCountry(), []);
   const secondments = useMemo(() => getCrossBorderSecondments(), []);
-  const decisions = useMemo(() => getEscalatedApprovals(getInboxItems()).filter((item) => item.status === "pending" || item.status === "escalated").slice(0, 3), [inboxVersion]);
+  const decisions = useMemo(() => getEscalatedApprovals(getRegionalInboxItems()).filter((item) => item.status === "pending" || item.status === "escalated").slice(0, 3), [inboxVersion]);
   const [expandedCountry, setExpandedCountry] = useState<string | null>(null);
   const [mobilityOpen, setMobilityOpen] = useState(false);
   const shortage = countryDemand.find((row) => row.gap > 0);

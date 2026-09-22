@@ -111,7 +111,7 @@ export function getWeeklyDigest(): WeeklyDigest {
       id: "forecast",
       kind: "Forecast accuracy",
       headline: `Actual utilisation is ${Math.abs(gap)} points ${gap >= 0 ? "above" : "below"} the ${planned}% plan`,
-      detail: `Rolling 13-week actual is ${overall}%. Pipeline conversion has been the main source of variance; ${opportunities.length} pursuits are live and ${approvals.filter((a) => a.status === "pending").length} decisions sit unanswered in the inbox.`,
+      detail: `Rolling 13-week actual is ${overall}%. Pipeline conversion has been the main source of variance; ${opportunities.filter((opportunity) => opportunity.country === "Singapore").length} pursuits are live and ${approvals.filter((a) => a.status === "pending").length} decisions sit unanswered in the inbox.`,
       metric: `${gap >= 0 ? "+" : ""}${gap}pp vs plan`,
       tone: Math.abs(gap) > 5 ? "risk" : "neutral",
       action: "Re-baseline the forecast against the latest win probabilities.",

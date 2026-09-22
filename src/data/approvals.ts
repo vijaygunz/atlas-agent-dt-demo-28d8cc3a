@@ -80,11 +80,15 @@ function hoursAgo(h: number): string {
  * The inbox is derived deterministically from the seed so both personas see the
  * same queue. Each item carries its own guardrail evidence and approval chain.
  */
-function buildItems(): InboxItem[] {
+function buildItems(
+  people = practitioners.filter((p) => p.country === "Singapore"),
+  work = engagements.filter((e) => e.country === "Singapore"),
+  idPrefix = "INB",
+): InboxItem[] {
   return Array.from({ length: 15 }, (_, i) => {
     const type = INBOX_TYPES[i % INBOX_TYPES.length]!;
-    const p = practitioners[(i * 11) % practitioners.length]!;
-    const e = engagements[(i * 5) % engagements.length]!;
+    const p = people[(i * 11) % people.length]!;
+    const e = work[(i * 5) % work.length]!;
     const requiresPartner = GRADE_RANK[p.grade] >= GRADE_RANK.Manager;
 
     const independenceRed = independenceFlags.some(
@@ -169,7 +173,7 @@ function buildItems(): InboxItem[] {
       i < 8 ? "pending" : i % 3 === 0 ? "escalated" : i % 3 === 1 ? "approved" : "rejected";
 
     return {
-      id: `INB-${String(i + 1).padStart(3, "0")}`,
+      id: `${idPrefix}-${String(i + 1).padStart(3, "0")}`,
       type,
       title: `${type} · ${e.client}`,
       proposal: proposal[type],
@@ -195,6 +199,7 @@ function buildItems(): InboxItem[] {
 }
 
 export const inboxItems: InboxItem[] = buildItems();
+export const regionalInboxItems: InboxItem[] = buildItems(practitioners, engagements, "REG-INB");
 
 /** Region-wide items that genuinely require executive sign-off. */
 export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {

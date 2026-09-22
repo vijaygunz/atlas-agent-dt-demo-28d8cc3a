@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { inboxItems, type ChainStep, type InboxItem } from "./approvals";
+import { inboxItems, regionalInboxItems, type ChainStep, type InboxItem } from "./approvals";
 import { approvals, auditEvents } from "./seed";
 import { registerEmitter } from "./remote/bus";
 import { saveDemoRecord } from "./remote/demo-records";
@@ -70,6 +70,16 @@ export function getInboxItems(): InboxItem[] {
     const d = decisions[item.id];
     if (!d) return item;
     return { ...item, status: STATUS_FOR[d.decision], chain: d.chain };
+  });
+}
+
+/** Eight-country queue reserved for the Regional Managing Partner experience. */
+export function getRegionalInboxItems(): InboxItem[] {
+  return regionalInboxItems.map((item) => {
+    const decision = decisions[item.id];
+    return decision
+      ? { ...item, status: STATUS_FOR[decision.decision], chain: decision.chain }
+      : item;
   });
 }
 

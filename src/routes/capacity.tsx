@@ -136,6 +136,7 @@ function CapacityPage() {
 
   const filter: PractitionerFilter = useMemo(
     () => ({
+      country: "Singapore",
       grade: grade === ALL ? undefined : (grade as Grade),
       capability: capability === ALL ? undefined : (capability as Capability),
       industry: industry === ALL ? undefined : (industry as Industry),
@@ -149,6 +150,7 @@ function CapacityPage() {
   const pyramid = useMemo(
     () =>
       getPyramidVsPlan({
+        country: "Singapore",
         capability: filter.capability,
         industry: filter.industry,
         location: filter.location,
@@ -161,7 +163,8 @@ function CapacityPage() {
       (!filter.grade || p.grade === filter.grade) &&
       (!filter.capability || p.capability === filter.capability) &&
       (!filter.industry || p.industry === filter.industry) &&
-      (!filter.location || p.location === filter.location),
+      (!filter.location || p.location === filter.location) &&
+      p.country === "Singapore",
   ).length;
 
   const heatmapGrades = filter.grade ? [filter.grade] : GRADES;
