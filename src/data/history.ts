@@ -423,10 +423,11 @@ function rollup(snaps: WeeklySnapshot[], metric: SnapshotMetric): number {
 export function getYearOverYearComparison(
   metric: SnapshotMetric,
   year: number,
+  country: string = "Singapore",
 ): YearOverYearComparison {
   const priorYear = year - 1;
-  const yearSnaps = getSnapshotsForYear(year);
-  const priorSnaps = getSnapshotsForYear(priorYear);
+  const yearSnaps = getSnapshotsForYear(year, country);
+  const priorSnaps = getSnapshotsForYear(priorYear, country);
   const aggregate = SUM_METRICS.includes(metric) ? ("sum" as const) : ("average" as const);
 
   const yearValue = rollup(yearSnaps, metric);
@@ -435,13 +436,13 @@ export function getYearOverYearComparison(
   const quarters = ([1, 2, 3, 4] as Quarter[]).map((q) => ({
     quarter: q,
     label: `Q${q}`,
-    value: rollup(getSnapshotsForQuarter(year, q), metric),
-    priorValue: rollup(getSnapshotsForQuarter(priorYear, q), metric),
+    value: rollup(getSnapshotsForQuarter(year, q, country), metric),
+    priorValue: rollup(getSnapshotsForQuarter(priorYear, q, country), metric),
   }));
 
   const byQuarter: QuarterRollup[] = [priorYear, year].flatMap((y) =>
     getAvailableQuarters(y).map((q) => {
-      const snaps = getSnapshotsForQuarter(y, q);
+      const snaps = getSnapshotsForQuarter(y, q, country);
       return {
         year: y,
         quarter: q,
