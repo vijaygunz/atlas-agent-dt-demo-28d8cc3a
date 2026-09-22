@@ -346,6 +346,7 @@ export type Database = {
           avg_time_to_staff_days: number
           bench_days_total: number
           chargeability_pct: number
+          country: string
           forecast: boolean
           independence_breaches: number
           iso_week_label: string
@@ -364,6 +365,7 @@ export type Database = {
           avg_time_to_staff_days: number
           bench_days_total: number
           chargeability_pct: number
+          country?: string
           forecast?: boolean
           independence_breaches?: number
           iso_week_label: string
@@ -382,6 +384,7 @@ export type Database = {
           avg_time_to_staff_days?: number
           bench_days_total?: number
           chargeability_pct?: number
+          country?: string
           forecast?: boolean
           independence_breaches?: number
           iso_week_label?: string

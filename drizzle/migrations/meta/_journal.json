@@ -43,6 +43,13 @@
       "when": 1790111831421,
       "tag": "0005_add_regional_resourcing",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790118390721,
+      "tag": "0006_add_country_to_weekly_snapshots",
+      "breakpoints": true
     }
   ]
 }

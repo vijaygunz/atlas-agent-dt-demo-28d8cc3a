@@ -48,7 +48,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { WINDOW_WEEKS, weeks } from "@/data/calendar";
-import { getAvailableYears } from "@/data/history";
+import { AP, SNAPSHOT_COUNTRIES, getAvailableYears } from "@/data/history";
 import { currentDataYear, type QuarterSelection } from "@/data/period";
 import {
   ACCURACY_BAND_PP,
@@ -188,6 +188,7 @@ function ReportsPage() {
   const [customRange, setCustomRange] = useState(false);
   const [fromWeek, setFromWeek] = useState(0);
   const [toWeek, setToWeek] = useState(WINDOW_WEEKS - 1);
+  const [market, setMarket] = useState<string>(AP);
   const [capability, setCapability] = useState<string>(ALL);
   const [industry, setIndustry] = useState<string>(ALL);
   const [grade, setGrade] = useState<string>(ALL);
@@ -207,11 +208,12 @@ function ReportsPage() {
       compare,
       mode: customRange ? "custom" : "period",
     };
+    if (persona === "Regional Managing Partner" && market !== AP) f.country = market;
     if (capability !== ALL) f.capability = capability as Capability;
     if (industry !== ALL) f.industry = industry as Industry;
     if (grade !== ALL) f.grade = grade as Grade;
     return f;
-  }, [fromWeek, toWeek, capability, industry, grade, year, quarter, compare, customRange]);
+  }, [fromWeek, toWeek, capability, industry, grade, year, quarter, compare, customRange, persona, market]);
 
   const data = useMemo(() => getReportData(persona, filter), [persona, filter]);
   const show = visibleSections(persona);
@@ -350,6 +352,24 @@ function ReportsPage() {
               </SelectContent>
             </Select>
           </div>
+          {persona === "Regional Managing Partner" ? (
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">Market</p>
+              <Select value={market} onValueChange={setMarket}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={AP}>Core AP (all markets)</SelectItem>
+                  {SNAPSHOT_COUNTRIES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ) : null}
           <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">Capability</p>
             <Select value={capability} onValueChange={setCapability}>
@@ -411,6 +431,7 @@ function ReportsPage() {
                 setQuarter("full");
                 setCompare(false);
                 setCustomRange(false);
+                setMarket(AP);
               }}
             >
               Reset
@@ -425,6 +446,9 @@ function ReportsPage() {
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Badge variant="secondary">{persona}</Badge>
+        {persona === "Regional Managing Partner" ? (
+          <Badge variant="outline">{market === AP ? "Core AP" : market}</Badge>
+        ) : null}
         <span>
           {data.rangeLabel} · {data.headcount} practitioners in scope
           {data.compare ? ` · compared with ${data.comparisonLabel}` : ""}

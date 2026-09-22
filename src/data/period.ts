@@ -71,20 +71,26 @@ export function summarise(snaps: WeeklySnapshot[]): PeriodSummary {
     avgProjectedMarginPct: avg(snaps.map((s) => s.avgProjectedMarginPct)),
     approvals,
     approvalsCount: approvals.approved + approvals.approvedWithChange + approvals.rejected + approvals.escalated,
-    independenceBreaches: 0,
+    independenceBreaches: snaps.reduce((total, s) => total + s.independenceBreaches, 0),
     weeks: snaps.length,
   };
 }
 
-export function periodSnapshots(sel: PeriodSelection): WeeklySnapshot[] {
+export function periodSnapshots(
+  sel: PeriodSelection,
+  country: string = "Singapore",
+): WeeklySnapshot[] {
   return sel.quarter === "full"
-    ? getSnapshotsForYear(sel.year)
-    : getSnapshotsForQuarter(sel.year, sel.quarter);
+    ? getSnapshotsForYear(sel.year, country)
+    : getSnapshotsForQuarter(sel.year, sel.quarter, country);
 }
 
 /** Same window one year earlier. */
-export function comparisonSnapshots(sel: PeriodSelection): WeeklySnapshot[] {
-  return periodSnapshots({ year: sel.year - 1, quarter: sel.quarter });
+export function comparisonSnapshots(
+  sel: PeriodSelection,
+  country: string = "Singapore",
+): WeeklySnapshot[] {
+  return periodSnapshots({ year: sel.year - 1, quarter: sel.quarter }, country);
 }
 
 export function periodLabel(sel: PeriodSelection): string {

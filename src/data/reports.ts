@@ -1,4 +1,5 @@
 import { WINDOW_WEEKS, weeks } from "./calendar";
+import { AP, snapshotHeadcount } from "./history";
 import {
   bucketSeries,
   comparisonLabel as comparisonLabelFor,
@@ -668,7 +669,12 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     headcount: people.length,
   };
 
-  return filter.mode === "custom" ? base : applyPeriod(base, selection, filter.compare ?? false);
+  const snapshotCountry =
+    persona === "Regional Managing Partner" ? (filter.country ?? AP) : "Singapore";
+
+  return filter.mode === "custom"
+    ? base
+    : applyPeriod(base, selection, filter.compare ?? false, snapshotCountry);
 }
 
 /* ------------------------------------------- historical period overlay */
@@ -677,10 +683,11 @@ function applyPeriod(
   base: ReportData,
   selection: PeriodSelection,
   compare: boolean,
+  country: string = "Singapore",
 ): ReportData {
-  const snaps = periodSnapshots(selection);
+  const snaps = periodSnapshots(selection, country);
   if (snaps.length === 0) return base;
-  const prev = comparisonSnapshots(selection);
+  const prev = comparisonSnapshots(selection, country);
   const now = summarise(snaps);
   const before = summarise(prev);
   const byMonth = selection.quarter === "full";
@@ -702,7 +709,9 @@ function applyPeriod(
   const delta = (a: number, b: number) => Math.round((a - b) * 10) / 10;
   /** Unallocated days per practitioner per quarter (120 practitioners, 13 weeks). */
   const perPractitionerQuarter = (sum: { benchDaysTotal: number; weeks: number }) =>
-    sum.weeks === 0 ? 0 : Math.round((sum.benchDaysTotal / sum.weeks / 120) * 13 * 10) / 10;
+    sum.weeks === 0
+      ? 0
+      : Math.round((sum.benchDaysTotal / sum.weeks / snapshotHeadcount(country)) * 13 * 10) / 10;
   const basis = compare ? `vs ${cmpLabel}` : "vs the period before";
 
   const kpiOverrides: Record<string, Partial<ExecutiveKpi>> = {
@@ -732,7 +741,7 @@ function applyPeriod(
       trend: bucketSeries(snaps, prev, "avgTimeToStaffDays", byMonth).map((b) => b.value),
       deltaBasis: basis,
     },
-    independence: { value: "0", delta: 0, deltaBasis: basis },
+    independence: { value: `${now.independenceBreaches}`, delta: 0, deltaBasis: basis },
     forecast: { deltaBasis: basis },
   };
 
@@ -782,17 +791,30 @@ function applyPeriod(
         detail: `${perPractitionerQuarter(now)} unallocated days per practitioner per quarter.`,
       };
     }
+    if (m.id === "independence") {
+      const breaches = now.independenceBreaches;
+      return {
+        ...m,
+        current: `${breaches}`,
+        progressPct: breaches === 0 ? 100 : 0,
+        status: breaches === 0 ? ("green" as const) : ("red" as const),
+        detail:
+          breaches === 0
+            ? "No scheduling-attributable breaches in this period."
+            : `${breaches} flagged week${breaches === 1 ? "" : "s"} in ${periodLabelFor(selection)}, pending remediation sign-off.`,
+      };
+    }
     return m;
   });
 
   /* bench days by quarter for the selected year */
   const benchQuarters: BenchQuarterRow[] = ([1, 2, 3, 4] as const).map((q) => {
-    const qs = periodSnapshots({ year: selection.year, quarter: q });
-    const ps = periodSnapshots({ year: selection.year - 1, quarter: q });
+    const qs = periodSnapshots({ year: selection.year, quarter: q }, country);
+    const ps = periodSnapshots({ year: selection.year - 1, quarter: q }, country);
     const perPractitioner = (list: typeof qs) =>
       list.length === 0
         ? 0
-        : Math.round((list.reduce((s, x) => s + x.benchDaysTotal, 0) / 120) * 10) / 10;
+        : Math.round((list.reduce((s, x) => s + x.benchDaysTotal, 0) / snapshotHeadcount(country)) * 10) / 10;
     return {
       quarter: `Q${q} ${selection.year}`,
       daysPerPractitioner: perPractitioner(qs),
