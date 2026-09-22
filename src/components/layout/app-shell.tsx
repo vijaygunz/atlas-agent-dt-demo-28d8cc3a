@@ -12,6 +12,7 @@ import {
   FilePlus2,
   FlaskConical,
   Inbox,
+  Info,
   LayoutDashboard,
   ListChecks,
   LogOut,
@@ -279,6 +280,22 @@ export function AppShell({
                   <Play className="size-3.5" />
                   <span className="hidden sm:inline">Start Demo Tour</span>
                 </Button>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to="/how-atlas-works"
+                      className={cn(
+                        "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                        pathname === "/how-atlas-works" && "bg-secondary text-foreground",
+                      )}
+                      aria-label="How Atlas works"
+                    >
+                      <Info className="size-4" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">How Atlas works</TooltipContent>
+                </Tooltip>
 
                 <Link
                   to={session?.id === "regional-managing-partner" ? "/escalated-approvals" : "/approvals"}

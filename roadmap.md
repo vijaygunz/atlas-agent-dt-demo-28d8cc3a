@@ -31,4 +31,4 @@
 - [x] Preserve all regional selectors as eight-country rollups
 - [x] Verify Offering Lead, Engagement Partner, and Regional Managing Partner outputs
 - [x] Add reusable inline reasoning traces to shortlist, bench, guardrail blocks, and approvals without changing logic
-- [ ] Add shared How Atlas Works page with animated seeded audit scenarios and governance strip
+- [x] Add shared How Atlas Works page with animated seeded audit scenarios and governance strip
