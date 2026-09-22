@@ -23,3 +23,7 @@
 - [x] Replace thin regional seed with differentiated data across eight Core AP markets
 - [x] Preserve regional allocations and governance flags when hosted Singapore data loads
 - [x] Update Core AP labels and verify country rollups, contrasts, and secondments
+- [ ] Simplify Regional Managing Partner navigation and compose dashboard content
+- [ ] Add country demand/supply selector and regional report presentation
+- [ ] Replace regional escalations with executive Leadership Decisions
+- [ ] Verify Kim dashboard interactions and ensure other personas remain unchanged
