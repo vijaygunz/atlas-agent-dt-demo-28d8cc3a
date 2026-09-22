@@ -183,7 +183,12 @@ function DemandPage() {
           <CardDescription>{skillSetCallout}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-[470px] w-full">
+          <div className="relative h-[470px] w-full">
+              <div
+                data-tour="demand-gap-top-row"
+                className="pointer-events-none absolute left-0 right-0 top-9 z-10 h-12"
+                aria-hidden="true"
+              />
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={skillSetRows}

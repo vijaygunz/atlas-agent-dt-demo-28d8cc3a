@@ -13,9 +13,11 @@ import { cn } from "@/lib/utils";
 export function ReasoningTrace({
   steps,
   label = "How did Atlas decide this?",
+  tour,
 }: {
   steps: ReasoningTraceStep[];
   label?: string;
+  tour?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -26,6 +28,7 @@ export function ReasoningTrace({
           type="button"
           variant="link"
           size="sm"
+          {...(tour ? { "data-tour": tour } : {})}
           className="h-auto max-w-full justify-start gap-1.5 whitespace-normal px-0 py-1 text-left text-xs"
         >
           <ListTree className="size-3.5" />

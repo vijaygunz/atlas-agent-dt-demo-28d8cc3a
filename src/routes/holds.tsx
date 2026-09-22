@@ -132,6 +132,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
 
         <ReasoningTrace
           label="How did Atlas check this allocation?"
+          {...(!hold.independenceGreen ? { tour: "guardrail-reasoning" } : {})}
           steps={[
             {
               label: "Independence check",

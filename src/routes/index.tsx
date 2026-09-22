@@ -133,6 +133,7 @@ function LoginPage() {
               <button
                 key={p.id}
                 type="button"
+                {...(p.id === "regional-managing-partner" ? { "data-tour": "regional-persona-card" } : {})}
                 onClick={() => enter(p.id)}
                 disabled={pending !== null}
                 className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] transition-colors hover:border-primary/60 hover:bg-secondary/50 disabled:opacity-60"
