@@ -4,6 +4,8 @@ import type {
   AuditEvent,
   Capability,
   Clearance,
+  Country,
+  CrossBorderSecondment,
   Engagement,
   Grade,
   IndependenceFlag,
@@ -28,6 +30,7 @@ export function practitionerToRow(p: Practitioner) {
     capability: p.capability,
     industry: p.industry,
     location: p.location,
+    country: p.country,
     skill_set: p.skillSet,
     product: p.product,
     skills: p.skills,
@@ -47,6 +50,7 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     capability: r['capability'] as Capability,
     industry: r['industry'] as Industry,
     location: r['location'] as Location,
+    country: (r['country'] as Country | null) ?? "Singapore",
     skillSet: r['skill_set'] as SkillSet,
     product: r['product'] as Product,
     skills: (r['skills'] as string[]) ?? [],
@@ -67,6 +71,7 @@ export function engagementToRow(e: Engagement) {
     client: e.client,
     industry: e.industry,
     capability: e.capability,
+    country: e.country,
     start_date: e.startDate,
     end_date: e.endDate,
     sold_margin_pct: e.soldMarginPct,
@@ -84,6 +89,7 @@ export function rowToEngagement(r: Record<string, unknown>): Engagement {
     client: r['client'] as string,
     industry: r['industry'] as Industry,
     capability: r['capability'] as Capability,
+    country: (r['country'] as Country | null) ?? "Singapore",
     startDate: r['start_date'] as string,
     endDate: r['end_date'] as string,
     soldMarginPct: Number(r['sold_margin_pct']),
@@ -131,6 +137,7 @@ export function opportunityToRow(o: Opportunity) {
     client: o.client,
     industry: o.industry,
     capability: o.capability,
+    country: o.country,
     probability_pct: o.probabilityPct,
     expected_start_week: o.expectedStartWeek,
     duration_weeks: o.durationWeeks,
@@ -147,12 +154,39 @@ export function rowToOpportunity(r: Record<string, unknown>): Opportunity {
     client: r['client'] as string,
     industry: r['industry'] as Industry,
     capability: r['capability'] as Capability,
+    country: (r['country'] as Country | null) ?? "Singapore",
     probabilityPct: Number(r['probability_pct']),
     expectedStartWeek: Number(r['expected_start_week']),
     durationWeeks: Number(r['duration_weeks']),
     estimatedValueSgd: Number(r['estimated_value_sgd']),
     partner: r['partner'] as string,
     requiredRoles: (r['required_roles'] as RequiredRole[]) ?? [],
+  };
+}
+
+/* ---------------------------------------------------- cross-border mobility */
+
+export function secondmentToRow(s: CrossBorderSecondment) {
+  return {
+    id: s.id,
+    practitioner_id: s.practitionerId,
+    from_country: s.fromCountry,
+    to_country: s.toCountry,
+    start_week: s.startWeek,
+    end_week: s.endWeek,
+    status: s.status,
+  };
+}
+
+export function rowToSecondment(r: Record<string, unknown>): CrossBorderSecondment {
+  return {
+    id: r['id'] as string,
+    practitionerId: r['practitioner_id'] as string,
+    fromCountry: r['from_country'] as Country,
+    toCountry: r['to_country'] as Country,
+    startWeek: Number(r['start_week']),
+    endWeek: Number(r['end_week']),
+    status: r['status'] as CrossBorderSecondment["status"],
   };
 }
 
