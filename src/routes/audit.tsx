@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { AuditView } from "@/components/pm/audit-view";
+import { useSession } from "@/data/session";
 
 export const Route = createFileRoute("/audit")({
   component: AuditPage,
@@ -25,12 +26,18 @@ export const Route = createFileRoute("/audit")({
 });
 
 function AuditPage() {
+  const session = useSession();
+  const persona = session?.id === "project-manager"
+    ? "Project Manager"
+    : session?.id === "regional-managing-partner"
+      ? "Regional Managing Partner"
+      : "Practice Manager";
   return (
     <AppShell
       title="Audit log"
       description="Everything the agents did, why they did it, what they looked at and where a human stepped in."
     >
-      <AuditView persona="Practice Manager" />
+      <AuditView persona={persona} />
     </AppShell>
   );
 }

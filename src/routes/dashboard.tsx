@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { PracticeDashboard } from "@/components/dashboard/practice-dashboard";
 import { ProjectDashboard } from "@/components/dashboard/project-dashboard";
+import { RegionalDashboard } from "@/components/dashboard/regional-dashboard";
 import { useSession } from "@/data/session";
 
 export const Route = createFileRoute("/dashboard")({
@@ -30,18 +31,27 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardPage() {
   const session = useSession();
   const isProject = session?.id === "project-manager";
-  const first = session?.name.split(" ")[0] ?? (isProject ? "Daniel" : "Priya");
+  const isRegional = session?.id === "regional-managing-partner";
+  const first = session?.name.split(" ")[0] ?? (isProject ? "Daniel" : isRegional ? "Kim" : "Priya");
 
   return (
     <AppShell
       title="Dashboard"
       description={
-        isProject
+        isRegional
+          ? "Everything Atlas thinks matters across the AP region right now."
+          : isProject
           ? "Everything Atlas thinks matters on your engagement right now."
           : "Everything Atlas thinks matters across the practice right now."
       }
     >
-      {isProject ? <ProjectDashboard name={first} /> : <PracticeDashboard name={first} />}
+      {isRegional ? (
+        <RegionalDashboard name={first} />
+      ) : isProject ? (
+        <ProjectDashboard name={first} />
+      ) : (
+        <PracticeDashboard name={first} />
+      )}
     </AppShell>
   );
 }

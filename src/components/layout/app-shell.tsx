@@ -22,6 +22,8 @@ import {
   Play,
   Scale,
   ScrollText,
+  Map,
+  Pyramid,
   Users,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
@@ -72,6 +74,16 @@ const PROJECT_NAV: NavItem[] = [
   { to: "/handover", label: "Handover", icon: ArrowRightLeft },
   { to: "/agent-activity", label: "Agent Activity", icon: Activity },
   { to: "/reports", label: "Reports", icon: FileBarChart },
+];
+
+const REGIONAL_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/country-comparison", label: "Country Comparison", icon: Map },
+  { to: "/cross-border-mobility", label: "Cross-Border Mobility", icon: ArrowRightLeft },
+  { to: "/escalated-approvals", label: "Escalated Approvals", icon: Inbox },
+  { to: "/regional-pyramid", label: "Regional Pyramid", icon: Pyramid },
+  { to: "/reports", label: "Reports", icon: FileBarChart },
+  { to: "/audit", label: "Audit Log", icon: ScrollText },
 ];
 
 const COLLAPSE_KEY = "atlas-sidebar-collapsed";
@@ -148,7 +160,12 @@ export function AppShell({
     }
   }, [session, navigate]);
 
-  const items = session?.id === "project-manager" ? PROJECT_NAV : PRACTICE_NAV;
+  const items =
+    session?.id === "project-manager"
+      ? PROJECT_NAV
+      : session?.id === "regional-managing-partner"
+        ? REGIONAL_NAV
+        : PRACTICE_NAV;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
@@ -270,7 +287,7 @@ export function AppShell({
                 </Button>
 
                 <Link
-                  to="/approvals"
+                  to={session?.id === "regional-managing-partner" ? "/escalated-approvals" : "/approvals"}
                   className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   aria-label={`${pending} pending approvals`}
                 >

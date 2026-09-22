@@ -15,14 +15,18 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
+import { Route as CountryComparisonRouteImport } from './routes/country-comparison'
+import { Route as CrossBorderMobilityRouteImport } from './routes/cross-border-mobility'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
+import { Route as EscalatedApprovalsRouteImport } from './routes/escalated-approvals'
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as OverviewRouteImport } from './routes/overview'
+import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
@@ -58,6 +62,16 @@ const CapacityRoute = CapacityRouteImport.update({
   path: '/capacity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CountryComparisonRoute = CountryComparisonRouteImport.update({
+  id: '/country-comparison',
+  path: '/country-comparison',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrossBorderMobilityRoute = CrossBorderMobilityRouteImport.update({
+  id: '/cross-border-mobility',
+  path: '/cross-border-mobility',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -83,6 +97,11 @@ const EngagementRoute = EngagementRouteImport.update({
   path: '/engagement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EscalatedApprovalsRoute = EscalatedApprovalsRouteImport.update({
+  id: '/escalated-approvals',
+  path: '/escalated-approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HandoverRoute = HandoverRouteImport.update({
   id: '/handover',
   path: '/handover',
@@ -96,6 +115,11 @@ const HoldsRoute = HoldsRouteImport.update({
 const OverviewRoute = OverviewRouteImport.update({
   id: '/overview',
   path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegionalPyramidRoute = RegionalPyramidRouteImport.update({
+  id: '/regional-pyramid',
+  path: '/regional-pyramid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -126,14 +150,18 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/country-comparison': typeof CountryComparisonRoute
+  '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
+  '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -146,14 +174,18 @@ export interface FileRoutesByTo {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/country-comparison': typeof CountryComparisonRoute
+  '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
+  '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -167,14 +199,18 @@ export interface FileRoutesById {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/country-comparison': typeof CountryComparisonRoute
+  '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/overview': typeof OverviewRoute
+  '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
@@ -189,14 +225,18 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/country-comparison'
+    | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/escalated-approvals'
     | '/handover'
     | '/holds'
     | '/overview'
+    | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -209,14 +249,18 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/country-comparison'
+    | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/escalated-approvals'
     | '/handover'
     | '/holds'
     | '/overview'
+    | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -229,14 +273,18 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/country-comparison'
+    | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/escalated-approvals'
     | '/handover'
     | '/holds'
     | '/overview'
+    | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/scenarios'
@@ -250,14 +298,18 @@ export interface RootRouteChildren {
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
+  CountryComparisonRoute: typeof CountryComparisonRoute
+  CrossBorderMobilityRoute: typeof CrossBorderMobilityRoute
   DashboardRoute: typeof DashboardRoute
   DemandRoute: typeof DemandRoute
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
+  EscalatedApprovalsRoute: typeof EscalatedApprovalsRoute
   HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
   OverviewRoute: typeof OverviewRoute
+  RegionalPyramidRoute: typeof RegionalPyramidRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   ScenariosRoute: typeof ScenariosRoute
@@ -308,6 +360,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CapacityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/country-comparison': {
+      id: '/country-comparison'
+      path: '/country-comparison'
+      fullPath: '/country-comparison'
+      preLoaderRoute: typeof CountryComparisonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cross-border-mobility': {
+      id: '/cross-border-mobility'
+      path: '/cross-border-mobility'
+      fullPath: '/cross-border-mobility'
+      preLoaderRoute: typeof CrossBorderMobilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -343,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EngagementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/escalated-approvals': {
+      id: '/escalated-approvals'
+      path: '/escalated-approvals'
+      fullPath: '/escalated-approvals'
+      preLoaderRoute: typeof EscalatedApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/handover': {
       id: '/handover'
       path: '/handover'
@@ -362,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/overview'
       fullPath: '/overview'
       preLoaderRoute: typeof OverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/regional-pyramid': {
+      id: '/regional-pyramid'
+      path: '/regional-pyramid'
+      fullPath: '/regional-pyramid'
+      preLoaderRoute: typeof RegionalPyramidRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -402,14 +482,18 @@ const rootRouteChildren: RootRouteChildren = {
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
+  CountryComparisonRoute: CountryComparisonRoute,
+  CrossBorderMobilityRoute: CrossBorderMobilityRoute,
   DashboardRoute: DashboardRoute,
   DemandRoute: DemandRoute,
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
+  EscalatedApprovalsRoute: EscalatedApprovalsRoute,
   HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
   OverviewRoute: OverviewRoute,
+  RegionalPyramidRoute: RegionalPyramidRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   ScenariosRoute: ScenariosRoute,
