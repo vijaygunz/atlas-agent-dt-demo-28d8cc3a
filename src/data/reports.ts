@@ -1,4 +1,5 @@
 import { WINDOW_WEEKS, weeks } from "./calendar";
+import { AP, snapshotHeadcount } from "./history";
 import {
   bucketSeries,
   comparisonLabel as comparisonLabelFor,
@@ -708,7 +709,9 @@ function applyPeriod(
   const delta = (a: number, b: number) => Math.round((a - b) * 10) / 10;
   /** Unallocated days per practitioner per quarter (120 practitioners, 13 weeks). */
   const perPractitionerQuarter = (sum: { benchDaysTotal: number; weeks: number }) =>
-    sum.weeks === 0 ? 0 : Math.round((sum.benchDaysTotal / sum.weeks / 120) * 13 * 10) / 10;
+    sum.weeks === 0
+      ? 0
+      : Math.round((sum.benchDaysTotal / sum.weeks / snapshotHeadcount(country)) * 13 * 10) / 10;
   const basis = compare ? `vs ${cmpLabel}` : "vs the period before";
 
   const kpiOverrides: Record<string, Partial<ExecutiveKpi>> = {

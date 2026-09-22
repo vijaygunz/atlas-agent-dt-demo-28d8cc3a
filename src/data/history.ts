@@ -279,6 +279,12 @@ const HEADCOUNT_BY_COUNTRY: Record<string, number> = Object.fromEntries(
   COUNTRY_HISTORY.map((c) => [c.country, c.headcount]),
 );
 
+/** Headcount used to weight rollups; "AP" is the sum of every market. */
+export function snapshotHeadcount(country: string = "Singapore"): number {
+  if (country === AP) return COUNTRY_HISTORY.reduce((total, c) => total + c.headcount, 0);
+  return HEADCOUNT_BY_COUNTRY[country] ?? 120;
+}
+
 /** Every market's history: Singapore's live array plus the regional seed. */
 export function allSnapshots(): WeeklySnapshot[] {
   return [...weeklySnapshots.map((s) => ({ ...s, country: s.country ?? "Singapore" })), ...regionalSnapshotSeed];
