@@ -25,6 +25,7 @@ import { Route as EngagementRouteImport } from './routes/engagement'
 import { Route as EscalatedApprovalsRouteImport } from './routes/escalated-approvals'
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
+import { Route as HowAtlasWorksRouteImport } from './routes/how-atlas-works'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
@@ -112,6 +113,11 @@ const HoldsRoute = HoldsRouteImport.update({
   path: '/holds',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowAtlasWorksRoute = HowAtlasWorksRouteImport.update({
+  id: '/how-atlas-works',
+  path: '/how-atlas-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OverviewRoute = OverviewRouteImport.update({
   id: '/overview',
   path: '/overview',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
+  '/how-atlas-works': typeof HowAtlasWorksRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
+  '/how-atlas-works': typeof HowAtlasWorksRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
+  '/how-atlas-works': typeof HowAtlasWorksRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
+    | '/how-atlas-works'
     | '/overview'
     | '/regional-pyramid'
     | '/reports'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
+    | '/how-atlas-works'
     | '/overview'
     | '/regional-pyramid'
     | '/reports'
@@ -283,6 +294,7 @@ export interface FileRouteTypes {
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
+    | '/how-atlas-works'
     | '/overview'
     | '/regional-pyramid'
     | '/reports'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   EscalatedApprovalsRoute: typeof EscalatedApprovalsRoute
   HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
+  HowAtlasWorksRoute: typeof HowAtlasWorksRoute
   OverviewRoute: typeof OverviewRoute
   RegionalPyramidRoute: typeof RegionalPyramidRoute
   ReportsRoute: typeof ReportsRoute
@@ -430,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HoldsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-atlas-works': {
+      id: '/how-atlas-works'
+      path: '/how-atlas-works'
+      fullPath: '/how-atlas-works'
+      preLoaderRoute: typeof HowAtlasWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/overview': {
       id: '/overview'
       path: '/overview'
@@ -492,6 +512,7 @@ const rootRouteChildren: RootRouteChildren = {
   EscalatedApprovalsRoute: EscalatedApprovalsRoute,
   HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
+  HowAtlasWorksRoute: HowAtlasWorksRoute,
   OverviewRoute: OverviewRoute,
   RegionalPyramidRoute: RegionalPyramidRoute,
   ReportsRoute: ReportsRoute,
