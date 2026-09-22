@@ -1,4 +1,5 @@
 import { auditEvents, engagements, practitioners } from "./seed";
+import type { Country } from "./types";
 
 export type AuditPersona = "Practice Manager" | "Project Manager" | "Regional Managing Partner";
 
@@ -78,12 +79,14 @@ function idFrom(list: string[], prefix: string): string | undefined {
   return list.find((d) => d.startsWith(prefix))?.slice(prefix.length);
 }
 
-function enrich(event: (typeof auditEvents)[number], index: number): AuditEntry {
+function enrich(event: (typeof auditEvents)[number], index: number, country?: Country): AuditEntry {
   const h = hash(event.id + event.agent);
   const pid = idFrom(event.dataAccessed, "practitioner:");
   const eid = idFrom(event.dataAccessed, "engagement:");
-  const p = practitioners.find((x) => x.id === pid) ?? practitioners[h % practitioners.length]!;
-  const e = engagements.find((x) => x.id === eid) ?? engagements[h % engagements.length]!;
+  const people = country ? practitioners.filter((person) => person.country === country) : practitioners;
+  const work = country ? engagements.filter((engagement) => engagement.country === country) : engagements;
+  const p = practitioners.find((x) => x.id === pid) ?? people[h % people.length]!;
+  const e = engagements.find((x) => x.id === eid) ?? work[h % work.length]!;
 
   const summary = ((): string => {
     switch (event.action) {
@@ -167,9 +170,17 @@ function enrich(event: (typeof auditEvents)[number], index: number): AuditEntry 
   return entry;
 }
 
-export function getAuditEntries(): AuditEntry[] {
+export function getAuditEntries(country?: Country): AuditEntry[] {
   return auditEvents
-    .map((e, i) => enrich(e, i))
+    .filter((event) => {
+      if (!country) return true;
+      const pid = idFrom(event.dataAccessed, "practitioner:");
+      const eid = idFrom(event.dataAccessed, "engagement:");
+      const person = pid ? practitioners.find((candidate) => candidate.id === pid) : undefined;
+      const engagement = eid ? engagements.find((candidate) => candidate.id === eid) : undefined;
+      return (!person || person.country === country) && (!engagement || engagement.country === country);
+    })
+    .map((e, i) => enrich(e, i, country))
     .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
@@ -204,7 +215,9 @@ function isoAgo(hours: number): string {
   return new Date(Date.now() - hours * 3600_000).toISOString();
 }
 
-export function getNegotiationThreads(): NegotiationThread[] {
+export function getNegotiationThreads(country?: Country): NegotiationThread[] {
+  const work = country ? engagements.filter((engagement) => engagement.country === country) : engagements;
+  const people = country ? practitioners.filter((person) => person.country === country) : practitioners;
   const seeds: Array<{
     topic: string;
     outcome: string;
@@ -256,8 +269,8 @@ export function getNegotiationThreads(): NegotiationThread[] {
   return seeds.map((s, i) => ({
     id: `NEG-${String(i + 1).padStart(3, "0")}`,
     topic: s.topic,
-    engagement: engagements[i % engagements.length]!.client,
-    practitioner: practitioners[(i * 17) % practitioners.length]!.name,
+    engagement: work[i % work.length]!.client,
+    practitioner: people[(i * 17) % people.length]!.name,
     startedAt: isoAgo(s.baseHours + s.lines.length * 0.25),
     outcome: s.outcome,
     outcomeTone: s.tone,

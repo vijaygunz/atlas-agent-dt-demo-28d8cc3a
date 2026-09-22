@@ -416,7 +416,9 @@ export function getAuditTrail(limit = 20) {
 export function getCapabilityHeadcount() {
   return CAPABILITIES.map((capability) => ({
     capability,
-    headcount: practitioners.filter((p) => p.capability === capability).length,
+    headcount: practitioners.filter(
+      (p) => p.country === "Singapore" && p.capability === capability,
+    ).length,
     utilisationPct: getOverallUtilisation({ capability }),
   }));
 }

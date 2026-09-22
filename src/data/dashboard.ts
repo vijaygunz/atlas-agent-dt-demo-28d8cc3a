@@ -138,7 +138,7 @@ export function todayLabel(date = new Date()): string {
 }
 
 function activityFrom(limit: number, now: number): ActivityLine[] {
-  return getAuditEntries()
+  return getAuditEntries("Singapore")
     .slice(0, limit)
     .map((e) => ({
       id: e.id,
@@ -341,7 +341,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
 
 export function getProjectDashboard(
   name = "Daniel",
-  engagementId = engagements[0]!.id,
+  engagementId = engagements.find((engagement) => engagement.country === "Singapore")?.id ?? engagements[0]!.id,
   now = Date.now(),
 ): ProjectDashboard {
   const fin = getEngagementFinancials(engagementId)!;

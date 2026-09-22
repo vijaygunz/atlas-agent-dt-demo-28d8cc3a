@@ -131,7 +131,7 @@ function EconomicsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {engagements.map((e) => (
+            {singaporeEngagements.map((e) => (
               <SelectItem key={e.id} value={e.id}>
                 {e.name} · {e.client}
               </SelectItem>
