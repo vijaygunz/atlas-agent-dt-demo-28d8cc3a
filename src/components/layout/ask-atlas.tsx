@@ -68,7 +68,9 @@ export function AskAtlas() {
               <MessageSquare className="size-4 text-primary" />
               Ask Atlas
             </SheetTitle>
-            <SheetDescription>Demo assistant — canned answers from the seeded data.</SheetDescription>
+            <SheetDescription>
+              Demo assistant — answers from the data on your pages. It can't take actions.
+            </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
