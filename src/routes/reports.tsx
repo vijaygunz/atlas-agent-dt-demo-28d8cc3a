@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ChevronDown, Printer, ShieldCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -191,6 +191,12 @@ function ReportsPage() {
   const [capability, setCapability] = useState<string>(ALL);
   const [industry, setIndustry] = useState<string>(ALL);
   const [grade, setGrade] = useState<string>(ALL);
+
+  useEffect(() => {
+    if (session?.id === "regional-managing-partner") setPersona("Regional Managing Partner");
+    else if (session?.id === "project-manager") setPersona("Project Manager");
+    else if (session?.id === "practice-manager") setPersona("Practice Manager");
+  }, [session?.id]);
 
   const filter = useMemo<ReportFilter>(() => {
     const f: ReportFilter = {
