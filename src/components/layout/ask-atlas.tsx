@@ -35,15 +35,20 @@ export function AskAtlas() {
     return () => window.removeEventListener("atlas:open", openAtlas);
   }, []);
 
-  function send(text: string) {
+  async function send(text: string) {
     const value = text.trim();
-    if (!value) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: prev.length, side: "you", text: value },
-      { id: prev.length + 1, side: "atlas", text: CANNED[prev.length % CANNED.length]! },
-    ]);
+    if (!value || thinking) return;
+    setMessages((prev) => [...prev, { id: prev.length, side: "you", text: value }]);
     setDraft("");
+    setThinking(true);
+    let answer = ASK_FALLBACK;
+    try {
+      answer = (await askAtlas(value, persona?.id ?? "practice-manager")).text;
+    } catch {
+      /* the fallback line already covers this */
+    }
+    setThinking(false);
+    setMessages((prev) => [...prev, { id: prev.length, side: "atlas", text: answer }]);
   }
 
   return (
