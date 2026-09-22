@@ -48,17 +48,34 @@ async function admin() {
   return supabaseAdmin;
 }
 
-async function selectAll(table: AtlasTable): Promise<Row[]> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The very first request after a cold start occasionally fails with a
+ * transient auth error from the database edge ("JWT issued at future" — a few
+ * seconds of clock skew between the worker and the API). Retrying briefly is
+ * enough, and keeps the demo from showing an error card on first sign-in.
+ */
+async function selectPage(table: AtlasTable, from: number, pageSize: number): Promise<Row[]> {
   const client = await admin();
-  const rows: Row[] = [];
-  const pageSize = 1000;
-  for (let from = 0; ; from += pageSize) {
+  let lastError = "";
+  for (let attempt = 0; attempt < 4; attempt += 1) {
     const { data, error } = await client
       .from(table as never)
       .select("*")
       .range(from, from + pageSize - 1);
-    if (error) throw new Error(`${table}: ${error.message}`);
-    const page = (data ?? []) as Row[];
+    if (!error) return (data ?? []) as Row[];
+    lastError = error.message;
+    await sleep(300 * (attempt + 1));
+  }
+  throw new Error(`${table}: ${lastError}`);
+}
+
+async function selectAll(table: AtlasTable): Promise<Row[]> {
+  const rows: Row[] = [];
+  const pageSize = 1000;
+  for (let from = 0; ; from += pageSize) {
+    const page = await selectPage(table, from, pageSize);
     rows.push(...page);
     if (page.length < pageSize) break;
   }
