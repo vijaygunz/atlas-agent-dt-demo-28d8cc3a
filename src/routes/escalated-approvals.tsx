@@ -6,7 +6,7 @@ import { ApprovalItemCard } from "@/components/pm/approval-item-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { getEscalatedApprovals } from "@/data/approvals";
-import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
+import { getRegionalInboxItems, useInboxVersion } from "@/data/inbox-store";
 import { practitioners } from "@/data/seed";
 
 export const Route = createFileRoute("/escalated-approvals")({
@@ -22,6 +22,6 @@ export const Route = createFileRoute("/escalated-approvals")({
 
 function EscalatedApprovalsPage() {
   const version = useInboxVersion();
-  const items = useMemo(() => getEscalatedApprovals(getInboxItems()).filter((item) => item.status === "pending" || item.status === "escalated"), [version]);
+  const items = useMemo(() => getEscalatedApprovals(getRegionalInboxItems()).filter((item) => item.status === "pending" || item.status === "escalated"), [version]);
   return <AppShell title="Escalated Approvals" description="Manager-grade confirmations and guardrail exceptions requiring regional sign-off across AP."><div className="space-y-4">{items.map((item) => { const person = practitioners.find((entry) => entry.id === item.practitionerId); return <section key={item.id} className="space-y-2"><div className="flex flex-wrap items-center gap-2 px-1"><Badge variant="outline">{person?.country ?? "AP"}</Badge><span className="text-xs text-muted-foreground">Raised by {person?.practiceManager ?? "Offering Lead"}</span></div><ApprovalItemCard item={item} /></section>; })}{items.length === 0 ? <Card><CardContent className="py-12 text-center text-sm text-muted-foreground">No regional escalations are awaiting sign-off.</CardContent></Card> : null}</div></AppShell>;
 }
