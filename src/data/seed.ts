@@ -104,14 +104,14 @@ const PRACTITIONER_SKILL_SET_CYCLE: SkillSet[] = [
 const OPPORTUNITY_SKILL_SET_CYCLE: SkillSet[] = [
   "Architect",
   "Integration Developer",
-  "Full Stack Developer",
-  "Back End Developer",
   "Architect",
   "Integration Developer",
-  "Front End Developer",
-  "QC",
-  "UI/UX Designer",
-  "PMO",
+  "Architect",
+  "Integration Developer",
+  "Architect",
+  "Integration Developer",
+  "Full Stack Developer",
+  "Back End Developer",
 ];
 
 function makeName(index: number): string {
