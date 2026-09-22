@@ -364,12 +364,16 @@ export const SNAPSHOT_METRIC_LABEL: Record<SnapshotMetric, string> = {
   independenceBreaches: "Independence breaches",
 };
 
-export function getSnapshotsForYear(year: number): WeeklySnapshot[] {
-  return weeklySnapshots.filter((s) => s.year === year);
+export function getSnapshotsForYear(year: number, country: string = "Singapore"): WeeklySnapshot[] {
+  return snapshotsFor(country).filter((s) => s.year === year);
 }
 
-export function getSnapshotsForQuarter(year: number, quarter: Quarter): WeeklySnapshot[] {
-  return weeklySnapshots.filter((s) => s.year === year && s.quarter === quarter);
+export function getSnapshotsForQuarter(
+  year: number,
+  quarter: Quarter,
+  country: string = "Singapore",
+): WeeklySnapshot[] {
+  return snapshotsFor(country).filter((s) => s.year === year && s.quarter === quarter);
 }
 
 export function getAvailableYears(): number[] {
