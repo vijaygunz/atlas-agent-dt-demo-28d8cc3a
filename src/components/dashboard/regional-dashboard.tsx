@@ -1,45 +1,30 @@
 import { Fragment, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRightLeft, CheckCircle2, Map, ShieldAlert, ChevronDown, ChevronRight, BarChart3, Scale, Info } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  Cell,
-  LabelList,
-} from "recharts";
+import { ArrowRightLeft, BarChart3, ChevronDown, ChevronRight, FileBarChart, Map, MessageSquare, Scale, ShieldAlert } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-import { ActivityStrip, HeroHeader, QuickActions, REGIONAL_QUICK_ACTIONS } from "@/components/dashboard/shared";
+import { HeroHeader } from "@/components/dashboard/shared";
 import { HeroMetric, Reveal } from "@/components/dashboard/primitives";
+import { CountryDemandSupplyChart } from "@/components/regional/country-demand-supply-chart";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { getAuditEntries } from "@/data/audit";
-import { getEscalatedApprovals } from "@/data/approvals";
-import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
+import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getEscalatedApprovals, type InboxItem } from "@/data/approvals";
+import { greeting, todayLabel, type HeroTile } from "@/data/dashboard";
+import { decideInboxItem, getInboxItems, useInboxVersion, type InboxDecision } from "@/data/inbox-store";
 import {
   getCountryComparison,
   getCrossBorderSecondments,
-  getRegionalSummary,
+  getDemandSupplyByCountry,
   getPyramidVsPlan,
-  getDemandVsSupply,
+  getRegionalSummary,
+  getUtilisationByWeek,
   type RegionalStatus,
 } from "@/data/selectors";
 import { practitioners } from "@/data/seed";
-import { greeting, todayLabel, type HeroTile } from "@/data/dashboard";
+import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLE: Record<RegionalStatus, string> = {
@@ -52,78 +37,46 @@ function spark(value: number) {
   return [value * 0.92, value * 0.97, value * 0.94, value, value * 1.02, value].map((y, x) => ({ x, y }));
 }
 
-function CountryDetail({ country }: { country: string }) {
-  const pyramidData = useMemo(() => getPyramidVsPlan({ country }), [country]);
-  const demandData = useMemo(() => {
-    return getDemandVsSupply({ country }).map((p) => ({
-      label: p.label,
-      demand: Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
-      supply: p.supplyFte,
-    }));
-  }, [country]);
-  
-  const comparison = useMemo(() => getCountryComparison().find(c => c.country === country), [country]);
-
+function CountryDetail({ country, marginPct, status }: { country: string; marginPct: number; status: RegionalStatus }) {
+  const utilisation = useMemo(() => getUtilisationByWeek({ country }), [country]);
+  const pyramid = useMemo(() => getPyramidVsPlan({ country }), [country]);
   return (
-    <div className="grid gap-6 py-5 animate-in fade-in slide-in-from-top-2 duration-300 xl:grid-cols-2">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="size-4 text-primary" />
-            <h4 className="text-sm font-semibold">Grade Mix vs Plan</h4>
-          </div>
-          {comparison && (
-            <Badge variant="outline" className={cn("text-[10px]", Math.abs(comparison.pyramidDeviationPct) > 5 ? "text-amber-600 border-amber-200" : "text-primary border-primary/20")}>
-              {comparison.pyramidDeviationPct > 0 ? "+" : ""}{comparison.pyramidDeviationPct}pp deviation
-            </Badge>
-          )}
-        </div>
-        <div className="h-[220px] w-full rounded-lg border border-border bg-card/40 p-2 shadow-inner">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={pyramidData} margin={{ top: 10, right: 10, bottom: 20, left: -25 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
-              <XAxis dataKey="grade" interval={0} angle={-15} textAnchor="end" fontSize={9} stroke="var(--muted-foreground)" />
-              <YAxis unit="%" fontSize={9} stroke="var(--muted-foreground)" />
-              <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
-                formatter={(value: number) => [`${value}%`, ""]}
-              />
-              <Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2, 2, 0, 0]} barSize={24} />
-              <Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2, 2, 0, 0]} barSize={24} opacity={0.5} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+    <div className="grid gap-5 py-5 xl:grid-cols-[1fr_1fr_240px]">
+      <div>
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><BarChart3 className="size-4 text-primary" />Utilisation trend</p>
+        <div className="h-[220px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={utilisation} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" fontSize={10} tickLine={false} axisLine={false} /><YAxis unit="%" fontSize={10} /><Tooltip formatter={(value: number) => `${value}%`} /><Line type="monotone" dataKey="utilisationPct" name="Utilisation" stroke="var(--primary)" strokeWidth={2.5} dot={false} /></LineChart></ResponsiveContainer></div>
       </div>
+      <div>
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><Scale className="size-4 text-primary" />Pyramid: actual vs plan</p>
+        <div className="h-[220px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={pyramid} margin={{ top: 8, right: 8, bottom: 28, left: -20 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="grade" interval={0} angle={-18} textAnchor="end" height={52} fontSize={9} /><YAxis unit="%" fontSize={10} /><Tooltip formatter={(value: number) => `${value}%`} /><Legend wrapperStyle={{ fontSize: 10 }} /><Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2,2,0,0]} /><Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2,2,0,0]} /></BarChart></ResponsiveContainer></div>
+      </div>
+      <div className="flex flex-col justify-center rounded-md border border-border bg-card p-5">
+        <p className="text-xs font-medium uppercase text-muted-foreground">Margin health</p>
+        <p className="mt-2 text-4xl font-semibold tabular-nums">{marginPct}%</p>
+        <Badge variant="outline" className={cn("mt-3 w-fit capitalize", STATUS_STYLE[status])}>{status}</Badge>
+        <p className="mt-3 text-xs text-muted-foreground">Average sold margin across active engagements in {country}.</p>
+      </div>
+    </div>
+  );
+}
 
-      <div className="space-y-4">
-        <div className="flex items-center justify-between px-1">
-          <div className="flex items-center gap-2">
-            <Scale className="size-4 text-primary" />
-            <h4 className="text-sm font-semibold">Demand vs Supply</h4>
-          </div>
-          {comparison && (
-            <div className="text-[10px] font-medium text-muted-foreground">
-              Pipeline: <span className="text-foreground">{comparison.openPipelineFte} FTE</span>
-            </div>
-          )}
-        </div>
-        <div className="h-[220px] w-full rounded-lg border border-border bg-card/40 p-2 shadow-inner">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={demandData} margin={{ top: 10, right: 10, bottom: 0, left: -25 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
-              <XAxis dataKey="label" fontSize={9} tickLine={false} axisLine={false} stroke="var(--muted-foreground)" />
-              <YAxis fontSize={9} tickLine={false} axisLine={false} stroke="var(--muted-foreground)" />
-              <Tooltip
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
-                formatter={(v: number) => [`${v} FTE`, ""]}
-              />
-              <Legend iconType="circle" wrapperStyle={{ fontSize: "9px", paddingTop: "12px" }} />
-              <Bar dataKey="demand" name="Weighted Demand" fill="var(--primary)" radius={[2, 2, 0, 0]} barSize={18} />
-              <Bar dataKey="supply" name="Supply" fill="oklch(0.72 0 0)" radius={[2, 2, 0, 0]} barSize={18} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+function LeadershipDecision({ item }: { item: InboxItem }) {
+  const session = useSession();
+  const [rationale, setRationale] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const decided = item.status !== "pending" && item.status !== "escalated";
+  const person = practitioners.find((entry) => entry.id === item.practitionerId);
+  const submit = (decision: InboxDecision) => {
+    if (rationale.trim().length < 10) { setAttempted(true); return; }
+    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: session ? `${session.name} (${session.role})` : "Regional Managing Partner" });
+    setRationale("");
+  };
+  return (
+    <div className="rounded-md border border-border p-4">
+      <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{person?.country ?? "Core AP"}</Badge><Badge variant="secondary">{item.type}</Badge></div>
+      <p className="mt-3 text-sm font-semibold">{item.proposal}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{item.rationale}</p>
+      {!decided ? <div className="mt-4 space-y-2"><Textarea value={rationale} onChange={(event) => setRationale(event.target.value)} placeholder="Decision rationale (required)" className="min-h-16" />{attempted && rationale.trim().length < 10 ? <p className="text-xs text-destructive">A rationale of at least 10 characters is required.</p> : null}<div className="flex flex-wrap gap-2"><Button size="sm" onClick={() => submit("approve")}>Approve</Button><Button size="sm" variant="outline" className="border-destructive/40 text-destructive" onClick={() => submit("reject")}>Decline</Button><Button size="sm" variant="outline" onClick={() => submit("escalate")}>Request more information</Button></div></div> : <Badge className="mt-3" variant="outline">Decision recorded</Badge>}
     </div>
   );
 }
@@ -132,218 +85,36 @@ export function RegionalDashboard({ name }: { name: string }) {
   const inboxVersion = useInboxVersion();
   const summary = useMemo(() => getRegionalSummary(), []);
   const countries = useMemo(() => getCountryComparison(), []);
+  const countryDemand = useMemo(() => getDemandSupplyByCountry(), []);
   const secondments = useMemo(() => getCrossBorderSecondments(), []);
-  const escalations = useMemo(() => getEscalatedApprovals(getInboxItems()), [inboxVersion]);
-  const regionalPyramid = useMemo(() => getPyramidVsPlan(), []);
-  
+  const decisions = useMemo(() => getEscalatedApprovals(getInboxItems()).filter((item) => item.status === "pending" || item.status === "escalated").slice(0, 3), [inboxVersion]);
   const [expandedCountry, setExpandedCountry] = useState<string | null>(null);
-
-  const activity = useMemo(
-    () =>
-      getAuditEntries().slice(0, 5).map((entry) => ({
-        id: entry.id,
-        agent: entry.agent,
-        text: `${entry.action} — ${entry.subject}`,
-        at: entry.timestamp,
-        relative: new Date(entry.timestamp).toLocaleDateString("en-SG", { day: "numeric", month: "short" }),
-        override: entry.humanOverride,
-      })),
-    [inboxVersion],
-  );
-
+  const [mobilityOpen, setMobilityOpen] = useState(false);
+  const shortage = countryDemand.find((row) => row.gap > 0);
+  const headline = `Core AP performance is tracking near target, while ${shortage?.country ?? countries[0]?.country ?? "selected markets"} capacity and regional margin discipline need leadership focus.`;
   const tiles: HeroTile[] = [
     { id: "regional-utilisation", label: "Core AP utilisation", value: summary.utilisationPct, display: `${summary.utilisationPct}%`, ringPct: summary.utilisationPct, delta: Math.round((summary.utilisationPct - 75) * 10) / 10, deltaSuffix: "pp vs target", tone: summary.utilisationPct >= 75 ? "green" : summary.utilisationPct >= 70 ? "amber" : "red", footnote: "13-week regional average · target 75%", spark: spark(summary.utilisationPct) },
-    { id: "regional-bench", label: "Total bench", value: summary.benchPeople, display: `${summary.benchPeople}`, suffix: "people", ringPct: Math.max(10, 100 - summary.benchPeople * 2), delta: -summary.benchPeople, deltaSuffix: "people requiring action", tone: summary.benchPeople > 25 ? "red" : summary.benchPeople > 15 ? "amber" : "green", footnote: `${summary.benchDays} unallocated days across the next 3 weeks`, spark: spark(summary.benchPeople) },
-    { id: "regional-pipeline", label: "Core AP pipeline", value: summary.pipelineFte, display: `${summary.pipelineFte}`, suffix: "FTE", ringPct: Math.min(100, summary.pipelineFte * 3), delta: summary.pipelineFte, deltaSuffix: "weighted FTE", tone: "green", footnote: "Probability-weighted open demand across all countries", spark: spark(summary.pipelineFte) },
-    { id: "regional-breaches", label: "Independence breaches", value: summary.independenceBreaches, display: `${summary.independenceBreaches}`, ringPct: summary.independenceBreaches === 0 ? 100 : 20, delta: summary.independenceBreaches === 0 ? 0 : -summary.independenceBreaches, deltaSuffix: "against zero target", tone: summary.independenceBreaches === 0 ? "green" : "red", footnote: "Hard governance metric · target zero", spark: spark(summary.independenceBreaches || 1) },
+    { id: "regional-margin", label: "Projected margin", value: summary.projectedMarginPct, display: `${summary.projectedMarginPct}%`, ringPct: summary.projectedMarginPct * 2, delta: summary.projectedMarginPct - 35, deltaSuffix: "pp vs regional floor", tone: summary.projectedMarginPct >= 35 ? "green" : "red", footnote: "Weighted view across active Core AP engagements", spark: spark(summary.projectedMarginPct) },
+    { id: "regional-pipeline", label: "Core AP pipeline", value: summary.pipelineFte, display: `${summary.pipelineFte}`, suffix: "FTE", ringPct: Math.min(100, summary.pipelineFte * 3), delta: summary.pipelineFte, deltaSuffix: "weighted FTE", tone: "green", footnote: "Probability-weighted demand across all countries", spark: spark(summary.pipelineFte) },
+    { id: "regional-breaches", label: "Independence breaches", value: summary.independenceBreaches, display: `${summary.independenceBreaches}`, ringPct: summary.independenceBreaches === 0 ? 100 : 20, delta: -summary.independenceBreaches, deltaSuffix: "against zero target", tone: summary.independenceBreaches === 0 ? "green" : "red", footnote: "Hard governance metric · target zero", spark: spark(summary.independenceBreaches || 1) },
   ];
+  const approved = secondments.filter((item) => item.status === "approved");
+  const destinationCounts = approved.reduce<Record<string, number>>((counts, item) => ({ ...counts, [item.toCountry]: (counts[item.toCountry] ?? 0) + 1 }), {});
+  const topDestination = Object.entries(destinationCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "priority markets";
 
-  const shortage = countries.find((row) => row.country === "Vietnam") ?? countries[0];
-  const headline = `Core AP utilisation is ${Math.abs(Math.round(summary.utilisationPct - 75))}pp ${summary.utilisationPct < 75 ? "below" : "above"} target and ${shortage?.country ?? "regional"} capacity needs focused action.`;
+  return <div className="space-y-6">
+    <HeroHeader greeting={greeting()} name={name} dateLabel={todayLabel()} headline={headline} role="Regional Managing Partner · Core AP" />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{tiles.map((tile, index) => <HeroMetric key={tile.id} tile={tile} delay={60 + index * 60} />)}</div>
 
-  return (
-    <div className="space-y-6">
-      <HeroHeader greeting={greeting()} name={name} dateLabel={todayLabel()} headline={headline} role="Regional Managing Partner · Core AP" />
-      
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tiles.map((tile, index) => <HeroMetric key={tile.id} tile={tile} delay={60 + index * 60} />)}
-      </div>
+    <Reveal><Card><CardHeader className="flex-row items-start justify-between gap-3"><div><CardTitle>Country comparison</CardTitle><CardDescription>Core AP markets ranked by combined utilisation, margin, bench, and pyramid pressure. Select a country for detail.</CardDescription></div><Badge variant="secondary">{countries.length} markets</Badge></CardHeader><CardContent className="overflow-x-auto"><Table className="min-w-[760px]"><TableHeader><TableRow><TableHead className="w-10" /><TableHead>Country / Offering Lead</TableHead><TableHead className="text-right">Utilisation</TableHead><TableHead className="text-right">Margin</TableHead><TableHead className="text-right">Bench days</TableHead><TableHead className="text-right">Status</TableHead></TableRow></TableHeader><TableBody>{countries.map((row) => <Fragment key={row.country}><TableRow className="cursor-pointer" onClick={() => setExpandedCountry((current) => current === row.country ? null : row.country)}><TableCell>{expandedCountry === row.country ? <ChevronDown className="size-4 text-primary" /> : <ChevronRight className="size-4 text-muted-foreground" />}</TableCell><TableCell><p className="font-medium">{row.country}</p><p className="text-xs text-muted-foreground">{row.offeringLead}</p></TableCell><TableCell className="text-right tabular-nums">{row.utilisationPct}%</TableCell><TableCell className="text-right tabular-nums">{row.marginPct}%</TableCell><TableCell className="text-right tabular-nums">{row.benchDays}d</TableCell><TableCell className="text-right"><Badge variant="outline" className={cn("capitalize", STATUS_STYLE[row.status])}>{row.status}</Badge></TableCell></TableRow>{expandedCountry === row.country ? <TableRow><TableCell colSpan={6} className="bg-secondary/30 px-5"><CountryDetail country={row.country} marginPct={row.marginPct} status={row.status} /></TableCell></TableRow> : null}</Fragment>)}</TableBody></Table></CardContent></Card></Reveal>
 
-      <QuickActions actions={REGIONAL_QUICK_ACTIONS} />
+    <Reveal delay={80}><Card><CardHeader><CardTitle>Demand vs supply by country</CardTitle><CardDescription>Probability-weighted demand against placeable capacity across the next 13 weeks.</CardDescription></CardHeader><CardContent><CountryDemandSupplyChart rows={countryDemand} /></CardContent></Card></Reveal>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <Reveal>
-          <Card className="h-full">
-            <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
-              <div>
-                <CardTitle>Country Performance</CardTitle>
-                <CardDescription>Consolidated market health with inline grade mix and pipeline detail.</CardDescription>
-              </div>
-              <Badge variant="secondary" className="font-normal">
-                {countries.length} Markets
-              </Badge>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/30 hover:bg-muted/30">
-                      <TableHead className="w-[40px]"></TableHead>
-                      <TableHead>Country / Lead</TableHead>
-                      <TableHead className="text-right">Util %</TableHead>
-                      <TableHead className="text-right">Margin</TableHead>
-                      <TableHead className="text-right">Bench</TableHead>
-                      <TableHead className="text-right">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {countries.slice(0, 8).map((row) => (
-                      <Fragment key={row.country}>
-                        <TableRow 
-                          className={cn(
-                            "group cursor-pointer transition-colors hover:bg-muted/50",
-                            expandedCountry === row.country && "bg-muted/30"
-                          )}
-                          onClick={() => setExpandedCountry(expandedCountry === row.country ? null : row.country)}
-                        >
-                          <TableCell className="text-center">
-                            {expandedCountry === row.country ? (
-                              <ChevronDown className="mx-auto size-4 text-primary" />
-                            ) : (
-                              <ChevronRight className="mx-auto size-4 text-muted-foreground group-hover:text-primary" />
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">{row.country}</div>
-                            <div className="text-[11px] text-muted-foreground">{row.offeringLead}</div>
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums font-medium">{row.utilisationPct}%</TableCell>
-                          <TableCell className="text-right tabular-nums text-muted-foreground">{row.marginPct}%</TableCell>
-                          <TableCell className="text-right tabular-nums text-muted-foreground">{row.benchDays}d</TableCell>
-                          <TableCell className="text-right">
-                            <Badge variant="outline" className={cn("capitalize text-[11px] h-5", STATUS_STYLE[row.status])}>
-                              {row.status}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                        {expandedCountry === row.country && (
-                          <TableRow className="hover:bg-transparent">
-                            <TableCell colSpan={6} className="bg-muted/10 px-6 py-0">
-                              <CountryDetail country={row.country} />
-                            </TableCell>
-                          </TableRow>
-                        )}
-                      </Fragment>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        </Reveal>
-
-        <div className="space-y-6">
-          <Reveal delay={100}>
-            <Card>
-              <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
-                <div>
-                  <CardTitle>Regional Pyramid</CardTitle>
-                  <CardDescription>Aggregate grade mix across AP.</CardDescription>
-                </div>
-                <Info className="size-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="h-[260px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={regionalPyramid} margin={{ top: 0, right: 0, bottom: 20, left: -25 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.4} />
-                      <XAxis dataKey="grade" interval={0} angle={-25} textAnchor="end" fontSize={9} stroke="var(--muted-foreground)" />
-                      <YAxis unit="%" fontSize={9} stroke="var(--muted-foreground)" />
-                      <Tooltip
-                        contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "6px", fontSize: "11px" }}
-                        formatter={(value: number) => [`${value}%`, ""]}
-                      />
-                      <Bar dataKey="sharePct" name="Actual" fill="var(--primary)" radius={[2, 2, 0, 0]} />
-                      <Bar dataKey="planSharePct" name="Plan" fill="var(--muted-foreground)" radius={[2, 2, 0, 0]} opacity={0.3} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </CardContent>
-            </Card>
-          </Reveal>
-
-          <Reveal delay={130}>
-            <Card>
-              <CardHeader className="flex-row items-start justify-between gap-3 border-b border-border/50 pb-4">
-                <div>
-                  <CardTitle>Escalated Approvals</CardTitle>
-                  <CardDescription>Sign-offs requiring attention.</CardDescription>
-                </div>
-                <ShieldAlert className="size-5 text-destructive" />
-              </CardHeader>
-              <CardContent className="space-y-3 pt-4">
-                {escalations.slice(0, 3).map((item) => {
-                  const person = practitioners.find((entry) => entry.id === item.practitionerId);
-                  return (
-                    <div key={item.id} className="group rounded-md border border-border p-3 transition-colors hover:border-primary/40 hover:bg-muted/30">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className="h-4 text-[10px]">{person?.country ?? "AP"}</Badge>
-                        <span className="text-[10px] text-muted-foreground">Raised by {person?.practiceManager ?? "Offering Lead"}</span>
-                      </div>
-                      <p className="mt-2 text-xs font-medium leading-relaxed group-hover:text-primary">{item.proposedBy}: {item.proposal}</p>
-                    </div>
-                  );
-                })}
-                {escalations.length === 0 && (
-                  <div className="py-8 text-center text-sm text-muted-foreground">No pending regional escalations.</div>
-                )}
-                <Button asChild className="w-full text-xs" variant="outline" size="sm">
-                  <Link to="/escalated-approvals">Review all escalations</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </Reveal>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Reveal delay={160}>
-          <Card className="h-full">
-            <CardHeader className="border-b border-border/50 pb-4">
-              <CardTitle className="flex items-center gap-2">
-                <ArrowRightLeft className="size-4 text-primary" />
-                Cross-border Mobility
-              </CardTitle>
-              <CardDescription>Active and proposed Core AP secondments.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 pt-4">
-              {secondments.slice(0, 4).map((item) => {
-                const person = practitioners.find((entry) => entry.id === item.practitionerId);
-                return (
-                  <div key={item.id} className="flex items-center gap-3 rounded-md bg-muted/50 p-3 transition-colors hover:bg-muted/80">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-primary/10">
-                      <Map className="size-4 text-primary" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{person?.name ?? item.practitionerId}</p>
-                      <p className="text-xs text-muted-foreground">{item.fromCountry} → {item.toCountry} · Weeks {item.startWeek + 1}-{item.endWeek + 1}</p>
-                    </div>
-                    <Badge variant="outline" className={cn("text-[10px] h-5", item.status === "approved" ? "border-primary/40 bg-primary/10 text-primary" : "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400")}>
-                      {item.status}
-                    </Badge>
-                  </div>
-                );
-              })}
-              <Button asChild variant="outline" className="w-full text-xs" size="sm">
-                <Link to="/cross-border-mobility">Manage mobility</Link>
-              </Button>
-            </CardContent>
-          </Card>
-        </Reveal>
-        <div className="min-w-0">
-          <ActivityStrip lines={activity} />
-        </div>
-      </div>
+    <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+      <Reveal delay={120}><Card><CardHeader><CardTitle className="flex items-center gap-2"><ArrowRightLeft className="size-4 text-primary" />Cross-border mobility</CardTitle><CardDescription>{approved.length} active secondments across the region, with strongest current flow toward {topDestination}.</CardDescription></CardHeader><CardContent><Button variant="outline" size="sm" onClick={() => setMobilityOpen((open) => !open)}>{mobilityOpen ? "Hide details" : "View details"}</Button>{mobilityOpen ? <div className="mt-4 space-y-2">{secondments.map((item) => { const person = practitioners.find((entry) => entry.id === item.practitionerId); return <div key={item.id} className="flex items-center gap-3 rounded-md border border-border p-3"><Map className="size-4 text-primary" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{person?.name ?? item.practitionerId}</p><p className="text-xs text-muted-foreground">{item.fromCountry} → {item.toCountry} · weeks {item.startWeek + 1}-{item.endWeek + 1}</p></div><Badge variant="outline" className="capitalize">{item.status}</Badge></div>; })}</div> : null}</CardContent></Card></Reveal>
+      <Reveal delay={160}><Card><CardHeader className="flex-row items-start justify-between"><div><CardTitle>Leadership Decisions</CardTitle><CardDescription>Only material margin, independence, structural pyramid, and programme-level mobility decisions.</CardDescription></div><ShieldAlert className="size-5 text-destructive" /></CardHeader><CardContent className="space-y-3">{decisions.map((item) => <LeadershipDecision key={item.id} item={item} />)}{decisions.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">No executive decisions are awaiting sign-off.</p> : null}</CardContent></Card></Reveal>
     </div>
-  );
+
+    <Reveal delay={200}><div className="grid grid-cols-2 gap-3"><Button asChild variant="outline" className="h-auto justify-start gap-3 p-4"><Link to="/reports"><FileBarChart className="size-5 text-primary" /><span>Reports</span></Link></Button><Button variant="outline" className="h-auto justify-start gap-3 p-4" onClick={() => window.dispatchEvent(new Event("atlas:open"))}><MessageSquare className="size-5 text-primary" /><span>Ask Atlas</span></Button></div></Reveal>
+  </div>;
 }
