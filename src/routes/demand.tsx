@@ -35,6 +35,7 @@ import {
 } from "@/data";
 import { useSessionVersion } from "@/data/store";
 import type { MatchStatus } from "@/data/matching";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Route = createFileRoute("/demand")({
   component: DemandPage,
@@ -110,6 +111,7 @@ function SkillSetTooltip({ active, payload }: { active?: boolean; payload?: Arra
 
 function DemandPage() {
   useSessionVersion();
+  const isMobile = useIsMobile();
 
   const series = useMemo(
     () =>
@@ -142,13 +144,12 @@ function DemandPage() {
           <CardDescription>{skillSetCallout}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <div className="h-[470px] min-w-[700px]">
+          <div className="h-[470px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={skillSetRows}
                   layout="vertical"
-                  margin={{ top: 4, right: 54, left: 42, bottom: 4 }}
+                  margin={{ top: 4, right: isMobile ? 34 : 54, left: isMobile ? 0 : 42, bottom: 4 }}
                   barCategoryGap="24%"
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
@@ -156,7 +157,7 @@ function DemandPage() {
                   <YAxis
                     type="category"
                     dataKey="skillSet"
-                    width={180}
+                    width={isMobile ? 145 : 180}
                     tickLine={false}
                     axisLine={false}
                     interval={0}
@@ -172,7 +173,6 @@ function DemandPage() {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
-            </div>
           </div>
         </CardContent>
       </Card>
