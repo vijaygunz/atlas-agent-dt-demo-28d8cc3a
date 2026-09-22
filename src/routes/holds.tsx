@@ -233,8 +233,8 @@ function HoldsPage() {
         <CardContent className="flex items-start gap-3 pt-6 text-sm">
           <AlertTriangle className="mt-0.5 size-4 text-primary" />
           <p>
-            A Project Manager can place a soft-hold on their own authority. Turning it into a
-            confirmed booking always needs the Practice Manager, plus the engagement Partner for
+            A Engagement Partner can place a soft-hold on their own authority. Turning it into a
+            confirmed booking always needs the Offering Lead, plus the Client Partner for
             Manager grade and above.
           </p>
         </CardContent>

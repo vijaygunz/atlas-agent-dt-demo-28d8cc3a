@@ -47,7 +47,7 @@ export function PracticeDashboard({ name }: { name: string }) {
         name={name}
         dateLabel={data.dateLabel}
         headline={data.headline}
-        role="Practice Manager · AI & Data · Singapore"
+        role="Offering Lead · AI & Data · Singapore"
       />
 
       <PeriodSwitch value={period} onChange={setPeriod} />

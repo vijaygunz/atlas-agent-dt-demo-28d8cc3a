@@ -54,7 +54,7 @@ export const Route = createFileRoute("/shortlists")({
       { name: "twitter:title", content: "Shortlists | Atlas Resourcing" },
       {
         name: "twitter:description",
-        content: "Atlas shortlists for project managers, with independence filtering built in.",
+        content: "Atlas shortlists for engagement partners, with independence filtering built in.",
       },
     ],
   }),

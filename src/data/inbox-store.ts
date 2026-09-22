@@ -74,15 +74,15 @@ export function getInboxItems(): InboxItem[] {
 
 function nextChain(item: InboxItem, decision: InboxDecision, actor: string): ChainStep[] {
   return item.chain.map((step) => {
-    if (step.role !== "Practice Manager") {
+    if (step.role !== "Offering Lead") {
       if (step.status === "not required") return step;
       if (decision === "reject") {
-        return { ...step, status: "blocked" as const, note: "Chain stopped at the Practice Manager." };
+        return { ...step, status: "blocked" as const, note: "Chain stopped at the Offering Lead." };
       }
       if (decision === "escalate") {
-        return { ...step, status: "pending" as const, note: "Escalated for partner decision." };
+        return { ...step, status: "pending" as const, note: "Escalated for Client Partner decision." };
       }
-      return { ...step, status: "pending" as const, note: "Awaiting engagement Partner sign-off." };
+      return { ...step, status: "pending" as const, note: "Awaiting Client Partner sign-off." };
     }
     if (decision === "reject") {
       return { ...step, status: "blocked" as const, note: `Rejected by ${actor}.` };

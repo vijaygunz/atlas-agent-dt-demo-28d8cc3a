@@ -9,7 +9,7 @@
 - [x] Implement and verify the product demand/supply selector
 - [x] Add and responsively verify the Demand page product chart
 
-- [ ] Rename all Practice Manager display labels to Offering Lead
-- [ ] Rename all Project Manager display labels to Engagement Partner
-- [ ] Clarify the separate approval-chain Partner role as Client Partner
+- [x] Rename all Practice Manager display labels to Offering Lead
+- [x] Rename all Project Manager display labels to Engagement Partner
+- [x] Clarify the separate approval-chain Partner role as Client Partner
 - [ ] Verify both personas, affected flows, and responsive presentation

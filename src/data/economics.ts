@@ -127,7 +127,7 @@ export function recordMarginDecision(input: {
     id: `aud-margin-${Date.now()}`,
     timestamp: now,
     agent: "Margin Agent",
-    action: `${input.override ? "Partner override of the margin floor" : "Allocation within the margin floor"} on ${input.eco.engagement.name}`,
+    action: `${input.override ? "Client Partner override of the margin floor" : "Allocation within the margin floor"} on ${input.eco.engagement.name}`,
     dataAccessed: ["engagement.margin", "allocation.costs", "rate.card"],
     outcome: `Projected margin ${input.projectedMarginPct}% (floor ${input.eco.floorPct}%)`,
     humanOverride: input.override,

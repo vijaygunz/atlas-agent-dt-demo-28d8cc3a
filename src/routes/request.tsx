@@ -45,7 +45,7 @@ export const Route = createFileRoute("/request")({
       { property: "og:title", content: "Request Resources | Atlas Resourcing" },
       {
         property: "og:description",
-        content: "Structured and plain-English resource requests for project managers.",
+        content: "Structured and plain-English resource requests for engagement partners.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

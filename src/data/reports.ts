@@ -27,8 +27,8 @@ import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Ind
 
 /* --------------------------------------------------------------- helpers */
 
-export type Persona = "Practice Manager" | "Project Manager";
-export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager"];
+export type Persona = "Offering Lead" | "Engagement Partner";
+export const PERSONAS: Persona[] = ["Offering Lead", "Engagement Partner"];
 
 export interface ReportFilter extends PractitionerFilter {
   fromWeek?: number | undefined;
@@ -437,7 +437,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
   ];
 
   const kpis =
-    persona === "Project Manager"
+    persona === "Engagement Partner"
       ? allKpis.filter((k) =>
           ["chargeability", "time-to-staff", "independence", "forecast"].includes(k.id),
         )
@@ -597,7 +597,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
       checksRun: 642,
       blocks: 19,
       overrides: 5,
-      detail: "Allocations that would push an engagement below its floor need a Partner override.",
+      detail: "Allocations that would push an engagement below its floor need a Client Partner override.",
     },
     {
       id: "client",
@@ -613,7 +613,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
       checksRun: 418,
       blocks: 11,
       overrides: 0,
-      detail: "No confirmation proceeds without the named Practice Manager and Partner steps.",
+      detail: "No confirmation proceeds without the named Offering Lead and Client Partner steps.",
     },
   ];
 
@@ -848,7 +848,7 @@ export interface SectionVisibility {
 }
 
 export function visibleSections(persona: Persona): SectionVisibility {
-  const pm = persona === "Practice Manager";
+  const pm = persona === "Offering Lead";
   return {
     scorecard: true,
     kpis: true,

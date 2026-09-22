@@ -46,7 +46,7 @@ function LoginPage() {
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     // Mock sign-in: if the typed address looks like one of the demo profiles,
-    // land on that persona, otherwise default to the Practice Manager.
+    // land on that persona, otherwise default to the Offering Lead.
     const typed = email.trim().toLowerCase();
     const local = typed.split("@")[0] ?? "";
     const match = DEMO_PERSONAS.find(

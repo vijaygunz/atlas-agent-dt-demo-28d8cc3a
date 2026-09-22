@@ -168,7 +168,7 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 function ReportsPage() {
   const search = Route.useSearch();
   const years = getAvailableYears();
-  const [persona, setPersona] = useState<Persona>("Practice Manager");
+  const [persona, setPersona] = useState<Persona>("Offering Lead");
   const [year, setYear] = useState<number>(search.year ?? currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>(
     search.quarter && search.quarter !== "full" ? (Number(search.quarter) as QuarterSelection) : "full",

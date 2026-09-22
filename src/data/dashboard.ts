@@ -353,7 +353,7 @@ export function getProjectDashboard(
       delta: Number((fin.projectedMarginPct - fin.soldMarginPct).toFixed(1)),
       deltaSuffix: "pp vs sold",
       tone: breaches ? "red" : fin.projectedMarginPct < fin.soldMarginPct ? "amber" : "green",
-      footnote: `Sold ${fin.soldMarginPct}%, Partner floor ${fin.floorPct}%`,
+      footnote: `Sold ${fin.soldMarginPct}%, Client Partner floor ${fin.floorPct}%`,
       spark: spark([
         fin.soldMarginPct,
         fin.soldMarginPct - 0.5,
@@ -415,7 +415,7 @@ export function getProjectDashboard(
       id: "pm-margin",
       icon: "margin",
       title: breaches
-        ? "Projected margin is below the Partner floor"
+        ? "Projected margin is below the Client Partner floor"
         : `Margin is ${(fin.projectedMarginPct - fin.floorPct).toFixed(1)}pp above the floor`,
       detail: `Projected ${fin.projectedMarginPct.toFixed(0)}% against a ${fin.floorPct}% floor.`,
       severity: breaches ? "high" : "low",

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/agent-activity")({
       { property: "og:title", content: "Agent activity · Atlas Resourcing" },
       {
         property: "og:description",
-        content: "A project manager's view of agent actions, with restricted people data masked.",
+        content: "A engagement partner's view of agent actions, with restricted people data masked.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function AgentActivityPage() {
       title="Agent activity"
       description="What Atlas did on your requests and engagements. Restricted people data stays masked for this persona."
     >
-      <AuditView persona="Project Manager" />
+      <AuditView persona="Engagement Partner" />
     </AppShell>
   );
 }

@@ -136,7 +136,7 @@ export function placeSoftHold(input: {
     type: "Allocation",
     subject: `${input.practitionerName} → ${input.request.title}`,
     proposedBy: "Matching Agent",
-    rationale: `Soft-hold placed by the Project Manager against ${input.request.client} for weeks ${
+    rationale: `Soft-hold placed by the Engagement Partner against ${input.request.client} for weeks ${
       input.request.startWeek + 1
     }-${input.request.endWeek + 1} at ${input.request.effortPct}%.`,
     status: "pending",
@@ -149,7 +149,7 @@ export function placeSoftHold(input: {
     agent: "Matching Agent",
     action: `Soft-hold placed on ${input.practitionerName} for ${input.request.title}`,
     dataAccessed: ["practitioner.allocations", "independence.register", "engagement.clientConstraints"],
-    outcome: "Pending Practice Manager confirmation",
+    outcome: "Pending Offering Lead confirmation",
     humanOverride: false,
   });
 

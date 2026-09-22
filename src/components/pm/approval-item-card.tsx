@@ -109,7 +109,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       setAttempted(true);
       return;
     }
-    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: "Priya Raman (Practice Manager)" });
+    decideInboxItem({ item, decision, rationale: rationale.trim(), decidedBy: "Priya Raman (Offering Lead)" });
     setRationale("");
     setAttempted(false);
   }

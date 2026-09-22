@@ -52,7 +52,7 @@ export function defaultDraft(): RequestDraft {
     endWeek: 8,
     effortPct: 80,
     effortProfile: "Steady",
-    requestedBy: "Project Manager",
+    requestedBy: "Engagement Partner",
     source: "Structured",
     originalText: undefined,
   };

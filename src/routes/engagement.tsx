@@ -125,7 +125,7 @@ function MyEngagementPage() {
           value={`${fin.projectedMarginPct}%`}
           trend={fin.waterfall.map((w) => w.to)}
           delta={marginDelta}
-          footnote={`Sold at ${fin.soldMarginPct}%, Partner floor ${fin.floorPct}%.`}
+          footnote={`Sold at ${fin.soldMarginPct}%, Client Partner floor ${fin.floorPct}%.`}
         />
         <KpiCard
           label="Budget burn"

@@ -24,7 +24,7 @@ export const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="persona-cards"]',
     title: "Two points of view",
     caption:
-      "This is a fictional Practice Manager and Project Manager, so you can see both sides of how Atlas works.",
+      "This is a fictional Offering Lead and Engagement Partner, so you can see both sides of how Atlas works.",
   },
   {
     route: "/dashboard",
@@ -57,13 +57,13 @@ export const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="persona-switcher"]',
     title: "The other side",
     caption:
-      "Now switching to the Project Manager view, to see the other side of the same negotiation.",
+      "Now switching to the Engagement Partner view, to see the other side of the same negotiation.",
   },
   {
     route: "/request",
     selector: '[data-tour="plain-english-tab"]',
     title: "Just say what you need",
-    caption: "A Project Manager can just describe what they need in plain English.",
+    caption: "A Engagement Partner can just describe what they need in plain English.",
   },
   {
     route: "/shortlists",

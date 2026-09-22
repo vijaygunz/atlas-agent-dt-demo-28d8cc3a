@@ -1,6 +1,6 @@
 import { auditEvents, engagements, practitioners } from "./seed";
 
-export type AuditPersona = "Practice Manager" | "Project Manager";
+export type AuditPersona = "Offering Lead" | "Engagement Partner";
 
 export const RETENTION_NOTICE = "Retained for 7 years";
 
@@ -14,9 +14,9 @@ export const SENSITIVE_FIELDS = [
 
 export type SensitiveField = (typeof SENSITIVE_FIELDS)[number];
 
-/** Only the Practice Manager persona is cleared for restricted people data. */
+/** Only the Offering Lead persona is cleared for restricted people data. */
 export function canSeeSensitive(persona: AuditPersona): boolean {
-  return persona === "Practice Manager";
+  return persona === "Offering Lead";
 }
 
 export const ACTION_TYPES = [
@@ -69,9 +69,9 @@ const RATINGS = ["Exceeds", "Strong", "Meets", "Developing"];
 const BANDS = ["SG-3 band B", "SG-4 band A", "SG-5 band C", "SG-6 band B"];
 const VISAS = ["Citizen", "Permanent resident", "Employment Pass", "S Pass"];
 const OVERRIDERS = [
-  "Priya Raman (Practice Manager)",
-  "Daniel Koh (Partner)",
-  "Mei Ling Tan (Practice Manager)",
+  "Priya Raman (Offering Lead)",
+  "Daniel Koh (Client Partner)",
+  "Mei Ling Tan (Offering Lead)",
 ];
 
 function idFrom(list: string[], prefix: string): string | undefined {
@@ -94,7 +94,7 @@ function enrich(event: (typeof auditEvents)[number], index: number): AuditEntry 
       case "Checked independence":
         return `Cross-checked ${p.name} against the independence register for ${e.client}. A conflict on record stops the match here — no approach is made and no data is shared with the requesting team.`;
       case "Recalculated engagement margin":
-        return `Reworked the projected margin for ${e.name} after the proposed change and compared it with the ${e.soldMarginPct}% sold margin and the ${e.marginFloorPct}% Partner-approved floor.`;
+        return `Reworked the projected margin for ${e.name} after the proposed change and compared it with the ${e.soldMarginPct}% sold margin and the ${e.marginFloorPct}% Client Partner-approved floor.`;
       case "Expired soft-hold":
         return `A soft-hold on ${p.name} reached its five business-day limit with no confirmation, so it was released automatically and the capacity returned to the pool.`;
       default:
@@ -234,8 +234,8 @@ export function getNegotiationThreads(): NegotiationThread[] {
         ["Project orchestrator", "The client requires Secret clearance and a named team. We need a Manager-grade Cyber lead from week 2."],
         ["Practice orchestrator", "Two cleared Managers exist. One is on the client's own account and blocked by the named-team clause, the other is on leave for three of the six weeks."],
         ["Project orchestrator", "Could we split the role across the two?"],
-        ["Practice orchestrator", "The named-team clause rules that out without a contract variation. I am flagging it to the Partner instead of proposing a workaround."],
-        ["Project orchestrator", "Understood. Logging the gap on the demand view and escalating to the Partner."],
+        ["Practice orchestrator", "The named-team clause rules that out without a contract variation. I am flagging it to the Client Partner instead of proposing a workaround."],
+        ["Project orchestrator", "Understood. Logging the gap on the demand view and escalating to the Client Partner."],
       ],
     },
     {
