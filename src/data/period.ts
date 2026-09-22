@@ -71,7 +71,7 @@ export function summarise(snaps: WeeklySnapshot[]): PeriodSummary {
     avgProjectedMarginPct: avg(snaps.map((s) => s.avgProjectedMarginPct)),
     approvals,
     approvalsCount: approvals.approved + approvals.approvedWithChange + approvals.rejected + approvals.escalated,
-    independenceBreaches: 0,
+    independenceBreaches: snaps.reduce((total, s) => total + s.independenceBreaches, 0),
     weeks: snaps.length,
   };
 }

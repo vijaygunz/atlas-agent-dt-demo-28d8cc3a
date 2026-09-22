@@ -668,7 +668,12 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     headcount: people.length,
   };
 
-  return filter.mode === "custom" ? base : applyPeriod(base, selection, filter.compare ?? false);
+  const snapshotCountry =
+    persona === "Regional Managing Partner" ? (filter.country ?? AP) : "Singapore";
+
+  return filter.mode === "custom"
+    ? base
+    : applyPeriod(base, selection, filter.compare ?? false, snapshotCountry);
 }
 
 /* ------------------------------------------- historical period overlay */
@@ -677,10 +682,11 @@ function applyPeriod(
   base: ReportData,
   selection: PeriodSelection,
   compare: boolean,
+  country: string = "Singapore",
 ): ReportData {
-  const snaps = periodSnapshots(selection);
+  const snaps = periodSnapshots(selection, country);
   if (snaps.length === 0) return base;
-  const prev = comparisonSnapshots(selection);
+  const prev = comparisonSnapshots(selection, country);
   const now = summarise(snaps);
   const before = summarise(prev);
   const byMonth = selection.quarter === "full";
@@ -787,12 +793,12 @@ function applyPeriod(
 
   /* bench days by quarter for the selected year */
   const benchQuarters: BenchQuarterRow[] = ([1, 2, 3, 4] as const).map((q) => {
-    const qs = periodSnapshots({ year: selection.year, quarter: q });
-    const ps = periodSnapshots({ year: selection.year - 1, quarter: q });
+    const qs = periodSnapshots({ year: selection.year, quarter: q }, country);
+    const ps = periodSnapshots({ year: selection.year - 1, quarter: q }, country);
     const perPractitioner = (list: typeof qs) =>
       list.length === 0
         ? 0
-        : Math.round((list.reduce((s, x) => s + x.benchDaysTotal, 0) / 120) * 10) / 10;
+        : Math.round((list.reduce((s, x) => s + x.benchDaysTotal, 0) / snapshotHeadcount(country)) * 10) / 10;
     return {
       quarter: `Q${q} ${selection.year}`,
       daysPerPractitioner: perPractitioner(qs),
