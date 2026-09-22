@@ -11,6 +11,8 @@ import {
   PauseCircle,
   PiggyBank,
   Scale,
+  ArrowRightLeft,
+  Map,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -139,6 +141,14 @@ export const PROJECT_QUICK_ACTIONS: QuickAction[] = [
   { label: "Manage holds", to: "/holds", icon: PauseCircle },
   { label: "Engagement economics", to: "/economics", icon: PiggyBank },
   { label: "Agent activity", to: "/agent-activity", icon: Activity },
+];
+
+export const REGIONAL_QUICK_ACTIONS: QuickAction[] = [
+  { label: "Country comparison", to: "/country-comparison", icon: Map },
+  { label: "Cross-border mobility", to: "/cross-border-mobility", icon: ArrowRightLeft },
+  { label: "Escalated approvals", to: "/escalated-approvals", icon: Inbox },
+  { label: "Regional pyramid", to: "/regional-pyramid", icon: Layers },
+  { label: "Regional reports", to: "/reports", icon: FileBarChart },
 ];
 
 export function QuickActions({ actions }: { actions: QuickAction[] }) {

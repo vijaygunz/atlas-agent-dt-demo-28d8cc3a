@@ -27,8 +27,8 @@ import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Ind
 
 /* --------------------------------------------------------------- helpers */
 
-export type Persona = "Practice Manager" | "Project Manager";
-export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager"];
+export type Persona = "Practice Manager" | "Project Manager" | "Regional Managing Partner";
+export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager", "Regional Managing Partner"];
 
 export interface ReportFilter extends PractitionerFilter {
   fromWeek?: number | undefined;
@@ -848,7 +848,7 @@ export interface SectionVisibility {
 }
 
 export function visibleSections(persona: Persona): SectionVisibility {
-  const pm = persona === "Practice Manager";
+  const pm = persona !== "Project Manager";
   return {
     scorecard: true,
     kpis: true,

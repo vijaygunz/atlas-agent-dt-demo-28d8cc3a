@@ -195,3 +195,12 @@ function buildItems(): InboxItem[] {
 }
 
 export const inboxItems: InboxItem[] = buildItems();
+
+/** Region-wide items that genuinely require executive sign-off. */
+export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
+  return items.filter(
+    (item) =>
+      GRADE_RANK[item.grade] >= GRADE_RANK.Manager ||
+      item.guardrails.some((guardrail) => !guardrail.passed),
+  );
+}
