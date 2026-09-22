@@ -12,6 +12,7 @@ import {
   CAPABILITIES,
   GRADES,
   INDUSTRIES,
+  type SkillSet,
   type Allocation,
   type Approval,
   type AuditEvent,
@@ -77,6 +78,42 @@ const LEADERS = [
   "Jonathan Ee", "Rohan Mehta", "Clara Sim", "Desmond Foo", "Ayesha Karim",
 ];
 
+const PRACTITIONER_SKILL_SET_CYCLE: SkillSet[] = [
+  "Architect",
+  "Integration Developer",
+  "PMO",
+  "PMO",
+  "UI/UX Designer",
+  "UI/UX Designer",
+  "QC",
+  "QC",
+  "Front End Developer",
+  "Front End Developer",
+  "Front End Developer",
+  "Back End Developer",
+  "Back End Developer",
+  "Back End Developer",
+  "Back End Developer",
+  "Full Stack Developer",
+  "Full Stack Developer",
+  "Full Stack Developer",
+  "Full Stack Developer",
+  "Full Stack Developer",
+];
+
+const OPPORTUNITY_SKILL_SET_CYCLE: SkillSet[] = [
+  "Architect",
+  "Integration Developer",
+  "Architect",
+  "Integration Developer",
+  "Architect",
+  "Integration Developer",
+  "Architect",
+  "Integration Developer",
+  "Full Stack Developer",
+  "Back End Developer",
+];
+
 function makeName(index: number): string {
   const first = FIRST_NAMES[(index * 7 + rng.int(0, 3)) % FIRST_NAMES.length]!;
   const last = LAST_NAMES[(index * 5 + rng.int(0, 2)) % LAST_NAMES.length]!;
@@ -122,6 +159,7 @@ function buildPractitioners(): Practitioner[] {
       capability,
       industry,
       location: rng.chance(0.3) ? "Client site" : "Singapore",
+      skillSet: PRACTITIONER_SKILL_SET_CYCLE[i % PRACTITIONER_SKILL_SET_CYCLE.length]!,
       skills,
       clearance,
       onLeave,
@@ -293,6 +331,10 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
         "Manager",
         "Senior Manager",
       ] as const),
+      skillSet:
+        OPPORTUNITY_SKILL_SET_CYCLE[
+          (i * 2 + r) % OPPORTUNITY_SKILL_SET_CYCLE.length
+        ]!,
       skills: rng.pickMany(CAPABILITY_SKILLS[capability], hard ? 4 : rng.int(1, 3)),
       clearance: hard
         ? ("Secret" as const)

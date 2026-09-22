@@ -261,6 +261,7 @@ export type Database = {
           notice_period: boolean
           on_leave: Json
           practice_manager: string
+          skill_set: string
           skills: string[]
         }
         Insert: {
@@ -275,6 +276,7 @@ export type Database = {
           notice_period?: boolean
           on_leave?: Json
           practice_manager: string
+          skill_set?: string
           skills?: string[]
         }
         Update: {
@@ -289,6 +291,7 @@ export type Database = {
           notice_period?: boolean
           on_leave?: Json
           practice_manager?: string
+          skill_set?: string
           skills?: string[]
         }
         Relationships: []

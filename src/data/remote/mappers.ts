@@ -13,6 +13,7 @@ import type {
   Opportunity,
   Practitioner,
   RequiredRole,
+  SkillSet,
 } from "../types";
 import type { WeeklySnapshot } from "../history";
 
@@ -26,6 +27,7 @@ export function practitionerToRow(p: Practitioner) {
     capability: p.capability,
     industry: p.industry,
     location: p.location,
+    skill_set: p.skillSet,
     skills: p.skills,
     clearance: p.clearance,
     on_leave: p.onLeave,
@@ -43,6 +45,7 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     capability: r['capability'] as Capability,
     industry: r['industry'] as Industry,
     location: r['location'] as Location,
+    skillSet: r['skill_set'] as SkillSet,
     skills: (r['skills'] as string[]) ?? [],
     clearance: r['clearance'] as Clearance,
     onLeave: (r['on_leave'] as LeavePeriod[]) ?? [],
