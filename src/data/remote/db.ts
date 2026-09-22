@@ -51,8 +51,14 @@ const LIVE_POLL_MS = 5000;
 // locally seeded non-Singapore markets until the one-time database seed is run.
 const regionalPractitionerSeed = practitioners.filter((person) => person.country !== "Singapore");
 const regionalEngagementSeed = engagements.filter((engagement) => engagement.country !== "Singapore");
+const regionalAllocationSeed = allocations.filter((allocation) =>
+  regionalPractitionerSeed.some((person) => person.id === allocation.practitionerId),
+);
 const regionalOpportunitySeed = opportunities.filter((opportunity) => opportunity.country !== "Singapore");
 const regionalSecondmentSeed = [...crossBorderSecondments];
+const regionalIndependenceSeed = independenceFlags.filter((flag) =>
+  regionalPractitionerSeed.some((person) => person.id === flag.practitionerId),
+);
 
 let started = false;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -104,40 +110,48 @@ export async function loadAll(): Promise<void> {
     // keep the locally generated dataset so the demo never shows blank charts.
     if (data.practitioners.length) {
       const remote = data.practitioners.map(rowToPractitioner);
-      const remoteIds = new Set(remote.map((person) => person.id));
       replaceContents(practitioners, [
-        ...remote,
-        ...regionalPractitionerSeed.filter((person) => !remoteIds.has(person.id)),
+        ...remote.filter((person) => person.country === "Singapore"),
+        ...regionalPractitionerSeed,
       ]);
     }
     if (data.engagements.length) {
       const remote = data.engagements.map(rowToEngagement);
-      const remoteIds = new Set(remote.map((engagement) => engagement.id));
       replaceContents(engagements, [
-        ...remote,
-        ...regionalEngagementSeed.filter((engagement) => !remoteIds.has(engagement.id)),
+        ...remote.filter((engagement) => engagement.country === "Singapore"),
+        ...regionalEngagementSeed,
       ]);
     }
-    if (data.allocations.length)
-      replaceContents(allocations, data.allocations.map(rowToAllocation));
+    if (data.allocations.length) {
+      const remote = data.allocations.map(rowToAllocation);
+      const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
+      replaceContents(allocations, [
+        ...remote.filter((allocation) => !regionalIds.has(allocation.practitionerId)),
+        ...regionalAllocationSeed,
+      ]);
+    }
     if (data.opportunities.length) {
       const remote = data.opportunities.map(rowToOpportunity);
-      const remoteIds = new Set(remote.map((opportunity) => opportunity.id));
       replaceContents(opportunities, [
-        ...remote,
-        ...regionalOpportunitySeed.filter((opportunity) => !remoteIds.has(opportunity.id)),
+        ...remote.filter((opportunity) => opportunity.country === "Singapore"),
+        ...regionalOpportunitySeed,
       ]);
     }
-    if (data.independence_flags.length)
-      replaceContents(independenceFlags, data.independence_flags.map(rowToIndependence));
+    if (data.independence_flags.length) {
+      const remote = data.independence_flags.map(rowToIndependence);
+      const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
+      replaceContents(independenceFlags, [
+        ...remote.filter((flag) => !regionalIds.has(flag.practitionerId)),
+        ...regionalIndependenceSeed,
+      ]);
+    }
     if (data.approvals.length) replaceContents(approvals, data.approvals.map(rowToApproval));
     if (data.audit_events.length) replaceContents(auditEvents, data.audit_events.map(rowToAudit));
     if (data.cross_border_secondments.length) {
       const remote = data.cross_border_secondments.map(rowToSecondment);
-      const remoteIds = new Set(remote.map((secondment) => secondment.id));
       replaceContents(
         crossBorderSecondments,
-        [...remote, ...regionalSecondmentSeed.filter((secondment) => !remoteIds.has(secondment.id))],
+        [...remote.filter((secondment) => !regionalSecondmentSeed.some((seed) => seed.id === secondment.id)), ...regionalSecondmentSeed],
       );
     }
     if (data.weekly_snapshots.length)

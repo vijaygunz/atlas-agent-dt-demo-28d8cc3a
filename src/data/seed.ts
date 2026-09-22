@@ -602,7 +602,7 @@ export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
     { id: "CBS-006", practitionerId: "P-VN-04", fromCountry: "Vietnam", toCountry: "Indonesia", startWeek: 6, endWeek: 12, status: "proposed" },
     { id: "CBS-007", practitionerId: "P-IN-06", fromCountry: "India", toCountry: "Australia", startWeek: 2, endWeek: 11, status: "approved" },
     { id: "CBS-008", practitionerId: "P-AU-04", fromCountry: "Australia", toCountry: "Singapore", startWeek: 4, endWeek: 12, status: "proposed" },
-    { id: "CBS-009", practitionerId: "P-SG-01", fromCountry: "Singapore", toCountry: "India", startWeek: 5, endWeek: 12, status: "proposed" },
+    { id: "CBS-009", practitionerId: "P-001", fromCountry: "Singapore", toCountry: "India", startWeek: 5, endWeek: 12, status: "proposed" },
   ],
   { table: "cross_border_secondments", toRow: secondmentToRow },
 );
