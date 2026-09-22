@@ -345,10 +345,60 @@ const ENGAGEMENT_SEEDS: Array<{
   { client: "Vietnam Bank Q", name: "Core Security Uplift", industry: "Banking", capability: "Cyber", clearance: "Baseline", country: "Vietnam" },
 ];
 
+const REGIONAL_ENGAGEMENTS: Record<string, Array<[string, string, Industry, Capability, Clearance]>> = {
+  Malaysia: [
+    ["Meridian Bank Malaysia", "Digital Lending Renewal", "Banking", "Cloud", "Baseline"],
+    ["Peninsula Energy", "Enterprise Data Foundation", "Government", "AI & Data", "None"],
+    ["Kelana Health Network", "Patient Journey Redesign", "Healthcare", "Strategy", "Baseline"],
+  ],
+  Indonesia: [
+    ["Nusantara Finance", "Risk Analytics Modernisation", "Banking", "Risk", "Baseline"],
+    ["Garuda Digital Networks", "Customer Intelligence Platform", "Telco", "AI & Data", "None"],
+    ["Archipelago Freight", "Cloud Operations Renewal", "Logistics", "Cloud", "None"],
+  ],
+  Thailand: [
+    ["Siam Commerce Collective", "Omnichannel Platform", "Logistics", "Cloud", "None"],
+    ["Chao Phraya Health", "Cyber Resilience Programme", "Healthcare", "Cyber", "Baseline"],
+    ["Rattanakosin Bank", "Finance Close Transformation", "Banking", "Finance Transformation", "None"],
+  ],
+  Philippines: [
+    ["Luzon Mutual Bank", "Finance Transformation", "Banking", "Finance Transformation", "None"],
+    ["Bayan Communications", "Digital Operating Model", "Telco", "Strategy", "None"],
+    ["Islands Health Alliance", "Cloud Care Platform", "Healthcare", "Cloud", "Baseline"],
+  ],
+  Vietnam: [
+    ["Mekong Logistics", "Supply Chain Intelligence", "Logistics", "AI & Data", "None"],
+    ["Lotus Commercial Bank", "Core Security Uplift", "Banking", "Cyber", "Baseline"],
+    ["Viet Horizon Telecom", "Customer Platform Renewal", "Telco", "Cloud", "None"],
+  ],
+  Australia: [
+    ["Southern Cross Bank", "Enterprise Architecture Reset", "Banking", "Strategy", "Baseline"],
+    ["Harbour Health Group", "Clinical Operating Model", "Healthcare", "Strategy", "Baseline"],
+    ["Coral Energy Network", "Cloud Governance Programme", "Government", "Cloud", "None"],
+    ["Southern Freight Co", "Finance Transformation", "Logistics", "Finance Transformation", "None"],
+    ["Wattle Telecommunications", "Cyber Target Operating Model", "Telco", "Cyber", "Baseline"],
+  ],
+  India: [
+    ["Saffron Digital Bank", "Core Platform Engineering", "Banking", "Cloud", "Baseline"],
+    ["Bharat Health Systems", "Data Integration Factory", "Healthcare", "AI & Data", "None"],
+    ["Deccan Telecom", "Network Automation", "Telco", "Cloud", "None"],
+    ["Indus Logistics Grid", "Quality Engineering Hub", "Logistics", "Risk", "None"],
+    ["Civic Services India", "Citizen Platform Delivery", "Government", "AI & Data", "Baseline"],
+  ],
+};
+
+Object.entries(REGIONAL_ENGAGEMENTS).forEach(([country, rows]) => {
+  const existing = ENGAGEMENT_SEEDS.filter((seed) => seed.country === country).length;
+  rows.slice(0, Math.max(0, 5 - existing)).forEach(([client, name, industry, capability, clearance]) => {
+    ENGAGEMENT_SEEDS.push({ client, name, industry, capability, clearance, country });
+  });
+});
+
 export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
   const startWeek = rng.int(-6, 2);
   const endWeek = startWeek + rng.int(10, 24);
-  const soldMarginPct = rng.int(28, 46);
+  const deliberateMarginEscalation = seed.country === "Australia" && seed.client === "Southern Cross Bank";
+  const soldMarginPct = deliberateMarginEscalation ? 28 : rng.int(31, 46);
   return {
     id: `E-${String(i + 1).padStart(3, "0")}`,
     name: seed.name,
@@ -359,7 +409,7 @@ export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
     startDate: weekDate(Math.max(0, startWeek)),
     endDate: weekDate(Math.min(WINDOW_WEEKS - 1, endWeek)),
     soldMarginPct,
-    marginFloorPct: soldMarginPct - rng.int(6, 12),
+    marginFloorPct: deliberateMarginEscalation ? 34 : soldMarginPct - rng.int(6, 12),
     partner: rng.pick(LEADERS),
     projectManager: rng.pick(LEADERS),
     clientConstraints: {
@@ -412,7 +462,11 @@ function buildAllocations(): Allocation[] {
       (e) => e.capability === p.capability || e.industry === p.industry,
     );
     const engagement = matching.length > 0 ? rng.pick(matching) : rng.pick(engagements);
-    const isBench = benchIds.has(p.id);
+    const isRegionalBench =
+      (p.country === "Philippines" && i % 3 === 0) ||
+      (p.country === "Indonesia" && i % 7 === 0) ||
+      (!["Singapore", "India", "Philippines", "Indonesia"].includes(p.country) && i % 12 === 0);
+    const isBench = benchIds.has(p.id) || isRegionalBench;
     const managerDip = p.grade === "Manager" && i % 4 !== 0;
 
     if (isBench) {
@@ -421,11 +475,16 @@ function buildAllocations(): Allocation[] {
       return;
     }
 
-    if (!rng.chance(0.99)) return; // fully unallocated tail
+    const participationRate = p.country === "India" ? 1 : p.country === "Philippines" ? 0.78 : 0.94;
+    if (!rng.chance(participationRate)) return; // fully unallocated tail
 
     const start = rng.chance(0.97) ? 0 : 1;
     const end = rng.chance(0.78) ? WINDOW_WEEKS - 1 : rng.int(7, 11);
-    const percent = rng.pick([70, 80, 80, 90, 90, 100]);
+    const percent = p.country === "India"
+      ? rng.pick([90, 100, 100, 100])
+      : p.country === "Philippines"
+        ? rng.pick([50, 60, 70, 80])
+        : rng.pick([70, 80, 80, 90, 90, 100]);
 
     if (managerDip) {
       // Split around weeks 3-5 to create the Manager availability dip.
@@ -501,7 +560,8 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
 
 countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
   const localEngagements = engagements.filter((engagement) => engagement.country === country);
-  for (let i = 0; i < 3; i += 1) {
+  const opportunityCount = country === "Australia" || country === "India" ? 6 : 5;
+  for (let i = 0; i < opportunityCount; i += 1) {
     const engagement = localEngagements[i % localEngagements.length];
     if (!engagement) continue;
     const capability = CAPABILITIES[(countryIndex + i + 1) % CAPABILITIES.length]!;
@@ -512,7 +572,7 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
       industry: engagement.industry,
       capability,
       country,
-      probabilityPct: [35, 60, 80][(countryIndex + i) % 3]!,
+      probabilityPct: [30, 45, 60, 75, 85, 55][(countryIndex + i) % 6]!,
       expectedStartWeek: 2 + ((countryIndex + i * 2) % 7),
       durationWeeks: 8 + i * 2,
       estimatedValueSgd: (8 + countryIndex * 2 + i * 3) * 100_000,
@@ -534,12 +594,15 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
 
 export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
   [
-    { id: "CBS-001", practitionerId: "P-MA-01", fromCountry: "Malaysia", toCountry: "Singapore", startWeek: 1, endWeek: 7, status: "approved" },
+    { id: "CBS-001", practitionerId: "P-MY-01", fromCountry: "Malaysia", toCountry: "Singapore", startWeek: 1, endWeek: 7, status: "approved" },
     { id: "CBS-002", practitionerId: "P-007", fromCountry: "Singapore", toCountry: "Vietnam", startWeek: 3, endWeek: 10, status: "proposed" },
-    { id: "CBS-003", practitionerId: "P-IN-03", fromCountry: "Indonesia", toCountry: "Thailand", startWeek: 2, endWeek: 8, status: "approved" },
+    { id: "CBS-003", practitionerId: "P-ID-03", fromCountry: "Indonesia", toCountry: "Thailand", startWeek: 2, endWeek: 8, status: "approved" },
     { id: "CBS-004", practitionerId: "P-TH-05", fromCountry: "Thailand", toCountry: "Malaysia", startWeek: 5, endWeek: 12, status: "proposed" },
     { id: "CBS-005", practitionerId: "P-PH-02", fromCountry: "Philippines", toCountry: "Vietnam", startWeek: 0, endWeek: 6, status: "approved" },
-    { id: "CBS-006", practitionerId: "P-VI-04", fromCountry: "Vietnam", toCountry: "Indonesia", startWeek: 6, endWeek: 12, status: "proposed" },
+    { id: "CBS-006", practitionerId: "P-VN-04", fromCountry: "Vietnam", toCountry: "Indonesia", startWeek: 6, endWeek: 12, status: "proposed" },
+    { id: "CBS-007", practitionerId: "P-IN-06", fromCountry: "India", toCountry: "Australia", startWeek: 2, endWeek: 11, status: "approved" },
+    { id: "CBS-008", practitionerId: "P-AU-04", fromCountry: "Australia", toCountry: "Singapore", startWeek: 4, endWeek: 12, status: "proposed" },
+    { id: "CBS-009", practitionerId: "P-SG-01", fromCountry: "Singapore", toCountry: "India", startWeek: 5, endWeek: 12, status: "proposed" },
   ],
   { table: "cross_border_secondments", toRow: secondmentToRow },
 );
@@ -547,19 +610,20 @@ export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
 /* ------------------------------------------------------------ independence */
 
 export const independenceFlags: IndependenceFlag[] = makeSynced(
-  practitioners
-  .filter((_, i) => i % 7 === 0)
-  .map((p, i) => {
-    const client = engagements[(i * 3) % engagements.length]!.client;
-    const red = i % 4 === 0;
-    return {
-      practitionerId: p.id,
-      client,
-      status: red ? "red" : "green",
-      reason: red
-        ? "Personal financial interest declared against this client group"
-        : "Independence check cleared — no conflicts on record",
-    } satisfies IndependenceFlag;
+  countryProfiles.flatMap(({ country }, countryIndex) => {
+    const localPeople = practitioners.filter((person) => person.country === country);
+    const localEngagements = engagements.filter((engagement) => engagement.country === country);
+    return localPeople.filter((_, index) => index % 8 === 0).map((person, index) => {
+      const deliberateConflict = country === "Australia" && index === 0;
+      return {
+        practitionerId: person.id,
+        client: localEngagements[(index + countryIndex) % localEngagements.length]?.client ?? "Regional client",
+        status: deliberateConflict ? "red" : "green",
+        reason: deliberateConflict
+          ? "Personal financial interest declared against this client group"
+          : "Independence check cleared — no conflicts on record",
+      } satisfies IndependenceFlag;
+    });
   }),
   { table: "independence_flags", toRow: independenceToRow, keyOf: independenceId },
 );
