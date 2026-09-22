@@ -1,20 +1,14 @@
 import { useEffect, useState } from "react";
 import { MessageSquare, Send, Sparkles } from "lucide-react";
 
+import { askAtlas, ASK_FALLBACK } from "@/data/ask-atlas";
+import { useSession } from "@/data/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type Msg = { id: number; side: "you" | "atlas"; text: string };
-
-const CANNED = [
-  "Utilisation is 73.3% across the 13-week window — about 2pp below the 75% target, with the dip concentrated in Manager grade in weeks 3 to 5.",
-  "There are 15 practitioners with more than five unallocated days in the next three weeks. The Bench page has a proposal for each of them.",
-  "Six approvals are waiting on you. Two are allocation confirmations that also need the Client Partner.",
-  "Projected margin on the Bank A programme sits above the Client Partner floor, but the over-servicing step in the margin bridge is the biggest drag.",
-  "I can only answer from the seeded demo data in this prototype — nothing here is live client information.",
-];
 
 const SUGGESTIONS = [
   "How is utilisation tracking?",
@@ -23,8 +17,10 @@ const SUGGESTIONS = [
 ];
 
 export function AskAtlas() {
+  const persona = useSession();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  const [thinking, setThinking] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([
     {
       id: 0,
@@ -39,15 +35,20 @@ export function AskAtlas() {
     return () => window.removeEventListener("atlas:open", openAtlas);
   }, []);
 
-  function send(text: string) {
+  async function send(text: string) {
     const value = text.trim();
-    if (!value) return;
-    setMessages((prev) => [
-      ...prev,
-      { id: prev.length, side: "you", text: value },
-      { id: prev.length + 1, side: "atlas", text: CANNED[prev.length % CANNED.length]! },
-    ]);
+    if (!value || thinking) return;
+    setMessages((prev) => [...prev, { id: prev.length, side: "you", text: value }]);
     setDraft("");
+    setThinking(true);
+    let answer = ASK_FALLBACK;
+    try {
+      answer = (await askAtlas(value, persona?.id ?? "practice-manager")).text;
+    } catch {
+      /* the fallback line already covers this */
+    }
+    setThinking(false);
+    setMessages((prev) => [...prev, { id: prev.length, side: "atlas", text: answer }]);
   }
 
   return (
@@ -67,7 +68,9 @@ export function AskAtlas() {
               <MessageSquare className="size-4 text-primary" />
               Ask Atlas
             </SheetTitle>
-            <SheetDescription>Demo assistant — canned answers from the seeded data.</SheetDescription>
+            <SheetDescription>
+              Demo assistant — answers from the data on your pages. It can't take actions.
+            </SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -84,12 +87,24 @@ export function AskAtlas() {
                 {m.text}
               </div>
             ))}
+            {thinking ? (
+              <div className="max-w-[85%] rounded-lg bg-secondary px-3 py-2 text-sm text-muted-foreground">
+                Atlas is thinking…
+              </div>
+            ) : null}
           </div>
 
           <div className="space-y-3 border-t border-border p-4">
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <Button key={s} variant="outline" size="sm" className="font-normal" onClick={() => send(s)}>
+                <Button
+                  key={s}
+                  variant="outline"
+                  size="sm"
+                  className="font-normal"
+                  disabled={thinking}
+                  onClick={() => void send(s)}
+                >
                   {s}
                 </Button>
               ))}
@@ -98,7 +113,7 @@ export function AskAtlas() {
               className="flex items-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                send(draft);
+                void send(draft);
               }}
             >
               <Input
@@ -106,7 +121,7 @@ export function AskAtlas() {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about capacity, bench, margin…"
               />
-              <Button type="submit" size="icon" aria-label="Send">
+              <Button type="submit" size="icon" aria-label="Send" disabled={thinking}>
                 <Send className="size-4" />
               </Button>
             </form>
