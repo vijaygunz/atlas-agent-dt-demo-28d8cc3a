@@ -278,6 +278,7 @@ export function rowToAudit(r: Record<string, unknown>): AuditEvent {
 export function snapshotToRow(s: WeeklySnapshot) {
   return {
     week_start: s.weekStart,
+    country: s.country,
     year: s.year,
     quarter: s.quarter,
     month: s.month,

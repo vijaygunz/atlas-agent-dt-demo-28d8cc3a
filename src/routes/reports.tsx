@@ -446,6 +446,9 @@ function ReportsPage() {
 
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <Badge variant="secondary">{persona}</Badge>
+        {persona === "Regional Managing Partner" ? (
+          <Badge variant="outline">{market === AP ? "Core AP" : market}</Badge>
+        ) : null}
         <span>
           {data.rangeLabel} · {data.headcount} practitioners in scope
           {data.compare ? ` · compared with ${data.comparisonLabel}` : ""}
