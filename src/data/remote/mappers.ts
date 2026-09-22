@@ -12,6 +12,7 @@ import type {
   Location,
   Opportunity,
   Practitioner,
+  Product,
   RequiredRole,
   SkillSet,
 } from "../types";
@@ -28,6 +29,7 @@ export function practitionerToRow(p: Practitioner) {
     industry: p.industry,
     location: p.location,
     skill_set: p.skillSet,
+    product: p.product,
     skills: p.skills,
     clearance: p.clearance,
     on_leave: p.onLeave,
@@ -46,6 +48,7 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     industry: r['industry'] as Industry,
     location: r['location'] as Location,
     skillSet: r['skill_set'] as SkillSet,
+    product: r['product'] as Product,
     skills: (r['skills'] as string[]) ?? [],
     clearance: r['clearance'] as Clearance,
     onLeave: (r['on_leave'] as LeavePeriod[]) ?? [],

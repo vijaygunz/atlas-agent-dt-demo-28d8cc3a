@@ -11,12 +11,14 @@ import {
 import {
   CAPABILITIES,
   GRADES,
+  PRODUCTS,
   SKILL_SETS,
   type Capability,
   type Grade,
   type Industry,
   type Location,
   type Practitioner,
+  type Product,
   type SkillSet,
 } from "./types";
 
@@ -246,6 +248,56 @@ export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
       gapStatus: gap > 2 ? "critical" : gap > 0 ? "watch" : "healthy",
     } satisfies DemandSupplyBySkillSetRow;
   }).sort((a, b) => b.gap - a.gap || a.skillSet.localeCompare(b.skillSet));
+}
+
+export interface DemandSupplyByProductRow {
+  product: Product;
+  demandFTE: number;
+  supplyFTE: number;
+  gap: number;
+  gapStatus: SkillSetGapStatus;
+}
+
+/** Average weekly open demand and remaining capacity by platform across the next 13 weeks. */
+export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
+  const round = (value: number) => Math.round(value * 10) / 10;
+
+  return PRODUCTS.map((product) => {
+    let demandWeeks = 0;
+    let supplyWeeks = 0;
+
+    weeks.forEach((week) => {
+      practitioners
+        .filter((practitioner) => practitioner.product === product)
+        .forEach((practitioner) => {
+          if (isOnLeave(practitioner, week.index)) return;
+          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+        });
+
+      opportunities.forEach((opportunity) => {
+        const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
+        if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
+        opportunity.requiredRoles
+          .filter((role) => role.product === product)
+          .forEach((role) => {
+            demandWeeks +=
+              ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+          });
+      });
+    });
+
+    const demandFTE = round(demandWeeks / weeks.length);
+    const supplyFTE = round(supplyWeeks / weeks.length);
+    const gap = round(demandFTE - supplyFTE);
+
+    return {
+      product,
+      demandFTE,
+      supplyFTE,
+      gap,
+      gapStatus: gap > 2 ? "critical" : gap > 0 ? "watch" : "healthy",
+    } satisfies DemandSupplyByProductRow;
+  }).sort((a, b) => b.gap - a.gap || a.product.localeCompare(b.product));
 }
 
 export function getPractitioner(id: string) {
