@@ -116,6 +116,36 @@ export type Database = {
         }
         Relationships: []
       }
+      cross_border_secondments: {
+        Row: {
+          end_week: number
+          from_country: string
+          id: string
+          practitioner_id: string
+          start_week: number
+          status: string
+          to_country: string
+        }
+        Insert: {
+          end_week: number
+          from_country: string
+          id: string
+          practitioner_id: string
+          start_week: number
+          status: string
+          to_country: string
+        }
+        Update: {
+          end_week?: number
+          from_country?: string
+          id?: string
+          practitioner_id?: string
+          start_week?: number
+          status?: string
+          to_country?: string
+        }
+        Relationships: []
+      }
       demo_records: {
         Row: {
           created_at: string
@@ -142,6 +172,7 @@ export type Database = {
           capability: string
           client: string
           client_constraints: Json
+          country: string
           end_date: string
           id: string
           industry: string
@@ -156,6 +187,7 @@ export type Database = {
           capability: string
           client: string
           client_constraints?: Json
+          country?: string
           end_date: string
           id: string
           industry: string
@@ -170,6 +202,7 @@ export type Database = {
           capability?: string
           client?: string
           client_constraints?: Json
+          country?: string
           end_date?: string
           id?: string
           industry?: string
@@ -210,6 +243,7 @@ export type Database = {
         Row: {
           capability: string
           client: string
+          country: string
           duration_weeks: number
           estimated_value_sgd: number
           expected_start_week: number
@@ -223,6 +257,7 @@ export type Database = {
         Insert: {
           capability: string
           client: string
+          country?: string
           duration_weeks: number
           estimated_value_sgd: number
           expected_start_week: number
@@ -236,6 +271,7 @@ export type Database = {
         Update: {
           capability?: string
           client?: string
+          country?: string
           duration_weeks?: number
           estimated_value_sgd?: number
           expected_start_week?: number
@@ -253,6 +289,7 @@ export type Database = {
           capability: string
           career_coach: string
           clearance: string
+          country: string
           grade: string
           id: string
           industry: string
@@ -269,6 +306,7 @@ export type Database = {
           capability: string
           career_coach: string
           clearance: string
+          country?: string
           grade: string
           id: string
           industry: string
@@ -285,6 +323,7 @@ export type Database = {
           capability?: string
           career_coach?: string
           clearance?: string
+          country?: string
           grade?: string
           id?: string
           industry?: string
