@@ -184,9 +184,15 @@ async function refreshLive() {
   if (typeof document !== "undefined" && document.hidden) return;
   try {
     const live = await loadAtlasLive();
+    const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
     withoutSync(() => {
       replaceContents(approvals, live.approvals.map(rowToApproval));
-      replaceContents(allocations, live.allocations.map(rowToAllocation));
+      // The hosted database only holds Singapore rows; keep the locally seeded
+      // regional allocations so the Core AP drill-downs never go blank.
+      replaceContents(allocations, [
+        ...live.allocations.map(rowToAllocation).filter((allocation) => !regionalIds.has(allocation.practitionerId)),
+        ...regionalAllocationSeed,
+      ]);
     });
     applyDemoRecords(toDemoRecords(live.demo_records));
     bumpAll();
