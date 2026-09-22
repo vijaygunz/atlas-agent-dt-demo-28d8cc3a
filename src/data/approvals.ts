@@ -61,7 +61,7 @@ const AGENT_FOR_TYPE: Record<InboxItemType, string> = {
   "Over-servicing beyond budget": "Margin Agent",
 };
 
-const GRADE_RANK: Record<Grade, number> = {
+export const GRADE_RANK: Record<Grade, number> = {
   Analyst: 0,
   Consultant: 1,
   "Senior Consultant": 2,
