@@ -28,5 +28,5 @@
 - [x] Replace regional escalations with executive Leadership Decisions
 - [x] Verify Kim dashboard interactions and ensure other personas remain unchanged
 - [x] Scope all legacy persona selectors and calculations to Singapore
-- [ ] Preserve all regional selectors as eight-country rollups
-- [ ] Verify Offering Lead, Engagement Partner, and Regional Managing Partner outputs
+- [x] Preserve all regional selectors as eight-country rollups
+- [x] Verify Offering Lead, Engagement Partner, and Regional Managing Partner outputs
