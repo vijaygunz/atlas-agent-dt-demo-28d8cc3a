@@ -26,4 +26,4 @@
 - [x] Simplify Regional Managing Partner navigation and compose dashboard content
 - [x] Add country demand/supply selector and regional report presentation
 - [x] Replace regional escalations with executive Leadership Decisions
-- [ ] Verify Kim dashboard interactions and ensure other personas remain unchanged
+- [x] Verify Kim dashboard interactions and ensure other personas remain unchanged
