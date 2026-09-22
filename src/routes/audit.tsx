@@ -30,7 +30,7 @@ function AuditPage() {
       title="Audit log"
       description="Everything the agents did, why they did it, what they looked at and where a human stepped in."
     >
-      <AuditView persona="Offering Lead" />
+      <AuditView persona="Practice Manager" />
     </AppShell>
   );
 }

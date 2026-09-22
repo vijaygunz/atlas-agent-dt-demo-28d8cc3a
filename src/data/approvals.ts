@@ -6,14 +6,14 @@ export type InboxItemType =
   | "Bench proposal"
   | "Allocation confirmation"
   | "Cross-border secondment"
-  | "Client Partner-level assignment"
+  | "Partner-level assignment"
   | "Over-servicing beyond budget";
 
 export const INBOX_TYPES: InboxItemType[] = [
   "Bench proposal",
   "Allocation confirmation",
   "Cross-border secondment",
-  "Client Partner-level assignment",
+  "Partner-level assignment",
   "Over-servicing beyond budget",
 ];
 
@@ -57,7 +57,7 @@ const AGENT_FOR_TYPE: Record<InboxItemType, string> = {
   "Bench proposal": "Bench Agent",
   "Allocation confirmation": "Scheduler Agent",
   "Cross-border secondment": "Mobility Agent",
-  "Client Partner-level assignment": "Scheduler Agent",
+  "Partner-level assignment": "Scheduler Agent",
   "Over-servicing beyond budget": "Margin Agent",
 };
 
@@ -134,7 +134,7 @@ function buildItems(): InboxItem[] {
       "Bench proposal": `Redeploy ${p.name} (${p.grade}) onto ${e.name} at 60% for 4 weeks to close bench exposure.`,
       "Allocation confirmation": `Convert the soft-hold for ${p.name} (${p.grade}) on ${e.name} into a confirmed allocation at 80%.`,
       "Cross-border secondment": `Second ${p.name} (${p.grade}) from Singapore to the ${e.client} programme team in Kuala Lumpur for 6 weeks.`,
-      "Client Partner-level assignment": `Appoint ${p.name} as engagement lead on ${e.name}, replacing ${e.projectManager} for the remaining phase.`,
+      "Partner-level assignment": `Appoint ${p.name} as engagement lead on ${e.name}, replacing ${e.projectManager} for the remaining phase.`,
       "Over-servicing beyond budget": `Extend ${p.name} on ${e.name} by 3 weeks beyond the sold budget to protect the delivery date.`,
     };
 
@@ -142,13 +142,13 @@ function buildItems(): InboxItem[] {
       "Bench proposal": `${p.name} has ${5 + (i % 4)} unallocated days in the next 3 weeks and holds ${p.skills.slice(0, 2).join(" and ")}, which the ${e.capability} workstream needs from week 2.`,
       "Allocation confirmation": `The soft-hold expires in 48 hours. ${p.name} is the only ${p.grade} with ${p.skills[0]} free across the full window, and confirming keeps the pyramid inside plan.`,
       "Cross-border secondment": `Local supply for ${e.capability} is exhausted for the next 5 weeks. ${p.name} has prior ${e.industry} delivery experience and no leave booked.`,
-      "Client Partner-level assignment": `${e.name} has slipped two milestones. ${p.name} carries the deepest ${e.industry} relationship and has headroom after week 3.`,
+      "Partner-level assignment": `${e.name} has slipped two milestones. ${p.name} carries the deepest ${e.industry} relationship and has headroom after week 3.`,
       "Over-servicing beyond budget": `Scope absorbed two extra regulatory workshops. Stopping at budget risks the go-live; the overrun costs ${projectedMargin < e.marginFloorPct ? "more than" : "less than"} the penalty clause.`,
     };
 
     const chain: ChainStep[] = [
       {
-        role: "Offering Lead",
+        role: "Practice Manager",
         name: p.practiceManager,
         status: blocked ? "blocked" : "pending",
         note: blocked
@@ -156,7 +156,7 @@ function buildItems(): InboxItem[] {
           : `Owns ${p.name}'s development plan and utilisation.`,
       },
       {
-        role: "Client Partner",
+        role: "Engagement Partner",
         name: e.partner,
         status: requiresPartner ? "pending" : "not required",
         note: requiresPartner

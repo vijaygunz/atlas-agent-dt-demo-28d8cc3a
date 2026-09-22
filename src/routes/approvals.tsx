@@ -14,6 +14,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { INBOX_TYPES, type InboxItemType } from "@/data/approvals";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
+import { displayInboxType } from "@/data/role-labels";
 
 export const Route = createFileRoute("/approvals")({
   component: ApprovalsPage,
@@ -90,7 +91,7 @@ function ApprovalsPage() {
               <SelectItem value="all">All types</SelectItem>
               {INBOX_TYPES.map((t) => (
                 <SelectItem key={t} value={t}>
-                  {t}
+                  {displayInboxType(t)}
                 </SelectItem>
               ))}
             </SelectContent>

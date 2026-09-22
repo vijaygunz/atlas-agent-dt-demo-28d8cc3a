@@ -20,6 +20,7 @@ import {
 } from "@/data/holds";
 import { weeks } from "@/data/calendar";
 import { cn } from "@/lib/utils";
+import { displayApprovalRole } from "@/data/role-labels";
 
 export const Route = createFileRoute("/holds")({
   component: HoldsPage,
@@ -148,7 +149,9 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
                   </span>
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium">{step.label}</p>
+                      <p className="text-sm font-medium">
+                        {displayApprovalRole(step.label.replace(" approval", ""))} approval
+                      </p>
                       <Badge variant={step.status === "done" ? "default" : "secondary"} className="font-normal">
                         {step.status}
                       </Badge>
@@ -162,7 +165,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
                         className="mt-2"
                         onClick={() => approveConfirmationStep(hold.id, step.role)}
                       >
-                        <UserCheck className="size-3.5" /> Record {step.role} approval
+                        <UserCheck className="size-3.5" /> Record {displayApprovalRole(step.role)} approval
                       </Button>
                     ) : null}
                   </div>

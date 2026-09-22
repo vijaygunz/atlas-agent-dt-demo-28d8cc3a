@@ -12,6 +12,7 @@ import {
   INBOX_DECISION_LABEL,
   type InboxDecision,
 } from "@/data/inbox-store";
+import { displayApprovalRole, displayInboxType } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
 
 const DECISIONS: { key: InboxDecision; label: string; icon: typeof Check }[] = [
@@ -86,7 +87,9 @@ function ChainRow({ step, index }: { step: ChainStep; index: number }) {
       <div className="min-w-0">
         <p className="text-sm font-medium">
           {step.name}
-          <span className="ml-2 text-xs font-normal text-muted-foreground">{step.role}</span>
+          <span className="ml-2 text-xs font-normal text-muted-foreground">
+            {displayApprovalRole(step.role)}
+          </span>
         </p>
         <p className="text-xs text-muted-foreground">{step.note}</p>
       </div>
@@ -119,7 +122,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       <CardHeader className="gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="font-normal">
-            {item.type}
+            {displayInboxType(item.type)}
           </Badge>
           <Badge variant="outline" className={cn("font-normal", STATUS_STYLE[item.status])}>
             {STATUS_LABEL[item.status]}

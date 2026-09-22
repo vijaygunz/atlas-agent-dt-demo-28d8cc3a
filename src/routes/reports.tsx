@@ -28,6 +28,7 @@ import { ProgressRing } from "@/components/pm/progress-ring";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { displayPersonaLabel } from "@/data/role-labels";
 import {
   Select,
   SelectContent,
@@ -168,7 +169,7 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 function ReportsPage() {
   const search = Route.useSearch();
   const years = getAvailableYears();
-  const [persona, setPersona] = useState<Persona>("Offering Lead");
+  const [persona, setPersona] = useState<Persona>("Practice Manager");
   const [year, setYear] = useState<number>(search.year ?? currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>(
     search.quarter && search.quarter !== "full" ? (Number(search.quarter) as QuarterSelection) : "full",
@@ -323,7 +324,7 @@ function ReportsPage() {
               <SelectContent>
                 {PERSONAS.map((p) => (
                   <SelectItem key={p} value={p}>
-                    {p}
+                    {displayPersonaLabel(p)}
                   </SelectItem>
                 ))}
               </SelectContent>

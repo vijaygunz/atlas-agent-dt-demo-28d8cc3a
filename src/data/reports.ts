@@ -27,8 +27,8 @@ import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Ind
 
 /* --------------------------------------------------------------- helpers */
 
-export type Persona = "Offering Lead" | "Engagement Partner";
-export const PERSONAS: Persona[] = ["Offering Lead", "Engagement Partner"];
+export type Persona = "Practice Manager" | "Project Manager";
+export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager"];
 
 export interface ReportFilter extends PractitionerFilter {
   fromWeek?: number | undefined;
@@ -437,7 +437,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
   ];
 
   const kpis =
-    persona === "Engagement Partner"
+    persona === "Project Manager"
       ? allKpis.filter((k) =>
           ["chargeability", "time-to-staff", "independence", "forecast"].includes(k.id),
         )
@@ -848,7 +848,7 @@ export interface SectionVisibility {
 }
 
 export function visibleSections(persona: Persona): SectionVisibility {
-  const pm = persona === "Offering Lead";
+  const pm = persona === "Practice Manager";
   return {
     scorecard: true,
     kpis: true,

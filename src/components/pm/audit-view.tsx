@@ -32,6 +32,7 @@ import {
   maskField,
   type AuditPersona,
 } from "@/data/audit";
+import { displayPersonaLabel } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
 
 const ALL = "__all";
@@ -169,7 +170,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
           </Card>
 
           <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
-            <Badge variant="secondary">{persona}</Badge>
+            <Badge variant="secondary">{displayPersonaLabel(persona)}</Badge>
             <span>
               {entries.length} events · {overrides} with a human override ·{" "}
               {cleared ? "restricted fields visible" : "restricted fields masked for this persona"}

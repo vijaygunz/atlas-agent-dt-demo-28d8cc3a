@@ -1,6 +1,6 @@
 import { auditEvents, engagements, practitioners } from "./seed";
 
-export type AuditPersona = "Offering Lead" | "Engagement Partner";
+export type AuditPersona = "Practice Manager" | "Project Manager";
 
 export const RETENTION_NOTICE = "Retained for 7 years";
 
@@ -16,7 +16,7 @@ export type SensitiveField = (typeof SENSITIVE_FIELDS)[number];
 
 /** Only the Offering Lead persona is cleared for restricted people data. */
 export function canSeeSensitive(persona: AuditPersona): boolean {
-  return persona === "Offering Lead";
+  return persona === "Practice Manager";
 }
 
 export const ACTION_TYPES = [

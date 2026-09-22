@@ -30,7 +30,7 @@ function AgentActivityPage() {
       title="Agent activity"
       description="What Atlas did on your requests and engagements. Restricted people data stays masked for this persona."
     >
-      <AuditView persona="Engagement Partner" />
+      <AuditView persona="Project Manager" />
     </AppShell>
   );
 }

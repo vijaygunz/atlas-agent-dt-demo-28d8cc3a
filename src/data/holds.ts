@@ -246,14 +246,14 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
     {
       label: "Offering Lead approval",
       actor: hold.practitioner.practiceManager,
-      role: "Offering Lead",
+      role: "Practice Manager",
       status: "pending",
       detail: `Owns ${hold.practitioner.name}'s utilisation and development plan.`,
     },
     {
       label: "Client Partner approval",
       actor: hold.engagement?.partner ?? "Client Partner",
-      role: "Client Partner",
+      role: "Engagement Partner",
       status: hold.requiresPartner ? "pending" : "not required",
       detail: hold.requiresPartner
         ? `Required because ${hold.practitioner.name} is ${hold.practitioner.grade} grade or above.`
