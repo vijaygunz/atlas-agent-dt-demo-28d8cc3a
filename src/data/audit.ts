@@ -25,7 +25,7 @@ export const ACTION_TYPES = [
   "Scanned bench availability",
   "Checked independence",
   "Recalculated engagement margin",
-  "Expired soft-hold",
+  "Expired soft-booked",
   "Negotiated release",
   "Recorded human decision",
 ] as const;
@@ -98,8 +98,8 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
         return `Cross-checked ${p.name} against the independence register for ${e.client}. A conflict on record stops the match here — no approach is made and no data is shared with the requesting team.`;
       case "Recalculated engagement margin":
         return `Reworked the projected margin for ${e.name} after the proposed change and compared it with the ${e.soldMarginPct}% sold margin and the ${e.marginFloorPct}% Client Partner-approved floor.`;
-      case "Expired soft-hold":
-        return `A soft-hold on ${p.name} reached its five business-day limit with no confirmation, so it was released automatically and the capacity returned to the pool.`;
+      case "Expired soft-booked":
+        return `A soft-booked on ${p.name} reached its five business-day limit with no confirmation, so it was released automatically and the capacity returned to the pool.`;
       default:
         return `Routine check against the seeded practice data for ${e.client}.`;
     }
@@ -235,7 +235,7 @@ export function getNegotiationThreads(country?: Country): NegotiationThread[] {
         ["Practice orchestrator", "The closest fit is already committed to another client until week 5. I can offer them at 60% from week 3 and full time from week 5."],
         ["Project orchestrator", "That works if the ramp still hits the milestone. Can the first two weeks be covered by a Consultant alongside?"],
         ["Practice orchestrator", "Yes, and it keeps the pyramid closer to plan. I will approach the person through their Career Coach first — nothing goes to them directly."],
-        ["Project orchestrator", "Accepted. Raising the soft-hold and sending the confirmation chain for approval."],
+        ["Project orchestrator", "Accepted. Raising the soft-booked and sending the confirmation chain for approval."],
       ],
     },
     {

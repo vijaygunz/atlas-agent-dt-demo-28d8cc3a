@@ -1,8 +1,8 @@
 import { weeks } from "./calendar";
-import { getOpportunityMatches } from "./matching";
 import { approvals, opportunities } from "./seed";
 import {
   getBench,
+  getDemandSupplyByProject,
   getOverallUtilisation,
   getPyramidVsPlan,
   getSoftHolds,
@@ -34,7 +34,7 @@ export function getWeeklyDigest(): WeeklyDigest {
   const overall = getOverallUtilisation();
   const bench = getBench(3, 5);
   const holds = getSoftHolds();
-  const matches = getOpportunityMatches();
+  const projects = getDemandSupplyByProject();
   const pyramid = getPyramidVsPlan();
 
   // --- Top risk: deepest grade-level dip in the window.
@@ -47,10 +47,7 @@ export function getWeeklyDigest(): WeeklyDigest {
   });
 
   // --- Top opportunity: highest probability-weighted value that is staffable.
-  const ranked = [...matches].sort(
-    (a, b) =>
-      b.opportunity.probabilityPct * b.coveragePct - a.opportunity.probabilityPct * a.coveragePct,
-  );
+  const ranked = [...projects].sort((a, b) => b.demandFTE - a.demandFTE);
   const top = ranked[0]!;
 
   // --- Pyramid drift: largest absolute deviation from plan.
@@ -65,14 +62,14 @@ export function getWeeklyDigest(): WeeklyDigest {
   const planned = 78;
   const gap = Math.round((overall - planned) * 10) / 10;
 
-  const atRisk = matches.filter((m) => m.status !== "Matched").length;
+  const atRisk = projects.filter((project) => project.gap > 0).length;
 
   const signals: DigestSignal[] = [
     {
       id: "risk",
       kind: "Top risk",
       headline: `${worst.grade} utilisation bottoms out at ${worst.pct}% in ${worst.label}`,
-      detail: `${atRisk} of ${matches.length} pipeline pursuits still carry an unfilled role, and ${holds.length} soft-holds expire inside the window. The dip is deep enough to show in the quarter if nothing moves.`,
+      detail: `${atRisk} of ${projects.length} pipeline projects still carry a staffing gap, and ${holds.length} soft-bookings expire inside the window. The dip is deep enough to show in the quarter if nothing moves.`,
       metric: `${worst.pct}% · ${worst.label}`,
       tone: "risk",
       action: "Review the capacity heatmap and pull bench candidates into the pursuits.",
@@ -80,11 +77,11 @@ export function getWeeklyDigest(): WeeklyDigest {
     {
       id: "opportunity",
       kind: "Top opportunity",
-      headline: `${top.opportunity.name} at ${top.opportunity.client} is ${top.coveragePct}% staffable today`,
-      detail: `Win probability ${top.opportunity.probabilityPct}%, expected start week ${top.opportunity.expectedStartWeek + 1}, estimated value SGD ${top.opportunity.estimatedValueSgd.toLocaleString("en-SG")}. Converting it would absorb a meaningful share of the bench.`,
-      metric: `${top.opportunity.probabilityPct}% win`,
+      headline: `${top.project} at ${top.client} carries ${top.demandFTE.toFixed(1)} FTE of weighted demand`,
+      detail: `${top.supplyFTE.toFixed(1)} FTE is staffed today, leaving a ${Math.max(0, top.gap).toFixed(1)} FTE gap. Converting it would absorb a meaningful share of the bench.`,
+      metric: `${Math.max(0, top.gap).toFixed(1)} FTE gap`,
       tone: "opportunity",
-      action: "Place soft-holds on the named candidates before the pursuit review.",
+      action: "Place soft-bookings on the named candidates before the pursuit review.",
     },
     {
       id: "pyramid",
@@ -121,7 +118,7 @@ export function getWeeklyDigest(): WeeklyDigest {
   return {
     weekLabel: weeks[0]!.label,
     generatedAt: new Date().toISOString(),
-    summary: `Utilisation is running at ${overall}% across the 13-week window with ${bench.length} people on bench and ${holds.length} soft-holds live. ${atRisk} pursuits still have roles the practice cannot cover today.`,
+    summary: `Utilisation is running at ${overall}% across the 13-week window with ${bench.length} people on bench and ${holds.length} soft-bookings live. ${atRisk} pursuits still have staffing gaps today.`,
     signals,
   };
 }

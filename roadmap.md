@@ -32,3 +32,8 @@
 - [x] Verify Offering Lead, Engagement Partner, and Regional Managing Partner outputs
 - [x] Add reusable inline reasoning traces to shortlist, bench, guardrail blocks, and approvals without changing logic
 - [x] Add shared How Atlas Works page with animated seeded audit scenarios and governance strip
+- [ ] Rename every user-facing soft-hold label to soft-booked without changing stored values
+- [ ] Reorder persona choices to Regional Managing Partner, Offering Lead, Engagement Partner
+- [ ] Replace the demand mismatch breakdown with demand vs supply by project
+- [ ] Exclude India from RMP country lists and AP-wide aggregates while preserving its seed data
+- [ ] Verify all four stakeholder changes across personas and viewports

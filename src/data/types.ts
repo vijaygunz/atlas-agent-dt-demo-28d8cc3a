@@ -47,6 +47,21 @@ export type Location = "Singapore" | "Client site";
 /** Extensible market identifier; the seeded registry owns the current country list. */
 export type Country = string;
 
+/** Markets shown in the Regional Managing Partner experience and included in Core AP totals. */
+export const RMP_COUNTRIES = [
+  "Singapore",
+  "Malaysia",
+  "Indonesia",
+  "Thailand",
+  "Philippines",
+  "Vietnam",
+  "Australia",
+] as const;
+
+export function isRmpCountry(country: string): boolean {
+  return (RMP_COUNTRIES as readonly string[]).includes(country);
+}
+
 export type Clearance = "None" | "Baseline" | "Secret";
 
 export const SKILL_SETS = [

@@ -25,6 +25,7 @@ import {
   type Practitioner,
   type Product,
   type SkillSet,
+  isRmpCountry,
 } from "./types";
 
 export interface PractitionerFilter {
@@ -34,6 +35,7 @@ export interface PractitionerFilter {
   location?: Location | undefined;
   skills?: string[] | undefined;
   country?: Country | undefined;
+  countries?: readonly Country[] | undefined;
 }
 
 const SINGAPORE_FILTER: PractitionerFilter = { country: "Singapore" };
@@ -50,6 +52,7 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (filter.industry && p.industry !== filter.industry) return false;
   if (filter.location && p.location !== filter.location) return false;
   if (filter.country && p.country !== filter.country) return false;
+  if (filter.countries && !filter.countries.includes(p.country)) return false;
   if (filter.skills?.length && !filter.skills.every((s) => p.skills.includes(s))) return false;
   return true;
 }
@@ -329,6 +332,70 @@ export interface DemandSupplyByCountryRow {
   gapStatus: SkillSetGapStatus;
 }
 
+export interface DemandSupplyByProjectRow {
+  projectId: string;
+  project: string;
+  client: string;
+  demandFTE: number;
+  supplyFTE: number;
+  gap: number;
+  gapStatus: SkillSetGapStatus;
+}
+
+/** Probability-weighted required FTE against FTE already staffed to each Singapore project. */
+export function getDemandSupplyByProject(): DemandSupplyByProjectRow[] {
+  const round = (value: number) => Math.round(value * 10) / 10;
+
+  return opportunities
+    .filter((opportunity) => opportunity.country === "Singapore")
+    .map((opportunity) => {
+      const demandFTE = round(
+        opportunity.requiredRoles.reduce(
+          (sum, role) => sum + ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100),
+          0,
+        ),
+      );
+      const projectIds = new Set(
+        engagements
+          .filter(
+            (engagement) =>
+              engagement.country === "Singapore" &&
+              engagement.client === opportunity.client &&
+              engagement.capability === opportunity.capability,
+          )
+          .map((engagement) => engagement.id),
+      );
+      const selectedWeeks = weeks.filter(
+        (week) =>
+          week.index >= opportunity.expectedStartWeek &&
+          week.index < opportunity.expectedStartWeek + opportunity.durationWeeks,
+      );
+      const staffedFteWeeks = selectedWeeks.reduce((sum, week) => {
+        const staffed = allocations
+          .filter(
+            (allocation) =>
+              projectIds.has(allocation.engagementId) &&
+              week.index >= allocation.startWeek &&
+              week.index <= allocation.endWeek,
+          )
+          .reduce((total, allocation) => total + allocation.percent / 100, 0);
+        return sum + staffed;
+      }, 0);
+      const supplyFTE = round(staffedFteWeeks / Math.max(1, selectedWeeks.length));
+      const gap = round(demandFTE - supplyFTE);
+      return {
+        projectId: opportunity.id,
+        project: opportunity.name,
+        client: opportunity.client,
+        demandFTE,
+        supplyFTE,
+        gap,
+        gapStatus: gap > 2 ? "critical" : gap > 0 ? "watch" : "healthy",
+      } satisfies DemandSupplyByProjectRow;
+    })
+    .sort((a, b) => b.gap - a.gap || a.project.localeCompare(b.project));
+}
+
 /** Average weekly open demand and remaining capacity by country. */
 export function getDemandSupplyByCountry(
   range: { fromWeek?: number; toWeek?: number } = {},
@@ -339,7 +406,7 @@ export function getDemandSupplyByCountry(
   const divisor = Math.max(1, selectedWeeks.length);
   const round = (value: number) => Math.round(value * 10) / 10;
 
-  return countryProfiles.map(({ country }) => {
+  return countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => {
     let demandWeeks = 0;
     let supplyWeeks = 0;
     selectedWeeks.forEach((week) => {
@@ -480,7 +547,7 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
 }
 
 export interface AllocationSplit {
-  name: "Confirmed" | "Soft-hold" | "Unallocated";
+  name: "Confirmed" | "Soft-booked" | "Unallocated";
   fte: number;
   sharePct: number;
 }
@@ -497,7 +564,7 @@ export function getAllocationSplit(filter?: PractitionerFilter): AllocationSplit
   });
   return [
     row("Confirmed", sum("committedFte")),
-    row("Soft-hold", sum("softHoldFte")),
+    row("Soft-booked", sum("softHoldFte")),
     row("Unallocated", sum("gapFte")),
   ];
 }
@@ -570,8 +637,10 @@ export interface CountryComparisonRow {
 }
 
 export function getRegionalSummary(): RegionalSummary {
-  const bench = getBench(3, 5, {});
+  const regional = { countries: countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => country) };
+  const bench = getBench(3, 5, regional);
   const projectedMargins = engagements
+    .filter((engagement) => isRmpCountry(engagement.country))
     .map((engagement) => getEngagementEconomics(engagement.id)?.projectedMarginPct)
     .filter((value): value is number => value !== undefined);
   const projectedMarginPct = projectedMargins.length === 0
@@ -581,17 +650,21 @@ export function getRegionalSummary(): RegionalSummary {
           projectedMargins.length) * 10,
       ) / 10;
   return {
-    utilisationPct: getOverallUtilisation({}),
+    utilisationPct: getOverallUtilisation(regional),
     projectedMarginPct,
     benchPeople: bench.length,
     benchDays: Math.round(bench.reduce((sum, row) => sum + row.unallocatedDays, 0)),
-    pipelineFte: getOpenDemandFte({}),
-    independenceBreaches: independenceFlags.filter((flag) => flag.status === "red").length,
+    pipelineFte: getOpenDemandFte(regional),
+    independenceBreaches: independenceFlags.filter((flag) => {
+      const person = practitioners.find((candidate) => candidate.id === flag.practitionerId);
+      return flag.status === "red" && Boolean(person && isRmpCountry(person.country));
+    }).length,
   };
 }
 
 export function getCountryComparison(): CountryComparisonRow[] {
   return countryProfiles
+    .filter(({ country }) => isRmpCountry(country))
     .map(({ country, offeringLead }) => {
       const utilisationPct = getOverallUtilisation({ country });
       const benchDays = Math.round(
@@ -632,13 +705,15 @@ export function getCountryComparison(): CountryComparisonRow[] {
 }
 
 export function getCrossBorderSecondments(): CrossBorderSecondment[] {
-  return [...crossBorderSecondments].sort(
+  return crossBorderSecondments.filter(
+    (item) => isRmpCountry(item.fromCountry) && isRmpCountry(item.toCountry),
+  ).sort(
     (a, b) => (a.status === "proposed" ? -1 : 1) - (b.status === "proposed" ? -1 : 1) || a.startWeek - b.startWeek,
   );
 }
 
 export function getRegionalPyramid(): PyramidVsPlanRow[] {
-  return getPyramidVsPlan({});
+  return getPyramidVsPlan({ countries: countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => country) });
 }
 
 export type InsightSeverity = "high" | "medium" | "low";
@@ -697,7 +772,7 @@ export function getAgentInsights(filter?: PractitionerFilter): AgentInsight[] {
       detail: `Top exposure: ${bench
         .slice(0, 3)
         .map((b) => `${b.practitioner.name} (${b.unallocatedDays}d)`)
-        .join(", ")}. Suggest matching against pipeline roles before soft-holds expire.`,
+        .join(", ")}. Suggest matching against pipeline roles before soft-bookings expire.`,
       severity: bench.length > 15 ? "high" : "medium",
       agent: "Bench Agent",
       metric: `${bench.length} people`,
@@ -709,7 +784,7 @@ export function getAgentInsights(filter?: PractitionerFilter): AgentInsight[] {
   if (holds.length > 0) {
     insights.push({
       id: "soft-holds",
-      title: `${holds.length} soft-holds expire inside the 13-week window`,
+      title: `${holds.length} soft-bookings expire inside the 13-week window`,
       detail:
         "Unconfirmed holds block capacity that the pipeline could use. Ask engagement leads to confirm or release.",
       severity: "low",

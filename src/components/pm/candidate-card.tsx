@@ -73,7 +73,7 @@ export function CandidateCard({
             ) : null}
             {holdExpiresAt ? (
               <Badge className="gap-1 font-normal">
-                <Clock className="size-3" /> Soft-hold placed
+                <Clock className="size-3" /> Soft-booked placed
               </Badge>
             ) : null}
           </div>
@@ -128,7 +128,7 @@ export function CandidateCard({
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
           {holdExpiresAt ? (
             <Button variant="outline" size="sm" onClick={onRelease}>
-              <Undo2 className="size-4" /> Release soft-hold
+              <Undo2 className="size-4" /> Release soft-booked
             </Button>
           ) : (
             <Button
@@ -136,7 +136,7 @@ export function CandidateCard({
               onClick={onSoftHold}
               {...(tour ? { "data-tour": "shortlist-confirm" } : {})}
             >
-              Place soft-hold
+              Place soft-booked
             </Button>
           )}
           <Button variant={selected ? "secondary" : "outline"} size="sm" onClick={onToggleCompare}>

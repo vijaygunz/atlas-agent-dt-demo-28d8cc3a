@@ -52,13 +52,13 @@ export const Route = createFileRoute("/capacity")({
       {
         name: "description",
         content:
-          "13-week capacity planning: committed versus soft-hold versus gap FTE, forecast utilisation against a 75% target, a grade heatmap and pyramid versus plan.",
+          "13-week capacity planning: committed versus soft-booked versus gap FTE, forecast utilisation against a 75% target, a grade heatmap and pyramid versus plan.",
       },
       { property: "og:title", content: "Capacity · Atlas Resourcing" },
       {
         property: "og:description",
         content:
-          "Committed, soft-hold and gap capacity with forecast utilisation and grade-mix analysis.",
+          "Committed, soft-booked and gap capacity with forecast utilisation and grade-mix analysis.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -226,7 +226,7 @@ function CapacityPage() {
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle className="text-base">Billable capacity by week</CardTitle>
-            <CardDescription>Committed, soft-hold and gap, in FTE</CardDescription>
+            <CardDescription>Committed, soft-booked and gap, in FTE</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-80">
@@ -240,7 +240,7 @@ function CapacityPage() {
                   <Bar dataKey="committedFte" name="Committed" stackId="c" fill="var(--primary)" />
                   <Bar
                     dataKey="softHoldFte"
-                    name="Soft-hold"
+                    name="Soft-booked"
                     stackId="c"
                     fill="oklch(0.78 0.16 75)"
                   />

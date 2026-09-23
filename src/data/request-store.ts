@@ -16,7 +16,7 @@ export interface SoftHoldRecord {
   expiresAt: number;
 }
 
-/** Soft-holds last up to 5 business days. */
+/** Soft-bookings last up to 5 business days. */
 const HOLD_BUSINESS_DAYS = 5;
 
 function addBusinessDays(from: number, days: number): number {
@@ -136,7 +136,7 @@ export function placeSoftHold(input: {
     type: "Allocation",
     subject: `${input.practitionerName} → ${input.request.title}`,
     proposedBy: "Matching Agent",
-    rationale: `Soft-hold placed by the Engagement Partner against ${input.request.client} for weeks ${
+    rationale: `Soft-booked placed by the Engagement Partner against ${input.request.client} for weeks ${
       input.request.startWeek + 1
     }-${input.request.endWeek + 1} at ${input.request.effortPct}%.`,
     status: "pending",
@@ -147,7 +147,7 @@ export function placeSoftHold(input: {
     id: `aud-${id}`,
     timestamp: stamp,
     agent: "Matching Agent",
-    action: `Soft-hold placed on ${input.practitionerName} for ${input.request.title}`,
+    action: `Soft-booked placed on ${input.practitionerName} for ${input.request.title}`,
     dataAccessed: ["practitioner.allocations", "independence.register", "engagement.clientConstraints"],
     outcome: "Pending Offering Lead confirmation",
     humanOverride: false,
@@ -182,7 +182,7 @@ export function releaseSoftHold(holdId: string) {
     id: `aud-release-${hold.id}`,
     timestamp: new Date().toISOString(),
     agent: "Matching Agent",
-    action: `Soft-hold released for ${hold.practitionerName}`,
+    action: `Soft-booked released for ${hold.practitionerName}`,
     dataAccessed: ["allocation.record", "approval.record"],
     outcome: "Capacity returned to the pool",
     humanOverride: true,
