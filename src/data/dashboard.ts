@@ -3,11 +3,11 @@ import { weeks } from "./calendar";
 import { getEngagementEconomics } from "./economics";
 import { getEngagementFinancials, type EngagementFinancials } from "./engagement-financials";
 import { getHoldViews } from "./holds";
-import { getOpportunityMatches } from "./matching";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import {
   getAllocationSplit,
   getBench,
+  getDemandSupplyByProject,
   getOpenDemandFte,
   getOverallUtilisation,
   getPendingApprovals,
@@ -157,11 +157,11 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
   const bench = getBench(3, 5, singapore);
   const pending = getPendingApprovals();
   const holds = getSoftHolds();
-  const matches = getOpportunityMatches();
+  const projectGaps = getDemandSupplyByProject();
   const pyramid = getPyramidVsPlan(singapore);
   const split = getAllocationSplit(singapore);
 
-  const atRisk = matches.filter((m) => m.status !== "Matched").length;
+  const atRisk = projectGaps.filter((row) => row.gap > 0).length;
   const worstDrift = [...pyramid].sort(
     (a, b) => Math.abs(b.deviationPct) - Math.abs(a.deviationPct),
   )[0]!;
@@ -269,7 +269,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
     {
       id: "p-holds",
       icon: "hold",
-      title: `${holds.length} soft-holds are running down`,
+      title: `${holds.length} soft-bookings are running down`,
       detail: "Each releases automatically after five business days without confirmation.",
       severity: "medium",
       actionLabel: "Manage holds",
@@ -412,7 +412,7 @@ export function getProjectDashboard(
     {
       id: "pm-holds",
       icon: "hold",
-      title: `${expiring.length} soft-hold${expiring.length === 1 ? "" : "s"} expire within 48 hours`,
+      title: `${expiring.length} soft-booking${expiring.length === 1 ? "" : "s"} expire within 48 hours`,
       detail: "Request confirmation or they release themselves back to the practice.",
       severity: expiring.length ? "high" : "low",
       actionLabel: "Review holds",
@@ -457,7 +457,7 @@ export function getProjectDashboard(
 
   const glance: GlanceRow[] = [
     {
-      label: "Soft-holds expiring soon",
+      label: "Soft-bookings expiring soon",
       value: String(expiring.length),
       detail: "Inside the next 48 hours",
       tone: expiring.length ? "amber" : "green",
@@ -476,7 +476,7 @@ export function getProjectDashboard(
     },
   ];
 
-  const headline = `${expiring.length} soft-hold${expiring.length === 1 ? "" : "s"} expire within 48 hours and projected margin sits ${Math.abs(fin.projectedMarginPct - fin.soldMarginPct).toFixed(1)}pp ${fin.projectedMarginPct < fin.soldMarginPct ? "below" : "above"} the sold ${fin.soldMarginPct}%.`;
+  const headline = `${expiring.length} soft-booking${expiring.length === 1 ? "" : "s"} expire within 48 hours and projected margin sits ${Math.abs(fin.projectedMarginPct - fin.soldMarginPct).toFixed(1)}pp ${fin.projectedMarginPct < fin.soldMarginPct ? "below" : "above"} the sold ${fin.soldMarginPct}%.`;
 
   return {
     greetingName: name,
