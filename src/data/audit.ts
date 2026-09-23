@@ -1,5 +1,6 @@
 import { auditEvents, engagements, practitioners } from "./seed";
 import type { Country } from "./types";
+import { displayBookingLabel } from "./role-labels";
 
 export type AuditPersona = "Practice Manager" | "Project Manager" | "Regional Managing Partner";
 
@@ -88,8 +89,9 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
   const p = practitioners.find((x) => x.id === pid) ?? people[h % people.length]!;
   const e = engagements.find((x) => x.id === eid) ?? work[h % work.length]!;
 
+  const visibleAction = displayBookingLabel(event.action);
   const summary = ((): string => {
-    switch (event.action) {
+    switch (visibleAction) {
       case "Proposed allocation":
         return `${p.name} came out ahead because their ${p.capability} skills line up with what ${e.client} asked for, they have room in their diary across the requested weeks, and the engagement stays above its ${e.marginFloorPct}% margin floor. The proposal went to a human rather than being actioned.`;
       case "Scanned bench availability":
@@ -99,7 +101,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
       case "Recalculated engagement margin":
         return `Reworked the projected margin for ${e.name} after the proposed change and compared it with the ${e.soldMarginPct}% sold margin and the ${e.marginFloorPct}% Client Partner-approved floor.`;
       case "Expired soft-booked":
-        return `A soft-booked on ${p.name} reached its five business-day limit with no confirmation, so it was released automatically and the capacity returned to the pool.`;
+        return `A soft-booking for ${p.name} reached its five business-day limit with no confirmation, so it was released automatically and the capacity returned to the pool.`;
       default:
         return `Routine check against the seeded practice data for ${e.client}.`;
     }
@@ -148,7 +150,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
     id: event.id,
     timestamp: event.timestamp,
     agent: event.agent,
-    action: event.action,
+    action: visibleAction,
     // Seeded events carry a story subject. Live events (plain-English parsing,
     // scenario explanations, session decisions) reference no specific person or
     // client, so we must not attach an unrelated name to them.
@@ -159,7 +161,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
     summary,
     toolCalls,
     dataFields,
-    outcome: event.outcome,
+    outcome: displayBookingLabel(event.outcome),
     humanOverride: event.humanOverride,
   };
   if (event.humanOverride) {

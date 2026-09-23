@@ -503,7 +503,7 @@ export interface CapacityPoint {
   utilisationPct: number;
 }
 
-/** Billable capacity in FTE split into confirmed, soft-hold and gap. */
+/** Billable capacity in FTE split into confirmed, provisional bookings and gap. */
 export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] {
   const pool = practitioners.filter((p) => matches(p, legacyFilter(filter)));
   const ids = new Set(pool.map((p) => p.id));
@@ -779,7 +779,7 @@ export function getAgentInsights(filter?: PractitionerFilter): AgentInsight[] {
     });
   }
 
-  // Expiring soft-holds.
+  // Expiring provisional bookings.
   const holds = getSoftHolds();
   if (holds.length > 0) {
     insights.push({

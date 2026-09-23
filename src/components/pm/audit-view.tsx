@@ -32,7 +32,7 @@ import {
   maskField,
   type AuditPersona,
 } from "@/data/audit";
-import { displayPersonaLabel } from "@/data/role-labels";
+import { displayBookingLabel, displayPersonaLabel } from "@/data/role-labels";
 import { cn } from "@/lib/utils";
 
 const ALL = "__all";
@@ -193,7 +193,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                       <Chevron className="mt-1 size-4 shrink-0 text-muted-foreground" />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold">{displayPersonaLabel(e.action)}</span>
+                           <span className="text-sm font-semibold">{displayBookingLabel(displayPersonaLabel(e.action))}</span>
                           <Badge variant="outline">{e.agent}</Badge>
                           {e.humanOverride ? (
                             <Badge variant="destructive">
@@ -203,7 +203,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           ) : null}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                           {displayPersonaLabel(e.subject)} · {displayPersonaLabel(e.outcome)}
+                            {displayBookingLabel(displayPersonaLabel(e.subject))} · {displayBookingLabel(displayPersonaLabel(e.outcome))}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -217,7 +217,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                             Why the agent did this
                           </p>
-                           <p className="mt-1 text-sm">{displayPersonaLabel(e.summary)}</p>
+                            <p className="mt-1 text-sm">{displayBookingLabel(displayPersonaLabel(e.summary))}</p>
                         </div>
 
                         <div>
