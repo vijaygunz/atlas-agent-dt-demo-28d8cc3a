@@ -6,7 +6,7 @@ import {
   opportunities,
   practitioners,
 } from "./seed";
-import { getAllocatedPercent, isOnLeave, type BenchEntry } from "./selectors";
+import type { BenchEntry } from "./selectors";
 import { GRADES, type Clearance, type Grade, type Opportunity, type Practitioner, type RequiredRole } from "./types";
 import type { ReasoningTraceStep } from "./reasoning";
 

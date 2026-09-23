@@ -1,6 +1,6 @@
 import { engagements, practitioners } from "./seed";
 import { independenceFlags } from "./seed";
-import type { ApprovalStatus, Clearance, Grade } from "./types";
+import { isRmpCountry, type ApprovalStatus, type Clearance, type Grade } from "./types";
 
 export type InboxItemType =
   | "Bench proposal"
@@ -199,7 +199,11 @@ function buildItems(
 }
 
 export const inboxItems: InboxItem[] = buildItems();
-export const regionalInboxItems: InboxItem[] = buildItems(practitioners, engagements, "REG-INB");
+export const regionalInboxItems: InboxItem[] = buildItems(
+  practitioners.filter((person) => isRmpCountry(person.country)),
+  engagements.filter((engagement) => isRmpCountry(engagement.country)),
+  "REG-INB",
+);
 
 /** Region-wide items that genuinely require executive sign-off. */
 export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
