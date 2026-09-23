@@ -24,12 +24,12 @@ import {
   getUtilisationByWeek,
   type PractitionerFilter,
 } from "./selectors";
-import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "./types";
+import { CAPABILITIES, GRADES, INDUSTRIES, isRmpCountry, type Capability, type Grade, type Industry } from "./types";
 
 /* --------------------------------------------------------------- helpers */
 
 export type Persona = "Practice Manager" | "Project Manager" | "Regional Managing Partner";
-export const PERSONAS: Persona[] = ["Practice Manager", "Project Manager", "Regional Managing Partner"];
+export const PERSONAS: Persona[] = ["Regional Managing Partner", "Practice Manager", "Project Manager"];
 
 export interface ReportFilter extends PractitionerFilter {
   fromWeek?: number | undefined;
@@ -67,6 +67,7 @@ function toPractitionerFilter(f: ReportFilter): PractitionerFilter {
   if (f.industry) out.industry = f.industry;
   if (f.location) out.location = f.location;
   if (f.country) out.country = f.country;
+  if (f.countries) out.countries = f.countries;
   return out;
 }
 
@@ -79,6 +80,7 @@ function matches(
   if (f.industry && p.industry !== f.industry) return false;
   if (f.location && p.location !== f.location) return false;
   if (f.country && p.country !== f.country) return false;
+  if (f.countries && !f.countries.includes(p.country)) return false;
   return true;
 }
 
@@ -249,7 +251,11 @@ export interface ReportData {
 
 export function getReportData(persona: Persona, filter: ReportFilter = {}): ReportData {
   const scopedFilter: ReportFilter =
-    persona === "Regional Managing Partner" ? filter : { ...filter, country: "Singapore" };
+    persona === "Regional Managing Partner"
+      ? filter.country
+        ? filter
+        : { ...filter, countries: practitioners.map((person) => person.country).filter(isRmpCountry) }
+      : { ...filter, country: "Singapore" };
   const from = Math.max(0, scopedFilter.fromWeek ?? 0);
   const to = Math.min(WINDOW_WEEKS - 1, scopedFilter.toWeek ?? WINDOW_WEEKS - 1);
   const pf = toPractitionerFilter(scopedFilter);
@@ -490,7 +496,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     ["Pipeline roles", pipelineRoles],
     ["Qualified demand", qualified],
     ["Shortlisted", shortlisted],
-    ["Soft-held", held],
+    ["Soft-booked", held],
     ["Confirmed staffing", confirmed],
   ];
   const funnel: FunnelStage[] = rawFunnel.map(([stage, count], i) => ({
@@ -560,7 +566,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
     "Allocation",
     "Bench action",
     "Margin exception",
-    "Soft-hold release",
+    "Soft-booked release",
     "Independence override",
   ].map((type) => ({ type, hours: seeded(`dt-${type}`, 2.5, 26, 1) }));
 

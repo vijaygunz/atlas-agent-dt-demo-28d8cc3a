@@ -13,3 +13,16 @@ export function displayApprovalRole(role: string): string {
 export function displayInboxType(type: string): string {
   return type === "Partner-level assignment" ? "Client Partner-level assignment" : type;
 }
+
+/** Maps stored audit/status wording to the current user-facing booking terminology. */
+export function displayBookingLabel(value: string): string {
+  return value
+    .replaceAll("Soft-held", "Soft-booked")
+    .replaceAll("soft-held", "soft-booked")
+    .replaceAll("Soft-holds", "Soft-bookings")
+    .replaceAll("soft-holds", "soft-bookings")
+    .replaceAll("Soft-hold", "Soft-booked")
+    .replaceAll("soft-hold", "soft-booked")
+    .replaceAll("Soft hold", "Soft booking")
+    .replaceAll("soft hold", "soft booking");
+}

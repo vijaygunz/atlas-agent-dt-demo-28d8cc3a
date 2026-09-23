@@ -13,6 +13,14 @@ export type DemoPersona = {
 
 export const DEMO_PERSONAS: DemoPersona[] = [
   {
+    id: "regional-managing-partner",
+    name: "Kim Lao",
+    initials: "KL",
+    role: "Regional Managing Partner",
+    context: "Core AP region",
+    email: "kim.lao@atlas-demo.sg",
+  },
+  {
     id: "practice-manager",
     name: "Priya Nair",
     initials: "PN",
@@ -27,14 +35,6 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     role: "Engagement Partner",
     context: "Bank A programme",
     email: "daniel.lim@atlas-demo.sg",
-  },
-  {
-    id: "regional-managing-partner",
-    name: "Kim Lao",
-    initials: "KL",
-    role: "Regional Managing Partner",
-    context: "Core AP region",
-    email: "kim.lao@atlas-demo.sg",
   },
 ];
 
