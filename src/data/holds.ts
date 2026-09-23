@@ -7,7 +7,7 @@ import { saveDemoRecord } from "./remote/demo-records";
 import { persistUpdate } from "./remote/sync";
 import type { Engagement, Grade, Practitioner } from "./types";
 
-/** A soft-hold lasts up to 5 business days and can be placed without approval. */
+/** A soft-booked lasts up to 5 business days and can be placed without approval. */
 export const HOLD_BUSINESS_DAYS = 5;
 
 const GRADE_RANK: Record<Grade, number> = {
@@ -112,7 +112,7 @@ export function useNow(intervalMs = 1000): number {
   return now;
 }
 
-/** Deterministic ages for the seeded soft-holds, in hours before now. */
+/** Deterministic ages for the seeded soft-bookings, in hours before now. */
 const SEED_AGE_HOURS = [166, 158, 92, 70, 51, 34, 21, 9];
 
 let demoFlagSeeded = false;
@@ -277,7 +277,7 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
     type: "Allocation",
     subject: `Confirm ${hold.practitioner.name} on ${hold.context}`,
     proposedBy: "Scheduler Agent",
-    rationale: `Soft-hold expires ${new Date(hold.expiresAt).toLocaleString("en-SG")}. Independence is green and the approach was made through ${hold.practitioner.careerCoach}.`,
+    rationale: `Soft-booked expires ${new Date(hold.expiresAt).toLocaleString("en-SG")}. Independence is green and the approach was made through ${hold.practitioner.careerCoach}.`,
     status: "pending",
     createdAt: new Date(now).toISOString(),
   });
@@ -324,7 +324,7 @@ export function approveConfirmationStep(holdId: string, role: string) {
         agent: "Scheduler Agent",
         action: `Allocation confirmed for ${hold.practitioner.name} on ${hold.context}`,
         dataAccessed: ["approval.chain", "allocation.record"],
-        outcome: "Soft-hold converted to a confirmed allocation",
+        outcome: "Soft-booked converted to a confirmed allocation",
         humanOverride: false,
       });
     }
@@ -346,7 +346,7 @@ export function expireDueHolds(): number {
       id: `aud-expire-${hold.id}-${now}`,
       timestamp: new Date(now).toISOString(),
       agent: "Scheduler Agent",
-      action: `Soft-hold auto-expired for ${hold.practitioner.name}`,
+      action: `Soft-booked auto-expired for ${hold.practitioner.name}`,
       dataAccessed: ["allocation.record"],
       outcome: "Capacity returned to the pool after 5 business days",
       humanOverride: false,

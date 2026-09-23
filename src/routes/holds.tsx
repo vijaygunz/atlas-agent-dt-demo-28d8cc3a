@@ -31,12 +31,12 @@ export const Route = createFileRoute("/holds")({
       {
         name: "description",
         content:
-          "Soft-holds with a five business-day countdown, independence gating and a two-step confirmation chain.",
+          "Soft-bookings with a five business-day countdown, independence gating and a two-step confirmation chain.",
       },
       { property: "og:title", content: "Holds & guardrails · Atlas Resourcing" },
       {
         property: "og:description",
-        content: "Track soft-holds, auto-expiry and the approval chain behind every confirmation.",
+        content: "Track soft-bookings, auto-expiry and the approval chain behind every confirmation.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -201,7 +201,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
             </ol>
             {confirmation.complete ? (
               <p className="rounded-lg bg-primary/10 p-3 text-sm text-primary">
-                Allocation confirmed — the soft-hold is now a committed booking.
+                Allocation confirmed — the soft-booked is now a committed booking.
               </p>
             ) : null}
           </div>
@@ -236,12 +236,12 @@ function HoldsPage() {
   return (
     <AppShell
       title="Holds"
-      description="Soft-holds run for five business days and release themselves. Confirmation needs a green independence signal and a named approval chain."
+      description="Soft-bookings run for five business days and release themselves. Confirmation needs a green independence signal and a named approval chain."
     >
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card className="shadow-[var(--shadow-card)]">
           <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">Active soft-holds</p>
+            <p className="text-sm text-muted-foreground">Active soft-bookings</p>
             <p className="text-2xl font-semibold">{holds.length}</p>
           </CardContent>
         </Card>
@@ -263,7 +263,7 @@ function HoldsPage() {
         <CardContent className="flex items-start gap-3 pt-6 text-sm">
           <AlertTriangle className="mt-0.5 size-4 text-primary" />
           <p>
-            An Engagement Partner can place a soft-hold on their own authority. Turning it into a
+            An Engagement Partner can place a soft-booked on their own authority. Turning it into a
             confirmed booking always needs the Offering Lead, plus the Client Partner for
             Manager grade and above.
           </p>
@@ -276,7 +276,7 @@ function HoldsPage() {
         {holds.length === 0 ? (
           <Card>
             <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              No live soft-holds. Place one from a shortlist to see the countdown.
+              No live soft-bookings. Place one from a shortlist to see the countdown.
             </CardContent>
           </Card>
         ) : (

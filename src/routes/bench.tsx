@@ -98,7 +98,7 @@ function BenchPage() {
         <Card className="shadow-card">
           <CardHeader>
             <CardTitle>Near-term capacity</CardTitle>
-            <CardDescription>Committed, soft-hold and gap for the next 6 weeks, in FTE.</CardDescription>
+            <CardDescription>Committed, soft-booked and gap for the next 6 weeks, in FTE.</CardDescription>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
@@ -117,7 +117,7 @@ function BenchPage() {
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="committed" stackId="b" name="Committed" fill="var(--primary)" />
-                <Bar dataKey="softHold" stackId="b" name="Soft-hold" fill="oklch(0.78 0.16 75)" />
+                <Bar dataKey="softHold" stackId="b" name="Soft-booked" fill="oklch(0.78 0.16 75)" />
                 <Bar dataKey="gap" stackId="b" name="Gap" fill="oklch(0.82 0 0)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

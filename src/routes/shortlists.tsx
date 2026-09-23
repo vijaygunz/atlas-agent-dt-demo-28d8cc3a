@@ -42,7 +42,7 @@ export const Route = createFileRoute("/shortlists")({
       {
         name: "description",
         content:
-          "Ranked candidate shortlists with plain-language fit explanations, independence filtering, soft-holds and side-by-side comparison.",
+          "Ranked candidate shortlists with plain-language fit explanations, independence filtering, soft-bookings and side-by-side comparison.",
       },
       { property: "og:title", content: "Shortlists | Atlas Resourcing" },
       {
@@ -124,7 +124,7 @@ function ShortlistsPage() {
   const activeId = selectedId ?? search.request ?? requests[0]?.id ?? null;
   const request = requests.find((r) => r.id === activeId) ?? null;
 
-  // Built once per request: placing a soft-hold must not reshuffle the list.
+  // Built once per request: placing a soft-booked must not reshuffle the list.
   const result = useMemo(() => (request ? buildShortlist(request) : null), [request]);
 
   const comparePair =
