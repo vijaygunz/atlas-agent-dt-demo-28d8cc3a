@@ -48,10 +48,10 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     route: "/demand",
-    selector: '[data-tour="demand-gap-top-row"]',
+    selector: '[data-tour="demand-project-top-row"]',
     title: "Biggest shortage first",
     caption:
-      "Atlas sorts this by the biggest gap automatically, so the worst shortage is always what you see first.",
+      "Project demand and staffed supply are compared directly, with the largest staffing gap shown first.",
   },
   {
     route: "/bench",

@@ -4,11 +4,8 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
   LabelList,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,27 +13,17 @@ import {
 } from "recharts";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
+  getDemandSupplyByProject,
   getDemandSupplyByProduct,
   getDemandSupplyBySkillSet,
   getDemandVsSupply,
-  getMismatchReasonCounts,
-  getOpportunityMatches,
+  type DemandSupplyByProjectRow,
   type DemandSupplyByProductRow,
   type DemandSupplyBySkillSetRow,
 } from "@/data";
 import { useSessionVersion } from "@/data/store";
-import type { MatchStatus } from "@/data/matching";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Route = createFileRoute("/demand")({
@@ -47,13 +34,13 @@ export const Route = createFileRoute("/demand")({
       {
         name: "description",
         content:
-          "Probability-weighted pipeline demand against available supply, with role-level match status and mismatch reasons.",
+          "Probability-weighted pipeline demand against available supply across projects, skill sets, products and weeks.",
       },
       { property: "og:title", content: "Demand vs Supply | Atlas Resourcing" },
       {
         property: "og:description",
         content:
-          "Weekly demand and supply in FTE, opportunity match status and the reasons roles cannot be filled.",
+          "Weekly and project-level demand and supply in FTE across the Singapore practice.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,14 +52,6 @@ export const Route = createFileRoute("/demand")({
     ],
   }),
 });
-
-const STATUS_STYLE: Record<MatchStatus, string> = {
-  Matched: "border-transparent bg-primary/15 text-primary",
-  "At risk": "border-transparent bg-[oklch(0.78_0.16_75)]/20 text-[oklch(0.5_0.14_75)]",
-  Mismatch: "border-transparent bg-destructive/15 text-destructive",
-};
-
-const REASON_COLORS = ["oklch(0.55 0.2 27)", "oklch(0.78 0.16 75)", "oklch(0.45 0 0)"];
 
 const GAP_STATUS = {
   critical: { label: "Critical gap", fill: "var(--destructive)", text: "var(--destructive-foreground)" },
@@ -142,8 +121,37 @@ function ProductTooltip({ active, payload }: { active?: boolean; payload?: Array
   );
 }
 
+function ProjectTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const row = getDemandSupplyByProject().find((item) => item.project === payload?.value);
+  if (!row || !payload) return null;
+  const status = GAP_STATUS[row.gapStatus];
+  const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
+  const label = payload.value.length > 28 ? `${payload.value.slice(0, 27)}…` : payload.value;
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text x={-8} y={-6} textAnchor="end" fill="var(--foreground)" fontSize={12}>{label}</text>
+      <rect x={-width - 8} y={1} width={width} height={17} rx={4} fill={status.fill} />
+      <text x={-width / 2 - 8} y={13} textAnchor="middle" fill={status.text} fontSize={10} fontWeight={600}>{status.label}</text>
+    </g>
+  );
+}
+
+function ProjectTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: DemandSupplyByProjectRow }> }) {
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-card">
+      <p className="font-medium">{row.project}</p>
+      <p className="mb-1 text-muted-foreground">{row.client}</p>
+      <p>Demand: {row.demandFTE.toFixed(1)} FTE</p>
+      <p>Staffed: {row.supplyFTE.toFixed(1)} FTE</p>
+      <p>Gap: {row.gap > 0 ? "+" : ""}{row.gap.toFixed(1)} FTE</p>
+    </div>
+  );
+}
+
 function DemandPage() {
-  useSessionVersion();
+  const version = useSessionVersion();
   const isMobile = useIsMobile();
 
   const series = useMemo(
@@ -153,13 +161,12 @@ function DemandPage() {
         demand: Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
         supply: p.supplyFte,
       })),
-    [],
+    [version],
   );
 
-  const matches = useMemo(() => getOpportunityMatches(), []);
-  const reasons = useMemo(() => getMismatchReasonCounts(), []);
-  const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), []);
-  const productRows = useMemo(() => getDemandSupplyByProduct(), []);
+  const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), [version]);
+  const productRows = useMemo(() => getDemandSupplyByProduct(), [version]);
+  const projectRows = useMemo(() => getDemandSupplyByProject(), [version]);
   const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
   const skillSetCallout =
     topGaps.length > 0
@@ -170,7 +177,10 @@ function DemandPage() {
     topProductGaps.length > 0
       ? `${topProductGaps.map((row) => row.product).join(" and ")} demand is outpacing available supply this quarter.`
       : "Available supply currently covers demand across all products and platforms this quarter.";
-  const atRisk = matches.filter((m) => m.status !== "Matched").length;
+  const topProjectGaps = projectRows.filter((row) => row.gap > 0).slice(0, 2);
+  const projectCallout = topProjectGaps.length > 0
+    ? `${topProjectGaps.map((row) => row.project).join(" and ")} ${topProjectGaps.length === 1 ? "has" : "have"} the largest project staffing gap.`
+    : "Current staffing covers probability-weighted demand across all active projects.";
 
   return (
     <AppShell
@@ -260,8 +270,7 @@ function DemandPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Card className="shadow-card">
+      <Card className="shadow-card">
           <CardHeader>
             <CardTitle>Weekly demand against supply</CardTitle>
             <CardDescription>
@@ -289,135 +298,27 @@ function DemandPage() {
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
-        </Card>
-
-        <Card className="shadow-card">
-          <CardHeader>
-            <CardTitle>Why roles cannot be filled</CardTitle>
-            <CardDescription>
-              {atRisk} of {matches.length} opportunities have at least one unfilled role.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={reasons}
-                  dataKey="count"
-                  nameKey="reason"
-                  cx="50%"
-                  cy="45%"
-                  innerRadius={58}
-                  outerRadius={95}
-                  paddingAngle={2}
-                  stroke="var(--card)"
-                >
-                  {reasons.map((r, i) => (
-                    <Cell key={r.reason} fill={REASON_COLORS[i % REASON_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 8,
-                    fontSize: 12,
-                  }}
-                  formatter={(v: number, n: string) => [`${v} roles`, n]}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+      </Card>
 
       <Card className="mt-6 shadow-card">
         <CardHeader>
-          <CardTitle>Pipeline opportunities</CardTitle>
-          <CardDescription>
-            Role-level matching across capability, clearance and seniority.
-          </CardDescription>
+          <CardTitle>Demand vs supply by project</CardTitle>
+          <CardDescription>{projectCallout}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Opportunity</TableHead>
-                <TableHead>Required roles</TableHead>
-                <TableHead className="text-right">Probability</TableHead>
-                <TableHead>Expected start</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Mismatch reason</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {matches.map((m) => (
-                <TableRow key={m.opportunity.id}>
-                  <TableCell className="align-top">
-                    <p className="font-medium">{m.opportunity.name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {m.opportunity.client} · {m.opportunity.capability}
-                    </p>
-                  </TableCell>
-                  <TableCell className="align-top">
-                    <ul className="space-y-1 text-xs text-muted-foreground">
-                      {m.roles.map((r, i) => (
-                        <li key={i}>
-                          <span className="text-foreground">
-                            {r.required}× {r.role.grade}
-                          </span>{" "}
-                          · {r.role.skills.join(", ")} · {r.role.clearance} clearance
-                          <span className={r.candidates < r.required ? "text-destructive" : "text-primary"}>
-                            {" "}
-                            ({r.candidates} available)
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </TableCell>
-                  <TableCell className="text-right align-top tabular-nums">
-                    {m.opportunity.probabilityPct}%
-                  </TableCell>
-                  <TableCell className="align-top text-sm">
-                    Week {m.opportunity.expectedStartWeek + 1}
-                    <span className="block text-xs text-muted-foreground">
-                      {m.opportunity.durationWeeks} weeks
-                    </span>
-                  </TableCell>
-                  <TableCell className="align-top">
-                    <Badge variant="outline" className={STATUS_STYLE[m.status]}>
-                      {m.status}
-                    </Badge>
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {m.coveragePct}% covered
-                    </span>
-                  </TableCell>
-                  <TableCell className="align-top">
-                    {m.reasons.length === 0 ? (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-1">
-                        {m.reasons.map((r) => (
-                          <Badge key={r} variant="secondary" className="font-normal">
-                            {r}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    {m.earlyWarning ? (
-                      <Badge
-                        variant="outline"
-                        className="mt-1 border-primary/40 bg-primary/10 font-normal text-primary"
-                      >
-                        Flagged {m.leadTimeWeeks} weeks before start
-                      </Badge>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <div className="h-[620px] w-full" data-tour="demand-project-top-row">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={projectRows} layout="vertical" margin={{ top: 4, right: isMobile ? 34 : 54, left: isMobile ? 0 : 72, bottom: 4 }} barCategoryGap="24%">
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                <XAxis type="number" tickLine={false} axisLine={false} fontSize={12} unit=" FTE" />
+                <YAxis type="category" dataKey="project" width={isMobile ? 155 : 235} tickLine={false} axisLine={false} interval={0} tick={<ProjectTick />} />
+                <Tooltip content={<ProjectTooltip />} cursor={{ fill: "var(--muted)" }} />
+                <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}><LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
+                <Bar dataKey="supplyFTE" name="Staffed supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}><LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </CardContent>
       </Card>
     </AppShell>
