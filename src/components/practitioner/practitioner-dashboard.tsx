@@ -104,7 +104,7 @@ export function PractitionerDashboard({ name }: { name: string }) {
                       formatter={(v) => [`${v}%`, "Utilisation"]}
                       contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                     />
-                    <ReferenceLine x={series.find((s) => s.forecast)?.label} stroke="var(--muted-foreground)" strokeDasharray="4 4" label={{ value: "Today", fontSize: 10, fill: "var(--muted-foreground)" }} />
+                    <ReferenceLine x={series.find((s) => s.forecast)?.label ?? ""} stroke="var(--muted-foreground)" strokeDasharray="4 4" label={{ value: "Today", fontSize: 10, fill: "var(--muted-foreground)" }} />
                     <Line type="monotone" dataKey="pct" stroke="var(--primary)" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
