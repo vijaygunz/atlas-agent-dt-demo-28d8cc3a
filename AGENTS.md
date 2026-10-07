@@ -14,3 +14,4 @@
 - Resource Manager notes (private notes + two-way threads) live in `src/data/notes.ts`, stored in browser storage and not audit-logged, since notes are not resourcing decisions; private notes render only inside the Resource Manager Scheduling panel.
 - Scheduling Gantt edits never mutate allocations: allocation drags become pending approvals via `src/data/gantt.ts`; only opportunity (pipeline) dates change directly, because they are planning data.
 - Clearance levels are never rendered: screens show only a computed meets/does-not-meet signal plus a disclaimer, via `src/data/clearance.ts`; matching still uses the raw levels.
+- CVs: files in the private `practitioner-cvs` bucket, references in `practitioner_cvs` (service-role only); all access via `src/lib/cv.functions.ts` with signed URLs, shown only in the Resource Manager detail panel.
