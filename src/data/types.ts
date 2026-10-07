@@ -117,6 +117,12 @@ export interface Practitioner {
   travelPreference: "Open to travel" | "Limited travel" | "No travel";
   workPreference: "Remote-first" | "Hybrid" | "On-site";
   industryPreference: Industry;
+  /** Org hierarchy, derived from capability via the editable hierarchy. */
+  businessUnit: string;
+  portfolio: string;
+  offering: string;
+  certs: string[];
+  pod: string | null;
 }
 
 export type AllocationStatus = "confirmed" | "soft-hold";
@@ -153,6 +159,9 @@ export interface Engagement {
   partner: string;
   projectManager: string;
   clientConstraints: ClientConstraints;
+  businessUnit?: string;
+  portfolio?: string;
+  offering?: string;
 }
 
 export interface RequiredRole {
@@ -180,6 +189,9 @@ export interface Opportunity {
   requiredRoles: RequiredRole[];
   /** Additive to probabilityPct. */
   pipelineStage: "Proposed" | "Verbally sold" | "Sold";
+  businessUnit?: string;
+  portfolio?: string;
+  offering?: string;
 }
 
 export type SecondmentStatus = "proposed" | "approved" | "rejected";
