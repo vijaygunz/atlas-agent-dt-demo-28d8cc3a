@@ -13,3 +13,4 @@
 - Org hierarchy (BU → Portfolio → Offering, one Offering per Capability) lives in `src/data/org-hierarchy.ts`, persisted in browser storage; record org fields are re-derived from it on every change and after data hydration so Scheduling and Reports read one source.
 - Resource Manager notes (private notes + two-way threads) live in `src/data/notes.ts`, stored in browser storage and not audit-logged, since notes are not resourcing decisions; private notes render only inside the Resource Manager Scheduling panel.
 - Scheduling Gantt edits never mutate allocations: allocation drags become pending approvals via `src/data/gantt.ts`; only opportunity (pipeline) dates change directly, because they are planning data.
+- Clearance levels are never rendered: screens show only a computed meets/does-not-meet signal plus a disclaimer, via `src/data/clearance.ts`; matching still uses the raw levels.
