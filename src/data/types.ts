@@ -122,6 +122,7 @@ export interface Practitioner {
   portfolio: string;
   offering: string;
   certs: string[];
+  languageSkills: string[];
   pod: string | null;
 }
 

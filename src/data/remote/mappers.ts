@@ -68,6 +68,7 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     portfolio: "",
     offering: "",
     certs: undefined as unknown as string[],
+    languageSkills: undefined as unknown as string[],
     pod: undefined as unknown as string | null,
   });
 }

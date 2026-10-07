@@ -10,6 +10,7 @@ const RM_BLANK = {
   portfolio: "",
   offering: "",
   certs: undefined as unknown as string[],
+  languageSkills: undefined as unknown as string[],
   pod: undefined as unknown as string | null,
 };
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
