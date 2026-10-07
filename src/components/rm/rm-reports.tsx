@@ -1,4 +1,3 @@
-import { Info } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -23,6 +22,122 @@ import { TARGET_UTILISATION } from "@/data/reports";
 import { getRmDashboard, myPractitionerCountries } from "@/data/resource-manager";
 import { getOverallUtilisation } from "@/data/selectors";
 import { cn } from "@/lib/utils";
+import { AP_ROSTER, getScheduleRows } from "@/data/resource-manager";
+import {
+  capabilitiesUnder,
+  nodeForCapability,
+  nodesAt,
+  useOrgVersion,
+  type OrgLevel,
+} from "@/data/org-hierarchy";
+
+const LEVEL_LABEL: Record<OrgLevel, string> = { offering: "Offering", portfolio: "Portfolio", bu: "Business unit" };
+
+function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection }) {
+  const orgVersion = useOrgVersion();
+  const [level, setLevel] = useState<OrgLevel>("offering");
+  const [node, setNode] = useState<string>(() => nodeForCapability("offering", "AI & Data"));
+  const nodes = useMemo(() => { void orgVersion; return nodesAt(level); }, [level, orgVersion]);
+  const nodeName = nodes.find((n) => n.id === node)?.name ?? "";
+
+  const { rows, series } = useMemo(() => {
+    void orgVersion;
+    const caps = capabilitiesUnder(level, node);
+    const rows = getScheduleRows(AP_ROSTER).filter((r) => caps.includes(r.practitioner.capability));
+    const mix = new Map<string, number>();
+    rows.forEach((r) => mix.set(r.practitioner.country, (mix.get(r.practitioner.country) ?? 0) + 1));
+    return { rows, series: bookSeries(mix, year, quarter) };
+  }, [level, node, year, quarter, orgVersion]);
+
+  const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
+  const forward = rows.length
+    ? r1(rows.reduce((s, r) => s + r.weekly.reduce((a, w) => a + w.pct, 0) / r.weekly.length, 0) / rows.length)
+    : 0;
+  const benchNow = rows.filter((r) => r.benchState === "On bench").length;
+  const staff = series.length ? r1(series.reduce((s, p) => s + p.staff, 0) / series.length) : 0;
+  const benchTarget = Math.max(3, Math.round(rows.length * 0.08));
+  const rag = (v: number, good: boolean, ok: boolean): Rag => (good ? "green" : ok ? "amber" : "red");
+  const scorecard = [
+    { label: "Utilisation (period average)", value: `${avgUtil}%`, target: `${TARGET_UTILISATION}%`, rag: rag(avgUtil, avgUtil >= TARGET_UTILISATION, avgUtil >= TARGET_UTILISATION - 5) },
+    { label: "Utilisation (next 13 weeks)", value: `${forward}%`, target: `${TARGET_UTILISATION}%`, rag: rag(forward, forward >= TARGET_UTILISATION, forward >= TARGET_UTILISATION - 5) },
+    { label: "People on the bench now", value: String(benchNow), target: `≤ ${benchTarget}`, rag: rag(benchNow, benchNow <= benchTarget, benchNow <= benchTarget * 2) },
+    { label: "Average time to staff", value: `${staff} days`, target: "≤ 10 days", rag: rag(staff, staff <= 10, staff <= 14) },
+  ];
+
+  return (
+    <Card>
+      <CardHeader className="space-y-3">
+        <div>
+          <CardTitle>Org rollup</CardTitle>
+          <CardDescription>
+            {LEVEL_LABEL[level]}: {nodeName} · {rows.length} people across Core AP
+          </CardDescription>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Select
+            value={level}
+            onValueChange={(v) => {
+              const l = v as OrgLevel;
+              setLevel(l);
+              setNode(nodeForCapability(l, "AI & Data"));
+            }}
+          >
+            <SelectTrigger className="w-40" aria-label="Rollup level"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {(Object.keys(LEVEL_LABEL) as OrgLevel[]).map((l) => <SelectItem key={l} value={l}>{LEVEL_LABEL[l]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={node} onValueChange={setNode}>
+            <SelectTrigger className="w-64" aria-label="Group"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {nodes.map((n) => <SelectItem key={n.id} value={n.id}>{n.name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {scorecard.map((m) => (
+            <div key={m.label} className="rounded-lg border border-border p-4">
+              <p className="text-xs text-muted-foreground">{m.label}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">{m.value}</p>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">Target {m.target}</span>
+                <Badge variant="outline" className={cn("font-normal", RAG_STYLE[m.rag])}>{RAG_LABEL[m.rag]}</Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={series}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                <YAxis domain={[50, 100]} tick={{ fontSize: 11 }} unit="%" width={40} />
+                <Tooltip />
+                <ReferenceLine y={TARGET_UTILISATION} stroke="var(--muted-foreground)" strokeDasharray="4 4" />
+                <Line type="monotone" dataKey="utilisation" name="Utilisation %" stroke="var(--primary)" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={series}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} width={36} />
+                <Tooltip />
+                <Bar dataKey="bench" name="Bench days" fill="oklch(0.78 0.16 75)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="placements" name="Placements" fill="var(--primary)" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 type Rag = "green" | "amber" | "red";
 const RAG_STYLE: Record<Rag, string> = {
@@ -34,16 +149,9 @@ const RAG_LABEL: Record<Rag, string> = { green: "On track", amber: "Watch", red:
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
-export function ResourceManagerReports() {
-  const years = getAvailableYears();
-  const [year, setYear] = useState(currentDataYear());
-  const [quarter, setQuarter] = useState<QuarterSelection>("full");
-  const book = useMemo(() => getRmDashboard(), []);
-
-  // The book's history is estimated from each market's history, weighted by
-  // how many of this RM's people sit in that market and scaled to book size.
-  const series = useMemo(() => {
-    const mix = myPractitionerCountries();
+// The book's history is estimated from each market's history, weighted by
+// how many of this RM's people sit in that market and scaled to book size.
+export function bookSeries(mix: Map<string, number>, year: number, quarter: QuarterSelection) {
     const total = [...mix.values()].reduce((a, b) => a + b, 0) || 1;
     const byMonth = new Map<string, { label: string; util: number; bench: number; placed: number; staff: number; w: number }>();
     mix.forEach((count, country) => {
@@ -72,7 +180,15 @@ export function ResourceManagerReports() {
           staff: r1(m.staff / weeksInMonth),
         };
       });
-  }, [year, quarter]);
+}
+
+export function ResourceManagerReports() {
+  const years = getAvailableYears();
+  const [year, setYear] = useState(currentDataYear());
+  const [quarter, setQuarter] = useState<QuarterSelection>("full");
+  const book = useMemo(() => getRmDashboard(), []);
+
+  const series = useMemo(() => bookSeries(myPractitionerCountries(), year, quarter), [year, quarter]);
 
   const current = getOverallUtilisation({ resourceManager: "Mei Lin Tan", countries: [...myPractitionerCountries().keys()] });
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
@@ -194,12 +310,7 @@ export function ResourceManagerReports() {
           History is estimated from each market's records, weighted to where your people sit.
         </p>
 
-        <div className="flex items-start gap-3 rounded-lg border border-dashed border-border bg-secondary/40 p-4">
-          <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
-            Portfolio/BU rollup coming once org hierarchy is added.
-          </p>
-        </div>
+        <OrgRollup year={year} quarter={quarter} />
       </div>
     </AppShell>
   );

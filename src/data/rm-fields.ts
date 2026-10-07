@@ -74,8 +74,40 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
     p.industryPreference =
       (h >> 6) % 3 === 0 ? (INDUSTRIES[(h >> 8) % INDUSTRIES.length] as Industry) : p.industry;
   }
+  if (!p.certs) {
+    const pool = CERTS_BY_SKILL_SET[p.skillSet] ?? [];
+    p.certs = (h >> 10) % 5 < 3 && pool.length ? [pool[(h >> 12) % pool.length]!] : [];
+    if (p.certs.length && (h >> 14) % 4 === 0 && pool.length > 1) {
+      const second = pool[((h >> 12) + 1) % pool.length]!;
+      p.certs.push(second);
+    }
+  }
+  if (p.pod === undefined) {
+    const pods = PODS_BY_CAPABILITY[p.capability] ?? ["Delivery Pod"];
+    p.pod = (h >> 16) % 2 === 0 ? pods[(h >> 17) % pods.length]! : null;
+  }
   return p;
 }
+
+const CERTS_BY_SKILL_SET: Record<string, string[]> = {
+  PMO: ["PMP", "PRINCE2 Practitioner", "SAFe Agilist"],
+  Architect: ["AWS Solutions Architect – Professional", "TOGAF 9", "Azure Solutions Architect Expert"],
+  "Full Stack Developer": ["AWS Developer – Associate", "Azure Developer Associate"],
+  QC: ["ISTQB Foundation", "ISTQB Advanced Test Analyst"],
+  "UI/UX Designer": ["NN/g UX Certification", "Certified Usability Analyst"],
+  "Front End Developer": ["Meta Front-End Developer", "AWS Developer – Associate"],
+  "Back End Developer": ["Oracle Java SE Professional", "AWS Developer – Associate", "Databricks Data Engineer Associate"],
+  "Integration Developer": ["MuleSoft Certified Developer", "Salesforce Integration Architect", "SAP BTP Integration"],
+};
+
+const PODS_BY_CAPABILITY: Record<string, string[]> = {
+  "AI & Data": ["Databricks Pod", "GenAI Pod"],
+  Cloud: ["Cloud Migration Pod", "Platform Engineering Pod"],
+  Cyber: ["Cyber Response Pod", "Identity Pod"],
+  Risk: ["Regulatory Risk Pod"],
+  Strategy: ["Growth Strategy Pod"],
+  "Finance Transformation": ["SAP Finance Pod", "Close & Reporting Pod"],
+};
 
 export function pipelineStageFor(o: Pick<Opportunity, "id" | "probabilityPct">): PipelineStage {
   const tilt = hash(o.id) % 2 === 0;

@@ -44,6 +44,7 @@ import {
 } from "./mappers";
 import { setStatus } from "./status";
 import { enablePersistence, replaceContents, withoutSync } from "./sync";
+import { applyToRecords } from "../org-hierarchy";
 
 const LIVE_POLL_MS = 5000;
 
@@ -165,6 +166,7 @@ export async function loadAll(): Promise<void> {
     applyDemoRecords(toDemoRecords(data.demo_records));
 
     enablePersistence();
+    applyToRecords();
     setStatus({ state: "ready", error: null });
     bumpAll();
     startLivePolling();

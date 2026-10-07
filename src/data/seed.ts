@@ -6,6 +6,11 @@ const RM_BLANK = {
   travelPreference: "" as Practitioner["travelPreference"],
   workPreference: "" as Practitioner["workPreference"],
   industryPreference: "" as Practitioner["industryPreference"],
+  businessUnit: "",
+  portfolio: "",
+  offering: "",
+  certs: undefined as unknown as string[],
+  pod: undefined as unknown as string | null,
 };
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
 import { createRng } from "./random";

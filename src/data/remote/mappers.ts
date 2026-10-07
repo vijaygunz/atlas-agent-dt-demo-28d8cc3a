@@ -64,6 +64,11 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     travelPreference: "" as Practitioner["travelPreference"],
     workPreference: "" as Practitioner["workPreference"],
     industryPreference: "" as Practitioner["industryPreference"],
+    businessUnit: "",
+    portfolio: "",
+    offering: "",
+    certs: undefined as unknown as string[],
+    pod: undefined as unknown as string | null,
   });
 }
 
