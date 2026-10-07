@@ -78,6 +78,7 @@ export function updateOpportunityDates(o: Opportunity, startWeek: number, endWee
   if (!target) return;
   target.expectedStartWeek = Math.max(0, startWeek);
   target.durationWeeks = Math.max(1, endWeek - startWeek + 1);
+  savePipelineDates(target.id, { expectedStartWeek: target.expectedStartWeek, durationWeeks: target.durationWeeks });
   emit();
 }
 

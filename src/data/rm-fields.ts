@@ -148,5 +148,5 @@ export function pipelineStageFor(o: Pick<Opportunity, "id" | "probabilityPct">):
 
 export function enrichOpportunity<T extends Opportunity>(o: T): T {
   o.pipelineStage ||= pipelineStageFor(o);
-  return o;
+  return applyPipelineDates(o);
 }
