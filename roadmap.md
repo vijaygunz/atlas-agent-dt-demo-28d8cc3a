@@ -43,3 +43,4 @@
 - [x] Resource Manager stage 4: editable Gantt view on Scheduling
 - [x] Compliance: hide raw clearance levels app-wide; show eligibility signal + disclaimer
 - [x] CVs: storage, upload/view in RM detail panel, 20 generated seed CVs
+- [ ] Correct Resource Manager titles, cross-capability seeded books and capability-neutral scopes; verify default Scheduling and Dashboard.
