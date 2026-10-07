@@ -29,6 +29,7 @@ import {
   type OrgLevel,
 } from "@/data/org-hierarchy";
 import { Button } from "@/components/ui/button";
+import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel";
 
 /** Mei Lin's home Offering. */
 const HOME_CAPABILITY = "AI & Data" as const;
@@ -66,10 +67,15 @@ function Tag({ children }: { children: string }) {
   );
 }
 
-function PersonRow({ r }: { r: ScheduleRow }) {
+function PersonRow({ r, onOpen }: { r: ScheduleRow; onOpen: (p: ScheduleRow["practitioner"]) => void }) {
   const p = r.practitioner;
   return (
-    <tr className="border-t border-border align-top">
+    <tr
+      className="cursor-pointer border-t border-border align-top hover:bg-secondary/40"
+      onClick={() => onOpen(p)}
+      onKeyDown={(e) => (e.key === "Enter" ? onOpen(p) : null)}
+      tabIndex={0}
+    >
       <td className="py-2.5 pr-3">
         <p className="font-medium">{p.name}</p>
         <p className="text-xs text-muted-foreground">
@@ -121,6 +127,7 @@ function SchedulingPage() {
   const [grade, setGrade] = useState(ALL);
   const [bench, setBench] = useState(ALL);
   const [q, setQ] = useState("");
+  const [selected, setSelected] = useState<ScheduleRow["practitioner"] | null>(null);
 
   const rows = useMemo(() => {
     void version;
@@ -292,7 +299,7 @@ function SchedulingPage() {
               <table className="w-full min-w-[1100px] text-sm">
                 {header}
                 <tbody>
-                  {rows.map((r) => <PersonRow key={r.practitioner.id} r={r} />)}
+                  {rows.map((r) => <PersonRow key={r.practitioner.id} r={r} onOpen={setSelected} />)}
                 </tbody>
               </table>
             </div>
@@ -310,7 +317,7 @@ function SchedulingPage() {
                     <table className="w-full min-w-[1100px] text-sm">
                       {header}
                       <tbody>
-                        {g.list.map((r) => <PersonRow key={`${g.id}-${r.practitioner.id}`} r={r} />)}
+                        {g.list.map((r) => <PersonRow key={`${g.id}-${r.practitioner.id}`} r={r} onOpen={setSelected} />)}
                       </tbody>
                     </table>
                   </div>
@@ -320,6 +327,7 @@ function SchedulingPage() {
           )}
         </CardContent>
       </Card>
+      <PractitionerNotesPanel practitioner={selected} onClose={() => setSelected(null)} />
     </AppShell>
   );
 }
