@@ -50,6 +50,13 @@
       "when": 1790118390721,
       "tag": "0006_add_country_to_weekly_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1791413543682,
+      "tag": "0007_create_practitioner_cvs",
+      "breakpoints": true
     }
   ]
 }

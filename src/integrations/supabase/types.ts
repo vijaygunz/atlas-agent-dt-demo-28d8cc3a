@@ -284,6 +284,33 @@ export type Database = {
         }
         Relationships: []
       }
+      practitioner_cvs: {
+        Row: {
+          content_type: string
+          filename: string
+          practitioner_id: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at: string
+        }
+        Insert: {
+          content_type: string
+          filename: string
+          practitioner_id: string
+          size_bytes: number
+          storage_path: string
+          uploaded_at?: string
+        }
+        Update: {
+          content_type?: string
+          filename?: string
+          practitioner_id?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_at?: string
+        }
+        Relationships: []
+      }
       practitioners: {
         Row: {
           capability: string

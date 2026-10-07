@@ -1,6 +1,7 @@
 import { Lock, MessageSquare } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { CvSection } from "@/components/rm/cv-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -65,6 +66,7 @@ export function PractitionerNotesPanel({
                   <Badge key={t} variant="secondary" className="whitespace-nowrap px-1.5 py-0 text-[10px] font-normal">{t}</Badge>
                 ))}
               </div>
+              <CvSection key={p.id} practitionerId={p.id} name={p.name} />
             </SheetHeader>
             <Tabs defaultValue="private" className="flex-1 p-4">
               <TabsList className="w-full">
