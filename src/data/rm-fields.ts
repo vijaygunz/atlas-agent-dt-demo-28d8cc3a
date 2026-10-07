@@ -1,3 +1,4 @@
+import { applyPipelineDates } from "./pipeline-dates";
 /**
  * Resource Manager stage-1 fields. Derived deterministically from stable IDs so
  * the same practitioner/opportunity always gets the same value, whether it came
@@ -148,5 +149,5 @@ export function pipelineStageFor(o: Pick<Opportunity, "id" | "probabilityPct">):
 
 export function enrichOpportunity<T extends Opportunity>(o: T): T {
   o.pipelineStage ||= pipelineStageFor(o);
-  return o;
+  return applyPipelineDates(o);
 }

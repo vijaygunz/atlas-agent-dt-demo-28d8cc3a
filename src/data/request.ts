@@ -27,16 +27,23 @@ export interface ResourceRequest {
 
 export type RequestDraft = Omit<ResourceRequest, "id" | "createdAt">;
 
+/** Request dates may span the same 26-week horizon as the Scheduling Gantt. */
+export const REQUEST_WINDOW_WEEKS = Math.max(WINDOW_WEEKS, 26);
+
 export function weekIndexFromDate(iso: string): number {
   const base = new Date(`${weeks[0]!.startDate}T00:00:00Z`).getTime();
   const target = new Date(`${iso}T00:00:00Z`).getTime();
   if (Number.isNaN(target)) return 0;
   const idx = Math.floor((target - base) / (7 * 86400000));
-  return Math.max(0, Math.min(WINDOW_WEEKS - 1, idx));
+  return Math.max(0, Math.min(REQUEST_WINDOW_WEEKS - 1, idx));
 }
 
 export function dateFromWeekIndex(index: number): string {
-  return weeks[Math.max(0, Math.min(WINDOW_WEEKS - 1, index))]!.startDate;
+  const i = Math.max(0, Math.min(REQUEST_WINDOW_WEEKS - 1, index));
+  if (weeks[i]) return weeks[i]!.startDate;
+  const d = new Date(`${weeks[0]!.startDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + i * 7);
+  return d.toISOString().slice(0, 10);
 }
 
 export function defaultDraft(): RequestDraft {

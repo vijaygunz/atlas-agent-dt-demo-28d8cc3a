@@ -97,7 +97,7 @@ function RequestPage() {
   const prefill = Route.useSearch();
   const [draft, setDraft] = useState<RequestDraft>(() => {
     const base = defaultDraft();
-    const clamp = (w: number) => Math.max(0, Math.min(12, Math.round(w)));
+    const clamp = (w: number) => Math.max(0, Math.min(25, Math.round(w)));
     return {
       ...base,
       ...(prefill.title ? { title: prefill.title } : {}),

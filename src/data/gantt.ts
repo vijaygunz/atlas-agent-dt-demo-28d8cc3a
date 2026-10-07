@@ -10,6 +10,7 @@ import { useSyncExternalStore } from "react";
 import { weeks } from "./calendar";
 import { allocations, approvals, auditEvents, engagements, opportunities, practitioners } from "./seed";
 import type { Allocation, Opportunity } from "./types";
+import { savePipelineDates } from "./pipeline-dates";
 
 let version = 0;
 const listeners = new Set<() => void>();
@@ -78,6 +79,7 @@ export function updateOpportunityDates(o: Opportunity, startWeek: number, endWee
   if (!target) return;
   target.expectedStartWeek = Math.max(0, startWeek);
   target.durationWeeks = Math.max(1, endWeek - startWeek + 1);
+  savePipelineDates(target.id, { expectedStartWeek: target.expectedStartWeek, durationWeeks: target.durationWeeks });
   emit();
 }
 
