@@ -205,6 +205,20 @@ export const regionalInboxItems: InboxItem[] = buildItems(
   "REG-INB",
 );
 
+/*
+ * Ensure the Regional Managing Partner always has a short Leadership Decisions
+ * list to demo: the Director-level structural assignment starts pending, and
+ * the escalated over-servicing item is a material margin override.
+ */
+for (const item of regionalInboxItems) {
+  if (item.type === "Partner-level assignment" && item.grade === "Director") item.status = "pending";
+  if (item.type === "Over-servicing beyond budget" && item.status === "escalated") {
+    item.guardrails = item.guardrails.map((g) =>
+      g.name === "Margin" ? { ...g, passed: false, detail: "Projected 21% against a 28% floor (sold at 36%)." } : g,
+    );
+  }
+}
+
 /** Region-wide items that genuinely require executive sign-off. */
 export function getEscalatedApprovals(items: InboxItem[] = inboxItems): InboxItem[] {
   return items.filter((item) => {
