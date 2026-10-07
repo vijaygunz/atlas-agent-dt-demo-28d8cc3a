@@ -103,7 +103,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
       filteredOut.push({
         practitioner: p,
         category: "Clearance",
-        reason: `Holds ${p.clearance} clearance; the request needs ${req.clearance}.`,
+        reason: "Does not meet clearance requirement.",
       });
       return;
     }

@@ -147,7 +147,7 @@ function roleAvailability(opp: Opportunity, role: RequiredRole, assumptions: Sce
       : byGrade.length < role.count
         ? `Not enough people at ${role.grade} grade (or one grade above) to cover the role.`
         : byClearance.length < role.count
-          ? `${role.clearance} clearance narrows the pool below the number needed.`
+          ? "Too few people meet the clearance requirement to cover the role."
           : "People exist but their diaries are already committed in those weeks.";
 
   return { pool: byClearance.length, firstGapWeek, availableAtGap, reason };

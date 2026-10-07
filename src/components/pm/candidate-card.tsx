@@ -62,7 +62,7 @@ export function CandidateCard({
           <div className="min-w-0">
             <p className="text-base font-semibold tracking-tight">{p.name}</p>
             <p className="text-xs text-muted-foreground">
-              {p.grade} · {p.capability} · {p.location} · {p.clearance} clearance
+              {p.grade} · {p.capability} · {p.location}
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">

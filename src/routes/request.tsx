@@ -30,6 +30,7 @@ import {
 import { parseRequestSmart } from "@/data/nl";
 import { submitRequest } from "@/data/request-store";
 import type { Capability, Clearance, Grade } from "@/data/types";
+import { CLEARANCE_REQUIREMENT_LABEL } from "@/data/clearance";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/request")({
@@ -73,7 +74,7 @@ function DraftSummary({ draft }: { draft: RequestDraft }) {
     ["Capability", draft.capability],
     ["Grade", draft.grade],
     ["Skills", draft.skills.length ? draft.skills.join(", ") : "None specified"],
-    ["Clearance", draft.clearance],
+    ["Clearance", CLEARANCE_REQUIREMENT_LABEL[draft.clearance]],
     ["On-site", `${draft.onsiteDays} day(s) per week`],
     ["Start", `Week ${draft.startWeek + 1} (${dateFromWeekIndex(draft.startWeek)})`],
     ["End", `Week ${draft.endWeek + 1} (${dateFromWeekIndex(draft.endWeek)})`],
@@ -192,7 +193,7 @@ function RequestPage() {
                     <SelectContent>
                       {clients.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {c}
+                          {CLEARANCE_REQUIREMENT_LABEL[c]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -210,7 +211,7 @@ function RequestPage() {
                     <SelectContent>
                       {CAPABILITIES.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {c}
+                          {CLEARANCE_REQUIREMENT_LABEL[c]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -232,7 +233,7 @@ function RequestPage() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Clearance</Label>
+                  <Label>Clearance requirement</Label>
                   <Select
                     value={draft.clearance}
                     onValueChange={(v) => set("clearance", v as Clearance)}
@@ -243,7 +244,7 @@ function RequestPage() {
                     <SelectContent>
                       {(["None", "Baseline", "Secret"] as Clearance[]).map((c) => (
                         <SelectItem key={c} value={c}>
-                          {c}
+                          {CLEARANCE_REQUIREMENT_LABEL[c]}
                         </SelectItem>
                       ))}
                     </SelectContent>

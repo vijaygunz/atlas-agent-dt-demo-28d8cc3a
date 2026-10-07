@@ -163,7 +163,7 @@ export function parsePlainEnglish(text: string): ParseResult {
   // Clearance
   if (/\bsecret\b|\bhigh clearance\b/.test(t)) draft.clearance = "Secret";
   else if (/\bbaseline\b|\bcleared\b|\bclearance\b/.test(t)) draft.clearance = "Baseline";
-  if (draft.clearance !== "None") notes.push(`Clearance requirement: ${draft.clearance}.`);
+  if (draft.clearance !== "None") notes.push("Clearance requirement applies.");
 
   // On-site days per week
   const onsite = t.match(/(\d+)\s*(?:days?)\s*(?:a|per)\s*week/);

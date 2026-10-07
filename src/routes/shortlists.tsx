@@ -82,8 +82,7 @@ function CompareDialog({
               <div>
                 <p className="font-semibold">{c.practitioner.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {c.practitioner.grade} · {c.practitioner.capability} ·{" "}
-                  {c.practitioner.clearance} clearance
+                  {c.practitioner.grade} · {c.practitioner.capability}
                 </p>
               </div>
               <FactorBars candidate={c} />
@@ -185,7 +184,8 @@ function ShortlistsPage() {
             </Badge>
           </div>
           <CardDescription>
-            {request.client} · {request.capability} · {request.grade} · {request.clearance} clearance ·{" "}
+            {request.client} · {request.capability} · {request.grade} ·{" "}
+            {request.clearance !== "None" ? "clearance requirement applies · " : ""}
             {request.onsiteDays} on-site day(s) a week · {request.effortPct}% {request.effortProfile} ·
             weeks {request.startWeek + 1}-{request.endWeek + 1} (
             {dateFromWeekIndex(request.startWeek)} to {dateFromWeekIndex(request.endWeek)})

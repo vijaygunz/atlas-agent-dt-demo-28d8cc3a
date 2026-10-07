@@ -57,11 +57,11 @@ export function getEngagementEconomics(engagementId: string): EngagementEconomic
     weeklyCostSgd: Math.round(weeklyCostSgd),
     constraints: [
       {
-        label: `Clearance · ${c.clearance}`,
+        label: "Clearance",
         passed: clearedTeam,
         detail: clearedTeam
-          ? `Every team member meets the ${c.clearance} requirement.`
-          : `At least one team member falls short of ${c.clearance} clearance.`,
+          ? "Every team member meets the clearance requirement."
+          : "At least one team member does not meet the clearance requirement.",
       },
       {
         label: `On-site ${c.onsiteDays} of 5 days`,
