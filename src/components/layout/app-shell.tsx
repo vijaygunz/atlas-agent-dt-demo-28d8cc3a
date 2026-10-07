@@ -362,7 +362,7 @@ export function AppShell({
                         <span className="min-w-0">
                           <span className="block truncate text-sm">{p.name}</span>
                           <span className="block truncate text-xs text-muted-foreground">
-                            {p.role}, {p.context}
+                            {p.role}{p.context ? `, ${p.context}` : ""}
                           </span>
                         </span>
                       </DropdownMenuItem>
