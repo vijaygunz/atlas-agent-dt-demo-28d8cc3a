@@ -44,6 +44,7 @@ const PERSONA_LABEL: Record<PersonaId, string> = {
   "practice-manager": "the Offering Lead",
   "project-manager": "the Engagement Partner",
   "regional-managing-partner": "the Regional Managing Partner",
+  "resource-manager": "the Resource Manager",
 };
 
 type Ctx = Record<string, unknown>;
