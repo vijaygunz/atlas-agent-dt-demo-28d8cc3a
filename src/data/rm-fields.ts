@@ -83,7 +83,7 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
     }
   }
   if (p.pod === undefined) {
-    const pods = PODS_BY_CAPABILITY[p.capability];
+    const pods = PODS_BY_CAPABILITY[p.capability] ?? ["Delivery Pod"];
     p.pod = (h >> 16) % 2 === 0 ? pods[(h >> 17) % pods.length]! : null;
   }
   return p;
