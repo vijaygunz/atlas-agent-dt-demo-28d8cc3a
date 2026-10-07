@@ -120,8 +120,8 @@ function buildItems(
         detail: clearanceOk
           ? e.clientConstraints.clearance === "None"
             ? `${e.client} sets no clearance requirement for this work.`
-            : `${p.clearance} clearance meets the ${e.clientConstraints.clearance} requirement.`
-          : `${p.clearance} clearance falls short of the required ${e.clientConstraints.clearance}.`,
+            : "Meets clearance requirement."
+          : "Does not meet clearance requirement.",
       },
       {
         name: "Client constraints",

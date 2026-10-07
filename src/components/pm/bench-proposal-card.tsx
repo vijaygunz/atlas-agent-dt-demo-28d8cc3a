@@ -1,4 +1,5 @@
 import { Check, GraduationCap, PencilLine, RotateCcw, Target, Wrench, X } from "lucide-react";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +82,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
           <div>
             <CardTitle className="text-base">{p.name}</CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
-              {p.grade} · {p.capability} · {p.industry} · {p.location} · {p.clearance} clearance
+              {p.grade} · {p.capability} · {p.industry} · {p.location}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -194,6 +195,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
             </span>
           </div>
         )}
+        <ClearanceDisclaimer />
       </CardContent>
     </Card>
   );

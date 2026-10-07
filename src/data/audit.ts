@@ -1,3 +1,4 @@
+import { meetsClearance } from "./clearance";
 import { auditEvents, engagements, practitioners } from "./seed";
 import type { Country } from "./types";
 import { displayBookingLabel } from "./role-labels";
@@ -133,7 +134,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
     { label: "Grade", value: p.grade, sensitive: false },
     { label: "Capability", value: p.capability, sensitive: false },
     { label: "Skills", value: p.skills.join(", "), sensitive: false },
-    { label: "Clearance", value: p.clearance, sensitive: false },
+    { label: "Clearance check", value: meetsClearance(p.clearance, e.clientConstraints.clearance) ? "Performed — meets requirement" : "Performed — does not meet requirement", sensitive: false },
     { label: "Engagement", value: `${e.client} — ${e.name}`, sensitive: false },
     { label: "Utilisation window", value: "Rolling 13 weeks", sensitive: false },
     { label: "Performance rating", value: RATINGS[h % RATINGS.length]!, sensitive: true },
@@ -246,7 +247,7 @@ export function getNegotiationThreads(country?: Country): NegotiationThread[] {
       tone: "declined",
       baseHours: 22,
       lines: [
-        ["Project orchestrator", "The client requires Secret clearance and a named team. We need a Manager-grade Cyber lead from week 2."],
+        ["Project orchestrator", "The client has a clearance requirement and a named team. We need a Manager-grade Cyber lead from week 2."],
         ["Practice orchestrator", "Two cleared Managers exist. One is on the client's own account and blocked by the named-team clause, the other is on leave for three of the six weeks."],
         ["Project orchestrator", "Could we split the role across the two?"],
         ["Practice orchestrator", "The named-team clause rules that out without a contract variation. I am flagging it to the Client Partner instead of proposing a workaround."],

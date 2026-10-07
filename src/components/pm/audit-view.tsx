@@ -6,6 +6,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -240,6 +241,9 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                             Data fields used
                           </p>
+                          {e.dataFields.some((f) => f.label === "Clearance check") ? (
+                            <ClearanceDisclaimer className="mt-1" />
+                          ) : null}
                           <div className="mt-2 grid gap-2 sm:grid-cols-2">
                             {e.dataFields.map((f) => {
                               const masked = f.sensitive && !cleared;

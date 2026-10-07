@@ -1,5 +1,6 @@
 import { Check, Clock, Undo2 } from "lucide-react";
 
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -62,7 +63,7 @@ export function CandidateCard({
           <div className="min-w-0">
             <p className="text-base font-semibold tracking-tight">{p.name}</p>
             <p className="text-xs text-muted-foreground">
-              {p.grade} · {p.capability} · {p.location} · {p.clearance} clearance
+              {p.grade} · {p.capability} · {p.location}
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -148,6 +149,7 @@ export function CandidateCard({
             </span>
           ) : null}
         </div>
+        <ClearanceDisclaimer />
       </CardContent>
     </Card>
   );

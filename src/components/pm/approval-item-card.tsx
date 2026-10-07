@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check, Database, PencilLine, X } from "lucide-react";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -227,6 +228,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
             </div>
           </div>
         )}
+        <ClearanceDisclaimer />
       </CardContent>
     </Card>
   );

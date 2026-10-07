@@ -373,7 +373,7 @@ function ScenariosPage() {
                       </Badge>
                       {r.clearance !== "None" ? (
                         <Badge variant="secondary" className="font-normal">
-                          {r.clearance} clearance
+                          Clearance requirement applies
                         </Badge>
                       ) : null}
                     </div>

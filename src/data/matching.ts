@@ -97,8 +97,8 @@ function bestOpportunityOption(p: Practitioner): BenchProposalOption | null {
       ? `skills overlap on ${overlap.join(", ")}`
       : `no direct skill overlap — ramp-up needed`,
     CLEARANCE_RANK[p.clearance] >= CLEARANCE_RANK[role.clearance]
-      ? `${p.clearance} clearance meets the ${role.clearance} requirement`
-      : `clearance gap: needs ${role.clearance}`,
+      ? "meets clearance requirement"
+      : "does not meet clearance requirement",
     gradeDistance(p.grade, role.grade) === 0
       ? `grade matches the ${role.grade} slot`
       : `stretch into a ${role.grade} slot`,
@@ -131,7 +131,7 @@ function bestOpportunityOption(p: Practitioner): BenchProposalOption | null {
       },
       {
         label: "Checked grade and clearance",
-        detail: `${p.grade} was compared with the ${role.grade} slot; ${p.clearance} clearance was compared with the ${role.clearance} requirement.`,
+        detail: `${p.grade} was compared with the ${role.grade} slot; clearance check: ${CLEARANCE_RANK[p.clearance] >= CLEARANCE_RANK[role.clearance] ? "meets" : "does not meet"} the requirement.`,
         status:
           CLEARANCE_RANK[p.clearance] >= CLEARANCE_RANK[role.clearance] ? "passed" : "failed",
       },
