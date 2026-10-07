@@ -82,12 +82,40 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
       p.certs.push(second);
     }
   }
+  if (!p.languageSkills) {
+    const local = LOCAL_LANGUAGES[p.country] ?? [];
+    const langs: string[] = [];
+    if ((h >> 20) % 20 !== 0 || local.length === 0) langs.push("English");
+    if (local.length) langs.push(local[(h >> 21) % local.length]!);
+    if ((h >> 23) % 4 === 0) {
+      const extra = EXTRA_LANGUAGES[(h >> 24) % EXTRA_LANGUAGES.length]!;
+      if (!langs.includes(extra)) langs.push(extra);
+    }
+    p.languageSkills = [...new Set(langs)].slice(0, 3);
+  }
   if (p.pod === undefined) {
     const pods = PODS_BY_CAPABILITY[p.capability] ?? ["Delivery Pod"];
     p.pod = (h >> 16) % 2 === 0 ? pods[(h >> 17) % pods.length]! : null;
   }
   return p;
 }
+
+export const LANGUAGES = [
+  "English", "Mandarin", "Malay", "Tamil", "Bahasa Indonesia", "Thai", "Filipino", "Vietnamese", "Hindi", "Cantonese", "Japanese",
+] as const;
+
+const LOCAL_LANGUAGES: Record<string, string[]> = {
+  Singapore: ["Mandarin", "Mandarin", "Malay", "Tamil"],
+  Malaysia: ["Malay", "Malay", "Mandarin", "Tamil"],
+  Indonesia: ["Bahasa Indonesia"],
+  Thailand: ["Thai"],
+  Philippines: ["Filipino"],
+  Vietnam: ["Vietnamese"],
+  Australia: [],
+  India: ["Hindi", "Tamil"],
+};
+
+const EXTRA_LANGUAGES = ["Mandarin", "Cantonese", "Japanese", "Malay", "Hindi"];
 
 const CERTS_BY_SKILL_SET: Record<string, string[]> = {
   PMO: ["PMP", "PRINCE2 Practitioner", "SAFe Agilist"],

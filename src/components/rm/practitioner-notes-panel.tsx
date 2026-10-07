@@ -1,6 +1,7 @@
 import { Lock, MessageSquare } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -59,6 +60,11 @@ export function PractitionerNotesPanel({
                 {p.grade} · {p.capability} · {p.skillSet} · {p.country}
                 {p.pod ? ` · ${p.pod}` : ""}
               </SheetDescription>
+              <div className="flex flex-wrap gap-1 pt-1">
+                {[p.travelPreference, p.workPreference, `Prefers ${p.industryPreference}`, ...p.languageSkills].map((t) => (
+                  <Badge key={t} variant="secondary" className="whitespace-nowrap px-1.5 py-0 text-[10px] font-normal">{t}</Badge>
+                ))}
+              </div>
             </SheetHeader>
             <Tabs defaultValue="private" className="flex-1 p-4">
               <TabsList className="w-full">

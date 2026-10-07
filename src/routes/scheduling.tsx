@@ -29,6 +29,7 @@ import {
   type OrgLevel,
 } from "@/data/org-hierarchy";
 import { Button } from "@/components/ui/button";
+import { LANGUAGES } from "@/data/rm-fields";
 import { SchedulingGantt } from "@/components/rm/scheduling-gantt";
 import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel";
 
@@ -107,6 +108,7 @@ function PersonRow({ r, onOpen }: { r: ScheduleRow; onOpen: (p: ScheduleRow["pra
           <Tag>{p.travelPreference}</Tag>
           <Tag>{p.workPreference}</Tag>
           <Tag>{`Prefers ${p.industryPreference}`}</Tag>
+          {p.languageSkills.map((l) => <Tag key={l}>{l}</Tag>)}
         </div>
       </td>
       <td className="py-2.5"><BenchBadge state={r.benchState} /></td>
@@ -129,6 +131,7 @@ function SchedulingPage() {
   const [skillSet, setSkillSet] = useState(ALL);
   const [grade, setGrade] = useState(ALL);
   const [bench, setBench] = useState(ALL);
+  const [language, setLanguage] = useState(ALL);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<ScheduleRow["practitioner"] | null>(null);
 
@@ -151,6 +154,7 @@ function SchedulingPage() {
       if (bu !== ALL && !capabilitiesUnder("bu", bu).includes(cap)) return false;
       if (skillSet !== ALL && r.practitioner.skillSet !== skillSet) return false;
       if (bench !== ALL && r.benchState !== bench) return false;
+      if (language !== ALL && !r.practitioner.languageSkills.includes(language)) return false;
       if (!needle) return true;
       const p = r.practitioner;
       return (
@@ -163,7 +167,7 @@ function SchedulingPage() {
         })
       );
     });
-  }, [scope, country, capability, skillSet, grade, bench, q, version, offering, portfolio, bu, orgVersion]);
+  }, [scope, country, capability, skillSet, grade, bench, q, version, language, offering, portfolio, bu, orgVersion]);
 
   const groups = useMemo(() => {
     if (view !== "engagement") return [];
@@ -298,6 +302,7 @@ function SchedulingPage() {
             {filterSelect("Skill sets", skillSet, setSkillSet, SKILL_SETS)}
             {filterSelect("Grades", grade, setGrade, GRADES)}
             {filterSelect("Bench status", bench, setBench, BENCH_STATES)}
+            {filterSelect("Languages", language, setLanguage, LANGUAGES)}
             {orgSelect("Offerings", offering, setOffering, "offering")}
             {orgSelect("Portfolios", portfolio, setPortfolio, "portfolio")}
             {orgSelect("Business units", bu, setBu, "bu")}
