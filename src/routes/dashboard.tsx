@@ -6,6 +6,7 @@ import { ProjectDashboard } from "@/components/dashboard/project-dashboard";
 import { RegionalDashboard } from "@/components/dashboard/regional-dashboard";
 import { ResourceManagerDashboard } from "@/components/rm/rm-dashboard";
 import { useSession } from "@/data/session";
+import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -34,13 +35,16 @@ function DashboardPage() {
   const isProject = session?.id === "project-manager";
   const isRegional = session?.id === "regional-managing-partner";
   const isResource = session?.id === "resource-manager";
+  const isPractitioner = session?.id === "practitioner";
   const first = session?.name.split(" ")[0] ?? (isProject ? "Daniel" : isRegional ? "Kim" : "Priya");
 
   return (
     <AppShell
       title="Dashboard"
       description={
-        isResource
+        isPractitioner
+          ? "Your own allocation, availability and applications at a glance."
+          : isResource
           ? "Everything Atlas thinks matters for the people in your book right now."
           : isRegional
           ? "Everything Atlas thinks matters across the Core AP region right now."
@@ -49,7 +53,9 @@ function DashboardPage() {
           : "Everything Atlas thinks matters across the practice right now."
       }
     >
-      {isResource ? (
+      {isPractitioner ? (
+        <PractitionerDashboard name={first} />
+      ) : isResource ? (
         <ResourceManagerDashboard name={first} />
       ) : isRegional ? (
         <RegionalDashboard name={first} />
