@@ -27,6 +27,8 @@ import { Route as EscalatedApprovalsRouteImport } from './routes/escalated-appro
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as HowAtlasWorksRouteImport } from './routes/how-atlas-works'
+import { Route as MyProfileRouteImport } from './routes/my-profile'
+import { Route as OpenRolesRouteImport } from './routes/open-roles'
 import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
@@ -126,6 +128,16 @@ const HowAtlasWorksRoute = HowAtlasWorksRouteImport.update({
   path: '/how-atlas-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyProfileRoute = MyProfileRouteImport.update({
+  id: '/my-profile',
+  path: '/my-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenRolesRoute = OpenRolesRouteImport.update({
+  id: '/open-roles',
+  path: '/open-roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrgStructureRoute = OrgStructureRouteImport.update({
   id: '/org-structure',
   path: '/org-structure',
@@ -186,6 +198,8 @@ export interface FileRoutesByFullPath {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/my-profile': typeof MyProfileRoute
+  '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
@@ -214,6 +228,8 @@ export interface FileRoutesByTo {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/my-profile': typeof MyProfileRoute
+  '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
@@ -243,6 +259,8 @@ export interface FileRoutesById {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/my-profile': typeof MyProfileRoute
+  '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
@@ -273,6 +291,8 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/my-profile'
+    | '/open-roles'
     | '/org-structure'
     | '/overview'
     | '/regional-pyramid'
@@ -301,6 +321,8 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/my-profile'
+    | '/open-roles'
     | '/org-structure'
     | '/overview'
     | '/regional-pyramid'
@@ -329,6 +351,8 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/my-profile'
+    | '/open-roles'
     | '/org-structure'
     | '/overview'
     | '/regional-pyramid'
@@ -358,6 +382,8 @@ export interface RootRouteChildren {
   HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
   HowAtlasWorksRoute: typeof HowAtlasWorksRoute
+  MyProfileRoute: typeof MyProfileRoute
+  OpenRolesRoute: typeof OpenRolesRoute
   OrgStructureRoute: typeof OrgStructureRoute
   OverviewRoute: typeof OverviewRoute
   RegionalPyramidRoute: typeof RegionalPyramidRoute
@@ -496,6 +522,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowAtlasWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-profile': {
+      id: '/my-profile'
+      path: '/my-profile'
+      fullPath: '/my-profile'
+      preLoaderRoute: typeof MyProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/open-roles': {
+      id: '/open-roles'
+      path: '/open-roles'
+      fullPath: '/open-roles'
+      preLoaderRoute: typeof OpenRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/org-structure': {
       id: '/org-structure'
       path: '/org-structure'
@@ -574,6 +614,8 @@ const rootRouteChildren: RootRouteChildren = {
   HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
   HowAtlasWorksRoute: HowAtlasWorksRoute,
+  MyProfileRoute: MyProfileRoute,
+  OpenRolesRoute: OpenRolesRoute,
   OrgStructureRoute: OrgStructureRoute,
   OverviewRoute: OverviewRoute,
   RegionalPyramidRoute: RegionalPyramidRoute,
