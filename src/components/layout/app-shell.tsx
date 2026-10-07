@@ -315,6 +315,7 @@ export function AppShell({
                   <TooltipContent side="bottom">How Atlas works</TooltipContent>
                 </Tooltip>
 
+                {session?.id !== "practitioner" && (
                 <Link
                   to={session?.id === "regional-managing-partner" ? "/escalated-approvals" : "/approvals"}
                   className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -327,6 +328,7 @@ export function AppShell({
                     </Badge>
                   )}
                 </Link>
+                )}
 
                 <ThemeToggle />
 
