@@ -176,7 +176,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
 
       <QuickActions actions={RM_QUICK_ACTIONS} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <PrioritiesPanel items={priorities} />
         <ActivityStrip lines={activity} />
       </div>
