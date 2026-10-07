@@ -12,3 +12,4 @@
 - Resource Manager views compose existing selectors in `src/data/resource-manager.ts`; no new scoring or capacity logic lives there.
 - Org hierarchy (BU → Portfolio → Offering, one Offering per Capability) lives in `src/data/org-hierarchy.ts`, persisted in browser storage; record org fields are re-derived from it on every change and after data hydration so Scheduling and Reports read one source.
 - Resource Manager notes (private notes + two-way threads) live in `src/data/notes.ts`, stored in browser storage and not audit-logged, since notes are not resourcing decisions; private notes render only inside the Resource Manager Scheduling panel.
+- Scheduling Gantt edits never mutate allocations: allocation drags become pending approvals via `src/data/gantt.ts`; only opportunity (pipeline) dates change directly, because they are planning data.
