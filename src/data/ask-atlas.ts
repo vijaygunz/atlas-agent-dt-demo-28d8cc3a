@@ -29,6 +29,7 @@ import {
 } from "./selectors";
 import type { PersonaId } from "./session";
 import { practitionerAskContext } from "./practitioner-self";
+import { getOpenDemand, getRmDashboard } from "./resource-manager";
 
 /** How long we wait for the model before showing the fallback line. */
 export const ASK_TIMEOUT_MS = 6_000;
@@ -202,7 +203,36 @@ function regionalContext(): Ctx {
   };
 }
 
+/* ---------------------------------------------------------- Resource Manager */
+
+function resourceManagerContext(): Ctx {
+  const d = getRmDashboard();
+  const demand = getOpenDemand();
+  const byGrade = new Map<string, number>();
+  d.rows.forEach((r) => byGrade.set(r.practitioner.grade, (byGrade.get(r.practitioner.grade) ?? 0) + 1));
+  return {
+    scope: "Resource Manager's own book of practitioners plus Core AP open demand",
+    myBook: {
+      source: "Resource Manager dashboard",
+      practitioners: d.myCount,
+      averageUtilisationPct: d.myUtilisation,
+      onBench: d.myBench.length,
+      pendingActions: d.pendingActions,
+      byGrade: Object.fromEntries(byGrade),
+      benchIds: d.myBench.slice(0, 10).map((r) => ({ id: r.practitioner.id, grade: r.practitioner.grade, skillSet: r.practitioner.skillSet, country: r.practitioner.country })),
+    },
+    apBenchPeople: d.apBench,
+    openDemand: {
+      source: "Assignments — open demand",
+      totalRoles: demand.length,
+      totalFte: Math.round(demand.reduce((s, r) => s + (r.count * r.percent) / 100, 0) * 10) / 10,
+      rows: demand.slice(0, 15).map((r) => ({ opportunityId: r.opportunity.id, stage: r.opportunity.pipelineStage, country: r.opportunity.country, grade: r.grade, skillSet: r.skillSet, count: r.count, percent: r.percent, startWeek: r.startWeek })),
+    },
+  };
+}
+
 export function buildAskContext(persona: PersonaId): Ctx {
+  if (persona === "resource-manager") return resourceManagerContext();
   if (persona === "project-manager") return engagementPartnerContext();
   if (persona === "regional-managing-partner") return regionalContext();
   if (persona === "practitioner") return practitionerAskContext();
