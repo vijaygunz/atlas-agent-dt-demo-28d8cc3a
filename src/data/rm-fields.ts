@@ -37,12 +37,11 @@ function hash(s: string): number {
   return Math.abs(h);
 }
 
-function resourceManagerFor(p: Pick<Practitioner, "id" | "country" | "capability">): string {
+function resourceManagerFor(p: Pick<Practitioner, "id" | "country">): string {
   switch (p.country) {
     case "Singapore":
-      if (p.capability === "AI & Data" || p.capability === "Cloud") return "Mei Lin Tan";
-      if (p.capability === "Cyber" || p.capability === "Risk") return "Rajesh Kumar";
-      return "Hannah Lee";
+      // Stable cross-practice slices, independent of capability and skill set.
+      return ["Mei Lin Tan", "Rajesh Kumar", "Hannah Lee"][hash(p.id) % 3] ?? "Mei Lin Tan";
     case "Malaysia":
     case "Thailand":
       return "Siti Rahman";
@@ -55,7 +54,7 @@ function resourceManagerFor(p: Pick<Practitioner, "id" | "country" | "capability
     case "India":
       return "Arjun Mehta";
     default:
-      return RESOURCE_MANAGERS[hash(p.id) % RESOURCE_MANAGERS.length]!;
+      return RESOURCE_MANAGERS[hash(p.id) % RESOURCE_MANAGERS.length] ?? DEMO_RESOURCE_MANAGER;
   }
 }
 
@@ -64,10 +63,10 @@ const TRAVEL_WEIGHTS: TravelPreference[] = [
 ];
 const WORK_WEIGHTS: WorkPreference[] = ["Hybrid", "Hybrid", "Hybrid", "Remote-first", "On-site", "On-site"];
 
-/** Fills Resource Manager fields in place when they're missing. */
+/** Re-derives demo ownership and fills other missing Resource Manager fields. */
 export function enrichPractitioner<T extends Practitioner>(p: T): T {
   const h = hash(p.id);
-  p.resourceManager ||= resourceManagerFor(p);
+  p.resourceManager = resourceManagerFor(p);
   p.travelPreference ||= TRAVEL_WEIGHTS[h % TRAVEL_WEIGHTS.length]!;
   p.workPreference ||= WORK_WEIGHTS[(h >> 3) % WORK_WEIGHTS.length]!;
   if (!p.industryPreference) {

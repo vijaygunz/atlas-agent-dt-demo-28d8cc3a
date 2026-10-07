@@ -25,7 +25,6 @@ import { cn } from "@/lib/utils";
 import { AP_ROSTER, getScheduleRows } from "@/data/resource-manager";
 import {
   capabilitiesUnder,
-  nodeForCapability,
   nodesAt,
   useOrgVersion,
   type OrgLevel,
@@ -36,14 +35,14 @@ const LEVEL_LABEL: Record<OrgLevel, string> = { offering: "Offering", portfolio:
 function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection }) {
   const orgVersion = useOrgVersion();
   const [level, setLevel] = useState<OrgLevel>("offering");
-  const [node, setNode] = useState<string>(() => nodeForCapability("offering", "AI & Data"));
+  const [node, setNode] = useState("all");
   const nodes = useMemo(() => { void orgVersion; return nodesAt(level); }, [level, orgVersion]);
-  const nodeName = nodes.find((n) => n.id === node)?.name ?? "";
+  const nodeName = node === "all" ? `All ${LEVEL_LABEL[level].toLowerCase()}s` : nodes.find((n) => n.id === node)?.name ?? "";
 
   const { rows, series } = useMemo(() => {
     void orgVersion;
     const caps = capabilitiesUnder(level, node);
-    const rows = getScheduleRows(AP_ROSTER).filter((r) => caps.includes(r.practitioner.capability));
+    const rows = getScheduleRows(AP_ROSTER).filter((r) => node === "all" || caps.includes(r.practitioner.capability));
     const mix = new Map<string, number>();
     rows.forEach((r) => mix.set(r.practitioner.country, (mix.get(r.practitioner.country) ?? 0) + 1));
     return { rows, series: bookSeries(mix, year, quarter) };
@@ -79,7 +78,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
             onValueChange={(v) => {
               const l = v as OrgLevel;
               setLevel(l);
-              setNode(nodeForCapability(l, "AI & Data"));
+              setNode("all");
             }}
           >
             <SelectTrigger className="w-40" aria-label="Rollup level"><SelectValue /></SelectTrigger>
@@ -90,6 +89,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
           <Select value={node} onValueChange={setNode}>
             <SelectTrigger className="w-64" aria-label="Group"><SelectValue /></SelectTrigger>
             <SelectContent>
+              <SelectItem value="all">All groups</SelectItem>
               {nodes.map((n) => <SelectItem key={n.id} value={n.id}>{n.name}</SelectItem>)}
             </SelectContent>
           </Select>

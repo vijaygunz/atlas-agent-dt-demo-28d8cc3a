@@ -23,7 +23,6 @@ import { CAPABILITIES, GRADES, RMP_COUNTRIES, SKILL_SETS, type PractitionerFilte
 import { useRequestVersion } from "@/data/request-store";
 import {
   capabilitiesUnder,
-  nodeForCapability,
   nodesAt,
   useOrgVersion,
   type OrgLevel,
@@ -33,8 +32,6 @@ import { LANGUAGES } from "@/data/rm-fields";
 import { SchedulingGantt } from "@/components/rm/scheduling-gantt";
 import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel";
 
-/** Mei Lin's home Offering. */
-const HOME_CAPABILITY = "AI & Data" as const;
 type Scope = "mine" | OrgLevel | "ap";
 
 export const Route = createFileRoute("/scheduling")({
@@ -142,13 +139,8 @@ function SchedulingPage() {
     if (capability !== ALL) f.capability = capability as PractitionerFilter["capability"];
     if (grade !== ALL) f.grade = grade as PractitionerFilter["grade"];
     const needle = q.trim().toLowerCase();
-    const scoped =
-      scope === "offering" || scope === "portfolio" || scope === "bu"
-        ? capabilitiesUnder(scope, nodeForCapability(scope, HOME_CAPABILITY))
-        : null;
     return getScheduleRows(f).filter((r) => {
       const cap = r.practitioner.capability;
-      if (scoped && !scoped.includes(cap)) return false;
       if (offering !== ALL && cap !== offering) return false;
       if (portfolio !== ALL && !capabilitiesUnder("portfolio", portfolio).includes(cap)) return false;
       if (bu !== ALL && !capabilitiesUnder("bu", bu).includes(cap)) return false;
@@ -251,9 +243,9 @@ function SchedulingPage() {
               className="flex-wrap justify-start"
             >
               <ToggleGroupItem value="mine">My resources</ToggleGroupItem>
-              <ToggleGroupItem value="offering">My offering</ToggleGroupItem>
-              <ToggleGroupItem value="portfolio">My portfolio</ToggleGroupItem>
-              <ToggleGroupItem value="bu">My BU</ToggleGroupItem>
+              <ToggleGroupItem value="offering">By offering</ToggleGroupItem>
+              <ToggleGroupItem value="portfolio">By portfolio</ToggleGroupItem>
+              <ToggleGroupItem value="bu">By BU</ToggleGroupItem>
               <ToggleGroupItem value="ap">Full Core AP roster</ToggleGroupItem>
             </ToggleGroup>
             <ToggleGroup
