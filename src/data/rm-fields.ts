@@ -1,3 +1,4 @@
+import { applyPipelineDates } from "./pipeline-dates";
 /**
  * Resource Manager stage-1 fields. Derived deterministically from stable IDs so
  * the same practitioner/opportunity always gets the same value, whether it came

@@ -10,6 +10,7 @@ import { useSyncExternalStore } from "react";
 import { weeks } from "./calendar";
 import { allocations, approvals, auditEvents, engagements, opportunities, practitioners } from "./seed";
 import type { Allocation, Opportunity } from "./types";
+import { savePipelineDates } from "./pipeline-dates";
 
 let version = 0;
 const listeners = new Set<() => void>();
