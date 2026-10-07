@@ -37,3 +37,4 @@
 - [x] Replace the demand mismatch breakdown with demand vs supply by project
 - [x] Exclude India from RMP country lists and AP-wide aggregates while preserving its seed data
 - [x] Verify all four stakeholder changes across personas and viewports
+- [x] Add Resource Manager persona (Mei Lin Tan) with Dashboard, Scheduling, Assignments, Reports and the new practitioner/opportunity fields
