@@ -33,7 +33,7 @@ import type { Capability, Clearance, Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/request")({
-  validateSearch: (search: Record<string, unknown>): { title?: string; client?: string; start?: number; end?: number } => ({
+  validateSearch: (search: Record<string, unknown>): { title?: string | undefined; client?: string | undefined; start?: number | undefined; end?: number | undefined } => ({
     title: typeof search["title"] === "string" ? (search["title"] as string).slice(0, 120) : undefined,
     client: typeof search["client"] === "string" ? (search["client"] as string) : undefined,
     start: typeof search["start"] === "number" ? (search["start"] as number) : undefined,
