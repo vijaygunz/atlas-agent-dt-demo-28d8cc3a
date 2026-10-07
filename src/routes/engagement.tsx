@@ -318,8 +318,8 @@ function MyEngagementPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {fin.team.map((m) => (
-                  <TableRow key={m.practitioner.id}>
+                {fin.team.map((m, mi) => (
+                  <TableRow key={`${m.practitioner.id}-${mi}`}>
                     <TableCell className="font-medium">{m.practitioner.name}</TableCell>
                     <TableCell className="text-muted-foreground">{m.role}</TableCell>
                     <TableCell className="text-right">{m.allocationPct}%</TableCell>

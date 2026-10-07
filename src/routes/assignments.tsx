@@ -158,7 +158,7 @@ function AssignmentsPage() {
       title="Assignments"
       description="Staff open demand with ranked shortlists. Every booking runs through the usual guardrails."
     >
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3 [&>*]:min-w-0">
         <Card className="xl:col-span-2">
           <CardHeader className="space-y-3">
             <div>
@@ -169,7 +169,7 @@ function AssignmentsPage() {
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <ToggleGroup type="single" variant="outline" size="sm" value={stage} onValueChange={(v) => v && setStage(v)}>
+              <ToggleGroup type="single" variant="outline" size="sm" className="flex-wrap justify-start" value={stage} onValueChange={(v) => v && setStage(v)}>
                 <ToggleGroupItem value="all">All stages</ToggleGroupItem>
                 {PIPELINE_STAGES.map((s) => (
                   <ToggleGroupItem key={s} value={s}>{s}</ToggleGroupItem>
