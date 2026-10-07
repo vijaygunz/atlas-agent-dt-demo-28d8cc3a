@@ -1,4 +1,5 @@
 import { Check, GraduationCap, PencilLine, RotateCcw, Target, Wrench, X } from "lucide-react";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { useEffect, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -194,6 +195,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
             </span>
           </div>
         )}
+        <ClearanceDisclaimer />
       </CardContent>
     </Card>
   );

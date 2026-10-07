@@ -193,7 +193,7 @@ function RequestPage() {
                     <SelectContent>
                       {clients.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {CLEARANCE_REQUIREMENT_LABEL[c]}
+                          {c}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -211,7 +211,7 @@ function RequestPage() {
                     <SelectContent>
                       {CAPABILITIES.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {CLEARANCE_REQUIREMENT_LABEL[c]}
+                          {c}
                         </SelectItem>
                       ))}
                     </SelectContent>

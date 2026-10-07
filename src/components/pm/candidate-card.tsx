@@ -1,5 +1,6 @@
 import { Check, Clock, Undo2 } from "lucide-react";
 
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -148,6 +149,7 @@ export function CandidateCard({
             </span>
           ) : null}
         </div>
+        <ClearanceDisclaimer />
       </CardContent>
     </Card>
   );

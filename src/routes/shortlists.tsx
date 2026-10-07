@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -285,6 +286,7 @@ function ShortlistsPage() {
                 <span className="text-xs text-muted-foreground">{f.reason}</span>
               </div>
             ))}
+            <ClearanceDisclaimer />
           </CardContent>
         </Card>
       ) : null}

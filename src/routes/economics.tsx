@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { AlertTriangle, Check, Send, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
@@ -328,6 +329,7 @@ function EconomicsPage() {
               <p className="mt-1 text-xs text-muted-foreground">{c.detail}</p>
             </div>
           ))}
+          <ClearanceDisclaimer />
         </CardContent>
       </Card>
 
