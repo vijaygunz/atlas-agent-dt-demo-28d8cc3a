@@ -36,6 +36,7 @@ export interface PractitionerFilter {
   skills?: string[] | undefined;
   country?: Country | undefined;
   countries?: readonly Country[] | undefined;
+  resourceManager?: string | undefined;
 }
 
 const SINGAPORE_FILTER: PractitionerFilter = { country: "Singapore" };
@@ -53,6 +54,7 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (filter.location && p.location !== filter.location) return false;
   if (filter.country && p.country !== filter.country) return false;
   if (filter.countries && !filter.countries.includes(p.country)) return false;
+  if (filter.resourceManager && p.resourceManager !== filter.resourceManager) return false;
   if (filter.skills?.length && !filter.skills.every((s) => p.skills.includes(s))) return false;
   return true;
 }

@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from "react";
 
-export type PersonaId = "practice-manager" | "project-manager" | "regional-managing-partner";
+export type PersonaId =
+  | "practice-manager"
+  | "project-manager"
+  | "regional-managing-partner"
+  | "resource-manager";
 
 export type DemoPersona = {
   id: PersonaId;
@@ -36,6 +40,14 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     context: "Bank A programme",
     email: "daniel.lim@atlas-demo.sg",
   },
+  {
+    id: "resource-manager",
+    name: "Mei Lin Tan",
+    initials: "MT",
+    role: "Resource Manager",
+    context: "AI & Data",
+    email: "meilin.tan@atlas-demo.sg",
+  },
 ];
 
 const STORAGE_KEY = "atlas-session";
@@ -55,7 +67,8 @@ function hydrate() {
   if (
     saved === "practice-manager" ||
     saved === "project-manager" ||
-    saved === "regional-managing-partner"
+    saved === "regional-managing-partner" ||
+    saved === "resource-manager"
   ) {
     current = saved;
     emit();

@@ -81,6 +81,13 @@ const REGIONAL_NAV: NavItem[] = [
   { to: "/audit", label: "Audit Log", icon: ScrollText },
 ];
 
+const RESOURCE_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/scheduling", label: "Scheduling", icon: CalendarRange },
+  { to: "/assignments", label: "Assignments", icon: ListChecks },
+  { to: "/reports", label: "Reports", icon: FileBarChart },
+];
+
 const COLLAPSE_KEY = "atlas-sidebar-collapsed";
 
 function NavList({
@@ -160,7 +167,9 @@ export function AppShell({
       ? PROJECT_NAV
       : session?.id === "regional-managing-partner"
         ? REGIONAL_NAV
-        : PRACTICE_NAV;
+        : session?.id === "resource-manager"
+          ? RESOURCE_NAV
+          : PRACTICE_NAV;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;

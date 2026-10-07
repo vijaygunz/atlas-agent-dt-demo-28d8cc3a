@@ -1,3 +1,12 @@
+import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
+
+/** Placeholders filled by enrichPractitioner() at the end of this module. */
+const RM_BLANK = {
+  resourceManager: "",
+  travelPreference: "" as Practitioner["travelPreference"],
+  workPreference: "" as Practitioner["workPreference"],
+  industryPreference: "" as Practitioner["industryPreference"],
+};
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
 import { createRng } from "./random";
 import { independenceId } from "./remote/mappers";
@@ -226,6 +235,7 @@ function buildPractitioners(): Practitioner[] {
       noticePeriod: rng.chance(0.05),
       careerCoach: rng.pick(LEADERS),
       practiceManager: rng.pick(LEADERS),
+      ...RM_BLANK,
     } satisfies Practitioner;
   });
 }
@@ -307,6 +317,7 @@ countryProfiles.slice(1).forEach(({ country, offeringLead }, countryIndex) => {
       noticePeriod: false,
       careerCoach: offeringLead,
       practiceManager: offeringLead,
+      ...RM_BLANK,
     });
   }
 });
@@ -555,6 +566,7 @@ export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) =>
       percent: rng.pick([50, 80, 100]),
       };
     }),
+    pipelineStage: "" as Opportunity["pipelineStage"],
   } satisfies Opportunity;
 });
 
@@ -588,6 +600,7 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
           percent: i === 1 ? 80 : 100,
         },
       ],
+      pipelineStage: "" as Opportunity["pipelineStage"],
     });
   }
 });
@@ -689,5 +702,9 @@ export const auditEvents: AuditEvent[] = makeSynced(
   }),
   { table: "audit_events", toRow: auditToRow },
 );
+
+// Resource Manager stage-1 fields (derived deterministically from IDs).
+practitioners.forEach(enrichPractitioner);
+opportunities.forEach(enrichOpportunity);
 
 export { weeks };

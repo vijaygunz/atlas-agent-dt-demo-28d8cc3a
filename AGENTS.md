@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Resource Manager fields (resourceManager, travel/work/industry preferences, pipelineStage) are derived deterministically from record IDs in `src/data/rm-fields.ts` on seed and on hydration, not stored in the database — keeps hosted rows and local seed consistent without a migration.
+- Resource Manager views compose existing selectors in `src/data/resource-manager.ts`; no new scoring or capacity logic lives there.

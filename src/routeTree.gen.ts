@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
+import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
@@ -31,6 +32,7 @@ import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
+import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +48,11 @@ const AgentActivityRoute = AgentActivityRouteImport.update({
 const ApprovalsRoute = ApprovalsRouteImport.update({
   id: '/approvals',
   path: '/approvals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssignmentsRoute = AssignmentsRouteImport.update({
+  id: '/assignments',
+  path: '/assignments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuditRoute = AuditRouteImport.update({
@@ -143,6 +150,11 @@ const ScenariosRoute = ScenariosRouteImport.update({
   path: '/scenarios',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchedulingRoute = SchedulingRouteImport.update({
+  id: '/scheduling',
+  path: '/scheduling',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShortlistsRoute = ShortlistsRouteImport.update({
   id: '/shortlists',
   path: '/shortlists',
@@ -153,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
+  '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
@@ -172,12 +185,14 @@ export interface FileRoutesByFullPath {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
+  '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
+  '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
@@ -197,6 +212,7 @@ export interface FileRoutesByTo {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
+  '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRoutesById {
@@ -204,6 +220,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
   '/approvals': typeof ApprovalsRoute
+  '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
@@ -223,6 +240,7 @@ export interface FileRoutesById {
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/scenarios': typeof ScenariosRoute
+  '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
 }
 export interface FileRouteTypes {
@@ -231,6 +249,7 @@ export interface FileRouteTypes {
     | '/'
     | '/agent-activity'
     | '/approvals'
+    | '/assignments'
     | '/audit'
     | '/bench'
     | '/capacity'
@@ -250,12 +269,14 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/scenarios'
+    | '/scheduling'
     | '/shortlists'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/agent-activity'
     | '/approvals'
+    | '/assignments'
     | '/audit'
     | '/bench'
     | '/capacity'
@@ -275,12 +296,14 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/scenarios'
+    | '/scheduling'
     | '/shortlists'
   id:
     | '__root__'
     | '/'
     | '/agent-activity'
     | '/approvals'
+    | '/assignments'
     | '/audit'
     | '/bench'
     | '/capacity'
@@ -300,6 +323,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/scenarios'
+    | '/scheduling'
     | '/shortlists'
   fileRoutesById: FileRoutesById
 }
@@ -307,6 +331,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
   ApprovalsRoute: typeof ApprovalsRoute
+  AssignmentsRoute: typeof AssignmentsRoute
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
@@ -326,6 +351,7 @@ export interface RootRouteChildren {
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   ScenariosRoute: typeof ScenariosRoute
+  SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
 }
 
@@ -350,6 +376,13 @@ declare module '@tanstack/react-router' {
       path: '/approvals'
       fullPath: '/approvals'
       preLoaderRoute: typeof ApprovalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/assignments': {
+      id: '/assignments'
+      path: '/assignments'
+      fullPath: '/assignments'
+      preLoaderRoute: typeof AssignmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/audit': {
@@ -485,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScenariosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scheduling': {
+      id: '/scheduling'
+      path: '/scheduling'
+      fullPath: '/scheduling'
+      preLoaderRoute: typeof SchedulingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shortlists': {
       id: '/shortlists'
       path: '/shortlists'
@@ -499,6 +539,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
   ApprovalsRoute: ApprovalsRoute,
+  AssignmentsRoute: AssignmentsRoute,
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
@@ -518,6 +559,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   ScenariosRoute: ScenariosRoute,
+  SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
 }
 export const routeTree = rootRouteImport

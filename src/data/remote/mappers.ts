@@ -19,6 +19,7 @@ import type {
   SkillSet,
 } from "../types";
 import type { WeeklySnapshot } from "../history";
+import { enrichOpportunity, enrichPractitioner } from "../rm-fields";
 
 /* ------------------------------------------------------------ practitioners */
 
@@ -43,7 +44,7 @@ export function practitionerToRow(p: Practitioner) {
 }
 
 export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
-  return {
+  return enrichPractitioner({
     id: r['id'] as string,
     name: r['name'] as string,
     grade: r['grade'] as Grade,
@@ -59,7 +60,11 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     noticePeriod: Boolean(r['notice_period']),
     careerCoach: r['career_coach'] as string,
     practiceManager: r['practice_manager'] as string,
-  };
+    resourceManager: "",
+    travelPreference: "" as Practitioner["travelPreference"],
+    workPreference: "" as Practitioner["workPreference"],
+    industryPreference: "" as Practitioner["industryPreference"],
+  });
 }
 
 /* -------------------------------------------------------------- engagements */
@@ -148,7 +153,7 @@ export function opportunityToRow(o: Opportunity) {
 }
 
 export function rowToOpportunity(r: Record<string, unknown>): Opportunity {
-  return {
+  return enrichOpportunity({
     id: r['id'] as string,
     name: r['name'] as string,
     client: r['client'] as string,
@@ -161,7 +166,8 @@ export function rowToOpportunity(r: Record<string, unknown>): Opportunity {
     estimatedValueSgd: Number(r['estimated_value_sgd']),
     partner: r['partner'] as string,
     requiredRoles: (r['required_roles'] as RequiredRole[]) ?? [],
-  };
+    pipelineStage: "" as Opportunity["pipelineStage"],
+  });
 }
 
 /* ---------------------------------------------------- cross-border mobility */

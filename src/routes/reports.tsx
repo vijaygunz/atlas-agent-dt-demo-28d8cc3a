@@ -23,6 +23,7 @@ import {
 } from "recharts";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { ResourceManagerReports } from "@/components/rm/rm-reports";
 import { KpiCard } from "@/components/pm/kpi-card";
 import { ProgressRing } from "@/components/pm/progress-ring";
 import { CountryDemandSupplyChart } from "@/components/regional/country-demand-supply-chart";
@@ -170,6 +171,12 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 }
 
 function ReportsPage() {
+  const session = useSession();
+  if (session?.id === "resource-manager") return <ResourceManagerReports />;
+  return <SharedReportsPage />;
+}
+
+function SharedReportsPage() {
   const search = Route.useSearch();
   const session = useSession();
   const years = getAvailableYears();

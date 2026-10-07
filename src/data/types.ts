@@ -112,6 +112,11 @@ export interface Practitioner {
   noticePeriod: boolean;
   careerCoach: string;
   practiceManager: string;
+  /** Operational Resource Manager owning this person's bookings (distinct from practiceManager). */
+  resourceManager: string;
+  travelPreference: "Open to travel" | "Limited travel" | "No travel";
+  workPreference: "Remote-first" | "Hybrid" | "On-site";
+  industryPreference: Industry;
 }
 
 export type AllocationStatus = "confirmed" | "soft-hold";
@@ -173,6 +178,8 @@ export interface Opportunity {
   estimatedValueSgd: number;
   partner: string;
   requiredRoles: RequiredRole[];
+  /** Additive to probabilityPct. */
+  pipelineStage: "Proposed" | "Verbally sold" | "Sold";
 }
 
 export type SecondmentStatus = "proposed" | "approved" | "rejected";
