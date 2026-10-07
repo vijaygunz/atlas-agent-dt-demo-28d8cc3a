@@ -120,7 +120,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
         name={name}
         dateLabel={dateLabel}
         headline={`You look after ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles across Core AP still need names — start with the bench.`}
-        role="Resource Manager · AI & Data"
+        role="Resource Manager"
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -48,7 +48,7 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     name: "Mei Lin Tan",
     initials: "MT",
     role: "Resource Manager",
-    context: "AI & Data",
+    context: "",
     email: "meilin.tan@atlas-demo.sg",
   },
   {
