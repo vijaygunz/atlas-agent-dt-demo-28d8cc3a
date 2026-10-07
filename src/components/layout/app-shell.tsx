@@ -23,6 +23,7 @@ import {
   Play,
   Scale,
   ScrollText,
+  UserRound,
   Users,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
@@ -86,6 +87,12 @@ const RESOURCE_NAV: NavItem[] = [
   { to: "/scheduling", label: "Scheduling", icon: CalendarRange },
   { to: "/assignments", label: "Assignments", icon: ListChecks },
   { to: "/reports", label: "Reports", icon: FileBarChart },
+];
+
+const PRACTITIONER_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/my-profile", label: "My Profile", icon: UserRound },
+  { to: "/open-roles", label: "Open Roles", icon: Briefcase },
 ];
 
 const COLLAPSE_KEY = "atlas-sidebar-collapsed";
@@ -169,7 +176,9 @@ export function AppShell({
         ? REGIONAL_NAV
         : session?.id === "resource-manager"
           ? RESOURCE_NAV
-          : PRACTICE_NAV;
+          : session?.id === "practitioner"
+            ? PRACTITIONER_NAV
+            : PRACTICE_NAV;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
