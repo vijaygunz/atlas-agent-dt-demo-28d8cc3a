@@ -38,3 +38,4 @@
 - [x] Exclude India from RMP country lists and AP-wide aggregates while preserving its seed data
 - [x] Verify all four stakeholder changes across personas and viewports
 - [x] Add Resource Manager persona (Mei Lin Tan) with Dashboard, Scheduling, Assignments, Reports and the new practitioner/opportunity fields
+- [x] Resource Manager stage 2: org hierarchy, certs/pods, wider Scheduling views, Reports org rollup, org-structure admin
