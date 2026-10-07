@@ -29,6 +29,7 @@ import {
   type OrgLevel,
 } from "@/data/org-hierarchy";
 import { Button } from "@/components/ui/button";
+import { SchedulingGantt } from "@/components/rm/scheduling-gantt";
 import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel";
 
 /** Mei Lin's home Offering. */
@@ -121,6 +122,8 @@ function SchedulingPage() {
   const [portfolio, setPortfolio] = useState(ALL);
   const [bu, setBu] = useState(ALL);
   const [view, setView] = useState<"people" | "engagement">("people");
+  const [layout, setLayout] = useState<"table" | "gantt">("table");
+  const [horizon, setHorizon] = useState(13);
   const [country, setCountry] = useState(ALL);
   const [capability, setCapability] = useState(ALL);
   const [skillSet, setSkillSet] = useState(ALL);
@@ -258,6 +261,24 @@ function SchedulingPage() {
               <ToggleGroupItem value="people">By person</ToggleGroupItem>
               <ToggleGroupItem value="engagement">By engagement</ToggleGroupItem>
             </ToggleGroup>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={layout}
+              onValueChange={(v) => v && setLayout(v as "table" | "gantt")}
+            >
+              <ToggleGroupItem value="table">Table</ToggleGroupItem>
+              <ToggleGroupItem value="gantt">Gantt</ToggleGroupItem>
+            </ToggleGroup>
+            {layout === "gantt" ? (
+              <Select value={String(horizon)} onValueChange={(v) => setHorizon(Number(v))}>
+                <SelectTrigger className="h-9 w-32" aria-label="Timeline window"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="13">13 weeks</SelectItem>
+                  <SelectItem value="26">6 months</SelectItem>
+                </SelectContent>
+              </Select>
+            ) : null}
             <Button asChild variant="ghost" size="sm">
               <Link to="/org-structure"><Settings2 className="size-4" /> Org structure</Link>
             </Button>
@@ -286,11 +307,13 @@ function SchedulingPage() {
               {rows.length} {rows.length === 1 ? "person" : "people"} ·{" "}
               {rows.filter((r) => r.benchState === "On bench").length} on the bench
             </CardDescription>
-            <BookingLegend />
+            {layout === "table" ? <BookingLegend /> : null}
           </div>
         </CardHeader>
         <CardContent>
-          {rows.length === 0 ? (
+          {layout === "gantt" ? (
+            <SchedulingGantt rows={rows} view={view} windowWeeks={horizon} proposedBy="Resource Manager" />
+          ) : rows.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
               Nobody matches these filters.
             </p>
