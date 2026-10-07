@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Search, Settings2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -20,6 +21,18 @@ import {
 } from "@/data/resource-manager";
 import { CAPABILITIES, GRADES, RMP_COUNTRIES, SKILL_SETS, type PractitionerFilter } from "@/data";
 import { useRequestVersion } from "@/data/request-store";
+import {
+  capabilitiesUnder,
+  nodeForCapability,
+  nodesAt,
+  useOrgVersion,
+  type OrgLevel,
+} from "@/data/org-hierarchy";
+import { Button } from "@/components/ui/button";
+
+/** Mei Lin's home Offering. */
+const HOME_CAPABILITY = "AI & Data" as const;
+type Scope = "mine" | OrgLevel | "ap";
 
 export const Route = createFileRoute("/scheduling")({
   component: SchedulingPage,
@@ -62,10 +75,16 @@ function PersonRow({ r }: { r: ScheduleRow }) {
         <p className="text-xs text-muted-foreground">
           {p.grade} · {p.country}
         </p>
+        {p.pod ? <p className="text-xs text-muted-foreground">{p.pod}</p> : null}
       </td>
       <td className="py-2.5 pr-3 text-xs">
         <p>{p.capability}</p>
         <p className="text-muted-foreground">{p.skillSet}</p>
+        {p.certs.length ? (
+          <div className="mt-1 flex max-w-[180px] flex-wrap gap-1">
+            {p.certs.map((c) => <Tag key={c}>{c}</Tag>)}
+          </div>
+        ) : null}
       </td>
       <td className="py-2.5 pr-3 tabular-nums">{r.currentPct}%</td>
       <td className="py-2.5 pr-3 tabular-nums">{r.benchDays}</td>
@@ -90,7 +109,11 @@ function PersonRow({ r }: { r: ScheduleRow }) {
 
 function SchedulingPage() {
   const version = useRequestVersion();
-  const [scope, setScope] = useState<"mine" | "ap">("mine");
+  const orgVersion = useOrgVersion();
+  const [scope, setScope] = useState<Scope>("mine");
+  const [offering, setOffering] = useState(ALL);
+  const [portfolio, setPortfolio] = useState(ALL);
+  const [bu, setBu] = useState(ALL);
   const [view, setView] = useState<"people" | "engagement">("people");
   const [country, setCountry] = useState(ALL);
   const [capability, setCapability] = useState(ALL);
@@ -106,7 +129,16 @@ function SchedulingPage() {
     if (capability !== ALL) f.capability = capability as PractitionerFilter["capability"];
     if (grade !== ALL) f.grade = grade as PractitionerFilter["grade"];
     const needle = q.trim().toLowerCase();
+    const scoped =
+      scope === "offering" || scope === "portfolio" || scope === "bu"
+        ? capabilitiesUnder(scope, nodeForCapability(scope, HOME_CAPABILITY))
+        : null;
     return getScheduleRows(f).filter((r) => {
+      const cap = r.practitioner.capability;
+      if (scoped && !scoped.includes(cap)) return false;
+      if (offering !== ALL && cap !== offering) return false;
+      if (portfolio !== ALL && !capabilitiesUnder("portfolio", portfolio).includes(cap)) return false;
+      if (bu !== ALL && !capabilitiesUnder("bu", bu).includes(cap)) return false;
       if (skillSet !== ALL && r.practitioner.skillSet !== skillSet) return false;
       if (bench !== ALL && r.benchState !== bench) return false;
       if (!needle) return true;
@@ -121,7 +153,7 @@ function SchedulingPage() {
         })
       );
     });
-  }, [scope, country, capability, skillSet, grade, bench, q, version]);
+  }, [scope, country, capability, skillSet, grade, bench, q, version, offering, portfolio, bu, orgVersion]);
 
   const groups = useMemo(() => {
     if (view !== "engagement") return [];
@@ -172,6 +204,23 @@ function SchedulingPage() {
     </Select>
   );
 
+  const orgSelect = (label: string, value: string, set: (v: string) => void, level: OrgLevel) => {
+    void orgVersion;
+    return (
+      <Select value={value} onValueChange={set}>
+        <SelectTrigger className="h-9 w-full sm:w-48" aria-label={label}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>All {label.toLowerCase()}</SelectItem>
+          {nodesAt(level).map((n) => (
+            <SelectItem key={n.id} value={n.id}>{n.name}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  };
+
   return (
     <AppShell
       title="Scheduling"
@@ -184,9 +233,13 @@ function SchedulingPage() {
               type="single"
               variant="outline"
               value={scope}
-              onValueChange={(v) => v && setScope(v as "mine" | "ap")}
+              onValueChange={(v) => v && setScope(v as Scope)}
+              className="flex-wrap justify-start"
             >
               <ToggleGroupItem value="mine">My resources</ToggleGroupItem>
+              <ToggleGroupItem value="offering">My offering</ToggleGroupItem>
+              <ToggleGroupItem value="portfolio">My portfolio</ToggleGroupItem>
+              <ToggleGroupItem value="bu">My BU</ToggleGroupItem>
               <ToggleGroupItem value="ap">Full Core AP roster</ToggleGroupItem>
             </ToggleGroup>
             <ToggleGroup
@@ -198,6 +251,9 @@ function SchedulingPage() {
               <ToggleGroupItem value="people">By person</ToggleGroupItem>
               <ToggleGroupItem value="engagement">By engagement</ToggleGroupItem>
             </ToggleGroup>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/org-structure"><Settings2 className="size-4" /> Org structure</Link>
+            </Button>
           </div>
           <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -214,6 +270,9 @@ function SchedulingPage() {
             {filterSelect("Skill sets", skillSet, setSkillSet, SKILL_SETS)}
             {filterSelect("Grades", grade, setGrade, GRADES)}
             {filterSelect("Bench status", bench, setBench, BENCH_STATES)}
+            {orgSelect("Offerings", offering, setOffering, "offering")}
+            {orgSelect("Portfolios", portfolio, setPortfolio, "portfolio")}
+            {orgSelect("Business units", bu, setBu, "bu")}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardDescription>
