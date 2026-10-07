@@ -28,6 +28,7 @@ import {
   getUtilisationByWeek,
 } from "./selectors";
 import type { PersonaId } from "./session";
+import { practitionerAskContext } from "./practitioner-self";
 
 /** How long we wait for the model before showing the fallback line. */
 export const ASK_TIMEOUT_MS = 6_000;
@@ -45,6 +46,7 @@ const PERSONA_LABEL: Record<PersonaId, string> = {
   "project-manager": "the Engagement Partner",
   "regional-managing-partner": "the Regional Managing Partner",
   "resource-manager": "the Resource Manager",
+  practitioner: "a Practitioner asking about their own staffing",
 };
 
 type Ctx = Record<string, unknown>;
@@ -203,6 +205,7 @@ function regionalContext(): Ctx {
 export function buildAskContext(persona: PersonaId): Ctx {
   if (persona === "project-manager") return engagementPartnerContext();
   if (persona === "regional-managing-partner") return regionalContext();
+  if (persona === "practitioner") return practitionerAskContext();
   return offeringLeadContext();
 }
 

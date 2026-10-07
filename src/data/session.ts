@@ -4,7 +4,8 @@ export type PersonaId =
   | "practice-manager"
   | "project-manager"
   | "regional-managing-partner"
-  | "resource-manager";
+  | "resource-manager"
+  | "practitioner";
 
 export type DemoPersona = {
   id: PersonaId;
@@ -13,6 +14,8 @@ export type DemoPersona = {
   role: string;
   context: string;
   email: string;
+  /** Set for the Practitioner persona: the seeded roster record they log in as. */
+  practitionerId?: string;
 };
 
 export const DEMO_PERSONAS: DemoPersona[] = [
@@ -48,7 +51,19 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     context: "AI & Data",
     email: "meilin.tan@atlas-demo.sg",
   },
+  {
+    id: "practitioner",
+    name: "Jun Hao Chua",
+    initials: "JC",
+    role: "Practitioner",
+    context: "Senior Manager · AI & Data",
+    email: "junhao.chua@atlas-demo.sg",
+    practitionerId: "P-109",
+  },
 ];
+
+/** The roster record the Practitioner persona logs in as. */
+export const DEMO_PRACTITIONER_ID = "P-109";
 
 const STORAGE_KEY = "atlas-session";
 
@@ -68,7 +83,8 @@ function hydrate() {
     saved === "practice-manager" ||
     saved === "project-manager" ||
     saved === "regional-managing-partner" ||
-    saved === "resource-manager"
+    saved === "resource-manager" ||
+    saved === "practitioner"
   ) {
     current = saved;
     emit();
