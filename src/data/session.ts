@@ -53,17 +53,17 @@ export const DEMO_PERSONAS: DemoPersona[] = [
   },
   {
     id: "practitioner",
-    name: "Jun Hao Chua",
-    initials: "JC",
+    name: "Terence Menon",
+    initials: "TM",
     role: "Practitioner",
-    context: "Senior Manager · AI & Data",
-    email: "junhao.chua@atlas-demo.sg",
-    practitionerId: "P-109",
+    context: "Senior Consultant · AI & Data",
+    email: "terence.menon@atlas-demo.sg",
+    practitionerId: "P-061",
   },
 ];
 
 /** The roster record the Practitioner persona logs in as. */
-export const DEMO_PRACTITIONER_ID = "P-109";
+export const DEMO_PRACTITIONER_ID = "P-061";
 
 const STORAGE_KEY = "atlas-session";
 

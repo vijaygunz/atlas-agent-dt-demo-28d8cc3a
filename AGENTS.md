@@ -15,3 +15,4 @@
 - Scheduling Gantt edits never mutate allocations: allocation drags become pending approvals via `src/data/gantt.ts`; only opportunity (pipeline) dates change directly, because they are planning data.
 - Clearance levels are never rendered: screens show only a computed meets/does-not-meet signal plus a disclaimer, via `src/data/clearance.ts`; matching still uses the raw levels.
 - CVs: files in the private `practitioner-cvs` bucket, references in `practitioner_cvs` (service-role only); all access via `src/lib/cv.functions.ts` with signed URLs, shown only in the Resource Manager detail panel.
+- Practitioner self-service (persona, applications, self-reported preference edits) lives in `src/data/practitioner-self.ts`, stored in browser storage; applications never create allocations — the Resource Manager progresses them via the normal shortlist flow.

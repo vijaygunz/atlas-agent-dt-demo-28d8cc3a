@@ -23,6 +23,8 @@ import { PIPELINE_STAGES, type PipelineStage } from "@/data/rm-fields";
 import { engagements } from "@/data/seed";
 import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
+import { getApplications, markApplicationReviewed, useSelfServiceVersion } from "@/data/practitioner-self";
+import { opportunities, practitioners } from "@/data/seed";
 
 export const Route = createFileRoute("/assignments")({
   component: AssignmentsPage,
@@ -220,6 +222,7 @@ function AssignmentsPage() {
         </Card>
 
         <div className="space-y-6">
+          <ApplicationsCard onFind={findCandidates} />
           <Card>
             <CardHeader>
               <CardTitle>Create a role</CardTitle>
@@ -315,5 +318,51 @@ function AssignmentsPage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+function ApplicationsCard({ onFind }: { onFind: (d: OpenDemandRow) => void }) {
+  const v = useSelfServiceVersion();
+  void v;
+  const apps = getApplications();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Practitioner-initiated applications</CardTitle>
+        <CardDescription>People applying to open roles themselves. You decide whether to progress them through the normal shortlist flow.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {apps.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No applications yet.</p>
+        ) : (
+          apps.map((a) => {
+            const p = practitioners.find((x) => x.id === a.practitionerId);
+            const d = getOpenDemand().find((r) => r.opportunity.id === a.opportunityId && r.roleIndex === a.roleIndex);
+            const o = opportunities.find((x) => x.id === a.opportunityId);
+            return (
+              <div key={a.id} className="space-y-2 rounded-md border border-border p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{p?.name ?? a.practitionerId}</p>
+                  <Badge variant={a.status === "pending" ? "outline" : "secondary"}>{a.status === "pending" ? "Pending" : "Reviewed"}</Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {p?.grade} · {p?.skillSet} → {o?.name ?? a.opportunityId}{d ? ` (${d.grade} ${d.skillSet})` : ""}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {d ? (
+                    <Button size="sm" disabled={d.opportunity.country !== "Singapore"} onClick={() => { markApplicationReviewed(a.id); onFind(d); }}>
+                      Review in shortlist
+                    </Button>
+                  ) : null}
+                  {a.status === "pending" ? (
+                    <Button size="sm" variant="outline" onClick={() => markApplicationReviewed(a.id)}>Mark reviewed</Button>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </CardContent>
+    </Card>
   );
 }
