@@ -33,6 +33,12 @@ import type { Capability, Clearance, Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/request")({
+  validateSearch: (search: Record<string, unknown>): { title?: string | undefined; client?: string | undefined; start?: number | undefined; end?: number | undefined } => ({
+    title: typeof search["title"] === "string" ? (search["title"] as string).slice(0, 120) : undefined,
+    client: typeof search["client"] === "string" ? (search["client"] as string) : undefined,
+    start: typeof search["start"] === "number" ? (search["start"] as number) : undefined,
+    end: typeof search["end"] === "number" ? (search["end"] as number) : undefined,
+  }),
   component: RequestPage,
   head: () => ({
     meta: [
@@ -87,7 +93,18 @@ function DraftSummary({ draft }: { draft: RequestDraft }) {
 
 function RequestPage() {
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<RequestDraft>(() => defaultDraft());
+  const prefill = Route.useSearch();
+  const [draft, setDraft] = useState<RequestDraft>(() => {
+    const base = defaultDraft();
+    const clamp = (w: number) => Math.max(0, Math.min(12, Math.round(w)));
+    return {
+      ...base,
+      ...(prefill.title ? { title: prefill.title } : {}),
+      ...(prefill.client && engagements.some((e) => e.client === prefill.client) ? { client: prefill.client } : {}),
+      ...(prefill.start !== undefined ? { startWeek: clamp(prefill.start) } : {}),
+      ...(prefill.end !== undefined ? { endWeek: Math.max(clamp(prefill.start ?? 0), clamp(prefill.end)) } : {}),
+    };
+  });
   const [text, setText] = useState(EXAMPLE);
   const [parsed, setParsed] = useState<{ draft: RequestDraft; notes: string[] } | null>(null);
   const [reading, setReading] = useState(false);

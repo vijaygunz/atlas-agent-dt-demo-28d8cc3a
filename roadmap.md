@@ -40,3 +40,4 @@
 - [x] Add Resource Manager persona (Mei Lin Tan) with Dashboard, Scheduling, Assignments, Reports and the new practitioner/opportunity fields
 - [x] Resource Manager stage 2: org hierarchy, certs/pods, wider Scheduling views, Reports org rollup, org-structure admin
 - [x] Resource Manager stage 3: private notes and two-way practitioner threads on Scheduling
+- [x] Resource Manager stage 4: editable Gantt view on Scheduling
