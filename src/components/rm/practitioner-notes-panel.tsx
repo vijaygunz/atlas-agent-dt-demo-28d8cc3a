@@ -15,6 +15,19 @@ import {
   useNotesVersion,
 } from "@/data/notes";
 import { DEMO_RESOURCE_MANAGER } from "@/data/rm-fields";
+import { weeks } from "@/data/calendar";
+import { getAllocatedPercent } from "@/data/selectors";
+
+const tag = "whitespace-nowrap px-1.5 py-0 text-[10px] font-normal";
+
+function TagRow({ label, items }: { label: string; items: string[] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1 pt-1">
+      <span className="mr-1 text-[11px] text-muted-foreground">{label}</span>
+      {items.length ? items.map((t) => <Badge key={t} variant="secondary" className={tag}>{t}</Badge>) : <span className="text-[11px] text-muted-foreground">—</span>}
+    </div>
+  );
+}
 import type { Practitioner } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -58,14 +71,19 @@ export function PractitionerNotesPanel({
             <SheetHeader className="border-b border-border">
               <SheetTitle>{p.name}</SheetTitle>
               <SheetDescription>
-                {p.grade} · {p.capability} · {p.skillSet} · {p.country}
-                {p.pod ? ` · ${p.pod}` : ""}
+                {p.grade} · {p.baseFTE ?? 1} FTE · {p.capability} · {p.skillSet} · {p.country}
+                {p.pod ? ` · Pod: ${p.pod}` : ""}
               </SheetDescription>
-              <div className="flex flex-wrap gap-1 pt-1">
-                {[p.travelPreference, p.workPreference, `Prefers ${p.industryPreference}`, ...p.languageSkills].map((t) => (
-                  <Badge key={t} variant="secondary" className="whitespace-nowrap px-1.5 py-0 text-[10px] font-normal">{t}</Badge>
-                ))}
-              </div>
+              <p className="pt-1 text-xs">
+                <span className="text-muted-foreground">Performance + utilisation: </span>
+                {/* Resource Managers are not cleared for restricted people data (same rule as the audit log). */}
+                <span className="rounded bg-muted/60 px-1 text-muted-foreground">•••••• restricted</span>
+                {" · "}
+                {Math.round(weeks.reduce((sum, w) => sum + getAllocatedPercent(p.id, w.index), 0) / weeks.length)}% avg utilisation (13 wks)
+              </p>
+              <TagRow label="Preferences" items={[p.travelPreference, p.workPreference, `Prefers ${p.industryPreference}`, ...p.languageSkills]} />
+              <TagRow label="Skills" items={p.skills} />
+              <TagRow label="Certifications" items={p.certs} />
               <CvSection key={p.id} practitionerId={p.id} name={p.name} />
             </SheetHeader>
             <Tabs defaultValue="private" className="flex-1 p-4">

@@ -137,7 +137,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
     { label: "Clearance check", value: meetsClearance(p.clearance, e.clientConstraints.clearance) ? "Performed — meets requirement" : "Performed — does not meet requirement", sensitive: false },
     { label: "Engagement", value: `${e.client} — ${e.name}`, sensitive: false },
     { label: "Utilisation window", value: "Rolling 13 weeks", sensitive: false },
-    { label: "Performance rating", value: RATINGS[h % RATINGS.length]!, sensitive: true },
+    { label: "Performance rating", value: p.performanceRating ?? RATINGS[h % RATINGS.length]!, sensitive: true },
     { label: "Compensation band", value: BANDS[(h >> 2) % BANDS.length]!, sensitive: true },
     { label: "Visa status", value: VISAS[(h >> 4) % VISAS.length]!, sensitive: true },
     {

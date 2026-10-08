@@ -124,6 +124,10 @@ export interface Practitioner {
   certs: string[];
   languageSkills: string[];
   pod: string | null;
+  /** Contracted base FTE (1.0 full-time; 0.8 / 0.6 part-time). Allocation percent is a share of this. */
+  baseFTE: 1 | 0.8 | 0.6;
+  /** Restricted field — masked for personas not cleared for sensitive people data. */
+  performanceRating: "Exceeds" | "Strong" | "Meets" | "Developing";
 }
 
 export type AllocationStatus = "confirmed" | "soft-hold";

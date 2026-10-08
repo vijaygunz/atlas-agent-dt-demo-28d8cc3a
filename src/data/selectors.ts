@@ -60,6 +60,9 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
 }
 
 
+/** Contracted FTE; allocation percent is read as a share of this. */
+export const fteOf = (p: Practitioner): number => p.baseFTE ?? 1;
+
 export function isOnLeave(p: Practitioner, week: number): boolean {
   return p.onLeave.some((l) => week >= l.startWeek && week <= l.endWeek);
 }
@@ -88,8 +91,8 @@ export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPo
     let capacity = 0;
     pool.forEach((p) => {
       if (isOnLeave(p, w.index)) return;
-      capacity += 1;
-      allocated += getAllocatedPercent(p.id, w.index) / 100;
+      capacity += fteOf(p);
+      allocated += (getAllocatedPercent(p.id, w.index) / 100) * fteOf(p);
     });
     return {
       week: w.index,
@@ -131,7 +134,7 @@ export function getBench(
         if (isOnLeave(p, w)) continue;
         const pct = getAllocatedPercent(p.id, w);
         allocatedSum += pct;
-        unallocatedDays += ((100 - pct) / 100) * WORKING_DAYS_PER_WEEK;
+        unallocatedDays += ((100 - pct) / 100) * WORKING_DAYS_PER_WEEK * fteOf(p);
       }
       const next = allocations
         .filter((a) => a.practitionerId === p.id)
@@ -197,8 +200,8 @@ export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoin
     let committed = 0;
     pool.forEach((p) => {
       if (isOnLeave(p, w.index)) return;
-      supply += 1;
-      committed += getAllocatedPercent(p.id, w.index) / 100;
+      supply += fteOf(p);
+      committed += (getAllocatedPercent(p.id, w.index) / 100) * fteOf(p);
     });
 
     const pipeline = opps.reduce((sum, o) => {
@@ -245,7 +248,7 @@ export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
-          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
         });
 
       opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
@@ -297,7 +300,7 @@ export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
-          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
         });
 
       opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
@@ -380,7 +383,10 @@ export function getDemandSupplyByProject(): DemandSupplyByProjectRow[] {
               week.index >= allocation.startWeek &&
               week.index <= allocation.endWeek,
           )
-          .reduce((total, allocation) => total + allocation.percent / 100, 0);
+          .reduce((total, allocation) => {
+            const person = practitioners.find((x) => x.id === allocation.practitionerId);
+            return total + (allocation.percent / 100) * (person ? fteOf(person) : 1);
+          }, 0);
         return sum + staffed;
       }, 0);
       const supplyFTE = round(staffedFteWeeks / Math.max(1, selectedWeeks.length));
@@ -416,7 +422,7 @@ export function getDemandSupplyByCountry(
         .filter((practitioner) => practitioner.country === country)
         .forEach((practitioner) => {
           if (!isOnLeave(practitioner, week.index)) {
-            supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100);
+            supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
           }
         });
       opportunities
@@ -514,7 +520,7 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
   return weeks.map((w) => {
     let capacity = 0;
     pool.forEach((p) => {
-      if (!isOnLeave(p, w.index)) capacity += 1;
+      if (!isOnLeave(p, w.index)) capacity += fteOf(p);
     });
 
     let committed = 0;
@@ -529,8 +535,8 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
       const used = perPerson.get(a.practitionerId) ?? 0;
       const usable = Math.max(0, Math.min(a.percent, 100 - used));
       perPerson.set(a.practitionerId, used + usable);
-      if (a.status === "confirmed") committed += usable / 100;
-      else softHold += usable / 100;
+      if (a.status === "confirmed") committed += (usable / 100) * fteOf(p);
+      else softHold += (usable / 100) * fteOf(p);
     });
 
     const gap = Math.max(0, capacity - committed - softHold);
