@@ -15,12 +15,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Sign in to Atlas Resourcing, the agentic resource-scheduling prototype for the Deloitte Singapore practice.",
+          "Sign in to Atlas Resourcing, the agentic resource-scheduling prototype for the Deloitte Asia Pacific practice.",
       },
       { property: "og:title", content: "Sign in · Atlas Resourcing" },
       {
         property: "og:description",
-        content: "Agentic resourcing for Deloitte Singapore — demo sign-in.",
+        content: "Agentic resourcing for Deloitte Asia Pacific — demo sign-in.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,7 +70,7 @@ function LoginPage() {
             </span>
           </div>
           <p className="mt-6 text-lg leading-relaxed text-white/70">
-            Agentic resourcing for Deloitte Singapore
+            Agentic resourcing for Deloitte Asia Pacific
           </p>
           <p className="mt-10 max-w-md text-sm leading-relaxed text-white/45">
             Capacity, demand, bench and approvals in one place — with agents that propose, never
