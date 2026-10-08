@@ -97,6 +97,16 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
     const pods = PODS_BY_CAPABILITY[p.capability] ?? ["Delivery Pod"];
     p.pod = (h >> 16) % 2 === 0 ? pods[(h >> 17) % pods.length]! : null;
   }
+  if (p.baseFTE === undefined) {
+    // Part-time arrangements sit with a minority of Manager grade and above.
+    const senior = ["Manager", "Senior Manager", "Director", "Partner"].includes(p.grade);
+    const r = (h >> 26) % 10;
+    p.baseFTE = senior ? (r < 2 ? 0.8 : r < 3 ? 0.6 : 1) : 1;
+  }
+  if (!p.performanceRating) {
+    const r = (h >> 4) % 20;
+    p.performanceRating = r < 3 ? "Exceeds" : r < 7 ? "Strong" : r < 18 ? "Meets" : "Developing";
+  }
   return p;
 }
 
