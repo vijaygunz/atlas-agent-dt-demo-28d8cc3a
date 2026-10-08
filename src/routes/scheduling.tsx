@@ -66,7 +66,7 @@ function Tag({ children }: { children: string }) {
   );
 }
 
-function PersonRow({ r, onOpen }: { r: ScheduleRow; onOpen: (p: ScheduleRow["practitioner"]) => void }) {
+function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: ScheduleRow["practitioner"]) => void; showRm: boolean }) {
   const p = r.practitioner;
   return (
     <tr
@@ -78,13 +78,13 @@ function PersonRow({ r, onOpen }: { r: ScheduleRow; onOpen: (p: ScheduleRow["pra
       <td className="py-2.5 pr-3">
         <p className="font-medium">{p.name}</p>
         <p className="text-xs text-muted-foreground">
-          {p.grade} · {p.country}
+          {p.grade} · {p.baseFTE ?? 1} FTE · {p.country}
         </p>
-        {p.pod ? <p className="text-xs text-muted-foreground">{p.pod}</p> : null}
       </td>
       <td className="py-2.5 pr-3 text-xs">
         <p>{p.capability}</p>
         <p className="text-muted-foreground">{p.skillSet}</p>
+        {p.pod ? <p className="text-muted-foreground">Pod: {p.pod}</p> : null}
         {p.certs.length ? (
           <div className="mt-1 flex max-w-[180px] flex-wrap gap-1">
             {p.certs.map((c) => <Tag key={c}>{c}</Tag>)}
@@ -99,6 +99,7 @@ function PersonRow({ r, onOpen }: { r: ScheduleRow; onOpen: (p: ScheduleRow["pra
           ? p.onLeave.map((l) => `${l.type} wk ${l.startWeek + 1}–${l.endWeek + 1}`).join(", ")
           : "—"}
       </td>
+      {showRm ? <td className="py-2.5 pr-3 text-xs">{p.resourceManager}</td> : null}
       <td className="py-2.5 pr-3 text-xs">{p.careerCoach}</td>
       <td className="py-2.5 pr-3">
         <div className="flex max-w-[200px] flex-wrap gap-1">
@@ -129,6 +130,18 @@ function SchedulingPage() {
   const [grade, setGrade] = useState(ALL);
   const [bench, setBench] = useState(ALL);
   const [language, setLanguage] = useState(ALL);
+  const [cert, setCert] = useState(ALL);
+  const [pod, setPod] = useState(ALL);
+  const [fte, setFte] = useState(ALL);
+  const showRm = scope !== "mine";
+  const { certOptions, podOptions } = useMemo(() => {
+    void version;
+    const all = getScheduleRows(AP_ROSTER).map((r) => r.practitioner);
+    return {
+      certOptions: [...new Set(all.flatMap((p) => p.certs))].sort(),
+      podOptions: [...new Set(all.map((p) => p.pod).filter((x): x is string => !!x))].sort(),
+    };
+  }, [version]);
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<ScheduleRow["practitioner"] | null>(null);
 
@@ -147,6 +160,10 @@ function SchedulingPage() {
       if (skillSet !== ALL && r.practitioner.skillSet !== skillSet) return false;
       if (bench !== ALL && r.benchState !== bench) return false;
       if (language !== ALL && !r.practitioner.languageSkills.includes(language)) return false;
+      if (cert !== ALL && !r.practitioner.certs.includes(cert)) return false;
+      if (pod !== ALL && r.practitioner.pod !== pod) return false;
+      if (fte === "Full-time" && (r.practitioner.baseFTE ?? 1) !== 1) return false;
+      if (fte === "Part-time" && (r.practitioner.baseFTE ?? 1) === 1) return false;
       if (!needle) return true;
       const p = r.practitioner;
       return (
@@ -159,7 +176,7 @@ function SchedulingPage() {
         })
       );
     });
-  }, [scope, country, capability, skillSet, grade, bench, q, version, language, offering, portfolio, bu, orgVersion]);
+  }, [scope, country, capability, skillSet, grade, bench, q, version, language, offering, portfolio, bu, orgVersion, cert, pod, fte]);
 
   const groups = useMemo(() => {
     if (view !== "engagement") return [];
@@ -184,6 +201,7 @@ function SchedulingPage() {
           {weeks[0]?.label} → {weeks[weeks.length - 1]?.label}
         </th>
         <th className="py-2 pr-3 font-medium">Leave</th>
+        {showRm ? <th className="py-2 pr-3 font-medium">Resource Manager</th> : null}
         <th className="py-2 pr-3 font-medium">Career coach</th>
         <th className="py-2 pr-3 font-medium">Preferences</th>
         <th className="py-2 font-medium">Status</th>
@@ -295,6 +313,9 @@ function SchedulingPage() {
             {filterSelect("Grades", grade, setGrade, GRADES)}
             {filterSelect("Bench status", bench, setBench, BENCH_STATES)}
             {filterSelect("Languages", language, setLanguage, LANGUAGES)}
+            {filterSelect("Certifications", cert, setCert, certOptions)}
+            {filterSelect("Pods", pod, setPod, podOptions)}
+            {filterSelect("FTE", fte, setFte, ["Full-time", "Part-time"])}
             {orgSelect("Offerings", offering, setOffering, "offering")}
             {orgSelect("Portfolios", portfolio, setPortfolio, "portfolio")}
             {orgSelect("Business units", bu, setBu, "bu")}
@@ -319,7 +340,7 @@ function SchedulingPage() {
               <table className="w-full min-w-[1100px] text-sm">
                 {header}
                 <tbody>
-                  {rows.map((r) => <PersonRow key={r.practitioner.id} r={r} onOpen={setSelected} />)}
+                  {rows.map((r) => <PersonRow key={r.practitioner.id} r={r} onOpen={setSelected} showRm={showRm} />)}
                 </tbody>
               </table>
             </div>
@@ -337,7 +358,7 @@ function SchedulingPage() {
                     <table className="w-full min-w-[1100px] text-sm">
                       {header}
                       <tbody>
-                        {g.list.map((r) => <PersonRow key={`${g.id}-${r.practitioner.id}`} r={r} onOpen={setSelected} />)}
+                        {g.list.map((r) => <PersonRow key={`${g.id}-${r.practitioner.id}`} r={r} onOpen={setSelected} showRm={showRm} />)}
                       </tbody>
                     </table>
                   </div>
