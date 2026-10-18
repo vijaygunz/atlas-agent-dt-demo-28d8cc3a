@@ -64,9 +64,9 @@ export function LiveAgentActivity({ limit = 8 }: { limit?: number }) {
   }, []);
   const events = [...auditEvents].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, limit);
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-base">
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-75 motion-reduce:animate-none" />
             <span className="relative inline-flex size-2 rounded-full bg-primary" />

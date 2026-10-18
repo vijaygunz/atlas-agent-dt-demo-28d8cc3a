@@ -27,7 +27,7 @@ function MarginPage() {
   const rows = getMarginRows();
   const count = (s: string) => rows.filter((r) => r.status === s).length;
   const max = Math.max(60, ...rows.map((r) => r.marginPct));
-  const min = Math.min(0, ...rows.map((r) => r.marginPct));
+  const min = 0;
   const pos = (v: number) => `${((Math.max(min, v) - min) / (max - min)) * 100}%`;
 
   return (
@@ -52,7 +52,7 @@ function MarginPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Margin by engagement</CardTitle>
-            <CardDescription>Lowest first · dashed line is the target, red tick is the floor</CardDescription>
+            <CardDescription>Lowest first · bars start at 0% · dashed line is the target, red tick is the floor</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {rows.map((r) => (
