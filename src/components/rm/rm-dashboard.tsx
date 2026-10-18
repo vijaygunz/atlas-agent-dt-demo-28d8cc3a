@@ -53,7 +53,7 @@ function tile(
 
 export function ResourceManagerDashboard({ name }: { name: string }) {
   const data = useMemo(() => getRmDashboard(), []);
-  const activity = useMemo(() => getProjectDashboard("Mei Lin").activity, []);
+  const activity = useMemo(() => getProjectDashboard("Lisa").activity, []);
   const sold = useMemo(
     () => getOpenDemand().filter((d) => d.opportunity.pipelineStage === "Sold"),
     [],

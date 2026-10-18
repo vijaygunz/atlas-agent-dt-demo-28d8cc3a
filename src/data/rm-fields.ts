@@ -16,10 +16,10 @@ export const PIPELINE_STAGES = ["Proposed", "Verbally sold", "Sold"] as const;
 export type PipelineStage = (typeof PIPELINE_STAGES)[number];
 
 /** The demo Resource Manager persona. */
-export const DEMO_RESOURCE_MANAGER = "Mei Lin Tan";
+export const DEMO_RESOURCE_MANAGER = "Lisa";
 
 export const RESOURCE_MANAGERS = [
-  "Mei Lin Tan",
+  "Lisa",
   "Rajesh Kumar",
   "Hannah Lee",
   "Siti Rahman",
@@ -41,7 +41,7 @@ function resourceManagerFor(p: Pick<Practitioner, "id" | "country">): string {
   switch (p.country) {
     case "Singapore":
       // Stable cross-practice slices, independent of capability and skill set.
-      return ["Mei Lin Tan", "Rajesh Kumar", "Hannah Lee"][hash(p.id) % 3] ?? "Mei Lin Tan";
+      return ["Lisa", "Rajesh Kumar", "Hannah Lee"][hash(p.id) % 3] ?? "Lisa";
     case "Malaysia":
     case "Thailand":
       return "Siti Rahman";
@@ -67,6 +67,8 @@ const WORK_WEIGHTS: WorkPreference[] = ["Hybrid", "Hybrid", "Hybrid", "Remote-fi
 export function enrichPractitioner<T extends Practitioner>(p: T): T {
   const h = hash(p.id);
   p.resourceManager = resourceManagerFor(p);
+  // The Practitioner demo persona logs in as this roster record.
+  if (p.id === "P-061") p.name = `Jane ${p.name.split(" ").slice(1).join(" ")}`.trim();
   p.travelPreference ||= TRAVEL_WEIGHTS[h % TRAVEL_WEIGHTS.length]!;
   p.workPreference ||= WORK_WEIGHTS[(h >> 3) % WORK_WEIGHTS.length]!;
   if (!p.industryPreference) {
@@ -156,7 +158,21 @@ export function pipelineStageFor(o: Pick<Opportunity, "id" | "probabilityPct">):
   return "Proposed";
 }
 
+/** Indicative grade day rates (mirrors DAY_RATE in shortlist.ts; duplicated to avoid an import cycle). */
+const RATE: Record<string, number> = {
+  Analyst: 900, Consultant: 1250, "Senior Consultant": 1650, Manager: 2200, "Senior Manager": 2900, Director: 3800,
+};
+
+/** Demo fees must cover the staffing they imply: lift any fee below a 15% margin to a believable 22-44%. */
+function believableFee(o: Opportunity): number {
+  const cost = o.requiredRoles.reduce((s, r) => s + (RATE[r.grade] ?? 1500) * o.durationWeeks * 5 * (r.percent / 100) * r.count, 0);
+  if (!cost || o.estimatedValueSgd >= cost / 0.85) return o.estimatedValueSgd;
+  const margin = 0.22 + (hash(o.id) % 23) / 100;
+  return Math.ceil(cost / (1 - margin) / 50_000) * 50_000;
+}
+
 export function enrichOpportunity<T extends Opportunity>(o: T): T {
   o.pipelineStage ||= pipelineStageFor(o);
+  o.estimatedValueSgd = believableFee(o);
   return applyPipelineDates(o);
 }

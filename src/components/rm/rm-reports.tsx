@@ -190,7 +190,7 @@ export function ResourceManagerReports() {
 
   const series = useMemo(() => bookSeries(myPractitionerCountries(), year, quarter), [year, quarter]);
 
-  const current = getOverallUtilisation({ resourceManager: "Mei Lin Tan", countries: [...myPractitionerCountries().keys()] });
+  const current = getOverallUtilisation({ resourceManager: "Lisa", countries: [...myPractitionerCountries().keys()] });
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
   const benchTotal = series.reduce((s, p) => s + p.bench, 0);
   const placements = series.reduce((s, p) => s + p.placements, 0);

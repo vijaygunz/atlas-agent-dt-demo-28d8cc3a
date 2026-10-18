@@ -46,7 +46,7 @@ const ROWS = [
     grade: "Manager",
     offWeek: "Week 7",
     owns: "Client steering pack and RAID log",
-    successor: "Daniel Lim (interim)",
+    successor: "Susan (interim)",
   },
 ];
 

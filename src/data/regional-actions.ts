@@ -6,7 +6,7 @@ export function decideSecondment(
   id: string,
   decision: Extract<SecondmentStatus, "approved" | "rejected">,
   rationale: string,
-  decidedBy = "Kim Lao (Regional Managing Partner)",
+  decidedBy = "Rob (Regional Managing Partner)",
 ) {
   const secondment = crossBorderSecondments.find((item) => item.id === id);
   if (!secondment || secondment.status !== "proposed") return false;

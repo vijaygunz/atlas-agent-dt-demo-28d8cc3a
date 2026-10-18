@@ -36,7 +36,7 @@ function DashboardPage() {
   const isRegional = session?.id === "regional-managing-partner";
   const isResource = session?.id === "resource-manager";
   const isPractitioner = session?.id === "practitioner";
-  const first = session?.name.split(" ")[0] ?? (isProject ? "Daniel" : isRegional ? "Kim" : "Priya");
+  const first = session?.name.split(" ")[0] ?? (isProject ? "Susan" : isRegional ? "Rob" : "Kevin");
 
   return (
     <AppShell
