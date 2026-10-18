@@ -18,3 +18,6 @@
 - CVs: files in the private `practitioner-cvs` bucket, references in `practitioner_cvs` (service-role only); all access via `src/lib/cv.functions.ts` with signed URLs, shown only in the Resource Manager detail panel.
 - Practitioner self-service (persona, applications, self-reported preference edits) lives in `src/data/practitioner-self.ts`, stored in browser storage; applications never create allocations — the Resource Manager progresses them via the normal shortlist flow.
 - Allocation percent is a share of the practitioner's baseFTE (derived in `src/data/rm-fields.ts`); capacity selectors weight by `fteOf()` so part-time capacity is counted correctly.
+- Role fill scoring (skill adjacency + grade, 60%/90% bands, upskill plans) lives in `src/data/role-fill.ts`; decisions are browser-local and never create allocations, matching the propose-then-confirm rule.
+- Practitioner schedule change requests live in `src/data/schedule-requests.ts` (browser storage); RM approval is recorded and audited but never mutates allocations.
+- Pipeline profiling (`src/data/pipeline-profile.ts`) is arithmetic over opportunity required roles and grade day rates; no stored profile data.

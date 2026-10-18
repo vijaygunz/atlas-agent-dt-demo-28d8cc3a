@@ -56,6 +56,7 @@ const PRACTICE_NAV: NavItem[] = [
   { to: "/overview", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
+  { to: "/pipeline", label: "Pipeline", icon: Briefcase },
   { to: "/bench", label: "Bench", icon: Users },
   { to: "/approvals", label: "Approvals", icon: Inbox },
   { to: "/scenarios", label: "Scenarios", icon: FlaskConical },
@@ -86,11 +87,14 @@ const RESOURCE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/scheduling", label: "Scheduling", icon: CalendarRange },
   { to: "/assignments", label: "Assignments", icon: ListChecks },
+  { to: "/role-fill", label: "Role Fill", icon: Users },
+  { to: "/requests", label: "Requests", icon: Inbox },
   { to: "/reports", label: "Reports", icon: FileBarChart },
 ];
 
 const PRACTITIONER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/my-schedule", label: "My Schedule", icon: CalendarRange },
   { to: "/my-profile", label: "My Profile", icon: UserRound },
   { to: "/open-roles", label: "Open Roles", icon: Briefcase },
 ];
