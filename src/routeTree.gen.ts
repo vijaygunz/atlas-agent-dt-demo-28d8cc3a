@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
+import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuditRouteImport } from './routes/audit'
@@ -28,8 +29,11 @@ import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as HowAtlasWorksRouteImport } from './routes/how-atlas-works'
 import { Route as MarginRouteImport } from './routes/margin'
+import { Route as MasterScheduleRouteImport } from './routes/master-schedule'
 import { Route as MyProfileRouteImport } from './routes/my-profile'
+import { Route as MyRequestsRouteImport } from './routes/my-requests'
 import { Route as MyScheduleRouteImport } from './routes/my-schedule'
+import { Route as MySkillsRouteImport } from './routes/my-skills'
 import { Route as OpenRolesRouteImport } from './routes/open-roles'
 import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
@@ -51,6 +55,11 @@ const IndexRoute = IndexRouteImport.update({
 const AgentActivityRoute = AgentActivityRouteImport.update({
   id: '/agent-activity',
   path: '/agent-activity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApprovalsRoute = ApprovalsRouteImport.update({
@@ -138,14 +147,29 @@ const MarginRoute = MarginRouteImport.update({
   path: '/margin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MasterScheduleRoute = MasterScheduleRouteImport.update({
+  id: '/master-schedule',
+  path: '/master-schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyProfileRoute = MyProfileRouteImport.update({
   id: '/my-profile',
   path: '/my-profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyRequestsRoute = MyRequestsRouteImport.update({
+  id: '/my-requests',
+  path: '/my-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyScheduleRoute = MyScheduleRouteImport.update({
   id: '/my-schedule',
   path: '/my-schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MySkillsRoute = MySkillsRouteImport.update({
+  id: '/my-skills',
+  path: '/my-skills',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpenRolesRoute = OpenRolesRouteImport.update({
@@ -212,6 +236,7 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
@@ -229,8 +254,11 @@ export interface FileRoutesByFullPath {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/margin': typeof MarginRoute
+  '/master-schedule': typeof MasterScheduleRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-requests': typeof MyRequestsRoute
   '/my-schedule': typeof MyScheduleRoute
+  '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
@@ -247,6 +275,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
@@ -264,8 +293,11 @@ export interface FileRoutesByTo {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/margin': typeof MarginRoute
+  '/master-schedule': typeof MasterScheduleRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-requests': typeof MyRequestsRoute
   '/my-schedule': typeof MyScheduleRoute
+  '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
@@ -283,6 +315,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agent-activity': typeof AgentActivityRoute
+  '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
@@ -300,8 +333,11 @@ export interface FileRoutesById {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/margin': typeof MarginRoute
+  '/master-schedule': typeof MasterScheduleRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-requests': typeof MyRequestsRoute
   '/my-schedule': typeof MyScheduleRoute
+  '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
@@ -320,6 +356,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/agent-activity'
+    | '/alerts'
     | '/approvals'
     | '/assignments'
     | '/audit'
@@ -337,8 +374,11 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/margin'
+    | '/master-schedule'
     | '/my-profile'
+    | '/my-requests'
     | '/my-schedule'
+    | '/my-skills'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
@@ -355,6 +395,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/agent-activity'
+    | '/alerts'
     | '/approvals'
     | '/assignments'
     | '/audit'
@@ -372,8 +413,11 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/margin'
+    | '/master-schedule'
     | '/my-profile'
+    | '/my-requests'
     | '/my-schedule'
+    | '/my-skills'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
@@ -390,6 +434,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/agent-activity'
+    | '/alerts'
     | '/approvals'
     | '/assignments'
     | '/audit'
@@ -407,8 +452,11 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/margin'
+    | '/master-schedule'
     | '/my-profile'
+    | '/my-requests'
     | '/my-schedule'
+    | '/my-skills'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
@@ -426,6 +474,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentActivityRoute: typeof AgentActivityRoute
+  AlertsRoute: typeof AlertsRoute
   ApprovalsRoute: typeof ApprovalsRoute
   AssignmentsRoute: typeof AssignmentsRoute
   AuditRoute: typeof AuditRoute
@@ -443,8 +492,11 @@ export interface RootRouteChildren {
   HoldsRoute: typeof HoldsRoute
   HowAtlasWorksRoute: typeof HowAtlasWorksRoute
   MarginRoute: typeof MarginRoute
+  MasterScheduleRoute: typeof MasterScheduleRoute
   MyProfileRoute: typeof MyProfileRoute
+  MyRequestsRoute: typeof MyRequestsRoute
   MyScheduleRoute: typeof MyScheduleRoute
+  MySkillsRoute: typeof MySkillsRoute
   OpenRolesRoute: typeof OpenRolesRoute
   OrgStructureRoute: typeof OrgStructureRoute
   OverviewRoute: typeof OverviewRoute
@@ -473,6 +525,13 @@ declare module '@tanstack/react-router' {
       path: '/agent-activity'
       fullPath: '/agent-activity'
       preLoaderRoute: typeof AgentActivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/approvals': {
@@ -594,6 +653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/master-schedule': {
+      id: '/master-schedule'
+      path: '/master-schedule'
+      fullPath: '/master-schedule'
+      preLoaderRoute: typeof MasterScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-profile': {
       id: '/my-profile'
       path: '/my-profile'
@@ -601,11 +667,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-requests': {
+      id: '/my-requests'
+      path: '/my-requests'
+      fullPath: '/my-requests'
+      preLoaderRoute: typeof MyRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-schedule': {
       id: '/my-schedule'
       path: '/my-schedule'
       fullPath: '/my-schedule'
       preLoaderRoute: typeof MyScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-skills': {
+      id: '/my-skills'
+      path: '/my-skills'
+      fullPath: '/my-skills'
+      preLoaderRoute: typeof MySkillsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/open-roles': {
@@ -698,6 +778,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentActivityRoute: AgentActivityRoute,
+  AlertsRoute: AlertsRoute,
   ApprovalsRoute: ApprovalsRoute,
   AssignmentsRoute: AssignmentsRoute,
   AuditRoute: AuditRoute,
@@ -715,8 +796,11 @@ const rootRouteChildren: RootRouteChildren = {
   HoldsRoute: HoldsRoute,
   HowAtlasWorksRoute: HowAtlasWorksRoute,
   MarginRoute: MarginRoute,
+  MasterScheduleRoute: MasterScheduleRoute,
   MyProfileRoute: MyProfileRoute,
+  MyRequestsRoute: MyRequestsRoute,
   MyScheduleRoute: MyScheduleRoute,
+  MySkillsRoute: MySkillsRoute,
   OpenRolesRoute: OpenRolesRoute,
   OrgStructureRoute: OrgStructureRoute,
   OverviewRoute: OverviewRoute,
