@@ -10,11 +10,13 @@ import { cn } from "@/lib/utils";
 
 type Msg = { id: number; side: "you" | "atlas"; text: string };
 
-const SUGGESTIONS = [
-  "How is utilisation tracking?",
-  "Who is on the bench?",
-  "What needs my approval?",
-];
+const SUGGESTIONS_BY_PERSONA: Record<string, string[]> = {
+  "practice-manager": ["Who on bench has GenAI experience?", "What's our biggest shortfall?", "What needs my approval?"],
+  "project-manager": ["Is my engagement fully staffed?", "How is my margin tracking?", "What needs my approval?"],
+  "regional-managing-partner": ["Which country is furthest below target?", "Where is the biggest demand gap?", "What leadership decisions are open?"],
+  "resource-manager": ["Who in my book rolls off soon?", "Which open roles start next?", "Who is on the bench?"],
+  practitioner: ["How am I tracking against my KPI?", "Which open roles fit me?", "When am I next free?"],
+};
 
 export function AskAtlas() {
   const persona = useSession();
@@ -96,7 +98,7 @@ export function AskAtlas() {
 
           <div className="space-y-3 border-t border-border p-4">
             <div className="flex flex-wrap gap-2">
-              {SUGGESTIONS.map((s) => (
+              {(SUGGESTIONS_BY_PERSONA[persona?.id ?? ""] ?? SUGGESTIONS_BY_PERSONA["practice-manager"]!).map((s) => (
                 <Button
                   key={s}
                   variant="outline"

@@ -14,6 +14,7 @@ import {
   type ScheduleChangeRequest,
 } from "@/data/schedule-requests";
 import { practitioners } from "@/data/seed";
+import { decideSkill, getSkillSubmissions, useSkillSubmissionsVersion } from "@/data/practitioner-extras";
 import { useSession } from "@/data/session";
 
 export const Route = createFileRoute("/requests")({
@@ -35,16 +36,38 @@ export const TYPE_LABEL = { add: "Add booking", edit: "Edit dates or days", remo
 
 function RequestsPage() {
   useScheduleRequestsVersion();
+  useSkillSubmissionsVersion();
+  const session = useSession();
+  const skillSubs = getSkillSubmissions().filter((x) => x.state === "pending");
   const all = getScheduleRequests();
   const pending = all.filter((r) => r.state === "pending");
   const decided = all.filter((r) => r.state !== "pending");
   return (
     <AppShell title="Requests" description="Schedule changes raised by practitioners. Every decision needs a written rationale and is audited.">
       <div className="space-y-4">
-        {pending.length === 0 && (
+        {pending.length === 0 && skillSubs.length === 0 && (
           <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No pending requests.</CardContent></Card>
         )}
         {pending.map((r) => <PendingCard key={r.id} r={r} />)}
+        {skillSubs.length > 0 && (
+          <Card>
+            <CardHeader><CardTitle className="text-base">Skill and profile verification</CardTitle></CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {skillSubs.map((x) => (
+                <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 border-b pb-2 last:border-0">
+                  <div className="min-w-0">
+                    <div className="font-medium">{x.id} · {nameOf(x.practitionerId)} · {x.kind === "skill" ? `${x.skill} (${x.level})` : "Profile update"}</div>
+                    <div className="text-xs text-muted-foreground">Evidence: {x.evidence}</div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={() => decideSkill(x.id, true, session?.name ?? "Resource Manager")}>Verify</Button>
+                    <Button size="sm" variant="outline" onClick={() => decideSkill(x.id, false, session?.name ?? "Resource Manager")}>Decline</Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
         {decided.length > 0 && (
           <Card>
             <CardHeader><CardTitle className="text-base">Decided requests</CardTitle></CardHeader>

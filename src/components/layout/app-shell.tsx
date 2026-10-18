@@ -94,13 +94,17 @@ const RESOURCE_NAV: NavItem[] = [
   { to: "/pipeline", label: "Pipeline", icon: Briefcase },
   { to: "/role-fill", label: "Role Fill", icon: Users },
   { to: "/requests", label: "Requests", icon: Inbox },
+  { to: "/alerts", label: "Alerts", icon: Bell },
+  { to: "/master-schedule", label: "Master Schedule", icon: ArrowRightLeft },
   { to: "/reports", label: "Reports", icon: FileBarChart },
 ];
 
 const PRACTITIONER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/my-schedule", label: "My Schedule", icon: CalendarRange },
+  { to: "/my-skills", label: "My Skills", icon: ListChecks },
   { to: "/my-profile", label: "My Profile", icon: UserRound },
+  { to: "/my-requests", label: "My Requests", icon: Inbox },
   { to: "/open-roles", label: "Open Roles", icon: Briefcase },
 ];
 
