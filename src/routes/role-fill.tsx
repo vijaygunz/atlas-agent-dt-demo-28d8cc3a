@@ -69,7 +69,7 @@ function RoleCard({ d }: { d: OpenDemandRow }) {
           <div className="min-w-0">
             <CardTitle className="text-base">{d.count}× {d.grade} · {d.skillSet}</CardTitle>
             <CardDescription>
-              {d.opportunity.name} · {d.opportunity.country} · {wk(d.startWeek)}–{wk(d.endWeek)} · {d.percent}% · {d.opportunity.probabilityPct}% chance
+              {d.opportunity.name} · {wk(d.startWeek)}–{wk(d.endWeek)} · {d.percent}% · {d.opportunity.probabilityPct}% chance
             </CardDescription>
           </div>
           {decision ? (

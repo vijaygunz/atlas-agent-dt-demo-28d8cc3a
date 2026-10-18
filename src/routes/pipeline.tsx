@@ -81,7 +81,7 @@ function PipelinePage() {
                       <div className="text-xs text-muted-foreground">{r.opportunity.client}</div>
                     </td>
                     <td className="py-2 pr-3">{wk(r.opportunity.expectedStartWeek)}</td>
-                    <td className="py-2 pr-3">{wk(r.endWeek)}</td>
+                    <td className="py-2 pr-3">{weeks[r.endWeek] ? wk(r.endWeek) : `${r.opportunity.durationWeeks} wks`}</td>
                     <td className="py-2 pr-3">{r.opportunity.probabilityPct}%</td>
                     <td className="py-2 pr-3"><Badge variant="outline" className="font-normal">{r.opportunity.pipelineStage}</Badge></td>
                     <td className="py-2 pr-3">{r.fte}</td>
