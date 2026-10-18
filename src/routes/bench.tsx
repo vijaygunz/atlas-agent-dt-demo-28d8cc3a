@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getBench, getCapacityByWeek } from "@/data";
 import { getEndorsements, useSessionVersion } from "@/data/store";
+import { GRADE_KPI, getYtdUtilisation } from "@/data/practitioner-extras";
 
 export const Route = createFileRoute("/bench")({
   component: BenchPage,
@@ -126,6 +127,35 @@ function BenchPage() {
       </div>
 
       <DecisionLog />
+
+      <Card className="mt-6 shadow-card">
+        <CardHeader>
+          <CardTitle>Year-to-date utilisation vs grade target</CardTitle>
+          <CardDescription>How much billable time each person on the bench has had this year (estimated from history).</CardDescription>
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr className="border-b"><th className="py-2 font-medium">Practitioner</th><th className="font-medium">Grade</th><th className="font-medium">Unalloc. days</th><th className="font-medium">YTD utilisation</th><th className="font-medium">Grade target</th></tr>
+            </thead>
+            <tbody>
+              {bench.map((b) => {
+                const ytd = getYtdUtilisation(b.practitioner);
+                const kpi = GRADE_KPI[b.practitioner.grade];
+                return (
+                  <tr key={b.practitioner.id} className="border-b last:border-0">
+                    <td className="py-2 font-medium">{b.practitioner.name}</td>
+                    <td>{b.practitioner.grade}</td>
+                    <td>{b.unallocatedDays}</td>
+                    <td className={ytd >= kpi ? "text-success font-medium" : "text-warning font-medium"}>{ytd}%</td>
+                    <td className="text-muted-foreground">{kpi}%</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
 
       <div className="mt-6 flex items-center gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Atlas proposals</h2>

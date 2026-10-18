@@ -4,6 +4,7 @@ import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Too
 
 import { HeroMetric, Reveal } from "@/components/dashboard/primitives";
 import { ActivityStrip, HeroHeader, QuickActions, type QuickAction } from "@/components/dashboard/shared";
+import { PractitionerExtras } from "@/components/practitioner/practitioner-extras";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { greeting, type ActivityLine, type HeroTile } from "@/data/dashboard";
@@ -140,6 +141,8 @@ export function PractitionerDashboard({ name }: { name: string }) {
           </Card>
         </Reveal>
       </div>
+
+      {p ? <PractitionerExtras p={p} /> : null}
 
       <QuickActions actions={ACTIONS} />
 
