@@ -76,11 +76,12 @@ function offeringLeadContext(): Ctx {
     bench: {
       source: "Bench, next 3 weeks",
       people: getBench(3, 5)
-        .slice(0, 12)
+        .slice(0, 20)
         .map((b) => ({
           name: b.practitioner.name,
           grade: b.practitioner.grade,
           skillSet: b.practitioner.skillSet,
+          skills: b.practitioner.skills,
           unallocatedDays: b.unallocatedDays,
         })),
     },
@@ -219,7 +220,7 @@ function resourceManagerContext(): Ctx {
       onBench: d.myBench.length,
       pendingActions: d.pendingActions,
       byGrade: Object.fromEntries(byGrade),
-      benchIds: d.myBench.slice(0, 10).map((r) => ({ id: r.practitioner.id, grade: r.practitioner.grade, skillSet: r.practitioner.skillSet, country: r.practitioner.country })),
+      benchIds: d.myBench.slice(0, 20).map((r) => ({ id: r.practitioner.id, name: r.practitioner.name, grade: r.practitioner.grade, skillSet: r.practitioner.skillSet, skills: r.practitioner.skills, country: r.practitioner.country, freeDays: r.benchDays })),
     },
     apBenchPeople: d.apBench,
     openDemand: {

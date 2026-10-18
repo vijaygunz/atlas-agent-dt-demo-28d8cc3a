@@ -63,10 +63,28 @@ const TRAVEL_WEIGHTS: TravelPreference[] = [
 ];
 const WORK_WEIGHTS: WorkPreference[] = ["Hybrid", "Hybrid", "Hybrid", "Remote-first", "On-site", "On-site"];
 
+const GENAI_SKILLS = ["GenAI Engineering", "Prompt Engineering", "RAG Pipelines", "Azure OpenAI", "LLM Evaluation", "AI Agents", "Vector Databases"];
+
+/**
+ * Demo GenAI depth: a deterministic slice of AI & Data (and some adjacent
+ * developer/architect) practitioners carries 2-3 GenAI skills, so bench and
+ * matching questions about GenAI have real answers. Idempotent on re-hydration.
+ */
+function addGenAiSkills(p: Practitioner) {
+  const h = hash(`${p.id}-genai`);
+  const ai = p.capability === "AI & Data";
+  const adjacent = ["Architect", "Back End Developer", "Full Stack Developer", "Integration Developer"].includes(p.skillSet);
+  if (!(ai ? h % 10 < 6 : adjacent && h % 10 < 2)) return;
+  const n = 2 + (h % 2);
+  const picks = Array.from({ length: n }, (_, i) => GENAI_SKILLS[(h + i * 3) % GENAI_SKILLS.length]!);
+  p.skills = [...new Set([...p.skills, ...picks])];
+}
+
 /** Re-derives demo ownership and fills other missing Resource Manager fields. */
 export function enrichPractitioner<T extends Practitioner>(p: T): T {
   const h = hash(p.id);
   p.resourceManager = resourceManagerFor(p);
+  addGenAiSkills(p);
   // The Practitioner demo persona logs in as this roster record.
   if (p.id === "P-061") p.name = `Jane ${p.name.split(" ").slice(1).join(" ")}`.trim();
   p.travelPreference ||= TRAVEL_WEIGHTS[h % TRAVEL_WEIGHTS.length]!;
