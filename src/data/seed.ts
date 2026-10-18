@@ -58,7 +58,7 @@ export interface CountryProfile {
 
 /** The current demo markets live in data, so selectors and screens remain list-agnostic. */
 export const countryProfiles: CountryProfile[] = [
-  { country: "Singapore", offeringLead: "Priya Nair", offeringLeadTitle: "Singapore Offering Lead, AI & Data practice" },
+  { country: "Singapore", offeringLead: "Kevin", offeringLeadTitle: "Singapore Offering Lead, AI & Data practice" },
   { country: "Malaysia", offeringLead: "Aisha Rahman", offeringLeadTitle: "Malaysia Offering Lead, Cloud practice" },
   { country: "Indonesia", offeringLead: "Bima Santoso", offeringLeadTitle: "Indonesia Offering Lead, Strategy practice" },
   { country: "Thailand", offeringLead: "Nicha Srisuk", offeringLeadTitle: "Thailand Offering Lead, Cyber practice" },

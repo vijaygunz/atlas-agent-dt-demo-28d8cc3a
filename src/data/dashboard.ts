@@ -150,7 +150,7 @@ function activityFrom(limit: number, now: number): ActivityLine[] {
     }));
 }
 
-export function getPracticeDashboard(name = "Priya", now = Date.now()): PracticeDashboard {
+export function getPracticeDashboard(name = "Kevin", now = Date.now()): PracticeDashboard {
   const singapore = { country: "Singapore" as const };
   const overall = getOverallUtilisation(singapore);
   const util = getUtilisationByWeek(singapore);
@@ -340,7 +340,7 @@ export function getPracticeDashboard(name = "Priya", now = Date.now()): Practice
 }
 
 export function getProjectDashboard(
-  name = "Daniel",
+  name = "Susan",
   engagementId = engagements.find((engagement) => engagement.country === "Singapore")?.id ?? engagements[0]!.id,
   now = Date.now(),
 ): ProjectDashboard {

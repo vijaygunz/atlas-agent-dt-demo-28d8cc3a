@@ -45,7 +45,7 @@ const daysAgo = (d: number, h = 9) => {
 type Script = Array<[NoteAuthorRole, string, number]>;
 const SCRIPTS: Script[] = [
   [
-    ["practitioner", "Hi Mei Lin — my Bank A role wraps up end of next month. Anything in the pipeline I could line up for?", 9],
+    ["practitioner", "Hi Lisa — my Bank A role wraps up end of next month. Anything in the pipeline I could line up for?", 9],
     ["resourceManager", "Thanks for the heads-up. There's a Sold Risk Programme starting around week 7 that fits your profile. I'll put you forward.", 8],
     ["practitioner", "Great, happy to go 80% if they need a ramp-up.", 8],
   ],

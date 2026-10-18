@@ -104,7 +104,7 @@ export const TOUR_STEPS: TourStep[] = [
     selector: '[data-tour="persona-switcher"]',
     title: "The regional view",
     caption:
-      "Now switch to Kim Lao — a very different kind of dashboard, built for an executive, not an operator.",
+      "Now switch to Rob — a very different kind of dashboard, built for an executive, not an operator.",
   },
   {
     route: "/dashboard",
