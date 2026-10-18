@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ApprovalItemCard } from "@/components/pm/approval-item-card";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -14,7 +14,6 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { INBOX_TYPES, type InboxItemType } from "@/data/approvals";
 import { getInboxDecision, getInboxItems, useInboxVersion } from "@/data/inbox-store";
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { displayInboxType } from "@/data/role-labels";
 

@@ -22,3 +22,5 @@
 - Practitioner schedule change requests live in `src/data/schedule-requests.ts` (browser storage); RM approval is recorded and audited but never mutates allocations.
 - Pipeline profiling (`src/data/pipeline-profile.ts`) is arithmetic over opportunity required roles and grade day rates; no stored profile data.
 - Margin vs Target (`src/data/margin-target.ts`) composes economics projected margins and pipeline profiling; the practice target is a browser-local planning setting.
+- Practitioner extras (skills basis, skill submissions, YTD vs grade KPI, time breakdown) live in `src/data/practitioner-extras.ts`; YTD is estimated from the market-level history series, and submissions never change the roster record.
+- RM alerts (`src/data/alerts.ts`) are read-only computations over allocations, leave and open demand; master-schedule drag-drop reuses role-fill decisions.
