@@ -67,6 +67,8 @@ const WORK_WEIGHTS: WorkPreference[] = ["Hybrid", "Hybrid", "Hybrid", "Remote-fi
 export function enrichPractitioner<T extends Practitioner>(p: T): T {
   const h = hash(p.id);
   p.resourceManager = resourceManagerFor(p);
+  // The Practitioner demo persona logs in as this roster record.
+  if (p.id === "P-061") p.name = `Jane ${p.name.split(" ").slice(1).join(" ")}`.trim();
   p.travelPreference ||= TRAVEL_WEIGHTS[h % TRAVEL_WEIGHTS.length]!;
   p.workPreference ||= WORK_WEIGHTS[(h >> 3) % WORK_WEIGHTS.length]!;
   if (!p.industryPreference) {
