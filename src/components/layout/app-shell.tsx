@@ -57,6 +57,7 @@ const PRACTICE_NAV: NavItem[] = [
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/pipeline", label: "Pipeline", icon: Briefcase },
+  { to: "/margin", label: "Margin vs Target", icon: PiggyBank },
   { to: "/bench", label: "Bench", icon: Users },
   { to: "/approvals", label: "Approvals", icon: Inbox },
   { to: "/scenarios", label: "Scenarios", icon: FlaskConical },

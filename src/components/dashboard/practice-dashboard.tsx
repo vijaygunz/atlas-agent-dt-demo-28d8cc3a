@@ -18,6 +18,7 @@ import {
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { HeroMetric, Reveal } from "@/components/dashboard/primitives";
+import { GradeMixCard, LiveAgentActivity } from "@/components/dashboard/grade-mix-activity";
 import {
   ActivityStrip,
   GlancePanel,
@@ -220,6 +221,10 @@ export function PracticeDashboard({ name }: { name: string }) {
         <Reveal delay={280}>
           <ActivityStrip lines={data.activity} />
         </Reveal>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2"><GradeMixCard /></div>
+        <LiveAgentActivity />
       </div>
     </div>
   );
