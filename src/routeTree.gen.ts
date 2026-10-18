@@ -28,12 +28,16 @@ import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as HowAtlasWorksRouteImport } from './routes/how-atlas-works'
 import { Route as MyProfileRouteImport } from './routes/my-profile'
+import { Route as MyScheduleRouteImport } from './routes/my-schedule'
 import { Route as OpenRolesRouteImport } from './routes/open-roles'
 import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
+import { Route as PipelineRouteImport } from './routes/pipeline'
 import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as RequestsRouteImport } from './routes/requests'
+import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
@@ -133,6 +137,11 @@ const MyProfileRoute = MyProfileRouteImport.update({
   path: '/my-profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyScheduleRoute = MyScheduleRouteImport.update({
+  id: '/my-schedule',
+  path: '/my-schedule',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OpenRolesRoute = OpenRolesRouteImport.update({
   id: '/open-roles',
   path: '/open-roles',
@@ -148,6 +157,11 @@ const OverviewRoute = OverviewRouteImport.update({
   path: '/overview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PipelineRoute = PipelineRouteImport.update({
+  id: '/pipeline',
+  path: '/pipeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegionalPyramidRoute = RegionalPyramidRouteImport.update({
   id: '/regional-pyramid',
   path: '/regional-pyramid',
@@ -161,6 +175,16 @@ const ReportsRoute = ReportsRouteImport.update({
 const RequestRoute = RequestRouteImport.update({
   id: '/request',
   path: '/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestsRoute = RequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoleFillRoute = RoleFillRouteImport.update({
+  id: '/role-fill',
+  path: '/role-fill',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScenariosRoute = ScenariosRouteImport.update({
@@ -199,12 +223,16 @@ export interface FileRoutesByFullPath {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
+  '/pipeline': typeof PipelineRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/requests': typeof RequestsRoute
+  '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
@@ -229,12 +257,16 @@ export interface FileRoutesByTo {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
+  '/pipeline': typeof PipelineRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/requests': typeof RequestsRoute
+  '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
@@ -260,12 +292,16 @@ export interface FileRoutesById {
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
   '/my-profile': typeof MyProfileRoute
+  '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
+  '/pipeline': typeof PipelineRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
+  '/requests': typeof RequestsRoute
+  '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
@@ -292,12 +328,16 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/my-profile'
+    | '/my-schedule'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
+    | '/pipeline'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
+    | '/requests'
+    | '/role-fill'
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
@@ -322,12 +362,16 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/my-profile'
+    | '/my-schedule'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
+    | '/pipeline'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
+    | '/requests'
+    | '/role-fill'
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
@@ -352,12 +396,16 @@ export interface FileRouteTypes {
     | '/holds'
     | '/how-atlas-works'
     | '/my-profile'
+    | '/my-schedule'
     | '/open-roles'
     | '/org-structure'
     | '/overview'
+    | '/pipeline'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
+    | '/requests'
+    | '/role-fill'
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
@@ -383,12 +431,16 @@ export interface RootRouteChildren {
   HoldsRoute: typeof HoldsRoute
   HowAtlasWorksRoute: typeof HowAtlasWorksRoute
   MyProfileRoute: typeof MyProfileRoute
+  MyScheduleRoute: typeof MyScheduleRoute
   OpenRolesRoute: typeof OpenRolesRoute
   OrgStructureRoute: typeof OrgStructureRoute
   OverviewRoute: typeof OverviewRoute
+  PipelineRoute: typeof PipelineRoute
   RegionalPyramidRoute: typeof RegionalPyramidRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
+  RequestsRoute: typeof RequestsRoute
+  RoleFillRoute: typeof RoleFillRoute
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
@@ -529,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-schedule': {
+      id: '/my-schedule'
+      path: '/my-schedule'
+      fullPath: '/my-schedule'
+      preLoaderRoute: typeof MyScheduleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/open-roles': {
       id: '/open-roles'
       path: '/open-roles'
@@ -550,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OverviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pipeline': {
+      id: '/pipeline'
+      path: '/pipeline'
+      fullPath: '/pipeline'
+      preLoaderRoute: typeof PipelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regional-pyramid': {
       id: '/regional-pyramid'
       path: '/regional-pyramid'
@@ -569,6 +635,20 @@ declare module '@tanstack/react-router' {
       path: '/request'
       fullPath: '/request'
       preLoaderRoute: typeof RequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/requests': {
+      id: '/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof RequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/role-fill': {
+      id: '/role-fill'
+      path: '/role-fill'
+      fullPath: '/role-fill'
+      preLoaderRoute: typeof RoleFillRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scenarios': {
@@ -615,12 +695,16 @@ const rootRouteChildren: RootRouteChildren = {
   HoldsRoute: HoldsRoute,
   HowAtlasWorksRoute: HowAtlasWorksRoute,
   MyProfileRoute: MyProfileRoute,
+  MyScheduleRoute: MyScheduleRoute,
   OpenRolesRoute: OpenRolesRoute,
   OrgStructureRoute: OrgStructureRoute,
   OverviewRoute: OverviewRoute,
+  PipelineRoute: PipelineRoute,
   RegionalPyramidRoute: RegionalPyramidRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
+  RequestsRoute: RequestsRoute,
+  RoleFillRoute: RoleFillRoute,
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
