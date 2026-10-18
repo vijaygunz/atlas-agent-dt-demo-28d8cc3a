@@ -15,6 +15,13 @@ import { getHoldViews } from "./holds";
 import { getInboxItems, getRegionalInboxItems } from "./inbox-store";
 import { bumpAll } from "./remote/bus";
 import { auditEvents } from "./seed";
+import { getAlerts } from "./alerts";
+import { weeks } from "./calendar";
+import { DEMO_RESOURCE_MANAGER } from "./rm-fields";
+import { getRoleQueue, getDecision } from "./role-fill";
+import { getScheduleRequests } from "./schedule-requests";
+import { getSelf, getSelfStatus } from "./practitioner-self";
+import { GRADE_KPI, getNextFourWeeks, getScorecard, getSkillSubmissions, getYtdUtilisation } from "./practitioner-extras";
 import {
   getBench,
   getCountryComparison,
@@ -232,11 +239,76 @@ function resourceManagerContext(): Ctx {
   };
 }
 
+const wkLabel = (w: number) => weeks[w]?.label ?? `week ${w + 1}`;
+
+function engagementPartnerExtras(base: Ctx): Ctx {
+  const dash = getProjectDashboard();
+  const eng = dash.financials.engagement;
+  const pending = getInboxItems().filter((i) => (i.status === "pending" || i.status === "escalated") && i.engagementName === eng.name);
+  return {
+    ...base,
+    staffing: {
+      source: "My Engagement and Request Resources",
+      teamHeadcount: dash.financials.team.length,
+      openRolesStillToFill: dash.financials.openRoles,
+      fullyStaffed: dash.financials.openRoles === 0,
+    },
+    pendingApprovals: {
+      source: "Approvals inbox (this engagement)",
+      count: pending.length,
+      items: pending.slice(0, 8).map((i) => ({ type: i.type, grade: i.grade, status: i.status, guardrailsFailed: i.guardrails.filter((g) => !g.passed).map((g) => g.name) })),
+    },
+  };
+}
+
+function resourceManagerExtras(base: Ctx): Ctx {
+  const alerts = getAlerts((p) => p.resourceManager === DEMO_RESOURCE_MANAGER);
+  const nextRoles = getRoleQueue().filter((d) => !getDecision(d.id)).slice(0, 12);
+  return {
+    ...base,
+    rollOffsInMyBook: {
+      source: "Alerts (roll-off = free days jump 3+ in a week with nothing booked after)",
+      items: alerts.filter((a) => a.kind === "Roll-off").slice(0, 12).map((a) => ({ detail: a.text, week: wkLabel(a.week), severity: a.severity })),
+    },
+    otherAlerts: alerts.filter((a) => a.kind !== "Roll-off").slice(0, 8).map((a) => ({ kind: a.kind, detail: a.text, severity: a.severity })),
+    openRolesStartingNext: {
+      source: "Role Fill queue (unfilled, soonest start first)",
+      items: nextRoles.map((d) => ({ opportunity: d.opportunity.name, country: d.opportunity.country, stage: d.opportunity.pipelineStage, role: `${d.count}x ${d.grade} ${d.skillSet}`, starts: wkLabel(d.startWeek), probabilityPct: d.opportunity.probabilityPct })),
+    },
+    pendingScheduleRequests: getScheduleRequests().filter((r) => r.state === "pending").length,
+  };
+}
+
+function practitionerExtras(base: Ctx): Ctx {
+  const p = getSelf();
+  if (!p) return base;
+  const s = getSelfStatus(p);
+  return {
+    ...base,
+    kpi: {
+      source: "My dashboard — KPI scorecard (YTD estimated from practice history)",
+      gradeTargetPct: GRADE_KPI[p.grade],
+      ytdUtilisationPct: getYtdUtilisation(p),
+      scorecard: getScorecard(p).map((c) => ({ measure: c.label, value: c.value, target: c.target, onTrack: c.ok })),
+    },
+    availability: {
+      source: "My Schedule",
+      nextFullyFreeWeek: s.freeFromLabel ?? "not fully free in the next 13 weeks",
+      freeDaysNext13Weeks: s.benchDays,
+      nextFourWeeks: getNextFourWeeks(p).map((w) => ({ week: wkLabel(w.week), plan: w.items })),
+    },
+    myOpenRequests: {
+      scheduleChanges: getScheduleRequests(p.id).map((r) => ({ id: r.id, type: r.type, state: r.state })),
+      skillUpdates: getSkillSubmissions(p.id).map((x) => ({ skill: x.skill, state: x.state })),
+    },
+  };
+}
+
 export function buildAskContext(persona: PersonaId): Ctx {
-  if (persona === "resource-manager") return resourceManagerContext();
-  if (persona === "project-manager") return engagementPartnerContext();
+  if (persona === "resource-manager") return resourceManagerExtras(resourceManagerContext());
+  if (persona === "project-manager") return engagementPartnerExtras(engagementPartnerContext());
   if (persona === "regional-managing-partner") return regionalContext();
-  if (persona === "practitioner") return practitionerAskContext();
+  if (persona === "practitioner") return practitionerExtras(practitionerAskContext());
   return offeringLeadContext();
 }
 

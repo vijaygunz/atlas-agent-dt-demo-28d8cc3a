@@ -288,10 +288,11 @@ export function practitionerAskContext(): Record<string, unknown> {
     currentEngagement: s.engagementName,
     benchDaysNext13Weeks: s.benchDays,
     matchingOpenRoles: getMyOpenRoles(p).slice(0, 8).map((r) => ({
-      opportunity: r.demand.opportunity.id,
+      opportunity: r.demand.opportunity.name,
+      client: r.demand.opportunity.client,
       grade: r.demand.grade,
       skillSet: r.demand.skillSet,
-      startWeek: r.demand.startWeek,
+      starts: weeks[r.demand.startWeek]?.label ?? `week ${r.demand.startWeek + 1}`,
       weeksFree: `${r.weeksFree}/${r.totalWeeks}`,
     })),
     applications: getMyApplications(p.id).map((a) => ({ opportunity: a.opportunityId, status: a.status })),
