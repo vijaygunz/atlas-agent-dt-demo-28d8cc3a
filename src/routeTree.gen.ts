@@ -27,6 +27,7 @@ import { Route as EscalatedApprovalsRouteImport } from './routes/escalated-appro
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
 import { Route as HowAtlasWorksRouteImport } from './routes/how-atlas-works'
+import { Route as MarginRouteImport } from './routes/margin'
 import { Route as MyProfileRouteImport } from './routes/my-profile'
 import { Route as MyScheduleRouteImport } from './routes/my-schedule'
 import { Route as OpenRolesRouteImport } from './routes/open-roles'
@@ -132,6 +133,11 @@ const HowAtlasWorksRoute = HowAtlasWorksRouteImport.update({
   path: '/how-atlas-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarginRoute = MarginRouteImport.update({
+  id: '/margin',
+  path: '/margin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyProfileRoute = MyProfileRouteImport.update({
   id: '/my-profile',
   path: '/my-profile',
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/margin': typeof MarginRoute
   '/my-profile': typeof MyProfileRoute
   '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/margin': typeof MarginRoute
   '/my-profile': typeof MyProfileRoute
   '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
   '/how-atlas-works': typeof HowAtlasWorksRoute
+  '/margin': typeof MarginRoute
   '/my-profile': typeof MyProfileRoute
   '/my-schedule': typeof MyScheduleRoute
   '/open-roles': typeof OpenRolesRoute
@@ -327,6 +336,7 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/margin'
     | '/my-profile'
     | '/my-schedule'
     | '/open-roles'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/margin'
     | '/my-profile'
     | '/my-schedule'
     | '/open-roles'
@@ -395,6 +406,7 @@ export interface FileRouteTypes {
     | '/handover'
     | '/holds'
     | '/how-atlas-works'
+    | '/margin'
     | '/my-profile'
     | '/my-schedule'
     | '/open-roles'
@@ -430,6 +442,7 @@ export interface RootRouteChildren {
   HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
   HowAtlasWorksRoute: typeof HowAtlasWorksRoute
+  MarginRoute: typeof MarginRoute
   MyProfileRoute: typeof MyProfileRoute
   MyScheduleRoute: typeof MyScheduleRoute
   OpenRolesRoute: typeof OpenRolesRoute
@@ -574,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowAtlasWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/margin': {
+      id: '/margin'
+      path: '/margin'
+      fullPath: '/margin'
+      preLoaderRoute: typeof MarginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-profile': {
       id: '/my-profile'
       path: '/my-profile'
@@ -694,6 +714,7 @@ const rootRouteChildren: RootRouteChildren = {
   HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
   HowAtlasWorksRoute: HowAtlasWorksRoute,
+  MarginRoute: MarginRoute,
   MyProfileRoute: MyProfileRoute,
   MyScheduleRoute: MyScheduleRoute,
   OpenRolesRoute: OpenRolesRoute,

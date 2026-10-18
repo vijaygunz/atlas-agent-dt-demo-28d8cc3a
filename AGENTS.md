@@ -21,3 +21,4 @@
 - Role fill scoring (skill adjacency + grade, 60%/90% bands, upskill plans) lives in `src/data/role-fill.ts`; decisions are browser-local and never create allocations, matching the propose-then-confirm rule.
 - Practitioner schedule change requests live in `src/data/schedule-requests.ts` (browser storage); RM approval is recorded and audited but never mutates allocations.
 - Pipeline profiling (`src/data/pipeline-profile.ts`) is arithmetic over opportunity required roles and grade day rates; no stored profile data.
+- Margin vs Target (`src/data/margin-target.ts`) composes economics projected margins and pipeline profiling; the practice target is a browser-local planning setting.
