@@ -25,6 +25,7 @@ import {
   ScrollText,
   UserRound,
   Users,
+  Search,
 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
