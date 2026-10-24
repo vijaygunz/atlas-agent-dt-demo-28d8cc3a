@@ -6,6 +6,7 @@ import { registerEmitter } from "./remote/bus";
 import { saveDemoRecord } from "./remote/demo-records";
 import { persistUpdate } from "./remote/sync";
 import type { Engagement, Grade, Practitioner } from "./types";
+import { homeOfferingLead, isCrossBorder } from "./cross-border";
 
 /** A soft-booked lasts up to 5 business days and can be placed without approval. */
 export const HOLD_BUSINESS_DAYS = 5;
@@ -258,6 +259,15 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
       status: "pending",
       detail: `Owns ${hold.practitioner.name}'s utilisation and development plan.`,
     },
+    ...(isCrossBorder(hold.practitioner, hold.engagement?.country ?? "Singapore")
+      ? [{
+          label: `${hold.practitioner.homeCountry} Offering Lead approval`,
+          actor: homeOfferingLead(hold.practitioner.homeCountry),
+          role: "Home-country Offering Lead",
+          status: "pending" as const,
+          detail: `Cross-border: ${hold.practitioner.name}'s home member firm (${hold.practitioner.homeCountry}) must release them.`,
+        }]
+      : []),
     {
       label: "Client Partner approval",
       actor: hold.engagement?.partner ?? "Client Partner",
