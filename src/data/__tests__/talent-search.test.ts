@@ -24,7 +24,7 @@ describe("talent search", () => {
     expect(r.filteredOut.some((x) => x.practitioner.id === flag.practitionerId)).toBe(true);
   });
   it("shortlist shows project experience and interest alignment factors", () => {
-    const c = buildShortlist(defaultDraft() as never).candidates[0]!;
+    const c = buildShortlist({ ...defaultDraft(), id: "t", createdAt: "" } as never).candidates[0]!;
     expect(c.factors.map((f) => f.label)).toEqual(expect.arrayContaining(["Project experience", "Interest alignment"]));
   });
 });
