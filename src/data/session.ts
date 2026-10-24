@@ -5,7 +5,8 @@ export type PersonaId =
   | "project-manager"
   | "regional-managing-partner"
   | "resource-manager"
-  | "practitioner";
+  | "practitioner"
+  | "engagement-manager";
 
 export type DemoPersona = {
   id: PersonaId;
@@ -42,6 +43,14 @@ export const DEMO_PERSONAS: DemoPersona[] = [
     role: "Engagement Partner",
     context: "Bank A programme",
     email: "susan@atlas-demo.sg",
+  },
+  {
+    id: "engagement-manager",
+    name: "Marcus Tan",
+    initials: "MT",
+    role: "Engagement Manager",
+    context: "Portfolio of 5 engagements",
+    email: "marcus@atlas-demo.sg",
   },
   {
     id: "resource-manager",
@@ -84,7 +93,8 @@ function hydrate() {
     saved === "project-manager" ||
     saved === "regional-managing-partner" ||
     saved === "resource-manager" ||
-    saved === "practitioner"
+    saved === "practitioner" ||
+    saved === "engagement-manager"
   ) {
     current = saved;
     emit();

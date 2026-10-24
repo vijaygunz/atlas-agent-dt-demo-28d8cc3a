@@ -99,6 +99,11 @@ const RESOURCE_NAV: NavItem[] = [
   { to: "/reports", label: "Reports", icon: FileBarChart },
 ];
 
+const ENGAGEMENT_MANAGER_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/reports", label: "Reports", icon: FileBarChart },
+];
+
 const PRACTITIONER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/my-schedule", label: "My Schedule", icon: CalendarRange },
@@ -191,7 +196,9 @@ export function AppShell({
           ? RESOURCE_NAV
           : session?.id === "practitioner"
             ? PRACTITIONER_NAV
-            : PRACTICE_NAV;
+            : session?.id === "engagement-manager"
+              ? ENGAGEMENT_MANAGER_NAV
+              : PRACTICE_NAV;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
