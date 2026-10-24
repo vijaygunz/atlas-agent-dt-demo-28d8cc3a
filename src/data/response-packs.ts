@@ -15,7 +15,7 @@ export const DECISION_LABEL: Record<SectionDecision, string> = { confirm: "Confi
 
 export interface PackSection {
   key: string; queryRef: string; label: string; strict: number; broad: number;
-  decision?: SectionDecision; changedTo?: number; reason?: string; decidedBy?: string; decidedAt?: string;
+  decision?: SectionDecision; changedTo?: number | undefined; reason?: string | undefined; decidedBy?: string; decidedAt?: string;
 }
 export interface ResponsePack {
   ref: string; pursuitId: string; queryRefs: string[]; createdAt: string; asOf: string;
