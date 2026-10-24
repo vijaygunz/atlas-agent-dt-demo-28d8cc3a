@@ -46,6 +46,7 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
+import { Route as PeopleIdRouteImport } from './routes/people.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -232,6 +233,11 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
   path: '/shortlists',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PeopleIdRoute = PeopleIdRouteImport.update({
+  id: '/people/$id',
+  path: '/people/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -310,6 +317,7 @@ export interface FileRoutesByTo {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/people/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/people/$id'
   id:
     | '__root__'
     | '/'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/people/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -509,6 +521,7 @@ export interface RootRouteChildren {
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
+  PeopleIdRoute: typeof PeopleIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -772,6 +785,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortlistsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/people/$id': {
+      id: '/people/$id'
+      path: '/people/$id'
+      fullPath: '/people/$id'
+      preLoaderRoute: typeof PeopleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -813,6 +833,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
+  PeopleIdRoute: PeopleIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
