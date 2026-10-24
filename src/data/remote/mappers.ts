@@ -72,6 +72,10 @@ export function rowToPractitioner(r: Record<string, unknown>): Practitioner {
     pod: undefined as unknown as string | null,
     baseFTE: undefined as unknown as 1 | 0.8 | 0.6,
     performanceRating: undefined as unknown as Practitioner["performanceRating"],
+    homeCountry: "",
+    city: "",
+    timezone: "",
+    willingToTravel: undefined as unknown as boolean,
   });
 }
 

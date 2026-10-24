@@ -1,3 +1,4 @@
+import { enrichEngagement, extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
@@ -14,6 +15,10 @@ const RM_BLANK = {
   pod: undefined as unknown as string | null,
   baseFTE: undefined as unknown as 1 | 0.8 | 0.6,
   performanceRating: undefined as unknown as Practitioner["performanceRating"],
+  homeCountry: "",
+  city: "",
+  timezone: "",
+  willingToTravel: undefined as unknown as boolean,
 };
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
 import { createRng } from "./random";
@@ -95,6 +100,10 @@ export const SKILLS = [
 ];
 
 const CAPABILITY_SKILLS: Record<Capability, string[]> = {
+  "Application Management Services": ["ITIL 4", "ServiceNow", "Incident Management", "SLA Management", "Run Operations"],
+  Integration: ["MuleSoft", "API Design", "Kafka", "Boomi", "Event-driven Architecture"],
+  "Platform Engineering": ["Kubernetes", "Terraform", "GitOps", "Platform SRE", "AWS"],
+  ERP: ["SAP S/4HANA", "Oracle Fusion", "SAP BTP", "Workday", "ERP Migration"],
   "AI & Data": ["Databricks", "Python", "Snowflake", "MLOps", "LLM Engineering", "Power BI", "Data Governance", "Tableau"],
   Cyber: ["MAS TRM", "Zero Trust", "SOC Operations", "IAM", "Threat Modelling", "OT Security", "PDPA"],
   Cloud: ["Azure", "AWS", "GCP", "Kubernetes", "Terraform", "Cloud FinOps"],
@@ -712,7 +721,9 @@ export const auditEvents: AuditEvent[] = makeSynced(
 );
 
 // Resource Manager stage-1 fields (derived deterministically from IDs).
+extendFirmPool(practitioners, engagements, allocations);
 practitioners.forEach(enrichPractitioner);
 opportunities.forEach(enrichOpportunity);
+engagements.forEach(enrichEngagement);
 
 export { weeks };
