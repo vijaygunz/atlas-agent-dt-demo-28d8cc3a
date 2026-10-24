@@ -22,6 +22,7 @@ import {
   type HandoverSections,
 } from "@/data/handover";
 import { cn } from "@/lib/utils";
+import { isRun } from "@/data/operate";
 
 export const Route = createFileRoute("/handover")({
   component: HandoverPage,
@@ -110,7 +111,7 @@ function PackEditor({ item }: { item: HandoverItem }) {
   const [incoming, setIncoming] = useState<string | null>(saved?.incomingId ?? item.suggestedIncomingId);
   const [dirty, setDirty] = useState(false);
   const approved = saved?.status === "approved";
-  const isOperate = sections.applications.length > 0;
+  const isOperate = isRun(item.engagement);
   const incomingPerson = item.candidates.find((c) => c.id === incoming);
   useEffect(() => setDirty(false), [item.id]);
 
