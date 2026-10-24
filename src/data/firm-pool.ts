@@ -77,7 +77,7 @@ const NEW_ENGAGEMENTS: Array<[string, string, string, Industry, Capability, Deli
   ["Malaysia", "Utility S", "Integration Hub Modernisation", "Government", "Integration", "hybrid"],
   ["Malaysia", "Telco T", "Cloud Platform Operations", "Telco", "Platform Engineering", "operate"],
   ["Indonesia", "Bank U", "Core Apps Managed Service", "Banking", "Application Management Services", "operate"],
-  ["Indonesia", "Retailer V", "Oracle ERP Upgrade", "Logistics", "ERP", "project"],
+  ["Indonesia", "Retailer E", "Oracle ERP Upgrade", "Logistics", "ERP", "project"],
   ["Indonesia", "Telco W", "Developer Platform Build", "Telco", "Platform Engineering", "hybrid"],
   ["Indonesia", "Insurer X", "API Gateway Programme", "Banking", "Integration", "project"],
   ["Thailand", "Hospital Group Y", "Clinical Apps Support", "Healthcare", "Application Management Services", "operate"],
@@ -183,7 +183,9 @@ export function extendFirmPool(practitioners: Practitioner[], engagements: Engag
 
 /* ----------------------------------------------------- engagement meta */
 
-const MARCUS_ENGAGEMENTS = new Set(["E-003", "E-005", "E-009"]);
+const MARCUS_ENGAGEMENTS = new Set(["E-002", "E-003", "E-005"]);
+/** Marcus's portfolio mixes delivery models deliberately. */
+const MARCUS_MODELS: Record<string, DeliveryModel> = { "E-002": "project", "E-003": "hybrid", "E-005": "operate" };
 
 function h(s: string) {
   let x = 0;
@@ -202,8 +204,15 @@ export function enrichEngagement(e: Engagement): Engagement {
       e.capability === "Application Management Services" ? "operate" : r < 2 ? "operate" : r < 3 ? "hybrid" : "project";
   }
   const isMarcus =
-    MARCUS_ENGAGEMENTS.has(e.id) || e.name === "Claims Platform Run Service" || e.name === "Core Apps Managed Service";
+    MARCUS_ENGAGEMENTS.has(e.id) || e.name === "Claims Platform Run Service" || e.name === "Oracle ERP Upgrade";
   if (isMarcus) e.engagementManagerId = MARCUS_TAN_ID;
+  const forced = MARCUS_MODELS[e.id];
+  if (forced) e.deliveryModel = forced;
+  // Insurer D's run service was sold thin; keeps its margin headroom narrow.
+  if (e.name === "Claims Platform Run Service") {
+    e.soldMarginPct = 30;
+    e.marginFloorPct = 27;
+  }
   if (e.deliveryModel !== "project" && !e.serviceScope) {
     const r = h(`${e.id}-scope`);
     e.serviceScope = {

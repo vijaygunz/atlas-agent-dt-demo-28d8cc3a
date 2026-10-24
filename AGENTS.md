@@ -28,3 +28,4 @@
 - Rich profiles (graded skills, certifications, project history, interests, 26-week availability) are derived deterministically in `src/data/profile.ts`; `Practitioner.skills: string[]` stays the matching key so matching is unaffected.
 - Opted-out interests are returned only to the person's career coach via `getProfile(id, viewerName)`.
 - `explain(metricId)` in `src/data/provenance.ts` is the single registry for "How was this calculated?" text.
+- Engagement Manager views (`src/data/em.ts`) compose allocations, economics and a hand-authored open-role plan; risk actions only create browser-local requests/approvals (never allocations), and margin-floor exceptions route to the Client Partner.
