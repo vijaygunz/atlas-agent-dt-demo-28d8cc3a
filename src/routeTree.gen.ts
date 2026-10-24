@@ -16,6 +16,7 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
+import { Route as CapabilityQueryRouteImport } from './routes/capability-query'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as CountryComparisonRouteImport } from './routes/country-comparison'
@@ -43,10 +44,12 @@ import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PipelineRouteImport } from './routes/pipeline'
 import { Route as PortfolioDemandRouteImport } from './routes/portfolio-demand'
+import { Route as PursuitTeamRouteImport } from './routes/pursuit-team'
 import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as RequestsRouteImport } from './routes/requests'
+import { Route as ResponsePacksRouteImport } from './routes/response-packs'
 import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
@@ -88,6 +91,11 @@ const AuditRoute = AuditRouteImport.update({
 const BenchRoute = BenchRouteImport.update({
   id: '/bench',
   path: '/bench',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapabilityQueryRoute = CapabilityQueryRouteImport.update({
+  id: '/capability-query',
+  path: '/capability-query',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapacityRoute = CapacityRouteImport.update({
@@ -225,6 +233,11 @@ const PortfolioDemandRoute = PortfolioDemandRouteImport.update({
   path: '/portfolio-demand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PursuitTeamRoute = PursuitTeamRouteImport.update({
+  id: '/pursuit-team',
+  path: '/pursuit-team',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegionalPyramidRoute = RegionalPyramidRouteImport.update({
   id: '/regional-pyramid',
   path: '/regional-pyramid',
@@ -243,6 +256,11 @@ const RequestRoute = RequestRouteImport.update({
 const RequestsRoute = RequestsRouteImport.update({
   id: '/requests',
   path: '/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResponsePacksRoute = ResponsePacksRouteImport.update({
+  id: '/response-packs',
+  path: '/response-packs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoleFillRoute = RoleFillRouteImport.update({
@@ -289,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
@@ -316,10 +335,12 @@ export interface FileRoutesByFullPath {
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
   '/portfolio-demand': typeof PortfolioDemandRoute
+  '/pursuit-team': typeof PursuitTeamRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/requests': typeof RequestsRoute
+  '/response-packs': typeof ResponsePacksRoute
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
@@ -336,6 +357,7 @@ export interface FileRoutesByTo {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
@@ -363,10 +385,12 @@ export interface FileRoutesByTo {
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
   '/portfolio-demand': typeof PortfolioDemandRoute
+  '/pursuit-team': typeof PursuitTeamRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/requests': typeof RequestsRoute
+  '/response-packs': typeof ResponsePacksRoute
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
@@ -384,6 +408,7 @@ export interface FileRoutesById {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
@@ -411,10 +436,12 @@ export interface FileRoutesById {
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
   '/portfolio-demand': typeof PortfolioDemandRoute
+  '/pursuit-team': typeof PursuitTeamRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
   '/requests': typeof RequestsRoute
+  '/response-packs': typeof ResponsePacksRoute
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
@@ -433,6 +460,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/capability-query'
     | '/capacity'
     | '/conversations'
     | '/country-comparison'
@@ -460,10 +488,12 @@ export interface FileRouteTypes {
     | '/overview'
     | '/pipeline'
     | '/portfolio-demand'
+    | '/pursuit-team'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/requests'
+    | '/response-packs'
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
@@ -480,6 +510,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/capability-query'
     | '/capacity'
     | '/conversations'
     | '/country-comparison'
@@ -507,10 +538,12 @@ export interface FileRouteTypes {
     | '/overview'
     | '/pipeline'
     | '/portfolio-demand'
+    | '/pursuit-team'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/requests'
+    | '/response-packs'
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
@@ -527,6 +560,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/capability-query'
     | '/capacity'
     | '/conversations'
     | '/country-comparison'
@@ -554,10 +588,12 @@ export interface FileRouteTypes {
     | '/overview'
     | '/pipeline'
     | '/portfolio-demand'
+    | '/pursuit-team'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
     | '/requests'
+    | '/response-packs'
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
@@ -575,6 +611,7 @@ export interface RootRouteChildren {
   AssignmentsRoute: typeof AssignmentsRoute
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
+  CapabilityQueryRoute: typeof CapabilityQueryRoute
   CapacityRoute: typeof CapacityRoute
   ConversationsRoute: typeof ConversationsRoute
   CountryComparisonRoute: typeof CountryComparisonRoute
@@ -602,10 +639,12 @@ export interface RootRouteChildren {
   OverviewRoute: typeof OverviewRoute
   PipelineRoute: typeof PipelineRoute
   PortfolioDemandRoute: typeof PortfolioDemandRoute
+  PursuitTeamRoute: typeof PursuitTeamRoute
   RegionalPyramidRoute: typeof RegionalPyramidRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
   RequestsRoute: typeof RequestsRoute
+  ResponsePacksRoute: typeof ResponsePacksRoute
   RoleFillRoute: typeof RoleFillRoute
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
@@ -664,6 +703,13 @@ declare module '@tanstack/react-router' {
       path: '/bench'
       fullPath: '/bench'
       preLoaderRoute: typeof BenchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capability-query': {
+      id: '/capability-query'
+      path: '/capability-query'
+      fullPath: '/capability-query'
+      preLoaderRoute: typeof CapabilityQueryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capacity': {
@@ -855,6 +901,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortfolioDemandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pursuit-team': {
+      id: '/pursuit-team'
+      path: '/pursuit-team'
+      fullPath: '/pursuit-team'
+      preLoaderRoute: typeof PursuitTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regional-pyramid': {
       id: '/regional-pyramid'
       path: '/regional-pyramid'
@@ -881,6 +934,13 @@ declare module '@tanstack/react-router' {
       path: '/requests'
       fullPath: '/requests'
       preLoaderRoute: typeof RequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/response-packs': {
+      id: '/response-packs'
+      path: '/response-packs'
+      fullPath: '/response-packs'
+      preLoaderRoute: typeof ResponsePacksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/role-fill': {
@@ -943,6 +1003,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssignmentsRoute: AssignmentsRoute,
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
+  CapabilityQueryRoute: CapabilityQueryRoute,
   CapacityRoute: CapacityRoute,
   ConversationsRoute: ConversationsRoute,
   CountryComparisonRoute: CountryComparisonRoute,
@@ -970,10 +1031,12 @@ const rootRouteChildren: RootRouteChildren = {
   OverviewRoute: OverviewRoute,
   PipelineRoute: PipelineRoute,
   PortfolioDemandRoute: PortfolioDemandRoute,
+  PursuitTeamRoute: PursuitTeamRoute,
   RegionalPyramidRoute: RegionalPyramidRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
   RequestsRoute: RequestsRoute,
+  ResponsePacksRoute: ResponsePacksRoute,
   RoleFillRoute: RoleFillRoute,
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
