@@ -19,7 +19,7 @@ export type Coverage = "business" | "extended" | "24x7";
 export type SlaTier = "Gold" | "Silver" | "Bronze";
 export const COVERAGE_LABEL: Record<Coverage, string> = { business: "Business hours (8x5)", extended: "Extended (12x6)", "24x7": "24x7" };
 /** Minimum rota FTE regardless of volume (covers shifts, leave and handovers). */
-export const COVERAGE_MIN_FTE: Record<Coverage, number> = { business: 1, extended: 2.5, "24x7": 5 };
+export const COVERAGE_MIN_FTE: Record<Coverage, number> = { business: 0.5, extended: 1.5, "24x7": 4 };
 /** Tighter SLAs cost more effort per ticket. */
 export const SLA_EFFORT_FACTOR: Record<SlaTier, number> = { Gold: 1.15, Silver: 1, Bronze: 0.9 };
 export const SLA_TARGETS: Record<SlaTier, { p1ResponseMins: number; resolutionPct: number }> = {
@@ -75,7 +75,7 @@ function towerCount(e: Engagement) {
 /** People on the run side of the engagement (hybrid: about half the team runs, the rest builds). */
 export function runTeam(e: Engagement): string[] {
   const ids = [...new Set(allocsFor(e.id).map((a) => a.practitionerId))];
-  return e.deliveryModel === "hybrid" ? ids.filter((id) => h(`${id}-${e.id}-run`) % 2 === 0) : ids;
+  return e.deliveryModel === "hybrid" ? ids.sort((a, b) => h(`${a}-${e.id}-run`) - h(`${b}-${e.id}-run`)).filter((_, i) => i % 2 === 0) : ids;
 }
 
 /** Booked FTE for one person on one engagement in a week. */
@@ -103,7 +103,7 @@ export function getServiceTowers(e: Engagement): ServiceTower[] {
     const members = team.filter((id) => h(`${id}-${e.id}-tower`) % n === i);
     const coverage: Coverage = is24 && i === 0 ? "24x7" : (["business", "extended", "business"] as const)[seed % 3]!;
     const productivity = Object.fromEntries(Object.entries(BASE_PRODUCTIVITY).map(([g, v]) => [g, Math.round(v * TOWER_FACTOR[name])])) as Record<Grade, number>;
-    const avgBooked = members.reduce((s, id) => s + bookedFte(id, e.id, 0), 0) || 0.8;
+    const avgBooked = members.reduce((s, id) => s + Math.max(...[0, 4, 8].map((w) => bookedFte(id, e.id, w))), 0) || 0.8;
     const blend = blendedProductivity(members, productivity);
     const factor = 0.8 + ((seed >> 4) % 45) / 100; // 0.80–1.24
     const trend = (((seed >> 8) % 31) - 10) / 100; // -10%..+20% over the year
@@ -214,12 +214,12 @@ export function getKeyPersonRisks(e: Engagement): KeyPersonRisk[] {
 
 export interface SharedPoolRow { practitioner: Practitioner; splits: { engagementId: string; name: string; percent: number }[]; accounts: number; contextSwitchWarning: boolean }
 
-/** People booked on several operate/hybrid accounts this week, with their fractional split. */
+/** People booked on several operate/hybrid accounts in the planning window, with their fractional split. */
 export function getSharedPool(scope?: string[]): SharedPoolRow[] {
   const runIds = new Set(operateEngagements().map((e) => e.id));
   const byPerson = new Map<string, Map<string, number>>();
   allocations.forEach((a) => {
-    if (!runIds.has(a.engagementId) || a.startWeek > 0 || a.endWeek < 0) return;
+    if (!runIds.has(a.engagementId) || a.startWeek >= WINDOW_WEEKS || a.endWeek < 0) return;
     const m = byPerson.get(a.practitionerId) ?? new Map<string, number>();
     m.set(a.engagementId, (m.get(a.engagementId) ?? 0) + a.percent);
     byPerson.set(a.practitionerId, m);
