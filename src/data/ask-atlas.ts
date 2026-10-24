@@ -8,6 +8,7 @@ import { getPortfolioSummary } from "./portfolio";
  * the same rule as the other natural-language features.
  */
 import { askAtlasAI } from "@/lib/ask-atlas.functions";
+import { routeQuestion, type RoutedAnswer } from "./ask-router";
 
 import { getEscalatedApprovals } from "./approvals";
 import { getPracticeDashboard, getProjectDashboard } from "./dashboard";
@@ -48,7 +49,11 @@ export const ASK_FALLBACK =
 export interface AskOutcome {
   text: string;
   usedAi: boolean;
+  routed?: RoutedAnswer | undefined;
 }
+
+export const ASK_NO_DATA =
+  "I can't answer that from Atlas data. Try asking about availability, utilisation, a talent search, a capability count or a scenario.";
 
 const PERSONA_LABEL: Record<PersonaId, string> = {
   "practice-manager": "the Offering Lead",
@@ -345,6 +350,11 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function askAtlas(question: string, persona: PersonaId): Promise<AskOutcome> {
+  const routed = routeQuestion(question, persona);
+  if (routed) {
+    logAsk(question, `Deterministic ${routed.intent} answer: ${routed.text}`, [...routed.provenance.sourceEntities]);
+    return { text: routed.text, usedAi: false, routed };
+  }
   const context = buildAskContext(persona);
   const fields = Object.keys(context);
   try {
@@ -361,6 +371,6 @@ export async function askAtlas(question: string, persona: PersonaId): Promise<As
       `Assistant unavailable (${err instanceof Error ? err.message : "error"}) — fallback shown`,
       fields,
     );
-    return { text: ASK_FALLBACK, usedAi: false };
+    return { text: ASK_NO_DATA, usedAi: false };
   }
 }
