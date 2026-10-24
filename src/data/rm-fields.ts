@@ -125,7 +125,7 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
   }
   if (!p.homeCountry) p.homeCountry = p.country;
   if (!p.city || !p.timezone) {
-    const loc = CITY_BY_COUNTRY[p.homeCountry] ?? CITY_BY_COUNTRY.Singapore!;
+    const loc = CITY_BY_COUNTRY[p.homeCountry] ?? CITY_BY_COUNTRY["Singapore"]!;
     const c = loc.cities[(h >> 5) % loc.cities.length]!;
     p.city ||= c;
     p.timezone ||= loc.timezone;
