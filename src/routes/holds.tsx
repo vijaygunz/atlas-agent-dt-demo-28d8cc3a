@@ -1,3 +1,4 @@
+import { SyncChip } from "@/components/pm/cross-border-search";
 import { ObjectThread } from "@/components/collab/object-thread";
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";

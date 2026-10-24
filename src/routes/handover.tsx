@@ -55,7 +55,7 @@ function HandoverPage() {
       <div className="mb-6 flex flex-wrap items-end gap-4">
         <div className="min-w-[280px] space-y-1.5">
           <p className="text-xs font-medium text-muted-foreground">Engagement</p>
-          <Select value={eng?.id} onValueChange={(v) => { setEngId(v); setSel(null); }}>
+          <Select value={eng?.id ?? ""} onValueChange={(v) => { setEngId(v); setSel(null); }}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {engs.map((e) => (
