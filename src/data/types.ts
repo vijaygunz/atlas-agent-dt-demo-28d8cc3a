@@ -257,7 +257,8 @@ export interface Approval {
     | "Soft-hold release"
     | "Margin exception"
     | "Independence override"
-    | "Bench action";
+    | "Bench action"
+    | "Coach recommendation";
   subject: string;
   proposedBy: string;
   rationale: string;
