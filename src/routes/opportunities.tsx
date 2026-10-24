@@ -47,7 +47,7 @@ function OpportunitiesPage() {
             <Card key={p.id} className="shadow-card">
               <CardHeader>
                 <CardTitle className="text-base">
-                  <PersonLink id={p.id} from="direct" />
+                  <PersonLink id={p.id} from="direct">{p.name}</PersonLink>
                 </CardTitle>
                 <CardDescription>
                   {p.grade} · {p.capability}

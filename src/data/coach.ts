@@ -30,18 +30,30 @@ function pickCoachees(): string[] {
   const pool = practitioners
     .filter((p) => p.country === "Singapore" && p.id !== DEMO_PRACTITIONER_ID)
     .sort((a, b) => hash(a.id) - hash(b.id));
+  // Prefer people with something worth raising, so the demo shows each flag type.
+  const flagsOf = (p: Practitioner) => getCoacheeCard(p).flags;
+  const scored = pool.slice(0, 80).map((p) => ({ p, f: flagsOf(p) }));
   const out: Practitioner[] = [];
   const caps = new Set<string>();
-  for (const g of GRADES) {
-    const p = pool.find((x) => x.grade === g && !caps.has(x.capability)) ?? pool.find((x) => x.grade === g);
-    if (p) {
-      out.push(p);
-      caps.add(p.capability);
-    }
+  const seen = new Set<string>();
+  const take = (p: Practitioner, f: string[]) => {
+    out.push(p);
+    caps.add(p.capability);
+    f.forEach((x) => seen.add(x));
+  };
+  for (const flag of ["high-util-6w", "cert-expiring", "same-client-18m"]) {
+    const c = scored.find((x) => x.f.includes(flag as CoachFlag) && !out.includes(x.p) && !caps.has(x.p.capability));
+    if (c) take(c.p, c.f);
   }
-  for (const p of pool) {
+  for (const g of GRADES) {
     if (out.length >= 8) break;
-    if (!out.includes(p) && (p.grade === "Consultant" || p.grade === "Senior Consultant")) out.push(p);
+    if (out.some((x) => x.grade === g)) continue;
+    const c = scored.find((x) => x.p.grade === g && !out.includes(x.p) && !caps.has(x.p.capability)) ?? scored.find((x) => x.p.grade === g && !out.includes(x.p));
+    if (c) take(c.p, c.f);
+  }
+  for (const c of scored) {
+    if (out.length >= 8) break;
+    if (!out.includes(c.p)) take(c.p, c.f);
   }
   picked = out.slice(0, 8).map((p) => p.id);
   return picked;

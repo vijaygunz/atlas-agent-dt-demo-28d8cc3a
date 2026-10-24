@@ -30,7 +30,7 @@ function DevelopmentPage() {
           <Card key={d.practitioner.id} className="shadow-card">
             <CardHeader>
               <CardTitle className="text-base">
-                <PersonLink id={d.practitioner.id} from="direct" />
+                <PersonLink id={d.practitioner.id} from="direct">{d.practitioner.name}</PersonLink>
               </CardTitle>
               <CardDescription>
                 {d.practitioner.grade} · {d.practitioner.capability}

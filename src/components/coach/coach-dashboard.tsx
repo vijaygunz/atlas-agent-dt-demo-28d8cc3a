@@ -25,7 +25,7 @@ export function CoachDashboard() {
             <Card key={c.practitioner.id} className="shadow-card">
               <CardContent className="space-y-3 pt-4">
                 <div>
-                  <PersonLink id={c.practitioner.id} from="direct" className="font-medium" />
+                  <PersonLink id={c.practitioner.id} from="direct" className="font-medium">{c.practitioner.name}</PersonLink>
                   <p className="text-xs text-muted-foreground">
                     {c.practitioner.grade} · {c.practitioner.capability}
                   </p>

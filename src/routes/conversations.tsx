@@ -58,7 +58,7 @@ function ConversationsPage() {
           <Card className="shadow-card">
             <CardHeader>
               <CardTitle className="text-base">
-                Prep summary · <PersonLink id={p.id} from="direct" />
+                Prep summary · <PersonLink id={p.id} from="direct">{p.name}</PersonLink>
               </CardTitle>
               <CardDescription>Atlas prepares you; it never contacts {p.name.split(" ")[0]}.</CardDescription>
             </CardHeader>
