@@ -100,7 +100,7 @@ function PackView({ pack, onBack }: { pack: ResponsePack; onBack: () => void }) 
 
   const exportPdf = () => {
     const w = window.open("", "_blank");
-    if (!w || !ref.current) return toast.error("Allow pop-ups to export the PDF");
+    if (!w || !ref.current) { toast.error("Allow pop-ups to export the PDF"); return; }
     w.document.write(`<html><head><title>${pack.ref}</title>${document.head.innerHTML}</head><body style="padding:24px">${ref.current.outerHTML}</body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 600);
