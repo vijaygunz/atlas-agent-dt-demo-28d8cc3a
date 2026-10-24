@@ -105,8 +105,12 @@ const RESOURCE_NAV: NavItem[] = [
 ];
 
 const ENGAGEMENT_MANAGER_NAV: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Portfolio", icon: LayoutDashboard },
+  { to: "/portfolio-demand", label: "Demand", icon: BarChart3 },
+  { to: "/staffing-risks", label: "Staffing Risks", icon: ShieldAlert },
+  { to: "/engagement-health", label: "Engagement Health", icon: HeartPulse },
   { to: "/talent-search", label: "Talent Search", icon: Search },
+  { to: "/approvals", label: "Approvals", icon: CheckSquare },
   { to: "/reports", label: "Reports", icon: FileBarChart },
 ];
 

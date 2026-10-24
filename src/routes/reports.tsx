@@ -64,6 +64,7 @@ import {
 import { CAPABILITIES, GRADES, INDUSTRIES, type Capability, type Grade, type Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/data/session";
+import { EmReports } from "@/components/em/em-reports";
 import { getDemandSupplyByCountry } from "@/data/selectors";
 
 type ReportsSearch = { metric?: string; year?: number; quarter?: string };
@@ -173,6 +174,12 @@ function Donut({ data, title }: { data: { name: string; value: number }[]; title
 function ReportsPage() {
   const session = useSession();
   if (session?.id === "resource-manager") return <ResourceManagerReports />;
+  if (session?.id === "engagement-manager")
+    return (
+      <AppShell title="Reports" description="Your five-engagement portfolio in one exportable view.">
+        <EmReports />
+      </AppShell>
+    );
   return <SharedReportsPage />;
 }
 

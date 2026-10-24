@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { EmApprovals } from "@/components/em/em-approvals";
+import { useSession } from "@/data/session";
 import { ApprovalItemCard } from "@/components/pm/approval-item-card";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -47,6 +49,18 @@ export const Route = createFileRoute("/approvals")({
 type TabKey = "pending" | "decided" | "escalated";
 
 function ApprovalsPage() {
+  const session = useSession();
+  if (session?.id === "engagement-manager") {
+    return (
+      <AppShell title="Approvals" description="Decisions inside your engagements. Every decision needs a written rationale and lands in the audit log.">
+        <EmApprovals />
+      </AppShell>
+    );
+  }
+  return <InboxApprovalsPage />;
+}
+
+function InboxApprovalsPage() {
   const version = useInboxVersion();
   const [tab, setTab] = useState<TabKey>("pending");
   const [type, setType] = useState<InboxItemType | "all">("all");

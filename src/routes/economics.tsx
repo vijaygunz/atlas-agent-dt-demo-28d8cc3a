@@ -22,6 +22,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { engagements } from "@/data/seed";
+import { getEmEngagements } from "@/data/em";
+import { useSession } from "@/data/session";
 import {
   buildChangeProposal,
   getEngagementEconomics,
@@ -37,6 +39,7 @@ import { GRADES, type Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/economics")({
+  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s.e === "string" ? { e: s.e } : {}),
   component: EconomicsPage,
   head: () => ({
     meta: [
@@ -101,7 +104,12 @@ function MarginGauge({ eco, projected }: { eco: EngagementEconomics; projected: 
 
 function EconomicsPage() {
   useEconomicsVersion();
-  const [engagementId, setEngagementId] = useState(singaporeEngagements[0]!.id);
+  const session = useSession();
+  const { e: requested } = Route.useSearch();
+  // Engagement Managers see their own portfolio; other personas keep the Singapore list.
+  const options = session?.id === "engagement-manager" ? getEmEngagements() : singaporeEngagements;
+  const initial = options.find((x) => x.id === requested)?.id ?? options[0]!.id;
+  const [engagementId, setEngagementId] = useState(initial);
   const eco = getEngagementEconomics(engagementId)!;
 
   const [grade, setGrade] = useState<Grade>("Manager");
@@ -133,7 +141,7 @@ function EconomicsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {singaporeEngagements.map((e) => (
+            {options.map((e) => (
               <SelectItem key={e.id} value={e.id}>
                 {e.name} · {e.client}
               </SelectItem>
