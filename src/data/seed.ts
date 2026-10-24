@@ -1,4 +1,4 @@
-import { extendFirmPool } from "./firm-pool";
+import { enrichEngagement, extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
@@ -724,5 +724,6 @@ export const auditEvents: AuditEvent[] = makeSynced(
 extendFirmPool(practitioners, engagements, allocations);
 practitioners.forEach(enrichPractitioner);
 opportunities.forEach(enrichOpportunity);
+engagements.forEach(enrichEngagement);
 
 export { weeks };
