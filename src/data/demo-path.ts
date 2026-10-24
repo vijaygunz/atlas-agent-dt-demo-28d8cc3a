@@ -53,7 +53,7 @@ export function resetToDemoStart(on = true) {
   window.localStorage.setItem("atlas-pursuit-team", JSON.stringify(team));
   window.localStorage.setItem("atlas-drilldown-requests", JSON.stringify([{ id: "apr-drill-demo", capability: "Integration", pursuitId: DEMO_PURSUIT_ID, reason: "Need named MuleSoft leads for the proposal team slide.", status: "pending", createdAt: new Date().toISOString() }]));
   window.localStorage.setItem("atlas-demo-mode", JSON.stringify(on ? [{ on: true, startedAt: new Date().toISOString() }] : []));
-  window.location.assign("/");
+  window.location.assign("/dashboard");
 }
 
 export const demoWon = () => stageOverrides.all().some((s) => s.pursuitId === DEMO_PURSUIT_ID && s.stage === "Won");
@@ -112,7 +112,7 @@ export const DEMO_STEPS = [
   { persona: "pursuit-lead", title: "Sarah: capability query in Strict mode, generate pack, send for validation", to: "/capability-query" },
   { persona: "practice-manager", title: "Kevin: confirm a section with one change; approve the name drill-down", to: "/approvals" },
   { persona: "pursuit-lead", title: "Sarah: mark the pursuit Won on Pursuit Team (Malaysia member is cross-border)", to: "/pursuit-team" },
-  { persona: "engagement-manager", title: "Marcus: new operate engagement in Portfolio, key-person risk on an application", to: "/" },
+  { persona: "engagement-manager", title: "Marcus: new operate engagement in Portfolio, key-person risk on an application", to: "/dashboard" },
   { persona: "coach", title: "Aisha: recommend the matching coachee, then add a conversation note", to: "/opportunities" },
   { persona: "practice-manager", title: "Reports: staffing steps completed in-platform is rising", to: "/reports" },
 ] as const;
