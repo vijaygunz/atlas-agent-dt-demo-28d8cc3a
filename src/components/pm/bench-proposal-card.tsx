@@ -1,4 +1,5 @@
 import { Check, GraduationCap, PencilLine, RotateCcw, Target, Wrench, X } from "lucide-react";
+import { PersonLink } from "@/components/people/person-link";
 import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { useEffect, useState } from "react";
 
@@ -80,7 +81,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
       <CardHeader className="gap-2">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle className="text-base">{p.name}</CardTitle>
+            <CardTitle className="text-base"><PersonLink id={p.id} from="bench">{p.name}</PersonLink></CardTitle>
             <p className="mt-1 text-xs text-muted-foreground">
               {p.grade} · {p.capability} · {p.industry} · {p.location}
             </p>

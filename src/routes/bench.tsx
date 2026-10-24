@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { useMemo } from "react";
 import {
   Bar,
@@ -144,7 +145,7 @@ function BenchPage() {
                 const kpi = GRADE_KPI[b.practitioner.grade];
                 return (
                   <tr key={b.practitioner.id} className="border-b last:border-0">
-                    <td className="py-2 font-medium">{b.practitioner.name}</td>
+                    <td className="py-2 font-medium"><PersonLink id={b.practitioner.id} from="bench">{b.practitioner.name}</PersonLink></td>
                     <td>{b.practitioner.grade}</td>
                     <td>{b.unallocatedDays}</td>
                     <td className={ytd >= kpi ? "text-success font-medium" : "text-warning font-medium"}>{ytd}%</td>

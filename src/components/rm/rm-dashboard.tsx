@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { CalendarRange, ClipboardList, FileBarChart, FilePlus2, Users } from "lucide-react";
 import { useMemo } from "react";
 
@@ -161,7 +162,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
                 <tbody>
                   {slice.map((r) => (
                     <tr key={r.practitioner.id} className="border-t border-border">
-                      <td className="py-2 pr-3 font-medium">{r.practitioner.name}</td>
+                      <td className="py-2 pr-3 font-medium"><PersonLink id={r.practitioner.id} from="schedule">{r.practitioner.name}</PersonLink></td>
                       <td className="py-2 pr-3 text-muted-foreground">{r.practitioner.grade}</td>
                       <td className="py-2 pr-3"><BookingStrip weekly={r.weekly} /></td>
                       <td className="py-2"><BenchBadge state={r.benchState} /></td>

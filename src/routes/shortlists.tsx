@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -81,7 +82,7 @@ function CompareDialog({
           {pair.map((c) => (
             <div key={c.practitioner.id} className="space-y-3">
               <div>
-                <p className="font-semibold">{c.practitioner.name}</p>
+                <p className="font-semibold"><PersonLink id={c.practitioner.id} from="shortlist">{c.practitioner.name}</PersonLink></p>
                 <p className="text-xs text-muted-foreground">
                   {c.practitioner.grade} · {c.practitioner.capability}
                 </p>
@@ -276,7 +277,7 @@ function ShortlistsPage() {
                 key={f.practitioner.id}
                 className="flex flex-wrap items-center gap-3 rounded-md border border-border px-3 py-2"
               >
-                <span className="text-sm font-medium">{f.practitioner.name}</span>
+                <span className="text-sm font-medium"><PersonLink id={f.practitioner.id} from="shortlist">{f.practitioner.name}</PersonLink></span>
                 <Badge
                   variant={f.category === "Independence" ? "destructive" : "secondary"}
                   className="font-normal"

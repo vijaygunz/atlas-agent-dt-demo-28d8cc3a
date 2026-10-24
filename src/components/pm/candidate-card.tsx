@@ -1,4 +1,5 @@
 import { Check, Clock, Undo2 } from "lucide-react";
+import { PersonLink } from "@/components/people/person-link";
 
 import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
 import { Badge } from "@/components/ui/badge";
@@ -61,7 +62,7 @@ export function CandidateCard({
             {candidate.rank}
           </span>
           <div className="min-w-0">
-            <p className="text-base font-semibold tracking-tight">{p.name}</p>
+            <p className="text-base font-semibold tracking-tight"><PersonLink id={p.id} from="shortlist">{p.name}</PersonLink></p>
             <p className="text-xs text-muted-foreground">
               {p.grade} · {p.capability} · {p.location}
             </p>
