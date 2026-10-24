@@ -1,3 +1,4 @@
+import { OperatePortfolio } from "@/components/operate/operate-portfolio";
 import { Link } from "@tanstack/react-router";
 
 import { MODEL_LABEL, RagDot } from "@/components/em/em-ui";
@@ -99,6 +100,8 @@ export function EngagementManagerDashboard({ name }: { name: string }) {
           </div>
         </CardContent>
       </Card>
+
+      <OperatePortfolio engagements={rows.map((r) => r.engagement)} />
     </div>
   );
 }

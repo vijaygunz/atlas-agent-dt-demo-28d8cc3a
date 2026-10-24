@@ -1,3 +1,4 @@
+import { ForecastAccuracy } from "@/components/operate/delivery-split";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ChevronDown, Printer, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -743,6 +744,12 @@ function SharedReportsPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+        </Section>
+      ) : null}
+
+      {persona !== "Regional Managing Partner" ? (
+        <Section title="Operate forecast accuracy" description="Operate demand model vs the old assumption that booked FTE equals need.">
+          <ForecastAccuracy />
         </Section>
       ) : null}
 
