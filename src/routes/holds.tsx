@@ -1,3 +1,4 @@
+import { SyncChip } from "@/components/pm/cross-border-search";
 import { ObjectThread } from "@/components/collab/object-thread";
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
@@ -66,6 +67,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
             <p className="mt-1 text-sm text-muted-foreground">
               {hold.practitioner.grade} · {hold.practitioner.capability} · {hold.context}
             </p>
+            <div className="mt-1"><SyncChip holdId={hold.id} /></div>
           </div>
           <div className="text-right">
             <div

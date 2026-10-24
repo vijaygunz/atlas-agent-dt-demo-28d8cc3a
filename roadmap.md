@@ -44,3 +44,6 @@
 - [x] Compliance: hide raw clearance levels app-wide; show eligibility signal + disclaimer
 - [x] CVs: storage, upload/view in RM detail panel, 20 generated seed CVs
 - [x] Correct Resource Manager titles, cross-capability seeded books and capability-neutral scopes; verify default Scheduling and Dashboard.
+- [x] Handover packs: drafts per roll-off/phase transition, edit/approve, incoming person, operate apps/runbooks
+- [x] Cross-border brokering: SEA member-firm search with compliance chips, mock home-country sync, home-country Offering Lead in chain
+- [x] Ask Atlas routes questions through deterministic parsers/selectors with numbers, link and provenance
