@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { MessageSquare, Send, Sparkles } from "lucide-react";
 
 import { askAtlas, ASK_FALLBACK } from "@/data/ask-atlas";
+import type { RoutedAnswer } from "@/data/ask-router";
+import { Link } from "@tanstack/react-router";
 import { useSession } from "@/data/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-type Msg = { id: number; side: "you" | "atlas"; text: string };
+type Msg = { id: number; side: "you" | "atlas"; text: string; routed?: RoutedAnswer | undefined };
 
 const SUGGESTIONS_BY_PERSONA: Record<string, string[]> = {
   "practice-manager": ["Who on bench has GenAI experience?", "What's our biggest shortfall?", "What needs my approval?"],
@@ -44,13 +46,16 @@ export function AskAtlas() {
     setDraft("");
     setThinking(true);
     let answer = ASK_FALLBACK;
+    let routed: RoutedAnswer | undefined;
     try {
-      answer = (await askAtlas(value, persona?.id ?? "practice-manager")).text;
+      const out = await askAtlas(value, persona?.id ?? "practice-manager");
+      answer = out.text;
+      routed = out.routed;
     } catch {
       /* the fallback line already covers this */
     }
     setThinking(false);
-    setMessages((prev) => [...prev, { id: prev.length, side: "atlas", text: answer }]);
+    setMessages((prev) => [...prev, { id: prev.length, side: "atlas", text: answer, routed }]);
   }
 
   return (
@@ -87,6 +92,7 @@ export function AskAtlas() {
                 )}
               >
                 {m.text}
+                {m.routed ? <RoutedDetail r={m.routed} onNavigate={() => setOpen(false)} /> : null}
               </div>
             ))}
             {thinking ? (
@@ -131,5 +137,38 @@ export function AskAtlas() {
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => void }) {
+  return (
+    <div className="mt-2 space-y-2">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-md bg-background/60 p-2 text-xs">
+        {r.numbers.map((n) => (
+          <div key={n.label} className="contents">
+            <dt className="text-muted-foreground">{n.label}</dt>
+            <dd className="text-right font-medium tabular-nums">{n.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {r.link.to === "/people/$id" && r.link.params ? (
+        <Link to="/people/$id" params={r.link.params} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">
+          {r.link.label} →
+        </Link>
+      ) : r.link.to !== "/people/$id" ? (
+        <Link to={r.link.to} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">
+          {r.link.label} →
+        </Link>
+      ) : null}
+      <details className="text-xs">
+        <summary className="cursor-pointer text-muted-foreground">How was this calculated?</summary>
+        <div className="mt-1 space-y-1 text-muted-foreground">
+          <p>{r.provenance.method}</p>
+          <p>Sources: {r.provenance.sourceEntities.join(", ")}</p>
+          {r.provenance.filtersApplied.length ? <p>Filters: {r.provenance.filtersApplied.join("; ")}</p> : null}
+          <p>As of {r.provenance.asOf}</p>
+        </div>
+      </details>
+    </div>
   );
 }
