@@ -1,99 +1,101 @@
-import { useState } from "react";
-import { Info } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
+import { MODEL_LABEL, RagDot } from "@/components/em/em-ui";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { explain } from "@/data/provenance";
-import { getPortfolioSummary } from "@/data/portfolio";
-
-const MODEL_LABEL = { project: "Project", operate: "Operate", hybrid: "Hybrid" } as const;
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getEmKpis, getPortfolioLines, useEmVersion } from "@/data/em";
 
 export function EngagementManagerDashboard({ name }: { name: string }) {
-  const rows = getPortfolioSummary();
-  const [showHow, setShowHow] = useState(false);
-  const how = explain("portfolio.engagements");
-  const team = rows.reduce((s, r) => s + r.teamSize, 0);
-  const soft = rows.reduce((s, r) => s + r.softBooked, 0);
-  const rolling = rows.reduce((s, r) => s + r.rollingOff, 0);
+  useEmVersion();
+  const k = getEmKpis();
+  const rows = getPortfolioLines();
+  const marginDelta = Math.round((k.blendedMarginPct - k.blendedSoldPct) * 10) / 10;
+
+  const tiles: [string, string, string][] = [
+    ["Total team size", String(k.teamSize), "People on your engagements this week"],
+    ["Open roles", String(k.openRoles), "Unfilled roles across the 13-week plan"],
+    ["Roles at risk · 6 weeks", String(k.atRisk6w), "Unfilled starts plus roll-offs in weeks 1–6"],
+    ["Blended margin vs sold", `${k.blendedMarginPct}%`, `${marginDelta >= 0 ? "+" : ""}${marginDelta} pts vs ${k.blendedSoldPct}% sold`],
+    ["Portfolio chargeability", `${k.chargeabilityPct}%`, "Average loading of your team on these engagements"],
+  ];
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">Good to see you, {name}</h2>
         <p className="text-sm text-muted-foreground">
-          You run {rows.length} engagements with {team} people on them today.
+          You oversee {rows.length} engagements across {rows.map((r) => r.engagement.client).join(", ")}.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Engagements", rows.length],
-          ["People staffed", team],
-          ["Soft-booked", soft],
-          ["Rolling off in 5 weeks", rolling],
-        ].map(([label, value]) => (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {tiles.map(([label, value, hint]) => (
           <Card key={label} className="shadow-card">
             <CardContent className="pt-4">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       <Card className="shadow-card">
-        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-          <CardTitle className="text-base">My portfolio</CardTitle>
-          <Button variant="ghost" size="sm" onClick={() => setShowHow((v) => !v)}>
-            <Info className="size-4" /> How was this calculated?
-          </Button>
+        <CardHeader>
+          <CardTitle className="text-base">My engagements</CardTitle>
+          <CardDescription>Select an engagement to open its My Engagement view, or its economics.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {showHow && (
-            <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-              <p>{how.method}</p>
-              <p>Sources: {how.sourceEntities.join(", ")} · Filters: {how.filtersApplied.join(", ") || "none"} · As of {how.asOf}</p>
-            </div>
-          )}
+        <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-sm">
-              <thead className="text-left text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="py-2 pr-3">Engagement</th>
-                  <th className="py-2 pr-3">Country</th>
-                  <th className="py-2 pr-3">Model</th>
-                  <th className="py-2 pr-3 text-right">Team</th>
-                  <th className="py-2 pr-3 text-right">Avg load</th>
-                  <th className="py-2 pr-3 text-right">Sold / floor</th>
-                  <th className="py-2">Service scope</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="min-w-[900px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Engagement</TableHead>
+                  <TableHead>Model</TableHead>
+                  <TableHead>Phase</TableHead>
+                  <TableHead>Staffing</TableHead>
+                  <TableHead>Margin</TableHead>
+                  <TableHead>Schedule</TableHead>
+                  <TableHead className="text-right">Open roles</TableHead>
+                  <TableHead>Next roll-off</TableHead>
+                  <TableHead>Project Manager</TableHead>
+                  <TableHead>Partner</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r) => (
-                  <tr key={r.engagement.id} className="border-t">
-                    <td className="py-2 pr-3">
-                      <p className="font-medium">{r.engagement.name}</p>
-                      <p className="text-xs text-muted-foreground">{r.engagement.client}</p>
-                    </td>
-                    <td className="py-2 pr-3">{r.engagement.country}</td>
-                    <td className="py-2 pr-3">
-                      <Badge variant="secondary">{MODEL_LABEL[r.engagement.deliveryModel ?? "project"]}</Badge>
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.teamSize}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.avgAllocationPct}%</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">
-                      {r.engagement.soldMarginPct}% / {r.engagement.marginFloorPct}%
-                    </td>
-                    <td className="py-2 text-xs text-muted-foreground">
-                      {r.engagement.serviceScope
-                        ? `${r.engagement.serviceScope.slaTier} · ${r.engagement.serviceScope.coverageHours}`
-                        : "—"}
-                    </td>
-                  </tr>
+                  <TableRow key={r.engagement.id}>
+                    <TableCell>
+                      <Link
+                        to="/engagement"
+                        search={{ e: r.engagement.id }}
+                        className="font-medium text-foreground underline-offset-4 hover:underline"
+                      >
+                        {r.engagement.client}
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        {r.engagement.name} ·{" "}
+                        <Link to="/economics" search={{ e: r.engagement.id }} className="underline-offset-4 hover:underline">
+                          Economics
+                        </Link>
+                      </p>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{MODEL_LABEL[r.engagement.deliveryModel ?? "project"]}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm">{r.phase}</TableCell>
+                    <TableCell><RagDot rag={r.rag.staffing} label="Staffing" /></TableCell>
+                    <TableCell><RagDot rag={r.rag.margin} label="Margin" /></TableCell>
+                    <TableCell><RagDot rag={r.rag.schedule} label="Schedule" /></TableCell>
+                    <TableCell className="text-right tabular-nums">{r.openRoles}</TableCell>
+                    <TableCell className="text-sm">{r.nextRollOff}</TableCell>
+                    <TableCell className="text-sm">{r.engagement.projectManager}</TableCell>
+                    <TableCell className="text-sm">{r.engagement.partner}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </CardContent>
       </Card>
