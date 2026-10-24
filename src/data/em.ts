@@ -245,7 +245,7 @@ function staffingGap(e: Engagement, upTo = 6): number {
 }
 
 export function getPortfolioLines(): PortfolioLine[] {
-  void useVersionSnapshot();
+  void versionSnapshot();
   return getEmEngagements().map((e) => {
     const eco = getEngagementEconomics(e.id)!;
     const live = liveAt(e, 0);
@@ -472,7 +472,7 @@ function subscribe(cb: () => void) {
 export function useEmVersion(): number {
   return useSyncExternalStore(subscribe, () => version, () => 0);
 }
-function useVersionSnapshot() {
+function versionSnapshot() {
   load();
   return version;
 }
