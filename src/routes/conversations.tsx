@@ -67,7 +67,7 @@ function ConversationsPage() {
                 <section key={s.heading}>
                   <h3 className="text-sm font-semibold">{s.heading}</h3>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
-                    {s.lines.map((l) => <li key={l}>{l}</li>)}
+                    {s.lines.map((l, i) => <li key={i}>{l}</li>)}
                   </ul>
                 </section>
               ))}

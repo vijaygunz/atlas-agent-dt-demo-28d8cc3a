@@ -73,8 +73,8 @@ function DevelopmentPage() {
               <div>
                 <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Learning record</p>
                 <ul className="space-y-1 text-sm">
-                  {d.learning.map((l) => (
-                    <li key={`${l.title}-${l.date}`} className="flex flex-wrap justify-between gap-2">
+                  {d.learning.map((l, i) => (
+                    <li key={`${l.title}-${i}`} className="flex flex-wrap justify-between gap-2">
                       <span>
                         {l.title} <span className="text-xs text-muted-foreground">· {l.kind}</span>
                       </span>

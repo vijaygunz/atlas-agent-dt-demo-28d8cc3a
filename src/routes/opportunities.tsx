@@ -72,8 +72,8 @@ function OpportunitiesPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {moves.length === 0 && <p className="text-sm text-muted-foreground">No matching open roles or pursuits right now.</p>}
-                {moves.map((m) => (
-                  <MoveRow key={m.title} p={p} move={m} />
+                {moves.map((m, i) => (
+                  <MoveRow key={`${m.title}-${i}`} p={p} move={m} />
                 ))}
               </CardContent>
             </Card>
