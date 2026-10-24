@@ -146,7 +146,10 @@ function matchDim(p: Practitioner, d: CapabilityDim, strict: boolean): Match {
       // holding that capability's core skills on their skills register.
       const core = CAP_SKILLS[d.value as Capability] ?? [];
       const held = prof.skills.filter((x) => core.includes(x.name));
-      if (p.capability !== d.value && !held.length) return { ok: false, evidence: "roster" };
+      const onProjects = prof.projectHistory.some(
+        (h) => h.skillsUsed.some((x) => core.includes(x)) || (d.value === "Application Management Services" && h.deliveryModel === "operate"),
+      );
+      if (p.capability !== d.value && !held.length) return onProjects ? { ok: !strict, evidence: "project-evidenced" } : { ok: false, evidence: "roster" };
       if (p.capability === d.value && !held.length) return { ok: true, evidence: "roster" };
       const ev = held.reduce<SkillEvidence>((b, x) => (RANK[x.evidence] > RANK[b] ? x.evidence : b), "self-declared");
       return { ok: !strict || STRICT.includes(ev) || p.capability === d.value, evidence: p.capability === d.value && !STRICT.includes(ev) ? "roster" : ev };
