@@ -1,3 +1,4 @@
+import { getPursuitDemandByWeek, stageOverrides, teamStore } from "@/data/pursuit-holds";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import {
@@ -154,14 +155,19 @@ function DemandPage() {
   const version = useSessionVersion();
   const isMobile = useIsMobile();
 
+  const teamV = teamStore.useVersion();
+  const stageV = stageOverrides.useVersion();
   const series = useMemo(
-    () =>
-      getDemandVsSupply().map((p) => ({
+    () => {
+      const pursuit = getPursuitDemandByWeek();
+      return getDemandVsSupply().map((p, i) => ({
+        pursuit: pursuit[i] ?? 0,
         label: p.label,
         demand: Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
         supply: p.supplyFte,
-      })),
-    [version],
+      }));
+    },
+    [version, teamV, stageV],
   );
 
   const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), [version]);
@@ -295,6 +301,7 @@ function DemandPage() {
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="demand" name="Weighted demand" fill="var(--primary)" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="supply" name="Available supply" fill="oklch(0.72 0 0)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="pursuit" name="Pursuit demand (holds × stage probability)" fill="var(--chart-2)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

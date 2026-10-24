@@ -1,3 +1,4 @@
+import { isClosed } from "./pursuit-holds";
 /**
  * Pursuit Lead capability queries: multi-dimension headcount matrices over the
  * firm-wide roster with evidence mix, confidence and strict/broad ranges.
@@ -328,7 +329,7 @@ export function outstandingQueries(p: Pursuit): string[] {
   return p.capabilityQueries.filter((c) => !done.includes(c.toLowerCase()));
 }
 
-export const openPursuits = () => pursuits.filter((p) => p.stage !== "Won" && p.stage !== "Lost");
+export const openPursuits = () => pursuits.filter((p) => !isClosed(p));
 
 /* ---------------------------------------------------------------- name drill-down */
 
