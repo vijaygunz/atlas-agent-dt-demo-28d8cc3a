@@ -21,7 +21,4 @@ describe("coach persona", () => {
   it("cannot see performance rating or compensation band", () => {
     expect(canSeeRestricted(DEMO_PERSONAS.find((x) => x.id === "coach")!)).toBe(false);
   });
-  it("prints", () => {
-    console.log(getCoacheeCards().map((c) => `${c.practitioner.grade} ${c.practitioner.capability} ${c.flags.join(",")} bench${c.benchDaysQuarter} share${coachProfile(c.practitioner.id)!.interests!.shareWithStaffing}`).join("\n"));
-  });
 });
