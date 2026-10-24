@@ -1,3 +1,4 @@
+import { homeOfferingLead } from "./cross-border";
 import { objKey, postStatus } from "./collab";
 /**
  * Pursuit Team state: stage overrides, proposed bid team, pursuit soft-holds and
@@ -100,7 +101,7 @@ export function setPursuitStage(p: Pursuit, stage: PursuitStage) {
         type: "Allocation",
         subject: `${person.name} to ${p.name} (${p.client}) from ${weeks[pursuitWindow(p).start]?.label ?? "TBC"}`,
         proposedBy: PURSUIT_LEAD,
-        rationale: `Pursuit ${p.id} won; ${m.mode === "named" ? "named in proposal" : "indicative"} member at ${m.percent}%. Independence check: ${red ? "RED flag against this client — blocked until remediated" : "no conflicts on record"}.`,
+        rationale: `Pursuit ${p.id} won; ${m.mode === "named" ? "named in proposal" : "indicative"} member at ${m.percent}%. Independence check: ${red ? "RED flag against this client — blocked until remediated" : "no conflicts on record"}.${person.homeCountry !== p.country ? ` Cross-border from ${person.homeCountry}: home-country Offering Lead ${homeOfferingLead(person.homeCountry)} added to the approval chain; ${person.homeCountry} system updated (mock sync).` : ""}`,
         status: "pending",
         createdAt: now,
       });

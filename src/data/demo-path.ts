@@ -51,6 +51,7 @@ export function resetToDemoStart(on = true) {
   const { sg, my } = demoTeam();
   const team = [...sg, ...(my ? [my] : [])].map((p, i) => ({ pursuitId: DEMO_PURSUIT_ID, practitionerId: p.id, mode: i === 0 ? "named" : "indicative", hold: true, percent: 100 }));
   window.localStorage.setItem("atlas-pursuit-team", JSON.stringify(team));
+  window.localStorage.setItem("atlas-drilldown-requests", JSON.stringify([{ id: "apr-drill-demo", capability: "Integration", pursuitId: DEMO_PURSUIT_ID, reason: "Need named MuleSoft leads for the proposal team slide.", status: "pending", createdAt: new Date().toISOString() }]));
   window.localStorage.setItem("atlas-demo-mode", JSON.stringify(on ? [{ on: true, startedAt: new Date().toISOString() }] : []));
   window.location.assign("/");
 }
@@ -68,8 +69,8 @@ export function ensureDemoEngagement(): Engagement | undefined {
     id: DEMO_ENGAGEMENT_ID,
     name: DEMO_PURSUIT.name,
     client: DEMO_PURSUIT.client,
-    industry: "Logistics" as Engagement["industry"],
-    capability: "Integration" as Engagement["capability"],
+    industry: "Logistics",
+    capability: "Integration",
     country: "Singapore",
     startDate: "2026-11-23",
     endDate: "2027-11-22",

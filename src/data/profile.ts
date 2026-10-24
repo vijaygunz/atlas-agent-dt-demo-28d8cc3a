@@ -1,3 +1,4 @@
+import { ensureDemoEngagement } from "./demo-path";
 import { pursuitHoldsFor } from "./pursuit-holds";
 /**
  * Rich practitioner profiles derived deterministically from the roster record:
@@ -229,6 +230,7 @@ export function searchPractitioners(query: string, limit = 50): Practitioner[] {
 
 /** Engagements an Engagement Manager runs. */
 export function getPortfolio(engagementManagerId: string = MARCUS_TAN_ID): Engagement[] {
+  ensureDemoEngagement();
   return engagements.filter((e) => e.engagementManagerId === engagementManagerId);
 }
 
