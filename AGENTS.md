@@ -24,3 +24,7 @@
 - Margin vs Target (`src/data/margin-target.ts`) composes economics projected margins and pipeline profiling; the practice target is a browser-local planning setting.
 - Practitioner extras (skills basis, skill submissions, YTD vs grade KPI, time breakdown) live in `src/data/practitioner-extras.ts`; YTD is estimated from the market-level history series, and submissions never change the roster record.
 - RM alerts (`src/data/alerts.ts`) are read-only computations over allocations, leave and open demand; master-schedule drag-drop reuses role-fill decisions.
+- Firm-wide pool (`src/data/firm-pool.ts`) appends regional people, engagements and allocations after the Singapore seed, using its own RNG, and never adds Singapore records — keeps the Offering Lead's Singapore numbers unchanged.
+- Rich profiles (graded skills, certifications, project history, interests, 26-week availability) are derived deterministically in `src/data/profile.ts`; `Practitioner.skills: string[]` stays the matching key so matching is unaffected.
+- Opted-out interests are returned only to the person's career coach via `getProfile(id, viewerName)`.
+- `explain(metricId)` in `src/data/provenance.ts` is the single registry for "How was this calculated?" text.
