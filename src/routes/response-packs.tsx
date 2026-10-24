@@ -1,3 +1,4 @@
+import { ObjectThread } from "@/components/collab/object-thread";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileDown, Presentation, Send } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -18,6 +19,7 @@ import {
 } from "@/data/response-packs";
 
 export const Route = createFileRoute("/response-packs")({
+  validateSearch: (s: Record<string, unknown>): { pack?: string } => (typeof s["pack"] === "string" ? { pack: s["pack"] } : {}),
   component: ResponsePacksPage,
   head: () => ({
     meta: [
@@ -34,7 +36,8 @@ export const Route = createFileRoute("/response-packs")({
 function ResponsePacksPage() {
   savedQueries.useVersion();
   packStore.useVersion();
-  const [openRef, setOpenRef] = useState<string | null>(null);
+  const { pack: requested } = Route.useSearch();
+  const [openRef, setOpenRef] = useState<string | null>(requested ?? null);
   const open = packStore.all().find((p) => p.ref === openRef) ?? null;
   return (
     <AppShell title="Response Packs" description="Pick saved capability queries, generate a pack, and have Practice Managers confirm the numbers in Atlas.">
@@ -71,6 +74,7 @@ function PursuitPacks({ pursuitId, onOpen }: { pursuitId: string; onOpen: (ref: 
                 <span><span className="font-mono text-xs">{q.ref}</span> · {q.query.dims.map(dimLabel).join(" + ")} · {q.headline.strict}–{q.headline.broad} people</span>
               </label>
             ))}
+            {qs.map((q) => <ObjectThread key={`t-${q.ref}`} objKey={`query:${q.ref}`} label={`${q.ref} · ${p.name}`} />)}
             <Button size="sm" disabled={!sel.length} onClick={() => { const pk = generatePack(p, sel); setSel([]); onOpen(pk.ref); }}>Generate pack</Button>
           </div>
         )}
@@ -117,6 +121,7 @@ function PackView({ pack, onBack }: { pack: ResponsePack; onBack: () => void }) 
         </div>
       </div>
       <ValidationStatus pack={pack} />
+      <ObjectThread objKey={`pack:${pack.ref}`} label={`${pack.ref} · ${p.name}`} />
       <div ref={ref}>
         <PackDocument pack={pack} content={content} pursuitName={`${p.name} · ${p.client}`} />
       </div>
