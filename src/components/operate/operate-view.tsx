@@ -59,7 +59,7 @@ export function OperateView({ engagement: e }: { engagement: Engagement }) {
               <YAxis yAxisId="t" orientation="right" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip contentStyle={tip} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar yAxisId="t" dataKey="tickets" name="Forecast tickets" fill="var(--muted)" />
+              <Bar yAxisId="t" dataKey="tickets" name="Forecast tickets" fill="oklch(0.85 0 0)" />
               <Line yAxisId="fte" dataKey="requiredFte" name="Required FTE" stroke="var(--primary)" strokeWidth={2} dot={false} />
               <Line yAxisId="fte" dataKey="bookedFte" name="Booked FTE" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 3" dot={false} />
             </ComposedChart>
