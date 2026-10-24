@@ -18,6 +18,9 @@ import {
 } from "recharts";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { OperateView } from "@/components/operate/operate-view";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { isRun } from "@/data/operate";
 import { KpiCard } from "@/components/pm/kpi-card";
 import { MarginWaterfall } from "@/components/pm/margin-waterfall";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +48,10 @@ import { useSession } from "@/data/session";
 import type { Grade } from "@/data/types";
 
 export const Route = createFileRoute("/engagement")({
-  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s["e"] === "string" ? { e: s["e"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { e?: string; tab?: "operate" } => ({
+    ...(typeof s["e"] === "string" ? { e: s["e"] } : {}),
+    ...(s["tab"] === "operate" ? { tab: "operate" as const } : {}),
+  }),
   component: MyEngagementPage,
   head: () => ({
     meta: [
@@ -91,7 +97,8 @@ const singaporeEngagements = engagements.filter((engagement) => engagement.count
 
 function MyEngagementPage() {
   const session = useSession();
-  const { e: requested } = Route.useSearch();
+  const { e: requested, tab: requestedTab } = Route.useSearch();
+  const [tab, setTab] = useState<"financials" | "operate">(requestedTab ?? "financials");
   // Engagement Managers see their own portfolio; other personas keep the Singapore list.
   const options = session?.id === "engagement-manager" ? getEmEngagements() : singaporeEngagements;
   const initial = options.find((x) => x.id === requested)?.id ?? options[0]!.id;
@@ -122,6 +129,18 @@ function MyEngagementPage() {
         </Select>
       </div>
 
+      {isRun(fin.engagement) && (
+        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="mb-4">
+          <TabsList>
+            <TabsTrigger value="financials">Financials</TabsTrigger>
+            <TabsTrigger value="operate">Operate{fin.engagement.deliveryModel === "hybrid" ? " (run side)" : ""}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+      {isRun(fin.engagement) && tab === "operate" ? (
+        <OperateView engagement={fin.engagement} />
+      ) : (
+      <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Team chargeability"
@@ -349,6 +368,8 @@ function MyEngagementPage() {
           </div>
         </CardContent>
       </Card>
+      </>
+      )}
     </AppShell>
   );
 }
