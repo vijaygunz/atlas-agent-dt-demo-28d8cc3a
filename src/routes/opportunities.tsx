@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import {
   getCoacheeOpportunities,
   getCoachPractitioners,
+  getRecommendations,
   isRecommended,
   recommendToPracticeManager,
   useCoachVersion,
@@ -41,6 +42,22 @@ function OpportunitiesPage() {
       description="Recommendations go to the Practice Manager as an approval. Nobody is assigned and the coachee isn't contacted."
     >
       <div className="space-y-4">
+        {getRecommendations().length > 0 && (
+          <Card className="shadow-card">
+            <CardHeader>
+              <CardTitle className="text-base">Sent recommendations</CardTitle>
+              <CardDescription>Pending Practice Manager review as "Coach recommendation" approvals.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm">
+              {getRecommendations().map((r) => (
+                <p key={r.id}>
+                  {people.find((p) => p.id === r.practitionerId)?.name ?? r.practitionerId} → {r.title}{" "}
+                  <span className="text-xs text-muted-foreground">· {r.client} · pending review</span>
+                </p>
+              ))}
+            </CardContent>
+          </Card>
+        )}
         {people.map((p) => {
           const moves = getCoacheeOpportunities(p);
           return (
