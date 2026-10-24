@@ -47,3 +47,4 @@
 - [x] Handover packs: drafts per roll-off/phase transition, edit/approve, incoming person, operate apps/runbooks
 - [x] Cross-border brokering: SEA member-firm search with compliance chips, mock home-country sync, home-country Offering Lead in chain
 - [x] Ask Atlas routes questions through deterministic parsers/selectors with numbers, link and provenance
+- [x] Seven-minute five-persona demo path with Demo mode reset and live step checklist

@@ -34,3 +34,4 @@
 - Handover packs (`src/data/handover.ts`) are deterministic drafts stored in browser storage; approval is audited and never changes allocations.
 - Cross-border brokering (`src/data/cross-border.ts`) uses rule-based compliance checks and a mock home-country sync; cross-border confirmations add a home-country Offering Lead step in `requestConfirmation`.
 - Ask Atlas tries `src/data/ask-router.ts` (deterministic parsers/selectors with provenance) first; only unmatched questions go to the AI, and failure says the data can't answer it.
+- The scripted demo path lives in `src/data/demo-path.ts`: reset clears `atlas-*` browser storage (except session) and seeds the starting state; the won demo pursuit materialises its operate engagement lazily from `getPortfolio`, with team rows as soft-holds only.
