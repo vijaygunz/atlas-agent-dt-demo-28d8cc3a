@@ -45,6 +45,10 @@ function pickCoachees(): string[] {
     if (out.length >= 8) break;
     if (!out.includes(p) && (p.grade === "Consultant" || p.grade === "Senior Consultant") && !caps.has(p.capability)) out.push(p);
   }
+  for (const p of pool) {
+    if (out.length >= 8) break;
+    if (!out.includes(p) && (p.grade === "Consultant" || p.grade === "Senior Consultant")) out.push(p);
+  }
   picked = out.slice(0, 8).map((p) => p.id);
   return picked;
 }
