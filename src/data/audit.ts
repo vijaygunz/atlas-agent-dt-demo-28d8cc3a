@@ -50,6 +50,7 @@ export interface AuditEntry {
   agent: string;
   action: string;
   subject: string;
+  practitionerId?: string;
   summary: string;
   toolCalls: ToolCall[];
   dataFields: DataField[];
@@ -159,6 +160,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
       ? `${p.name} → ${e.client}`
       : (idFrom(event.dataAccessed, "client:") ?? "Practice-wide"),
 
+    ...(((ACTION_TYPES as readonly string[]).includes(event.action) ? p.id : idFrom(event.dataAccessed, "practitioner:")) ? { practitionerId: ((ACTION_TYPES as readonly string[]).includes(event.action) ? p.id : idFrom(event.dataAccessed, "practitioner:"))! } : {}),
     summary,
     toolCalls,
     dataFields,
@@ -336,4 +338,16 @@ export function downloadCsv(filename: string, contents: string): void {
 
 export function agentNames(): string[] {
   return Array.from(new Set(auditEvents.map((e) => e.agent))).sort();
+}
+
+/** Restricted people fields for one practitioner, using the same value lists as the audit trail. */
+export function sensitiveFieldsFor(p: { id: string; performanceRating?: string; noticePeriod: boolean }): DataField[] {
+  let h = 0;
+  for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) % 100003;
+  return [
+    { label: "Performance rating", value: p.performanceRating ?? RATINGS[h % RATINGS.length]!, sensitive: true },
+    { label: "Compensation band", value: BANDS[(h >> 2) % BANDS.length]!, sensitive: true },
+    { label: "Visa status", value: VISAS[(h >> 4) % VISAS.length]!, sensitive: true },
+    { label: "Notice period", value: p.noticePeriod ? "Serving notice" : "Not serving notice", sensitive: true },
+  ];
 }

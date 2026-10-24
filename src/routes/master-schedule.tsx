@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { useState, type DragEvent } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -98,7 +99,7 @@ function MasterSchedulePage() {
                   selected === r.practitioner.id && "border-primary bg-primary/10",
                 )}
               >
-                <div className="font-medium">{r.practitioner.name}</div>
+                <div className="font-medium"><PersonLink id={r.practitioner.id} from="schedule">{r.practitioner.name}</PersonLink></div>
                 <div className="text-xs text-muted-foreground">
                   {r.practitioner.grade} · {r.practitioner.skillSet} · {r.benchDays} free days
                 </div>

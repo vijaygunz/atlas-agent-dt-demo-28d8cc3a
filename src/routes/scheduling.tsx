@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { Link } from "@tanstack/react-router";
 import { Search, Settings2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -76,7 +77,7 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
       tabIndex={0}
     >
       <td className="py-2.5 pr-3">
-        <p className="font-medium">{p.name}</p>
+        <p className="font-medium"><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></p>
         <p className="text-xs text-muted-foreground">
           {p.grade} · {p.baseFTE ?? 1} FTE · {p.country}
         </p>

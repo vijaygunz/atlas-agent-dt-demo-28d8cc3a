@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { AlertTriangle, Check, Clock, ShieldCheck, ShieldX, UserCheck } from "lucide-react";
 import { useEffect, useMemo } from "react";
 
@@ -60,7 +61,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle className="text-base">{hold.practitioner.name}</CardTitle>
+            <CardTitle className="text-base"><PersonLink id={hold.practitioner.id} from="approval">{hold.practitioner.name}</PersonLink></CardTitle>
             <p className="mt-1 text-sm text-muted-foreground">
               {hold.practitioner.grade} · {hold.practitioner.capability} · {hold.context}
             </p>

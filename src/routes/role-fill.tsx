@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PersonLink } from "@/components/people/person-link";
 import { useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -121,7 +122,7 @@ function CandidateRow({
     <div className="rounded-md border p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <span className="font-medium">{c.practitioner.name}</span>{" "}
+          <PersonLink id={c.practitioner.id} from="rolefill" className="font-medium">{c.practitioner.name}</PersonLink>{" "}
           <span className="text-muted-foreground">· {c.practitioner.grade} · {c.practitioner.skillSet}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">

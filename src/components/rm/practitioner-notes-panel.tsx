@@ -1,4 +1,5 @@
 import { Lock, MessageSquare } from "lucide-react";
+import { PersonLink } from "@/components/people/person-link";
 import { useState, type FormEvent } from "react";
 
 import { CvSection } from "@/components/rm/cv-section";
@@ -69,7 +70,7 @@ export function PractitionerNotesPanel({
         {p ? (
           <>
             <SheetHeader className="border-b border-border">
-              <SheetTitle>{p.name}</SheetTitle>
+              <SheetTitle><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></SheetTitle>
               <SheetDescription>
                 {p.grade} · {p.baseFTE ?? 1} FTE · {p.capability} · {p.skillSet} · {p.country}
                 {p.pod ? ` · Pod: ${p.pod}` : ""}

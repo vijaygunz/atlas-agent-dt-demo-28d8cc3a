@@ -1,3 +1,4 @@
+import { PersonLink } from "@/components/people/person-link";
 import {
   ChevronDown,
   ChevronRight,
@@ -204,7 +205,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           ) : null}
                         </div>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            {displayBookingLabel(displayPersonaLabel(e.subject))} · {displayBookingLabel(displayPersonaLabel(e.outcome))}
+                            {e.practitionerId ? <PersonLink id={e.practitionerId} from="audit">{displayBookingLabel(displayPersonaLabel(e.subject))}</PersonLink> : displayBookingLabel(displayPersonaLabel(e.subject))} · {displayBookingLabel(displayPersonaLabel(e.outcome))}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
