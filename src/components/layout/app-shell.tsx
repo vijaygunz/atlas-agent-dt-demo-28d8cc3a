@@ -34,6 +34,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
 import { DataBoundary } from "@/components/layout/data-boundary";
 import { NotificationCentre } from "@/components/collab/notification-centre";
+import { DemoMode } from "@/components/layout/demo-mode";
 import { OpenAsks } from "@/components/collab/open-asks";
 import { AskAtlas } from "@/components/layout/ask-atlas";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -370,6 +371,8 @@ export function AppShell({
                   </TooltipTrigger>
                   <TooltipContent side="bottom">How Atlas works</TooltipContent>
                 </Tooltip>
+
+                {session && <DemoMode />}
 
                 {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 

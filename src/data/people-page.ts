@@ -1,3 +1,4 @@
+import { demoCoacheeMove } from "./demo-path";
 /**
  * Practitioner Profile page support: persona clearance, view logging and
  * "good next moves". Composes existing profile, demand and pursuit data.
@@ -70,6 +71,8 @@ export function getNextMoves(id: string): NextMove[] {
   const grow = raw?.skillsToGrow ?? [];
   const inds = raw?.preferredIndustries ?? [p.industry];
   const out: NextMove[] = [];
+  const demo = demoCoacheeMove(p, raw);
+  if (demo) out.push(demo);
 
   getOpenDemand().forEach((d) => {
     if (Math.abs(GRADES.indexOf(p.grade) - GRADES.indexOf(d.grade)) > 1) return;
