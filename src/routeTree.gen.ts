@@ -17,10 +17,12 @@ import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as CapacityRouteImport } from './routes/capacity'
+import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as CountryComparisonRouteImport } from './routes/country-comparison'
 import { Route as CrossBorderMobilityRouteImport } from './routes/cross-border-mobility'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DemandRouteImport } from './routes/demand'
+import { Route as DevelopmentRouteImport } from './routes/development'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
@@ -36,6 +38,7 @@ import { Route as MyRequestsRouteImport } from './routes/my-requests'
 import { Route as MyScheduleRouteImport } from './routes/my-schedule'
 import { Route as MySkillsRouteImport } from './routes/my-skills'
 import { Route as OpenRolesRouteImport } from './routes/open-roles'
+import { Route as OpportunitiesRouteImport } from './routes/opportunities'
 import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PipelineRouteImport } from './routes/pipeline'
@@ -92,6 +95,11 @@ const CapacityRoute = CapacityRouteImport.update({
   path: '/capacity',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConversationsRoute = ConversationsRouteImport.update({
+  id: '/conversations',
+  path: '/conversations',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CountryComparisonRoute = CountryComparisonRouteImport.update({
   id: '/country-comparison',
   path: '/country-comparison',
@@ -110,6 +118,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const DemandRoute = DemandRouteImport.update({
   id: '/demand',
   path: '/demand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopmentRoute = DevelopmentRouteImport.update({
+  id: '/development',
+  path: '/development',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DigestRoute = DigestRouteImport.update({
@@ -185,6 +198,11 @@ const MySkillsRoute = MySkillsRouteImport.update({
 const OpenRolesRoute = OpenRolesRouteImport.update({
   id: '/open-roles',
   path: '/open-roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpportunitiesRoute = OpportunitiesRouteImport.update({
+  id: '/opportunities',
+  path: '/opportunities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrgStructureRoute = OrgStructureRouteImport.update({
@@ -272,10 +290,12 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
+  '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
@@ -291,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/my-schedule': typeof MyScheduleRoute
   '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
@@ -316,10 +337,12 @@ export interface FileRoutesByTo {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
+  '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
@@ -335,6 +358,7 @@ export interface FileRoutesByTo {
   '/my-schedule': typeof MyScheduleRoute
   '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
@@ -361,10 +385,12 @@ export interface FileRoutesById {
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
   '/capacity': typeof CapacityRoute
+  '/conversations': typeof ConversationsRoute
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
   '/demand': typeof DemandRoute
+  '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
@@ -380,6 +406,7 @@ export interface FileRoutesById {
   '/my-schedule': typeof MyScheduleRoute
   '/my-skills': typeof MySkillsRoute
   '/open-roles': typeof OpenRolesRoute
+  '/opportunities': typeof OpportunitiesRoute
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
@@ -407,10 +434,12 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/conversations'
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
+    | '/development'
     | '/digest'
     | '/economics'
     | '/engagement'
@@ -426,6 +455,7 @@ export interface FileRouteTypes {
     | '/my-schedule'
     | '/my-skills'
     | '/open-roles'
+    | '/opportunities'
     | '/org-structure'
     | '/overview'
     | '/pipeline'
@@ -451,10 +481,12 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/conversations'
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
+    | '/development'
     | '/digest'
     | '/economics'
     | '/engagement'
@@ -470,6 +502,7 @@ export interface FileRouteTypes {
     | '/my-schedule'
     | '/my-skills'
     | '/open-roles'
+    | '/opportunities'
     | '/org-structure'
     | '/overview'
     | '/pipeline'
@@ -495,10 +528,12 @@ export interface FileRouteTypes {
     | '/audit'
     | '/bench'
     | '/capacity'
+    | '/conversations'
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
     | '/demand'
+    | '/development'
     | '/digest'
     | '/economics'
     | '/engagement'
@@ -514,6 +549,7 @@ export interface FileRouteTypes {
     | '/my-schedule'
     | '/my-skills'
     | '/open-roles'
+    | '/opportunities'
     | '/org-structure'
     | '/overview'
     | '/pipeline'
@@ -540,10 +576,12 @@ export interface RootRouteChildren {
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
   CapacityRoute: typeof CapacityRoute
+  ConversationsRoute: typeof ConversationsRoute
   CountryComparisonRoute: typeof CountryComparisonRoute
   CrossBorderMobilityRoute: typeof CrossBorderMobilityRoute
   DashboardRoute: typeof DashboardRoute
   DemandRoute: typeof DemandRoute
+  DevelopmentRoute: typeof DevelopmentRoute
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
@@ -559,6 +597,7 @@ export interface RootRouteChildren {
   MyScheduleRoute: typeof MyScheduleRoute
   MySkillsRoute: typeof MySkillsRoute
   OpenRolesRoute: typeof OpenRolesRoute
+  OpportunitiesRoute: typeof OpportunitiesRoute
   OrgStructureRoute: typeof OrgStructureRoute
   OverviewRoute: typeof OverviewRoute
   PipelineRoute: typeof PipelineRoute
@@ -634,6 +673,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CapacityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conversations': {
+      id: '/conversations'
+      path: '/conversations'
+      fullPath: '/conversations'
+      preLoaderRoute: typeof ConversationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/country-comparison': {
       id: '/country-comparison'
       path: '/country-comparison'
@@ -660,6 +706,13 @@ declare module '@tanstack/react-router' {
       path: '/demand'
       fullPath: '/demand'
       preLoaderRoute: typeof DemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/development': {
+      id: '/development'
+      path: '/development'
+      fullPath: '/development'
+      preLoaderRoute: typeof DevelopmentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/digest': {
@@ -765,6 +818,13 @@ declare module '@tanstack/react-router' {
       path: '/open-roles'
       fullPath: '/open-roles'
       preLoaderRoute: typeof OpenRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/opportunities': {
+      id: '/opportunities'
+      path: '/opportunities'
+      fullPath: '/opportunities'
+      preLoaderRoute: typeof OpportunitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/org-structure': {
@@ -884,10 +944,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
   CapacityRoute: CapacityRoute,
+  ConversationsRoute: ConversationsRoute,
   CountryComparisonRoute: CountryComparisonRoute,
   CrossBorderMobilityRoute: CrossBorderMobilityRoute,
   DashboardRoute: DashboardRoute,
   DemandRoute: DemandRoute,
+  DevelopmentRoute: DevelopmentRoute,
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
@@ -903,6 +965,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyScheduleRoute: MyScheduleRoute,
   MySkillsRoute: MySkillsRoute,
   OpenRolesRoute: OpenRolesRoute,
+  OpportunitiesRoute: OpportunitiesRoute,
   OrgStructureRoute: OrgStructureRoute,
   OverviewRoute: OverviewRoute,
   PipelineRoute: PipelineRoute,

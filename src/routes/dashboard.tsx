@@ -7,6 +7,7 @@ import { RegionalDashboard } from "@/components/dashboard/regional-dashboard";
 import { ResourceManagerDashboard } from "@/components/rm/rm-dashboard";
 import { useSession } from "@/data/session";
 import { PinnedSearches } from "@/components/dashboard/pinned-searches";
+import { CoachDashboard } from "@/components/coach/coach-dashboard";
 import { EngagementManagerDashboard } from "@/components/dashboard/engagement-manager-dashboard";
 import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
 
@@ -39,13 +40,16 @@ function DashboardPage() {
   const isResource = session?.id === "resource-manager";
   const isPractitioner = session?.id === "practitioner";
   const isEm = session?.id === "engagement-manager";
+  const isCoach = session?.id === "coach";
   const first = session?.name.split(" ")[0] ?? (isProject ? "Susan" : isRegional ? "Rob" : "Kevin");
 
   return (
     <AppShell
       title="Dashboard"
       description={
-        isEm
+        isCoach
+          ? "Your coachees: where they are working, how loaded they are, and what needs a conversation."
+          : isEm
           ? "Your engagement portfolio: delivery model, margin and staffing."
           : isPractitioner
           ? "Your own allocation, availability and applications at a glance."
@@ -59,7 +63,9 @@ function DashboardPage() {
       }
     >
       <PinnedSearches />
-      {isEm ? (
+      {isCoach ? (
+        <CoachDashboard />
+      ) : isEm ? (
         <EngagementManagerDashboard name="Marcus" />
       ) : isPractitioner ? (
         <PractitionerDashboard name={first} />
