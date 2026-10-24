@@ -22,7 +22,4 @@ describe("engagement manager portfolio", () => {
     const a = getEmApprovals().find((x) => x.authority === "em")!;
     expect(decideEmApproval(a.id, "approved", "")).toBe(false);
   });
-  it("prints", () => {
-    console.log(JSON.stringify(getEmKpis()), getPortfolioLines().map((l) => `${l.engagement.client} ${l.engagement.deliveryModel} team${l.teamSize} ${JSON.stringify(l.rag)} ${l.projectedMarginPct}/${l.floorPct}`).join("\n"), getStaffingRisks().map((r) => r.title).join("\n"));
-  });
 });
