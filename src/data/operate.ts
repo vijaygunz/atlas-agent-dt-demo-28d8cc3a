@@ -282,7 +282,9 @@ export function getForecastAccuracy(country = "Singapore") {
       const need = (tickets: number) => Math.max(min, tickets / prod + change);
       const booked = t.team.reduce((s, id) => s + bookedFte(id, e.id, 0), 0);
       for (let m = 3; m < 12; m += 1) {
-        const actual = need(t.ticketHistory[m]!.tickets);
+        // Unplanned incidents make actual need deviate from any ticket-based forecast.
+        const noise = 1 + ((h(`${t.id}-${m}-noise`) % 21) - 10) / 100;
+        const actual = need(t.ticketHistory[m]!.tickets * noise);
         const prev = t.ticketHistory.slice(m - 3, m).map((x) => x.tickets);
         const slope = (prev[2]! - prev[0]!) / 2;
         const model = need(prev[2]! + slope);
