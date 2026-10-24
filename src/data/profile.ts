@@ -23,7 +23,8 @@ export interface Interests {
   mobility: "open to secondment" | "Singapore only" | "home country only"; shareWithStaffing: boolean;
 }
 export type Confidence = "high" | "medium" | "low";
-export interface AvailabilityWeek { week: number; label: string; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence }
+export type WeekStatus = "confirmed" | "soft-hold" | "pipeline" | "leave" | "free";
+export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence }
 
 export interface Profile {
   practitioner: Practitioner;
@@ -185,7 +186,9 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
     const confidence: Confidence = onLeave || (live.length && !hasSoft && w < WINDOW_WEEKS)
       ? "high"
       : hasSoft || strongPipeline ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
+    const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline ? "pipeline" : "free";
     return {
+      status,
       week: w,
       label: weeks[w]?.label ?? `W+${w + 1}`,
       allocatedPct: onLeave ? 0 : allocatedPct,
@@ -194,6 +197,13 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
       confidence,
     };
   });
+}
+
+/** First week with at least 50% free, with that week's confidence. */
+export function getAvailableFrom(id: string): { label: string; startDate: string | null; confidence: Confidence } | null {
+  const f = getAvailabilityForecast(id).find((w) => w.availablePct >= 50 && !w.onLeave);
+  if (!f) return null;
+  return { label: f.label, startDate: weeks[f.week]?.startDate ?? null, confidence: f.confidence };
 }
 
 /* ------------------------------------------------------- selectors */
