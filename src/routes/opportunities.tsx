@@ -91,9 +91,9 @@ function MoveRow({ p, move }: { p: Practitioner; move: NextMove }) {
     <div className="rounded-md border border-border p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="font-medium">
+          <div className="font-medium">
             {move.title} <Badge variant="outline" className="ml-1">{move.kind}</Badge>
-          </p>
+          </div>
           <p className="text-xs text-muted-foreground">
             {move.client} · {move.detail}
           </p>
