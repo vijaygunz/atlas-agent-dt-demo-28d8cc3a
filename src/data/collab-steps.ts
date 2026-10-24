@@ -53,12 +53,14 @@ export function pursuitSteps(pursuitId: string): StepRow[] {
 /** Seeded weekly history before live tracking began (illustrative). */
 const HISTORY = [52, 55, 57, 61, 63, 64, 68, 70, 71, 74, 76];
 export const IN_PLATFORM_TARGET = 90;
+/** Illustrative: steps this period already known to have happened by email or call before tracking began. */
+const SEEDED_OFFLINE = 14;
 
 export function inPlatformRate(): { current: number; atlas: number; offline: number; trend: { label: string; pct: number }[] } {
   void offlineMarks.all();
   const all = [...getRequests().map((r) => requestSteps(r.id)), ...pursuits.map((p) => pursuitSteps(p.id))].flat();
   const atlas = all.filter((r) => r.state === "atlas").length;
-  const offline = all.filter((r) => r.state === "offline").length;
+  const offline = all.filter((r) => r.state === "offline").length + SEEDED_OFFLINE;
   const current = atlas + offline ? Math.round((atlas / (atlas + offline)) * 1000) / 10 : 78;
   const trend = [...HISTORY.map((pct, i) => ({ label: `W-${HISTORY.length - i}`, pct })), { label: "Now", pct: current }];
   return { current, atlas, offline, trend };
