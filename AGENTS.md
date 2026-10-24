@@ -31,3 +31,6 @@
 - Engagement Manager views (`src/data/em.ts`) compose allocations, economics and a hand-authored open-role plan; risk actions only create browser-local requests/approvals (never allocations), and margin-floor exceptions route to the Client Partner.
 - Coach views (`src/data/coach.ts`) read profiles with the coach as viewer (so opted-out interests are visible) and never expose restricted HR fields; recommendations create pending 'Coach recommendation' approvals, never assignments or practitioner contact.
 - Pursuit Lead capability queries (`src/data/capability-query.ts`) return counts only; names require a per-capability Practice Manager drill-down approval and every name view is audited. Strict counts only certified/manager-validated evidence.
+- Handover packs (`src/data/handover.ts`) are deterministic drafts stored in browser storage; approval is audited and never changes allocations.
+- Cross-border brokering (`src/data/cross-border.ts`) uses rule-based compliance checks and a mock home-country sync; cross-border confirmations add a home-country Offering Lead step in `requestConfirmation`.
+- Ask Atlas tries `src/data/ask-router.ts` (deterministic parsers/selectors with provenance) first; only unmatched questions go to the AI, and failure says the data can't answer it.

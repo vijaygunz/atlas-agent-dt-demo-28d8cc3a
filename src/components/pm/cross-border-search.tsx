@@ -62,7 +62,7 @@ export function CrossBorderSearch({ request, localCount }: { request: ResourceRe
         {!open ? (
           <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Search member firms</Button>
         ) : results.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No matching people with enough free time in the member firms.</p>
+          <p className="text-sm text-muted-foreground">No one in the member firms matches this grade and skills with at least 20% free time across these weeks.</p>
         ) : (
           results.map((c) => {
             const hold = getHold(request.id, c.practitioner.id);
