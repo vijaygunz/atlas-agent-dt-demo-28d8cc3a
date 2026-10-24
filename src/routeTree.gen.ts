@@ -46,6 +46,7 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
+import { Route as TalentSearchRouteImport } from './routes/talent-search'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -233,6 +234,11 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
   path: '/shortlists',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TalentSearchRoute = TalentSearchRouteImport.update({
+  id: '/talent-search',
+  path: '/talent-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PeopleIdRoute = PeopleIdRouteImport.update({
   id: '/people/$id',
   path: '/people/$id',
@@ -277,6 +283,7 @@ export interface FileRoutesByFullPath {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRoutesByTo {
@@ -317,6 +324,7 @@ export interface FileRoutesByTo {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRoutesById {
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
 export interface FileRouteTypes {
@@ -400,6 +409,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/talent-search'
     | '/people/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/talent-search'
     | '/people/$id'
   id:
     | '__root__'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/talent-search'
     | '/people/$id'
   fileRoutesById: FileRoutesById
 }
@@ -521,6 +533,7 @@ export interface RootRouteChildren {
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
+  TalentSearchRoute: typeof TalentSearchRoute
   PeopleIdRoute: typeof PeopleIdRoute
 }
 
@@ -785,6 +798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortlistsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/talent-search': {
+      id: '/talent-search'
+      path: '/talent-search'
+      fullPath: '/talent-search'
+      preLoaderRoute: typeof TalentSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/people/$id': {
       id: '/people/$id'
       path: '/people/$id'
@@ -833,6 +853,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
+  TalentSearchRoute: TalentSearchRoute,
   PeopleIdRoute: PeopleIdRoute,
 }
 export const routeTree = rootRouteImport

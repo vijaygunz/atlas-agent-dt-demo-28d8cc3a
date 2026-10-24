@@ -53,6 +53,7 @@ type NavItem = { to: string; label: string; icon: ComponentType<{ className?: st
 
 const PRACTICE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/overview", label: "Overview", icon: BarChart3 },
   { to: "/capacity", label: "Capacity", icon: CalendarRange },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
@@ -69,6 +70,7 @@ const PRACTICE_NAV: NavItem[] = [
 
 const PROJECT_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/engagement", label: "My Engagement", icon: Briefcase },
   { to: "/request", label: "Request Resources", icon: FilePlus2 },
   { to: "/pipeline", label: "Pipeline", icon: BarChart3 },
@@ -83,12 +85,14 @@ const PROJECT_NAV: NavItem[] = [
 
 const REGIONAL_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/reports", label: "Reports", icon: FileBarChart },
   { to: "/audit", label: "Audit Log", icon: ScrollText },
 ];
 
 const RESOURCE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/scheduling", label: "Scheduling", icon: CalendarRange },
   { to: "/assignments", label: "Assignments", icon: ListChecks },
   { to: "/pipeline", label: "Pipeline", icon: Briefcase },
@@ -101,11 +105,13 @@ const RESOURCE_NAV: NavItem[] = [
 
 const ENGAGEMENT_MANAGER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/reports", label: "Reports", icon: FileBarChart },
 ];
 
 const PRACTITIONER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/my-schedule", label: "My Schedule", icon: CalendarRange },
   { to: "/my-skills", label: "My Skills", icon: ListChecks },
   { to: "/my-profile", label: "My Profile", icon: UserRound },

@@ -6,6 +6,7 @@ import { ProjectDashboard } from "@/components/dashboard/project-dashboard";
 import { RegionalDashboard } from "@/components/dashboard/regional-dashboard";
 import { ResourceManagerDashboard } from "@/components/rm/rm-dashboard";
 import { useSession } from "@/data/session";
+import { PinnedSearches } from "@/components/dashboard/pinned-searches";
 import { EngagementManagerDashboard } from "@/components/dashboard/engagement-manager-dashboard";
 import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
 
@@ -57,6 +58,7 @@ function DashboardPage() {
           : "Everything Atlas thinks matters across the practice right now."
       }
     >
+      <PinnedSearches />
       {isEm ? (
         <EngagementManagerDashboard name="Marcus" />
       ) : isPractitioner ? (
