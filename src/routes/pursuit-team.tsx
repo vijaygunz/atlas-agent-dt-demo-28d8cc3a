@@ -100,7 +100,7 @@ function PursuitTeamPage() {
                 </div>
               );
             })}
-            <p className="text-xs text-muted-foreground">Strip: dark = booked, light = soft-booked, blue = pipeline (incl. pursuit holds), grey = leave.</p>
+            <p className="text-xs text-muted-foreground">Next 26 weeks: green = booked, light green = soft-booked, dark = pipeline (incl. pursuit holds), grey = leave, blank = free.</p>
           </CardContent>
         </Card>
         <TeamSearch pursuitId={p.id} disabled={closed} existing={team.map((m) => m.practitionerId)} />
