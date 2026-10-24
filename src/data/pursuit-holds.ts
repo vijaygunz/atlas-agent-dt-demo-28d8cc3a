@@ -106,7 +106,7 @@ export function setPursuitStage(p: Pursuit, stage: PursuitStage) {
   } else if (stage === "Lost") {
     team.forEach((m) => m.hold && upsertMember({ ...m, hold: false }));
     pmNotifications.set([
-      { id: `ntf-${p.id}-${Date.now()}`, pursuitId: p.id, text: `${p.name} (${p.client}) was lost. ${team.filter((m) => m.hold).length || "All"} pursuit soft-holds released; ${team.length} people return to available supply.`, createdAt: now, read: false },
+      { id: `ntf-${p.id}-${Date.now()}`, pursuitId: p.id, text: `${p.name} (${p.client}) was lost. ${team.filter((m) => m.hold).length} pursuit soft-hold(s) released; ${team.length} people return to available supply.`, createdAt: now, read: false },
       ...pmNotifications.all(),
     ]);
     audit(`Marked ${p.id} Lost`, "Pursuit holds released; Practice Managers notified", []);

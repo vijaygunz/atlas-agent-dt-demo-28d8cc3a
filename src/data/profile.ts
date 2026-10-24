@@ -1,3 +1,4 @@
+import { pursuitHoldsFor } from "./pursuit-holds";
 /**
  * Rich practitioner profiles derived deterministically from the roster record:
  * graded skills, certifications, project history, interests and a 26-week
@@ -174,6 +175,8 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
   if (!p) return [];
   const mine = allocations.filter((a) => a.practitionerId === id);
   const country = p.country;
+  // Pursuit soft-holds are not bookings: they only surface as pipeline.
+  const holds = pursuitHoldsFor(id);
   return Array.from({ length: FORECAST_WEEKS }, (_, w) => {
     const onLeave = p.onLeave.some((l) => w >= l.startWeek && w <= l.endWeek);
     const live = mine.filter((a) => w >= a.startWeek && w <= a.endWeek);
@@ -185,8 +188,9 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
     );
     const confidence: Confidence = onLeave || (live.length && !hasSoft && w < WINDOW_WEEKS)
       ? "high"
-      : hasSoft || strongPipeline ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
-    const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline ? "pipeline" : "free";
+      : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
+    const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
+    const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline || pursuitHold ? "pipeline" : "free";
     return {
       status,
       week: w,
