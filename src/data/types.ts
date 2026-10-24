@@ -258,7 +258,8 @@ export interface Approval {
     | "Margin exception"
     | "Independence override"
     | "Bench action"
-    | "Coach recommendation";
+    | "Coach recommendation"
+    | "Name drill-down";
   subject: string;
   proposedBy: string;
   rationale: string;

@@ -125,6 +125,14 @@ const COACH_NAV: NavItem[] = [
   { to: "/conversations", label: "Conversations", icon: Inbox },
 ];
 
+const PURSUIT_NAV: NavItem[] = [
+  { to: "/dashboard", label: "Pursuits", icon: LayoutDashboard },
+  { to: "/capability-query", label: "Capability Query", icon: BarChart3 },
+  { to: "/pursuit-team", label: "Pursuit Team", icon: UserRound },
+  { to: "/response-packs", label: "Response Packs", icon: FileBarChart },
+  { to: "/talent-search", label: "Talent Search", icon: Search },
+];
+
 const PRACTITIONER_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/talent-search", label: "Talent Search", icon: Search },
@@ -222,7 +230,9 @@ export function AppShell({
               ? ENGAGEMENT_MANAGER_NAV
               : session?.id === "coach"
                 ? COACH_NAV
-                : PRACTICE_NAV;
+                : session?.id === "pursuit-lead"
+                  ? PURSUIT_NAV
+                  : PRACTICE_NAV;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
