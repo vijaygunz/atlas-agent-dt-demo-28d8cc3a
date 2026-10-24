@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { sensitiveFieldsFor } from "@/data/audit";
 import { weeks } from "@/data/calendar";
+import { getCoachPractitioners } from "@/data/coach";
 import { canSeeRestricted, getNextMoves, logProfileView } from "@/data/people-page";
 import {
   getAvailabilityForecast,
@@ -83,7 +84,7 @@ function PersonPage() {
     if (session && exists) logProfileView(id, session, from, `${id}-${session.id}-${from}`);
   }, [id, session, from, exists]);
 
-  const profile = useMemo(() => (exists ? getProfile(id, session?.name) : undefined), [id, session?.name, exists]);
+  const profile = useMemo(() => (exists ? (getCoachPractitioners(), getProfile(id, session?.name)) : undefined), [id, session?.name, exists]);
   if (!profile) {
     return (
       <AppShell title="Practitioner Profile" description="No practitioner with that ID.">

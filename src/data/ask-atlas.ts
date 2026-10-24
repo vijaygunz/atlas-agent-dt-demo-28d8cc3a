@@ -57,6 +57,7 @@ const PERSONA_LABEL: Record<PersonaId, string> = {
   "resource-manager": "the Resource Manager",
   practitioner: "a Practitioner asking about their own staffing",
   "engagement-manager": "the Engagement Manager",
+  coach: "the Coach",
 };
 
 type Ctx = Record<string, unknown>;
