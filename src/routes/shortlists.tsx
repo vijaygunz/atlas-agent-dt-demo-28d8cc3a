@@ -1,3 +1,7 @@
+import { ObjectThread } from "@/components/collab/object-thread";
+import { OfflineChecklist } from "@/components/collab/offline-checklist";
+import { requestSteps } from "@/data/collab-steps";
+import { useCollabVersion } from "@/data/collab";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
 import { ClearanceDisclaimer } from "@/components/pm/clearance-disclaimer";
@@ -117,6 +121,7 @@ function CompareDialog({
 
 function ShortlistsPage() {
   const version = useRequestVersion();
+  useCollabVersion();
   const search = Route.useSearch();
   const requests = useMemo(() => getRequests(), [version]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -203,6 +208,11 @@ function ShortlistsPage() {
           </CardContent>
         ) : null}
       </Card>
+
+      <div className="mb-6 space-y-2">
+        <OfflineChecklist objKey={`request:${request.id}`} label={request.title} steps={requestSteps(request.id)} />
+        <ObjectThread objKey={`request:${request.id}`} label={request.title} />
+      </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Shortlist</h2>

@@ -1,3 +1,4 @@
+import { ObjectThread } from "@/components/collab/object-thread";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 
@@ -136,7 +137,10 @@ function InboxApprovalsPage() {
 
       <div className="mt-5 space-y-4">
         {visible.map((item) => (
-          <ApprovalItemCard key={item.id} item={item} />
+          <div key={item.id} className="space-y-2">
+            <ApprovalItemCard item={item} />
+            <ObjectThread objKey={`approval:${item.id}`} label={item.title} />
+          </div>
         ))}
         {visible.length === 0 ? (
           <Card className="shadow-card">
