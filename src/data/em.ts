@@ -22,6 +22,9 @@ export interface OpenRole {
   startWeek: number;
   endWeek: number;
   percent: number;
+  /** Cost premium when the role can only be sourced cross-border (e.g. AU secondee). */
+  costMultiplier?: number;
+  sourcingNote?: string;
 }
 
 /** Unfilled roles per client — planning data for the demo portfolio. */
@@ -31,7 +34,7 @@ const ROLE_PLAN: Record<string, Array<Omit<OpenRole, "id" | "engagementId">>> = 
     { grade: "Consultant", skill: "Kafka", startWeek: 5, endWeek: 12, percent: 100 },
   ],
   "Insurer D": [
-    { grade: "Senior Manager", skill: "SLA Management", startWeek: 2, endWeek: 12, percent: 100 },
+    { grade: "Senior Manager", skill: "SLA Management", startWeek: 2, endWeek: 12, percent: 100, costMultiplier: 1.6, sourcingNote: "only available as an Australia secondee at a 60% rate premium" },
     { grade: "Analyst", skill: "ServiceNow", startWeek: 1, endWeek: 8, percent: 100 },
   ],
   "Statutory Board B": [
@@ -350,14 +353,14 @@ export function getStaffingRisks(): StaffingRisk[] {
     const eco = getEngagementEconomics(e.id)!;
     for (const role of getOpenRoles(e)) {
       const weeksLen = role.endWeek - role.startWeek + 1;
-      const impact = marginImpact(eco, role.grade, weeksLen, role.percent);
+      const impact = marginImpact(eco, role.grade, weeksLen, role.percent * (role.costMultiplier ?? 1));
       if (impact.breachesFloor) {
         out.push({
           id: `margin-${role.id}`,
           engagement: e,
           severity: 80,
           title: `${e.client} margin falls below floor if the requested ${role.grade} is confirmed`,
-          why: `Projected margin moves from ${eco.projectedMarginPct}% to ${impact.projectedMarginPct}% against a ${eco.floorPct}% floor (${weeksLen} weeks at ${role.percent}%).`,
+          why: `Projected margin moves from ${eco.projectedMarginPct}% to ${impact.projectedMarginPct}% against a ${eco.floorPct}% floor (${weeksLen} weeks at ${role.percent}%${role.sourcingNote ? `, ${role.sourcingNote}` : ""}).`,
           action: { kind: "approval", label: "Raise margin-floor exception" },
         });
       } else if (role.startWeek <= 3) {
@@ -365,7 +368,7 @@ export function getStaffingRisks(): StaffingRisk[] {
           id: `role-${role.id}`,
           engagement: e,
           severity: 55 - role.startWeek * 3,
-          title: `${e.client} needs a ${role.grade} (${role.skill}) from week ${role.startWeek + 1} and nobody is proposed`,
+          title: `${e.client} needs ${/^[AEIOU]/.test(role.grade) ? "an" : "a"} ${role.grade} (${role.skill}) from week ${role.startWeek + 1} and nobody is proposed`,
           why: `The role is unfilled and starts within ${role.startWeek + 1} week${role.startWeek ? "s" : ""}.`,
           action: { kind: "request", label: "Send staffing request" },
         });
