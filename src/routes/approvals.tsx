@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { DrilldownRequestsPanel } from "@/components/pursuit/drilldown-requests-panel";
+import { PackValidationPanel } from "@/components/pursuit/pack-validation-panel";
 import { EmApprovals } from "@/components/em/em-approvals";
 import { useSession } from "@/data/session";
 import { ApprovalItemCard } from "@/components/pm/approval-item-card";
@@ -99,6 +100,7 @@ function InboxApprovalsPage() {
       description="One inbox for both personas. Every decision needs a written rationale and lands in the audit log."
     >
       <DrilldownRequestsPanel />
+      <PackValidationPanel />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         <Card className="shadow-card"><CardHeader><CardDescription>Pending</CardDescription><CardTitle className="text-2xl">{pendingAll.length}</CardTitle></CardHeader></Card>
         <Card className="shadow-card"><CardHeader><CardDescription>Oldest item</CardDescription><CardTitle className="text-2xl">{oldest ? `${oldestDays} days` : "—"}</CardTitle>{oldest ? <p className="truncate text-xs text-muted-foreground">{oldest.title}</p> : null}</CardHeader></Card>
