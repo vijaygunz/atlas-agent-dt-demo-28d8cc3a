@@ -20,3 +20,7 @@ export * from "./dashboard-period";
 
 export * from "./remote/db";
 export * from "./remote/status";
+export * from "./firm-pool";
+export * from "./profile";
+export * from "./pursuits";
+export * from "./provenance";
