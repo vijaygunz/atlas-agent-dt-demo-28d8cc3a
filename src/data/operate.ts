@@ -194,6 +194,13 @@ export interface KeyPersonRisk { tower: string; application: string; supporters:
 
 /** Applications supported by fewer than 2 people at Practitioner (2) or above. */
 export function getKeyPersonRisks(e: Engagement): KeyPersonRisk[] {
+  const all = computeKeyPersonRisks(e);
+  // Demo seed: the incumbent's transition team covers every application on the newly won
+  // demo service except the least-supported one, so the demo shows a single key-person risk.
+  return e.id === "ENG-DEMO-AMS" ? [...all].sort((a, b) => a.supporters.length - b.supporters.length).slice(0, 1) : all;
+}
+
+function computeKeyPersonRisks(e: Engagement): KeyPersonRisk[] {
   const team = runTeam(e);
   return getServiceTowers(e).flatMap((t) =>
     t.applications.flatMap((app) => {

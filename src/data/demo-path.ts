@@ -49,7 +49,7 @@ export function resetToDemoStart(on = true) {
     .filter((k) => k.startsWith("atlas-") && !KEEP.has(k))
     .forEach((k) => window.localStorage.removeItem(k));
   const { sg, my } = demoTeam();
-  const team = [...sg, ...(my ? [my] : [])].map((p, i) => ({ pursuitId: DEMO_PURSUIT_ID, practitionerId: p.id, mode: i === 0 ? "named" : "indicative", hold: true, percent: 100 }));
+  const team = [...sg, ...(my ? [my] : [])].map((p, i) => ({ pursuitId: DEMO_PURSUIT_ID, practitionerId: p.id, mode: i === 0 ? "named" : "indicative", hold: true, percent: 50 }));
   window.localStorage.setItem("atlas-pursuit-team", JSON.stringify(team));
   window.localStorage.setItem("atlas-drilldown-requests", JSON.stringify([{ id: "apr-drill-demo", capability: "Integration", pursuitId: DEMO_PURSUIT_ID, reason: "Need named MuleSoft leads for the proposal team slide.", status: "pending", createdAt: new Date().toISOString() }]));
   window.localStorage.setItem("atlas-demo-mode", JSON.stringify(on ? [{ on: true, startedAt: new Date().toISOString() }] : []));
