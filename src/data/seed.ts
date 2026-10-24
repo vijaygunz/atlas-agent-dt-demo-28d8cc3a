@@ -1,3 +1,4 @@
+import { extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
@@ -14,6 +15,10 @@ const RM_BLANK = {
   pod: undefined as unknown as string | null,
   baseFTE: undefined as unknown as 1 | 0.8 | 0.6,
   performanceRating: undefined as unknown as Practitioner["performanceRating"],
+  homeCountry: "",
+  city: "",
+  timezone: "",
+  willingToTravel: undefined as unknown as boolean,
 };
 import { WINDOW_WEEKS, weekDate, weeks } from "./calendar";
 import { createRng } from "./random";
@@ -712,6 +717,7 @@ export const auditEvents: AuditEvent[] = makeSynced(
 );
 
 // Resource Manager stage-1 fields (derived deterministically from IDs).
+extendFirmPool(practitioners, engagements, allocations);
 practitioners.forEach(enrichPractitioner);
 opportunities.forEach(enrichOpportunity);
 

@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 
 import { engagements, opportunities, practitioners } from "./seed";
-import { CAPABILITIES, type Capability } from "./types";
+import { ALL_CAPABILITIES, type Capability } from "./types";
 
 export interface BusinessUnit { id: string; name: string }
 export interface Portfolio { id: string; name: string; buId: string }
@@ -37,6 +37,10 @@ const DEFAULT: OrgHierarchy = {
     { capability: "Risk", name: "Risk Advisory", portfolioId: "pf-cyber" },
     { capability: "Strategy", name: "Strategy", portfolioId: "pf-strat" },
     { capability: "Finance Transformation", name: "Finance Transformation", portfolioId: "pf-strat" },
+    { capability: "Application Management Services", name: "Application Management Services", portfolioId: "pf-eai" },
+    { capability: "Integration", name: "Integration", portfolioId: "pf-eai" },
+    { capability: "Platform Engineering", name: "Platform Engineering", portfolioId: "pf-eai" },
+    { capability: "ERP", name: "ERP", portfolioId: "pf-strat" },
   ],
 };
 
@@ -50,7 +54,7 @@ function valid(h: unknown): h is OrgHierarchy {
   const o = h as OrgHierarchy;
   return (
     !!o && Array.isArray(o.businessUnits) && Array.isArray(o.portfolios) && Array.isArray(o.offerings) &&
-    CAPABILITIES.every((c) => o.offerings.some((x) => x.capability === c))
+    ALL_CAPABILITIES.every((c) => o.offerings.some((x) => x.capability === c))
   );
 }
 

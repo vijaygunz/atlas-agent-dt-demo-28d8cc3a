@@ -21,7 +21,11 @@ export type Capability =
   | "Cloud"
   | "Strategy"
   | "Risk"
-  | "Finance Transformation";
+  | "Finance Transformation"
+  | "Application Management Services"
+  | "Integration"
+  | "Platform Engineering"
+  | "ERP";
 
 export const CAPABILITIES: Capability[] = [
   "AI & Data",
@@ -31,6 +35,16 @@ export const CAPABILITIES: Capability[] = [
   "Risk",
   "Finance Transformation",
 ];
+
+/** Practices added with the firm-wide pool. Kept separate so the original seed cycles stay stable. */
+export const EXTENDED_CAPABILITIES: Capability[] = [
+  "Application Management Services",
+  "Integration",
+  "Platform Engineering",
+  "ERP",
+];
+
+export const ALL_CAPABILITIES: Capability[] = [...CAPABILITIES, ...EXTENDED_CAPABILITIES];
 
 export type Industry = "Banking" | "Government" | "Telco" | "Healthcare" | "Logistics";
 
@@ -128,6 +142,11 @@ export interface Practitioner {
   baseFTE: 1 | 0.8 | 0.6;
   /** Restricted field — masked for personas not cleared for sensitive people data. */
   performanceRating: "Exceeds" | "Strong" | "Meets" | "Developing";
+  /** Home market (same as country unless seconded). Filled by enrichment. */
+  homeCountry: Country;
+  city: string;
+  timezone: string;
+  willingToTravel: boolean;
 }
 
 export type AllocationStatus = "confirmed" | "soft-hold";
@@ -167,7 +186,13 @@ export interface Engagement {
   businessUnit?: string;
   portfolio?: string;
   offering?: string;
+  deliveryModel?: DeliveryModel;
+  engagementManagerId?: string;
+  /** Operate engagements only; placeholder scope until service catalogue lands. */
+  serviceScope?: { services: string[]; slaTier: "Gold" | "Silver" | "Bronze"; coverageHours: string };
 }
+
+export type DeliveryModel = "project" | "operate" | "hybrid";
 
 export interface RequiredRole {
   grade: Grade;
