@@ -1,3 +1,4 @@
+import { DeliverySplitCard } from "@/components/operate/delivery-split";
 import { createFileRoute } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -221,6 +222,8 @@ function CapacityPage() {
           </Button>
         </CardContent>
       </Card>
+
+      <DeliverySplitCard />
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card className="shadow-card">
