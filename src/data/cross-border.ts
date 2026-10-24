@@ -79,7 +79,7 @@ export function searchMemberFirms(req: ResourceRequest, limit = 8): CrossBorderC
       const matchedSkills = p.skills.filter((s) => want.includes(s.toLowerCase()));
       return { p, matchedSkills, free: freePct(p, req.startWeek, req.endWeek) };
     })
-    .filter((x) => x.free >= Math.min(req.effortPct, 50) && (x.matchedSkills.length > 0 || x.p.capability === req.capability))
+    .filter((x) => x.free >= 20 && (x.matchedSkills.length > 0 || x.p.capability === req.capability))
     .sort((a, b) => b.matchedSkills.length - a.matchedSkills.length || b.free - a.free || (a.p.grade === req.grade ? -1 : 1))
     .slice(0, limit)
     .map(({ p, matchedSkills, free }) => {
