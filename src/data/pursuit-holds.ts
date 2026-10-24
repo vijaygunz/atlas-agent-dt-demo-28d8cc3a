@@ -1,3 +1,4 @@
+import { objKey, postStatus } from "./collab";
 /**
  * Pursuit Team state: stage overrides, proposed bid team, pursuit soft-holds and
  * Practice Manager notifications. Browser storage only.
@@ -59,6 +60,8 @@ export function setHold(pursuitId: string, practitionerId: string, hold: boolean
   const m = teamFor(pursuitId).find((x) => x.practitionerId === practitionerId);
   if (!m) return;
   upsertMember({ ...m, hold });
+  const p = pursuits.find((x) => x.id === pursuitId);
+  postStatus(objKey("pursuit", pursuitId), p?.name ?? pursuitId, `${hold ? "Pursuit soft-hold placed on" : "Pursuit soft-hold released for"} ${practitioners.find((x) => x.id === practitionerId)?.name ?? practitionerId}`);
   audit(`${hold ? "Placed" : "Released"} pursuit soft-hold on ${practitionerId} for ${pursuitId}`, "Not a booking; shown as pipeline only", [`practitioner:${practitionerId}`]);
 }
 
@@ -86,6 +89,7 @@ export function setPursuitStage(p: Pursuit, stage: PursuitStage) {
   stageOverrides.set([{ pursuitId: p.id, stage }, ...stageOverrides.all().filter((s) => s.pursuitId !== p.id)]);
   const now = new Date().toISOString();
   const team = teamFor(p.id);
+  postStatus(objKey("pursuit", p.id), p.name, `Stage changed to ${stage}${stage === "Won" ? `; ${team.length} allocation request(s) raised` : stage === "Lost" ? "; holds released" : ""}`, { to: ["practice-manager", "pursuit-lead"], kind: stage === "Won" ? "action" : "update" });
   if (stage === "Won") {
     for (const m of team.filter((x) => !x.converted)) {
       const person = practitioners.find((x) => x.id === m.practitionerId);

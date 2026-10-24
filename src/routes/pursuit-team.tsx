@@ -1,3 +1,7 @@
+import { ObjectThread } from "@/components/collab/object-thread";
+import { OfflineChecklist } from "@/components/collab/offline-checklist";
+import { pursuitSteps } from "@/data/collab-steps";
+import { useCollabVersion } from "@/data/collab";
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -21,6 +25,7 @@ import { parseTalentQuery, runTalentSearch } from "@/data/talent-search";
 import { weeks } from "@/data/calendar";
 
 export const Route = createFileRoute("/pursuit-team")({
+  validateSearch: (s: Record<string, unknown>): { p?: string } => (typeof s["p"] === "string" ? { p: s["p"] } : {}),
   component: PursuitTeamPage,
   head: () => ({
     meta: [
@@ -41,7 +46,9 @@ const STATUS_CLASS: Record<string, string> = {
 function PursuitTeamPage() {
   teamStore.useVersion();
   stageOverrides.useVersion();
-  const [pid, setPid] = useState(pursuits.find((p) => !isClosed(p))?.id ?? pursuits[0]!.id);
+  useCollabVersion();
+  const { p: requested } = Route.useSearch();
+  const [pid, setPid] = useState(pursuits.find((x) => x.id === requested)?.id ?? pursuits.find((p) => !isClosed(p))?.id ?? pursuits[0]!.id);
   const p = pursuits.find((x) => x.id === pid)!;
   const stage = stageOf(p);
   const team = teamFor(p.id);
@@ -66,6 +73,11 @@ function PursuitTeamPage() {
         </Select>
         <Badge variant="outline">Hold probability {probabilityOf(p)}%</Badge>
         <span className="text-xs text-muted-foreground">Delivery window if won: {weeks[win.start]?.label ?? `week ${win.start + 1}`} for 12 weeks</span>
+      </div>
+
+      <div className="mb-4 space-y-2">
+        <OfflineChecklist objKey={`pursuit:${p.id}`} label={p.name} steps={pursuitSteps(p.id)} />
+        <ObjectThread objKey={`pursuit:${p.id}`} label={p.name} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">

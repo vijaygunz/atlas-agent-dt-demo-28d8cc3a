@@ -1,3 +1,4 @@
+import { ObjectThread } from "@/components/collab/object-thread";
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
 import { AlertTriangle, Check, Clock, ShieldCheck, ShieldX, UserCheck } from "lucide-react";
@@ -218,6 +219,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
             </p>
           </div>
         )}
+        <ObjectThread objKey={`hold:${hold.id}`} label={`${hold.practitioner.name} · ${hold.context}`} />
       </CardContent>
     </Card>
   );

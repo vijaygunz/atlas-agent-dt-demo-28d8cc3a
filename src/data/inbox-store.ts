@@ -1,3 +1,4 @@
+import { objKey, postStatus } from "./collab";
 import { useSyncExternalStore } from "react";
 
 import { inboxItems, regionalInboxItems, type ChainStep, type InboxItem } from "./approvals";
@@ -113,6 +114,7 @@ export function decideInboxItem(input: {
 }): InboxDecisionRecord {
   const { item, decision, rationale, decidedBy } = input;
   const now = new Date().toISOString();
+  postStatus(objKey("approval", item.id), item.title, `${INBOX_DECISION_LABEL[decision]} by ${decidedBy}: "${rationale}"`, { to: ["project-manager", "practice-manager"], kind: "update" });
 
   approvals.push({
     id: `apr-${item.id}-${Date.now()}`,

@@ -1,3 +1,4 @@
+import { objKey, postStatus } from "./collab";
 /**
  * Response packs compose saved capability queries into a bid-ready document.
  * Every figure is footnoted with its query reference ID and as-of date. Practice
@@ -38,6 +39,7 @@ export function generatePack(pursuit: Pursuit, queryRefs: string[]): ResponsePac
   });
   const pack: ResponsePack = { ref: `RP-${pursuit.id.replace("-", "")}-${String(n).padStart(2, "0")}`, pursuitId: pursuit.id, queryRefs, createdAt: new Date().toISOString(), asOf: AS_OF, sentForValidation: false, sections };
   packStore.set([pack, ...packStore.all()]);
+  postStatus(objKey("pack", pack.ref), `${pack.ref} · ${pursuit.name}`, `Pack generated from ${queryRefs.join(", ")}`);
   audit(PURSUIT_LEAD, `Generated response pack ${pack.ref} for ${pursuit.id}`, `${sections.length} sections from ${qs.length} queries`);
   return pack;
 }
@@ -48,11 +50,13 @@ function updatePack(ref: string, fn: (p: ResponsePack) => ResponsePack) {
 
 export function sendForValidation(ref: string) {
   updatePack(ref, (p) => ({ ...p, sentForValidation: true }));
+  postStatus(objKey("pack", ref), ref, "Sent to Practice Managers for validation", { to: ["practice-manager"], kind: "action", approvable: true });
   audit(PURSUIT_LEAD, `Sent ${ref} to Practice Managers for validation`, "Awaiting typed section decisions in Atlas");
 }
 
 export function decideSection(ref: string, key: string, decision: SectionDecision, by: string, changedTo?: number, reason?: string) {
   updatePack(ref, (p) => ({ ...p, sections: p.sections.map((s) => (s.key === key ? { ...s, decision, changedTo, reason, decidedBy: by, decidedAt: new Date().toISOString() } : s)) }));
+  postStatus(objKey("pack", ref), ref, `Section ${key.split(":")[0]}: ${DECISION_LABEL[decision]}${changedTo !== undefined ? ` → ${changedTo}` : ""}${reason ? ` (${reason})` : ""} by ${by}`, { to: ["pursuit-lead"], kind: "update" });
   audit(by, `${DECISION_LABEL[decision]} section ${key} of ${ref}`, reason ?? (changedTo !== undefined ? `Figure changed to ${changedTo}` : "Figure confirmed"));
 }
 

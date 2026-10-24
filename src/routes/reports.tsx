@@ -1,3 +1,4 @@
+import { InPlatformMetric } from "@/components/collab/in-platform-metric";
 import { ForecastAccuracy } from "@/components/operate/delivery-split";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, ChevronDown, Printer, ShieldCheck } from "lucide-react";
@@ -746,6 +747,10 @@ function SharedReportsPage() {
           </div>
         </Section>
       ) : null}
+
+      <Section title="Staffing steps completed in-platform (%)" description="How much staffing work happens in Atlas rather than email, calls and chat.">
+        <InPlatformMetric />
+      </Section>
 
       {persona !== "Regional Managing Partner" ? (
         <Section title="Operate forecast accuracy" description="Operate demand model vs the old assumption that booked FTE equals need.">

@@ -1,3 +1,4 @@
+import { objKey, postStatus } from "./collab";
 import { useSyncExternalStore } from "react";
 
 import { allocations, approvals, auditEvents, engagements } from "./seed";
@@ -95,6 +96,7 @@ export function submitRequest(draft: RequestDraft): ResourceRequest {
   });
 
   saveDemoRecord("request", request.id, request);
+  postStatus(objKey("request", request.id), request.title, `Request raised for ${request.client}; shortlist generated`, { to: ["practice-manager", "resource-manager"], kind: "action" });
   emit();
   return request;
 }
@@ -165,6 +167,8 @@ export function placeSoftHold(input: {
   };
   holds = [record, ...holds];
   saveDemoRecord("soft-hold", record.id, record);
+  postStatus(objKey("request", input.request.id), input.request.title, `Soft-booked ${input.practitionerName}`);
+  postStatus(objKey("hold", id), `${input.practitionerName} → ${input.request.title}`, `Soft-booked placed; pending Offering Lead confirmation`, { to: ["practice-manager"], kind: "action", approvable: true });
   emit();
   return record;
 }
@@ -172,6 +176,7 @@ export function placeSoftHold(input: {
 export function releaseSoftHold(holdId: string) {
   const hold = holds.find((h) => h.id === holdId);
   if (!hold) return;
+  postStatus(objKey("hold", hold.id), hold.practitionerName, "Soft-booking released", { to: ["project-manager"], kind: "update" });
 
   const ai = allocations.findIndex((a) => a.id === hold.allocationId);
   if (ai >= 0) allocations.splice(ai, 1);

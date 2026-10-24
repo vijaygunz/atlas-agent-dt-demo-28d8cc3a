@@ -33,6 +33,8 @@ import {
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 
 import { DataBoundary } from "@/components/layout/data-boundary";
+import { NotificationCentre } from "@/components/collab/notification-centre";
+import { OpenAsks } from "@/components/collab/open-asks";
 import { AskAtlas } from "@/components/layout/ask-atlas";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -369,20 +371,7 @@ export function AppShell({
                   <TooltipContent side="bottom">How Atlas works</TooltipContent>
                 </Tooltip>
 
-                {session?.id !== "practitioner" && (
-                <Link
-                  to={session?.id === "regional-managing-partner" ? "/escalated-approvals" : "/approvals"}
-                  className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  aria-label={`${pending} pending approvals`}
-                >
-                  <Bell className="size-4" />
-                  {pending > 0 && (
-                    <Badge className="absolute -right-1 -top-1 h-4 min-w-4 justify-center rounded-full px-1 text-[10px]">
-                      {pending}
-                    </Badge>
-                  )}
-                </Link>
-                )}
+                {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 
                 <ThemeToggle />
 
@@ -442,6 +431,7 @@ export function AppShell({
               <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             </div>
+            {pathname === "/dashboard" && <OpenAsks />}
             <DataBoundary>{children}</DataBoundary>
           </main>
         </div>
