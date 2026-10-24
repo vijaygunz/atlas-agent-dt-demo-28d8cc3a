@@ -1,3 +1,4 @@
+import { getPortfolioSummary } from "./portfolio";
 /**
  * Ask Atlas — builds the compact data context for the chat drawer and calls
  * the model through the server function.
@@ -55,6 +56,7 @@ const PERSONA_LABEL: Record<PersonaId, string> = {
   "regional-managing-partner": "the Regional Managing Partner",
   "resource-manager": "the Resource Manager",
   practitioner: "a Practitioner asking about their own staffing",
+  "engagement-manager": "the Engagement Manager",
 };
 
 type Ctx = Record<string, unknown>;
@@ -309,6 +311,7 @@ export function buildAskContext(persona: PersonaId): Ctx {
   if (persona === "project-manager") return engagementPartnerExtras(engagementPartnerContext());
   if (persona === "regional-managing-partner") return regionalContext();
   if (persona === "practitioner") return practitionerExtras(practitionerAskContext());
+  if (persona === "engagement-manager") return { portfolio: getPortfolioSummary().map((r) => ({ engagement: r.engagement.name, client: r.engagement.client, country: r.engagement.country, deliveryModel: r.engagement.deliveryModel, teamSize: r.teamSize, avgAllocationPct: r.avgAllocationPct, softBooked: r.softBooked, soldMarginPct: r.engagement.soldMarginPct, floorPct: r.engagement.marginFloorPct, serviceScope: r.engagement.serviceScope ?? null })) };
   return offeringLeadContext();
 }
 
