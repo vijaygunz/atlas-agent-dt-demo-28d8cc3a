@@ -1,3 +1,4 @@
+import { objKey, postStatus } from "./collab";
 import { isClosed } from "./pursuit-holds";
 /**
  * Pursuit Lead capability queries: multi-dimension headcount matrices over the
@@ -312,6 +313,8 @@ export function saveQuery(pursuitId: string, q: CapabilityQuery, strict: boolean
     headline: { strict: res.count, broad: broad.count, available: avail.count, confidence: (strict ? res : broad).confidence },
   };
   savedQueries.set([saved, ...list]);
+  postStatus(objKey("query", saved.ref), `${saved.ref} · ${pursuitId}`, `Query saved: ${saved.headline.strict}–${saved.headline.broad} people`);
+  postStatus(objKey("pursuit", pursuitId), pursuitId, `Capability query ${saved.ref} saved`);
   auditEvents.push({
     id: `aud-${saved.ref}`,
     timestamp: saved.createdAt,
@@ -346,6 +349,7 @@ export function requestDrilldown(capability: string, pursuitId: string, reason: 
   const now = new Date().toISOString();
   const id = `apr-drill-${Date.now()}`;
   drilldowns.set([{ id, capability, pursuitId, reason, status: "pending", createdAt: now }, ...drilldowns.all()]);
+  postStatus(objKey("pursuit", pursuitId), pursuitId, `Name drill-down requested for ${capability}`, { to: ["practice-manager"], kind: "action", approvable: true });
   approvals.push({ id, type: "Name drill-down", subject: `Names for ${capability} (${pursuitId})`, proposedBy: PURSUIT_LEAD_NAME, rationale: reason, status: "pending", createdAt: now });
   auditEvents.push({ id: `aud-${id}`, timestamp: now, agent: `${PURSUIT_LEAD_NAME} (Pursuit Lead)`, action: `Requested name drill-down for ${capability}`, dataAccessed: ["roster.counts"], outcome: "Pending Practice Manager approval", humanOverride: false });
 }
@@ -355,6 +359,7 @@ export function decideDrilldown(id: string, approve: boolean, decidedBy: string)
   const list = drilldowns.all().map((r) => (r.id === id ? { ...r, status: approve ? ("approved" as const) : ("declined" as const), decidedAt: now, decidedBy } : r));
   drilldowns.set(list);
   const r = list.find((x) => x.id === id);
+  if (r) postStatus(objKey("pursuit", r.pursuitId), r.pursuitId, `Name drill-down for ${r.capability} ${approve ? "approved" : "declined"} by ${decidedBy}`, { to: ["pursuit-lead"], kind: "update" });
   auditEvents.push({ id: `aud-${id}-d`, timestamp: now, agent: decidedBy, action: `${approve ? "Approved" : "Declined"} name drill-down for ${r?.capability}`, dataAccessed: ["approval"], outcome: approve ? "Names visible to Pursuit Lead for this capability" : "Names stay hidden", humanOverride: true });
 }
 
