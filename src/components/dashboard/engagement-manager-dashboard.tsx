@@ -4,14 +4,12 @@ import { Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useDataVersion } from "@/data/remote/bus";
 import { explain } from "@/data/provenance";
 import { getPortfolioSummary } from "@/data/portfolio";
 
 const MODEL_LABEL = { project: "Project", operate: "Operate", hybrid: "Hybrid" } as const;
 
 export function EngagementManagerDashboard({ name }: { name: string }) {
-  useDataVersion();
   const rows = getPortfolioSummary();
   const [showHow, setShowHow] = useState(false);
   const how = explain("portfolio.engagements");
