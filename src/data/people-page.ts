@@ -39,7 +39,7 @@ const logged = new Set<string>();
 export function logProfileView(practitionerId: string, persona: DemoPersona | null, from: string, mountKey: string) {
   if (logged.has(mountKey)) return;
   logged.add(mountKey);
-  const reason = VIEW_REASONS[from] ?? VIEW_REASONS.direct!;
+  const reason = VIEW_REASONS[from] ?? VIEW_REASONS["direct"]!;
   auditEvents.push({
     id: `aud-profile-${practitionerId}-${Date.now()}`,
     timestamp: new Date().toISOString(),

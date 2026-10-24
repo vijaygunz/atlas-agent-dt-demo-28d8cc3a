@@ -24,7 +24,7 @@ import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/people/$id")({
-  validateSearch: (s: Record<string, unknown>) => ({ from: typeof s.from === "string" ? s.from : "direct" }),
+  validateSearch: (s: Record<string, unknown>) => ({ from: typeof s["from"] === "string" ? (s["from"] as string) : "direct" }),
   component: PersonPage,
   notFoundComponent: () => <p className="p-6">Practitioner not found.</p>,
   head: () => ({
