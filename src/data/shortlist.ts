@@ -1,3 +1,4 @@
+import { getProfile } from "./profile";
 import { allocations, engagements, independenceFlags, practitioners } from "./seed";
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import type { ResourceRequest } from "./request";
@@ -154,6 +155,23 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
       Math.max(10, Math.min(100, 100 - ((rate - requestRate) / requestRate) * 120)),
     );
 
+    // Project experience: past projects in the client's industry or using requested skills.
+    const prof = getProfile(p.id, p.careerCoach)!;
+    const targetIndustry = clientEngagement?.industry ?? p.industry;
+    const relevantProjects = prof.projectHistory.filter(
+      (h) => h.industry === targetIndustry || h.skillsUsed.some((x) => req.skills.includes(x)),
+    );
+    const projectPct = Math.min(100, 20 + relevantProjects.length * 20);
+    // Interest alignment: only used when the person shares interests with staffing.
+    const shared = prof.interests?.shareWithStaffing ?? false;
+    const interestHits = shared
+      ? [
+          prof.interests!.preferredIndustries.includes(targetIndustry) ? "industry" : "",
+          req.skills.some((x) => prof.interests!.skillsToGrow.includes(x)) ? "skills to grow" : "",
+        ].filter(Boolean)
+      : [];
+    const interestPct = shared ? 40 + interestHits.length * 30 : 50;
+
     const first = p.name.split(" ")[0]!;
     const summary = [
       req.skills.length
@@ -212,6 +230,20 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
           detail: `${weeksFree}/${wks.length} weeks clear at ${req.effortPct}%`,
         },
         {
+          label: "Project experience",
+          value: projectPct,
+          detail: `${relevantProjects.length} past project(s) in ${targetIndustry} or using the requested skills`,
+        },
+        {
+          label: "Interest alignment",
+          value: interestPct,
+          detail: !shared
+            ? "Interests not shared with staffing — neutral"
+            : interestHits.length
+              ? `Matches stated ${interestHits.join(" and ")}`
+              : "No overlap with stated interests",
+        },
+        {
           label: "Cost to project",
           value: costPct,
           detail: `S$${rate.toLocaleString("en-SG")}/day · S$${costToProject.toLocaleString("en-SG")} total`,
@@ -220,7 +252,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
     };
 
     const score =
-      skillsPct * 0.35 + clientPct * 0.2 + availabilityPct * 0.3 + costPct * 0.15;
+      skillsPct * 0.3 + clientPct * 0.15 + availabilityPct * 0.25 + costPct * 0.1 + projectPct * 0.12 + interestPct * 0.08;
     scored.push({ c: candidate, score });
   });
 
