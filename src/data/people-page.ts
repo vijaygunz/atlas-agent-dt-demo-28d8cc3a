@@ -30,6 +30,7 @@ export const VIEW_REASONS: Record<string, string> = {
   schedule: "Scheduling and resourcing",
   engagement: "Reviewing the engagement team",
   rolefill: "Filling an open role",
+  talent: "Talent search result",
   direct: "Direct profile lookup",
 };
 
