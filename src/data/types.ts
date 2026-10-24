@@ -259,7 +259,8 @@ export interface Approval {
     | "Independence override"
     | "Bench action"
     | "Coach recommendation"
-    | "Name drill-down";
+    | "Name drill-down"
+    | "Change proposal";
   subject: string;
   proposedBy: string;
   rationale: string;

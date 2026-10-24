@@ -89,7 +89,8 @@ const towerCache = new Map<string, ServiceTower[]>();
 
 export function getServiceTowers(e: Engagement): ServiceTower[] {
   if (!isRun(e)) return [];
-  const cached = towerCache.get(e.id);
+  const key = `${e.id}:${allocations.length}`;
+  const cached = towerCache.get(key);
   if (cached) return cached;
   const n = towerCount(e);
   const start = h(`${e.id}-t0`) % TOWERS.length;
@@ -128,7 +129,7 @@ export function getServiceTowers(e: Engagement): ServiceTower[] {
       coverage, slaTier: scopeTier, sla: SLA_TARGETS[scopeTier], ticketHistory, forecastWeekly, changeCalendar, productivity, team: members,
     };
   });
-  towerCache.set(e.id, towers);
+  towerCache.set(key, towers);
   return towers;
 }
 
