@@ -40,6 +40,17 @@ export const SOURCE_SYSTEMS: Record<DimKind, string[]> = {
   delivery: ["Project history"],
 };
 
+/** Core skills that evidence experience in a capability outside its home practice. */
+const CAP_SKILLS: Partial<Record<Capability, string[]>> = {
+  "Application Management Services": ["ITIL 4", "ServiceNow", "Incident Management", "SLA Management", "Run Operations"],
+  Integration: ["MuleSoft", "API Design", "Kafka", "Boomi", "Event-driven Architecture"],
+  "Platform Engineering": ["Kubernetes", "Terraform", "GitOps", "Platform SRE"],
+  ERP: ["SAP S/4HANA", "Oracle Fusion", "SAP BTP", "Workday"],
+  Cyber: ["Zero Trust", "IAM", "SOC Operations", "Threat Modelling"],
+  Cloud: ["Azure", "AWS", "GCP", "Cloud FinOps"],
+  "AI & Data": ["Databricks", "Snowflake", "MLOps", "LLM Engineering", "Python"],
+};
+
 const STRICT: SkillEvidence[] = ["certified", "manager-validated"];
 const RANK: Record<SkillEvidence, number> = { certified: 4, "manager-validated": 3, "project-evidenced": 2, "self-declared": 1 };
 
@@ -131,10 +142,14 @@ function matchDim(p: Practitioner, d: CapabilityDim, strict: boolean): Match {
   const prof = getProfile(p.id)!;
   switch (d.kind) {
     case "capability": {
-      if (p.capability !== d.value) return { ok: false, evidence: "roster" };
-      // Practice membership is on the roster; strict also needs a validated skill from that practice.
-      const ev = bestEvidence(p, p.skills) ?? "self-declared";
-      return { ok: !strict || STRICT.includes(ev), evidence: ev };
+      // Experience counts, not just home practice: practice members, or anyone
+      // holding that capability's core skills on their skills register.
+      const core = CAP_SKILLS[d.value as Capability] ?? [];
+      const held = prof.skills.filter((x) => core.includes(x.name));
+      if (p.capability !== d.value && !held.length) return { ok: false, evidence: "roster" };
+      if (p.capability === d.value && !held.length) return { ok: true, evidence: "roster" };
+      const ev = held.reduce<SkillEvidence>((b, x) => (RANK[x.evidence] > RANK[b] ? x.evidence : b), "self-declared");
+      return { ok: !strict || STRICT.includes(ev) || p.capability === d.value, evidence: p.capability === d.value && !STRICT.includes(ev) ? "roster" : ev };
     }
     case "skill": {
       const s = prof.skills.find((x) => x.name === d.value && x.proficiency >= d.threshold);
