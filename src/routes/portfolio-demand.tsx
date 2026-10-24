@@ -52,7 +52,7 @@ function PortfolioDemandPage() {
               <BarChart data={rows} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 {[...clashWeeks].map((w) => (
-                  <ReferenceArea key={w} x1={rows[w]?.label} x2={rows[w]?.label} fill="var(--warning)" fillOpacity={0.15} />
+                  <ReferenceArea key={w} x1={`W${w + 1}`} x2={`W${w + 1}`} fill="var(--warning)" fillOpacity={0.15} />
                 ))}
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
                 <YAxis tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />

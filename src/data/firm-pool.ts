@@ -206,7 +206,8 @@ export function enrichEngagement(e: Engagement): Engagement {
   const isMarcus =
     MARCUS_ENGAGEMENTS.has(e.id) || e.name === "Claims Platform Run Service" || e.name === "Oracle ERP Upgrade";
   if (isMarcus) e.engagementManagerId = MARCUS_TAN_ID;
-  if (MARCUS_MODELS[e.id]) e.deliveryModel = MARCUS_MODELS[e.id];
+  const forced = MARCUS_MODELS[e.id];
+  if (forced) e.deliveryModel = forced;
   // Insurer D's run service was sold thin; keeps its margin headroom narrow.
   if (e.name === "Claims Platform Run Service") {
     e.soldMarginPct = 30;

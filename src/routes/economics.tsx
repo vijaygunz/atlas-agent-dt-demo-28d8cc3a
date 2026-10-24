@@ -39,7 +39,7 @@ import { GRADES, type Grade } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/economics")({
-  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s.e === "string" ? { e: s.e } : {}),
+  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s["e"] === "string" ? { e: s["e"] } : {}),
   component: EconomicsPage,
   head: () => ({
     meta: [

@@ -45,7 +45,7 @@ import { useSession } from "@/data/session";
 import type { Grade } from "@/data/types";
 
 export const Route = createFileRoute("/engagement")({
-  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s.e === "string" ? { e: s.e } : {}),
+  validateSearch: (s: Record<string, unknown>): { e?: string } => (typeof s["e"] === "string" ? { e: s["e"] } : {}),
   component: MyEngagementPage,
   head: () => ({
     meta: [
