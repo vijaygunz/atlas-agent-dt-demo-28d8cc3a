@@ -1,3 +1,4 @@
+import { CrossBorderSearch } from "@/components/pm/cross-border-search";
 import { ObjectThread } from "@/components/collab/object-thread";
 import { OfflineChecklist } from "@/components/collab/offline-checklist";
 import { requestSteps } from "@/data/collab-steps";
@@ -269,6 +270,8 @@ function ShortlistsPage() {
           </Card>
         ) : null}
       </div>
+
+      <CrossBorderSearch key={request.id} request={request} localCount={result.candidates.length} />
 
       {result.filteredOut.length ? (
         <Card className="mt-6 shadow-card">
