@@ -70,7 +70,7 @@ const TODAY = Date.parse(weeks[0]?.startDate ?? "2026-10-26");
 const DAY = 864e5;
 
 function ConfidenceChip({ c }: { c: Confidence }) {
-  return <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium capitalize", CONF_STYLE[c])}>{c} confidence</span>;
+  return <span className={cn("rounded-full border px-2 py-0.5 text-xs font-medium first-letter:uppercase", CONF_STYLE[c])}>{c} confidence</span>;
 }
 
 function PersonPage() {
@@ -278,7 +278,7 @@ function PersonPage() {
                   <div><dt className="text-xs text-muted-foreground">Preferred roles</dt><dd>{profile.interests.preferredRoles.join(", ")}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Preferred industries</dt><dd>{profile.interests.preferredIndustries.join(", ")}</dd></div>
                   <div><dt className="text-xs text-muted-foreground">Skills to grow</dt><dd>{profile.interests.skillsToGrow.join(", ")}</dd></div>
-                  <div><dt className="text-xs text-muted-foreground">Mobility</dt><dd className="capitalize">{profile.interests.mobility}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Mobility</dt><dd className="first-letter:uppercase">{profile.interests.mobility}</dd></div>
                 </dl>
               ) : (
                 <p className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Lock className="size-4" /> Shared with Coach only</p>
