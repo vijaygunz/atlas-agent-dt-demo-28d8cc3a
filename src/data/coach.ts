@@ -32,7 +32,7 @@ function pickCoachees(): string[] {
     .sort((a, b) => hash(a.id) - hash(b.id));
   // Prefer people with something worth raising, so the demo shows each flag type.
   const flagsOf = (p: Practitioner) => getCoacheeCard(p).flags;
-  const scored = pool.slice(0, 80).map((p) => ({ p, f: flagsOf(p) }));
+  const scored = pool.map((p) => ({ p, f: flagsOf(p) }));
   const out: Practitioner[] = [];
   const caps = new Set<string>();
   const seen = new Set<string>();
@@ -122,7 +122,7 @@ export function getCoacheeCard(p: Practitioner): CoacheeCard {
   const benchDaysQuarter = Math.round(past.reduce((s, w) => s + (w.pct < 50 ? ((100 - w.pct) / 100) * 5 : 0), 0));
   let run = 0;
   let maxRun = 0;
-  for (const w of [...past, ...fwd.slice(0, 1)]) {
+  for (const w of [...past, ...fwd]) {
     run = w.pct > 95 ? run + 1 : 0;
     maxRun = Math.max(maxRun, run);
   }
