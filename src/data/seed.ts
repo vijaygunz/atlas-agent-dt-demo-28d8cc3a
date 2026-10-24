@@ -100,6 +100,10 @@ export const SKILLS = [
 ];
 
 const CAPABILITY_SKILLS: Record<Capability, string[]> = {
+  "Application Management Services": ["ITIL 4", "ServiceNow", "Incident Management", "SLA Management", "Run Operations"],
+  Integration: ["MuleSoft", "API Design", "Kafka", "Boomi", "Event-driven Architecture"],
+  "Platform Engineering": ["Kubernetes", "Terraform", "GitOps", "Platform SRE", "AWS"],
+  ERP: ["SAP S/4HANA", "Oracle Fusion", "SAP BTP", "Workday", "ERP Migration"],
   "AI & Data": ["Databricks", "Python", "Snowflake", "MLOps", "LLM Engineering", "Power BI", "Data Governance", "Tableau"],
   Cyber: ["MAS TRM", "Zero Trust", "SOC Operations", "IAM", "Threat Modelling", "OT Security", "PDPA"],
   Cloud: ["Azure", "AWS", "GCP", "Kubernetes", "Terraform", "Cloud FinOps"],

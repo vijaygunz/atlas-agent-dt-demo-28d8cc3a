@@ -123,6 +123,14 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
     const r = (h >> 26) % 10;
     p.baseFTE = senior ? (r < 2 ? 0.8 : r < 3 ? 0.6 : 1) : 1;
   }
+  if (!p.homeCountry) p.homeCountry = p.country;
+  if (!p.city || !p.timezone) {
+    const loc = CITY_BY_COUNTRY[p.homeCountry] ?? CITY_BY_COUNTRY.Singapore!;
+    const c = loc.cities[(h >> 5) % loc.cities.length]!;
+    p.city ||= c;
+    p.timezone ||= loc.timezone;
+  }
+  if (p.willingToTravel === undefined) p.willingToTravel = p.travelPreference !== "No travel";
   if (!p.performanceRating) {
     const r = (h >> 4) % 20;
     p.performanceRating = r < 3 ? "Exceeds" : r < 7 ? "Strong" : r < 18 ? "Meets" : "Developing";
@@ -194,3 +202,14 @@ export function enrichOpportunity<T extends Opportunity>(o: T): T {
   o.estimatedValueSgd = believableFee(o);
   return applyPipelineDates(o);
 }
+
+const CITY_BY_COUNTRY: Record<string, { cities: string[]; timezone: string }> = {
+  Singapore: { cities: ["Singapore"], timezone: "Asia/Singapore" },
+  Malaysia: { cities: ["Kuala Lumpur", "Penang", "Johor Bahru"], timezone: "Asia/Kuala_Lumpur" },
+  Indonesia: { cities: ["Jakarta", "Surabaya", "Bandung"], timezone: "Asia/Jakarta" },
+  Thailand: { cities: ["Bangkok", "Chiang Mai"], timezone: "Asia/Bangkok" },
+  Philippines: { cities: ["Manila", "Cebu"], timezone: "Asia/Manila" },
+  Vietnam: { cities: ["Ho Chi Minh City", "Hanoi", "Da Nang"], timezone: "Asia/Ho_Chi_Minh" },
+  Australia: { cities: ["Sydney", "Melbourne", "Brisbane"], timezone: "Australia/Sydney" },
+  India: { cities: ["Bengaluru", "Hyderabad", "Mumbai"], timezone: "Asia/Kolkata" },
+};
