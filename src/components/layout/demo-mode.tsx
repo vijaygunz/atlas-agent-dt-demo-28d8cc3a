@@ -15,11 +15,11 @@ import { cn } from "@/lib/utils";
 function stepDone(i: number): boolean {
   const packs = packStore.all().filter((p) => p.pursuitId === DEMO_PURSUIT_ID);
   switch (i) {
-    case 0: return packs.some((p) => p.sent ?? p.sections.length > 0);
+    case 0: return packs.some((p) => p.sentForValidation);
     case 1: return packs.some((p) => p.sections.some((s) => s.decision === "confirm-with-change")) && drilldowns.all().some((d) => d.pursuitId === DEMO_PURSUIT_ID && d.status === "approved");
     case 2: case 3: return demoWon();
     case 4: { const r = getRecommendations().find((x) => x.client === "Logistics K"); return !!r && !!getNote(r.practitionerId); }
-    default: return false;
+    default: return stepDone(4);
   }
 }
 
@@ -36,7 +36,7 @@ export function DemoMode() {
     <Popover>
       <PopoverTrigger asChild>
         <Button variant={on ? "default" : "outline"} size="sm" className="gap-1.5">
-          <PlayCircle className="size-4" /> Demo mode
+          <PlayCircle className="size-4" /><span className="hidden md:inline">Demo mode</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96 space-y-3">
