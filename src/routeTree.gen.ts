@@ -24,6 +24,7 @@ import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as EconomicsRouteImport } from './routes/economics'
 import { Route as EngagementRouteImport } from './routes/engagement'
+import { Route as EngagementHealthRouteImport } from './routes/engagement-health'
 import { Route as EscalatedApprovalsRouteImport } from './routes/escalated-approvals'
 import { Route as HandoverRouteImport } from './routes/handover'
 import { Route as HoldsRouteImport } from './routes/holds'
@@ -38,6 +39,7 @@ import { Route as OpenRolesRouteImport } from './routes/open-roles'
 import { Route as OrgStructureRouteImport } from './routes/org-structure'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PipelineRouteImport } from './routes/pipeline'
+import { Route as PortfolioDemandRouteImport } from './routes/portfolio-demand'
 import { Route as RegionalPyramidRouteImport } from './routes/regional-pyramid'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as RequestRouteImport } from './routes/request'
@@ -46,6 +48,7 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
+import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
 import { Route as TalentSearchRouteImport } from './routes/talent-search'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
 
@@ -124,6 +127,11 @@ const EngagementRoute = EngagementRouteImport.update({
   path: '/engagement',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EngagementHealthRoute = EngagementHealthRouteImport.update({
+  id: '/engagement-health',
+  path: '/engagement-health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EscalatedApprovalsRoute = EscalatedApprovalsRouteImport.update({
   id: '/escalated-approvals',
   path: '/escalated-approvals',
@@ -194,6 +202,11 @@ const PipelineRoute = PipelineRouteImport.update({
   path: '/pipeline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortfolioDemandRoute = PortfolioDemandRouteImport.update({
+  id: '/portfolio-demand',
+  path: '/portfolio-demand',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegionalPyramidRoute = RegionalPyramidRouteImport.update({
   id: '/regional-pyramid',
   path: '/regional-pyramid',
@@ -234,6 +247,11 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
   path: '/shortlists',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StaffingRisksRoute = StaffingRisksRouteImport.update({
+  id: '/staffing-risks',
+  path: '/staffing-risks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TalentSearchRoute = TalentSearchRouteImport.update({
   id: '/talent-search',
   path: '/talent-search',
@@ -261,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/engagement-health': typeof EngagementHealthRoute
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
@@ -275,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
+  '/portfolio-demand': typeof PortfolioDemandRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
@@ -283,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
@@ -302,6 +323,7 @@ export interface FileRoutesByTo {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/engagement-health': typeof EngagementHealthRoute
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
@@ -316,6 +338,7 @@ export interface FileRoutesByTo {
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
+  '/portfolio-demand': typeof PortfolioDemandRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
@@ -324,6 +347,7 @@ export interface FileRoutesByTo {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
@@ -344,6 +368,7 @@ export interface FileRoutesById {
   '/digest': typeof DigestRoute
   '/economics': typeof EconomicsRoute
   '/engagement': typeof EngagementRoute
+  '/engagement-health': typeof EngagementHealthRoute
   '/escalated-approvals': typeof EscalatedApprovalsRoute
   '/handover': typeof HandoverRoute
   '/holds': typeof HoldsRoute
@@ -358,6 +383,7 @@ export interface FileRoutesById {
   '/org-structure': typeof OrgStructureRoute
   '/overview': typeof OverviewRoute
   '/pipeline': typeof PipelineRoute
+  '/portfolio-demand': typeof PortfolioDemandRoute
   '/regional-pyramid': typeof RegionalPyramidRoute
   '/reports': typeof ReportsRoute
   '/request': typeof RequestRoute
@@ -366,6 +392,7 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
 }
@@ -387,6 +414,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/engagement-health'
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
@@ -401,6 +429,7 @@ export interface FileRouteTypes {
     | '/org-structure'
     | '/overview'
     | '/pipeline'
+    | '/portfolio-demand'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
@@ -409,6 +438,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -428,6 +458,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/engagement-health'
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
@@ -442,6 +473,7 @@ export interface FileRouteTypes {
     | '/org-structure'
     | '/overview'
     | '/pipeline'
+    | '/portfolio-demand'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
@@ -450,6 +482,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
   id:
@@ -469,6 +502,7 @@ export interface FileRouteTypes {
     | '/digest'
     | '/economics'
     | '/engagement'
+    | '/engagement-health'
     | '/escalated-approvals'
     | '/handover'
     | '/holds'
@@ -483,6 +517,7 @@ export interface FileRouteTypes {
     | '/org-structure'
     | '/overview'
     | '/pipeline'
+    | '/portfolio-demand'
     | '/regional-pyramid'
     | '/reports'
     | '/request'
@@ -491,6 +526,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
   fileRoutesById: FileRoutesById
@@ -511,6 +547,7 @@ export interface RootRouteChildren {
   DigestRoute: typeof DigestRoute
   EconomicsRoute: typeof EconomicsRoute
   EngagementRoute: typeof EngagementRoute
+  EngagementHealthRoute: typeof EngagementHealthRoute
   EscalatedApprovalsRoute: typeof EscalatedApprovalsRoute
   HandoverRoute: typeof HandoverRoute
   HoldsRoute: typeof HoldsRoute
@@ -525,6 +562,7 @@ export interface RootRouteChildren {
   OrgStructureRoute: typeof OrgStructureRoute
   OverviewRoute: typeof OverviewRoute
   PipelineRoute: typeof PipelineRoute
+  PortfolioDemandRoute: typeof PortfolioDemandRoute
   RegionalPyramidRoute: typeof RegionalPyramidRoute
   ReportsRoute: typeof ReportsRoute
   RequestRoute: typeof RequestRoute
@@ -533,6 +571,7 @@ export interface RootRouteChildren {
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
+  StaffingRisksRoute: typeof StaffingRisksRoute
   TalentSearchRoute: typeof TalentSearchRoute
   PeopleIdRoute: typeof PeopleIdRoute
 }
@@ -644,6 +683,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EngagementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/engagement-health': {
+      id: '/engagement-health'
+      path: '/engagement-health'
+      fullPath: '/engagement-health'
+      preLoaderRoute: typeof EngagementHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/escalated-approvals': {
       id: '/escalated-approvals'
       path: '/escalated-approvals'
@@ -742,6 +788,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PipelineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portfolio-demand': {
+      id: '/portfolio-demand'
+      path: '/portfolio-demand'
+      fullPath: '/portfolio-demand'
+      preLoaderRoute: typeof PortfolioDemandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regional-pyramid': {
       id: '/regional-pyramid'
       path: '/regional-pyramid'
@@ -798,6 +851,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortlistsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/staffing-risks': {
+      id: '/staffing-risks'
+      path: '/staffing-risks'
+      fullPath: '/staffing-risks'
+      preLoaderRoute: typeof StaffingRisksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/talent-search': {
       id: '/talent-search'
       path: '/talent-search'
@@ -831,6 +891,7 @@ const rootRouteChildren: RootRouteChildren = {
   DigestRoute: DigestRoute,
   EconomicsRoute: EconomicsRoute,
   EngagementRoute: EngagementRoute,
+  EngagementHealthRoute: EngagementHealthRoute,
   EscalatedApprovalsRoute: EscalatedApprovalsRoute,
   HandoverRoute: HandoverRoute,
   HoldsRoute: HoldsRoute,
@@ -845,6 +906,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrgStructureRoute: OrgStructureRoute,
   OverviewRoute: OverviewRoute,
   PipelineRoute: PipelineRoute,
+  PortfolioDemandRoute: PortfolioDemandRoute,
   RegionalPyramidRoute: RegionalPyramidRoute,
   ReportsRoute: ReportsRoute,
   RequestRoute: RequestRoute,
@@ -853,6 +915,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
+  StaffingRisksRoute: StaffingRisksRoute,
   TalentSearchRoute: TalentSearchRoute,
   PeopleIdRoute: PeopleIdRoute,
 }
