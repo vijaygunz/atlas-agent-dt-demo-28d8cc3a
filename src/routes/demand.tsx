@@ -1,3 +1,6 @@
+import { DefinedDemand } from "@/components/rm/defined-demand";
+import { MetricInfo } from "@/components/rm/dashboard-tiles";
+import { DEFINITIONS } from "@/data/definitions";
 import { getPursuitDemandByWeek, stageOverrides, teamStore } from "@/data/pursuit-holds";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -196,6 +199,7 @@ function DemandPage() {
       title="Demand vs supply"
       description="Probability-weighted pipeline against the supply that is actually placeable."
     >
+      <section className="mb-8 space-y-3"><div className="flex items-center gap-2"><h2 className="text-lg font-semibold">Open demand</h2><MetricInfo id="rm.demand" definition={DEFINITIONS.openDemand.definition}/></div><DefinedDemand/></section>
       <Card className="mb-6 shadow-card">
         <CardHeader>
           <CardTitle>Demand vs supply by skill set</CardTitle>
@@ -228,10 +232,10 @@ function DemandPage() {
                   />
                   <Tooltip content={<SkillSetTooltip />} cursor={{ fill: "var(--muted)" }} />
                   <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                  <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
                     <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                   </Bar>
-                  <Bar dataKey="supplyFTE" name="Supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}>
+                  <Bar dataKey="supplyFTE" name="Availability FTE" fill="var(--availability)" radius={[0, 3, 3, 0]}>
                     <LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                   </Bar>
                 </BarChart>
@@ -267,10 +271,10 @@ function DemandPage() {
                 />
                 <Tooltip content={<ProductTooltip />} cursor={{ fill: "var(--muted)" }} />
                 <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
                   <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                 </Bar>
-                <Bar dataKey="supplyFTE" name="Supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}>
+                <Bar dataKey="supplyFTE" name="Availability FTE" fill="var(--availability)" radius={[0, 3, 3, 0]}>
                   <LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                 </Bar>
               </BarChart>
@@ -281,7 +285,7 @@ function DemandPage() {
 
       <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>Weekly demand against supply</CardTitle>
+            <CardTitle>Total work demand against working capacity</CardTitle>
             <CardDescription>
               Demand is committed work plus probability-weighted pipeline, in FTE.
             </CardDescription>
@@ -303,7 +307,7 @@ function DemandPage() {
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="demand" name="Weighted demand" fill="var(--primary)" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="supply" name="Available supply" fill="oklch(0.72 0 0)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="supply" name="Total working capacity" fill="var(--muted-foreground)" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="pursuit" name="Pursuit demand (holds × stage probability)" fill="var(--chart-2)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -324,7 +328,7 @@ function DemandPage() {
                 <YAxis type="category" dataKey="project" width={isMobile ? 155 : 235} tickLine={false} axisLine={false} interval={0} tick={<ProjectTick />} />
                 <Tooltip content={<ProjectTooltip />} cursor={{ fill: "var(--muted)" }} />
                 <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="demandFTE" name="Demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}><LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
+                <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}><LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
                 <Bar dataKey="supplyFTE" name="Staffed supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}><LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
               </BarChart>
             </ResponsiveContainer>

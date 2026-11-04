@@ -2,6 +2,7 @@
  * Resource Manager views. Thin compositions over the existing selectors —
  * no new scoring, ranking or capacity logic lives here.
  */
+import { weeklyAvailability } from "./definitions";
 import { WINDOW_WEEKS, weeks } from "./calendar";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import {
@@ -28,7 +29,7 @@ export interface ScheduleRow {
   currentPct: number;
   benchDays: number;
   benchState: BenchState;
-  weekly: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; pct: number; leave: boolean }[];
+  weekly: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; pct: number; leave: boolean; availability: ReturnType<typeof weeklyAvailability> }[];
   engagementIds: string[];
 }
 
@@ -51,6 +52,7 @@ export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
           week: w.index,
           pct: getAllocatedPercent(p.id, w.index),
           leave: isOnLeave(p, w.index),
+          availability: weeklyAvailability(p,w.index,allocations),
         })),
         engagementIds: [
           ...new Set(allocations.filter((a) => a.practitionerId === p.id).map((a) => a.engagementId)),

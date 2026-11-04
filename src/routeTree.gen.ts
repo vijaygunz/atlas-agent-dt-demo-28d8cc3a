@@ -23,6 +23,7 @@ import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as CountryComparisonRouteImport } from './routes/country-comparison'
 import { Route as CrossBorderMobilityRouteImport } from './routes/cross-border-mobility'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DefinitionsRouteImport } from './routes/definitions'
 import { Route as DemandRouteImport } from './routes/demand'
 import { Route as DevelopmentRouteImport } from './routes/development'
 import { Route as DigestRouteImport } from './routes/digest'
@@ -128,6 +129,11 @@ const CrossBorderMobilityRoute = CrossBorderMobilityRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DefinitionsRoute = DefinitionsRouteImport.update({
+  id: '/definitions',
+  path: '/definitions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemandRoute = DemandRouteImport.update({
@@ -326,6 +332,7 @@ export interface FileRoutesByFullPath {
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
+  '/definitions': typeof DefinitionsRoute
   '/demand': typeof DemandRoute
   '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
+  '/definitions': typeof DefinitionsRoute
   '/demand': typeof DemandRoute
   '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
@@ -431,6 +439,7 @@ export interface FileRoutesById {
   '/country-comparison': typeof CountryComparisonRoute
   '/cross-border-mobility': typeof CrossBorderMobilityRoute
   '/dashboard': typeof DashboardRoute
+  '/definitions': typeof DefinitionsRoute
   '/demand': typeof DemandRoute
   '/development': typeof DevelopmentRoute
   '/digest': typeof DigestRoute
@@ -485,6 +494,7 @@ export interface FileRouteTypes {
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
+    | '/definitions'
     | '/demand'
     | '/development'
     | '/digest'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
+    | '/definitions'
     | '/demand'
     | '/development'
     | '/digest'
@@ -589,6 +600,7 @@ export interface FileRouteTypes {
     | '/country-comparison'
     | '/cross-border-mobility'
     | '/dashboard'
+    | '/definitions'
     | '/demand'
     | '/development'
     | '/digest'
@@ -642,6 +654,7 @@ export interface RootRouteChildren {
   CountryComparisonRoute: typeof CountryComparisonRoute
   CrossBorderMobilityRoute: typeof CrossBorderMobilityRoute
   DashboardRoute: typeof DashboardRoute
+  DefinitionsRoute: typeof DefinitionsRoute
   DemandRoute: typeof DemandRoute
   DevelopmentRoute: typeof DevelopmentRoute
   DigestRoute: typeof DigestRoute
@@ -778,6 +791,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/definitions': {
+      id: '/definitions'
+      path: '/definitions'
+      fullPath: '/definitions'
+      preLoaderRoute: typeof DefinitionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demand': {
@@ -1050,6 +1070,7 @@ const rootRouteChildren: RootRouteChildren = {
   CountryComparisonRoute: CountryComparisonRoute,
   CrossBorderMobilityRoute: CrossBorderMobilityRoute,
   DashboardRoute: DashboardRoute,
+  DefinitionsRoute: DefinitionsRoute,
   DemandRoute: DemandRoute,
   DevelopmentRoute: DevelopmentRoute,
   DigestRoute: DigestRoute,
