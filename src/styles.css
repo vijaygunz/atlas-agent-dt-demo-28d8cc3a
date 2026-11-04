@@ -215,6 +215,20 @@ html[lang="ko"] { --font-sans: "Noto Sans KR", "Segoe UI", sans-serif; }
 html[lang="zh-CN"] { --font-sans: "Noto Sans SC", "Segoe UI", sans-serif; }
 html[lang="zh-TW"] { --font-sans: "Noto Sans TC", "Segoe UI", sans-serif; }
 html[lang="th"] { --font-sans: "Noto Sans Thai", "Segoe UI", sans-serif; }
+/* Thai uses dictionary-based word boundaries; emergency wrapping never splits grapheme clusters. */
+html[lang="th"] :is(button, [role="tab"], [data-slot="card-title"], [data-slot="badge"]) {
+  white-space: normal;
+  height: auto;
+  min-height: 2.25rem;
+}
+html[lang="th"] :is(p, h1, h2, h3, h4, label, button, [role="tab"], [data-slot="card-title"], [data-slot="card-content"]) {
+  word-break: normal;
+  line-break: auto;
+  overflow-wrap: anywhere;
+  letter-spacing: 0;
+  line-height: 1.6;
+  min-width: 0;
+}
 
 @media print {
   header,
