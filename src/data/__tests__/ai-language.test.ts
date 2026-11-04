@@ -4,7 +4,7 @@ import { LANGUAGES } from '@/locales/config';
 const state = vi.hoisted(() => ({ language: 'en', call: vi.fn() }));
 vi.mock('@/locales/i18n', async (importOriginal) => ({ ...await importOriginal<typeof import('@/locales/i18n')>(), getLanguage: () => state.language, translateCopy: (text: string) => text }));
 vi.mock('@/lib/ai-gateway.server', () => ({ callResponses: state.call }));
-vi.mock('../remote/bus', () => ({ bumpAll: vi.fn(), bump: vi.fn(), subscribe: vi.fn(), useDataVersion: () => 0 }));
+vi.mock('../remote/bus', async (importOriginal) => ({ ...await importOriginal<typeof import('../remote/bus')>(), bumpAll: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({
   createServerFn: () => ({ handler: (fn: unknown) => fn, inputValidator: () => ({ handler: (fn: unknown) => fn }) }),
 }));
