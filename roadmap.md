@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Add per-user KPI tile selection, drag ordering and role reset with provenance
-- [ ] Add RM Lead rollup, books under strain and read-only RM/book drilldown
-- [ ] Add floating RM and pod-leader dashboard defaults and verify regression flows
+- [x] Add per-user KPI tile selection, drag ordering and role reset with provenance
+- [x] Add RM Lead rollup, books under strain and read-only RM/book drilldown
+- [x] Add floating RM and pod-leader dashboard defaults and verify regression flows
 
 - [x] Add persistent RM Viewing selection, named ownership users and book-scoped dashboard/bench/roster/demand
 - [x] Add Book Admin rule explanations, change history and unassigned queue
