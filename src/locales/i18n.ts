@@ -5,6 +5,13 @@ import { LANGUAGES, localeFor, validLanguage, type LanguageCode } from './config
 import { pseudoLocalize } from './pseudo';
 
 export const i18n = createInstance();
+const keysByCopy=new Map(Object.entries(en).map(([key,value])=>[value,key]));
+/** Translate known presentation copy at rendering time, never unknown data values. */
+export function translateCopy<T>(value:T):T|string {
+  if(typeof value!=='string')return value;
+  const key=keysByCopy.get(value);
+  return key?t(key):value;
+}
 void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, 'en-XA': { translation: Object.fromEntries(Object.entries(en).map(([key,value]) => [key,pseudoLocalize(value)])) } },
   lng: 'en', fallbackLng: 'en', supportedLngs: [...LANGUAGES.map(l=>l.code), 'en-XA'],

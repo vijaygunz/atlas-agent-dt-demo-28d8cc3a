@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { validLanguage, type LanguageCode } from './config';
 import { setLanguage } from './i18n';
+import { saveDemoRecord, type DemoRecordRow } from '@/data/remote/demo-records';
 
 export type LanguageProfile = { language:LanguageCode; pseudo:boolean; languageChosen:boolean };
 const KEY = 'atlas-user-profiles';
@@ -20,6 +21,18 @@ export function saveLanguageProfile(userId:string, patch:Partial<LanguageProfile
   window.localStorage.setItem(KEY,JSON.stringify(profiles));
   revision++;
   listeners.forEach(cb=>cb());
+  if(userId!=='first-run')saveDemoRecord('language-profile',`language-profile:${userId}`,{userId,...profiles[userId]});
+}
+export function hydrateLanguageProfiles(rows:DemoRecordRow[]) {
+  let changed=false;
+  for(const row of rows){
+    if(row.kind!=='language-profile'||!row.payload||typeof row.payload!=='object')continue;
+    const payload=row.payload as Record<string,unknown>;
+    const userId=payload['userId'];if(typeof userId!=='string')continue;
+    const next={language:validLanguage(payload['language']),pseudo:payload['pseudo']===true,languageChosen:payload['languageChosen']===true};
+    if(JSON.stringify(profiles[userId])!==JSON.stringify(next)){profiles[userId]=next;changed=true;}
+  }
+  if(changed){window.localStorage.setItem(KEY,JSON.stringify(profiles));revision++;listeners.forEach(cb=>cb());}
 }
 export function applyUserLanguage(userId:string) { const profile=getLanguageProfile(userId); return setLanguage(profile.language,profile.pseudo); }
 export function useLanguageProfile(userId:string) {

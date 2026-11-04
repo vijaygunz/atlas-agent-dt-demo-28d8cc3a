@@ -2,16 +2,18 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { useSession } from '@/data/session';
 import { i18n, missingKeys, subscribeMissing, t } from '@/locales/i18n';
-import { loadLanguageProfiles, applyUserLanguage } from '@/locales/preferences';
+import { loadLanguageProfiles, applyUserLanguage,useLanguageProfile } from '@/locales/preferences';
 
 export function LanguageProvider({children}:{children:ReactNode}) {
   const session=useSession();
+  const profile=useLanguageProfile(session?.id??'first-run');
   const [version,setVersion]=useState(0);
   const [missing,setMissing]=useState<string[]>([]);
   useEffect(()=>{
     loadLanguageProfiles();
     void applyUserLanguage(session?.id??'first-run');
   },[session?.id]);
+  useEffect(()=>{void applyUserLanguage(session?.id??'first-run');},[session?.id,profile.language,profile.pseudo]);
   useEffect(()=>{
     const refresh=()=>setVersion(v=>v+1);
     i18n.on('languageChanged',refresh);

@@ -8,7 +8,8 @@ export type DemoRecordKind =
   | "soft-hold"
   | "endorsement"
   | "confirmation"
-  | "inbox-decision";
+  | "inbox-decision"
+  | "language-profile";
 
 export interface DemoRecordRow<T = unknown> {
   id: string;

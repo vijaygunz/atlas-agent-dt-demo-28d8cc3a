@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 
 const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name']);
-const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage']);
+const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage','outcome']);
 const protectedData=/\/(seed|firm-pool|ap-workforce|workforce-org|workforce-fields|profile|org-hierarchy|rm-fields|types|session)\./;
 const agentModules=/\/(ask-router|ask-atlas|digest|reasoning|shortlist|rm-reports|provenance|coach|em|handover|response-packs|scenarios)\./;
 export function translationKey(text){return 'copy_'+createHash('sha256').update(text).digest('hex').slice(0,16);}
@@ -19,6 +19,8 @@ export function localizeSource(source,filename,catalogue={}) {
   }
   function isCopy(node){
     const parent=node.parent;
+    if(ts.isArrayLiteralExpression(parent)&&/\/(rm-dashboard-config|report-navigation)\./.test(filename))return true;
+    if(ts.isPropertyAssignment(parent)&&/\/rm-global-filters\./.test(filename)&&parent.parent?.getText(file).startsWith('{portfolio:'))return true;
     if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
     if(ts.isPropertyAssignment(parent)&&parent.initializer===node)return fields.has(parent.name.getText(file).replace(/['"]/g,''));
     if(ts.isCallExpression(parent)&&parent.arguments[0]===node){
@@ -33,6 +35,16 @@ export function localizeSource(source,filename,catalogue={}) {
     return agentModules.test(filename)&&ts.isReturnStatement(parent)&&ts.isTemplateExpression(node);
   }
   function walk(node){
+    if(ts.isJsxExpression(node)&&node.expression&&ts.isJsxElement(node.parent)){
+      const expression=node.expression;
+      if(!ts.isStringLiteral(expression)&&!ts.isTemplateExpression(expression)&&!ts.isConditionalExpression(expression)&&!ts.isBinaryExpression(expression)&&!ts.isJsxElement(expression)&&!ts.isJsxSelfClosingElement(expression)&&!ts.isArrowFunction(expression)){
+        const text=expression.getText(file);
+        if(!/\.(map|filter)\(|^(children|brand|link)$/.test(text)){
+          edits.push({start:expression.getStart(file),end:expression.getStart(file),text:'atlasCopy('});
+          edits.push({start:expression.end,end:expression.end,text:')'});
+        }
+      }
+    }
     if(ts.isFunctionDeclaration(node)&&node.name&&/^[A-Z]/.test(node.name.text)&&node.body){
       let jsx=false;
       function find(child){if(ts.isJsxElement(child)||ts.isJsxSelfClosingElement(child))jsx=true;else ts.forEachChild(child,find);}
@@ -69,7 +81,7 @@ export function localizeSource(source,filename,catalogue={}) {
   if(!edits.length)return {code:source,catalogue};
   let code=source;
   for(const edit of edits.sort((a,b)=>b.start-a.start))code=code.slice(0,edit.start)+edit.text+code.slice(edit.end);
-  code=`import { t as atlasT${formatting?', getLocale as atlasLocale, formatNumber as atlasNumber':''} } from '@/locales/i18n';\n${reactive?"import { useTranslation as useAtlasTranslation } from 'react-i18next';\n":''}`+code;
+  code=`import { t as atlasT, translateCopy as atlasCopy${formatting?', getLocale as atlasLocale, formatNumber as atlasNumber':''} } from '@/locales/i18n';\n${reactive?"import { useTranslation as useAtlasTranslation } from 'react-i18next';\n":''}`+code;
   return {code,catalogue};
 }
 export function localizationPlugin(){
