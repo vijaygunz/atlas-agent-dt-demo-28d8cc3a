@@ -9,7 +9,9 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "locales:extract": "node scripts/extract-locales.mjs",
+    "locales:check": "node scripts/check-locales.mjs --list"
   },
   "overrides": {
     "rolldown": "1.2.1"

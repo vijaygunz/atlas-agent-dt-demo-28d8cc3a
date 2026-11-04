@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { digestAsTeamsMessage, getWeeklyDigest, type SignalTone } from "@/data/digest";
 import { cn } from "@/lib/utils";
+import { useTranslation } from 'react-i18next';
 
 export const Route = createFileRoute("/digest")({
   component: DigestPage,
@@ -44,7 +45,8 @@ const TONE: Record<SignalTone, { icon: typeof TrendingUp; className: string; lab
 };
 
 function DigestPage() {
-  const digest = useMemo(() => getWeeklyDigest(), []);
+  const { i18n } = useTranslation();
+  const digest = useMemo(() => getWeeklyDigest(), [i18n.language]);
   const [open, setOpen] = useState(false);
   const message = useMemo(() => digestAsTeamsMessage(digest), [digest]);
 

@@ -10,6 +10,7 @@ export function localizeSource(source,filename,catalogue={}) {
   if(!/\/src\/(routes|components|data|lib)\//.test(filename)||/\/(locales|integrations|__tests__)\//.test(filename)||protectedData.test(filename))return {code:source,catalogue};
   const file=ts.createSourceFile(filename,source,ts.ScriptTarget.Latest,true,filename.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
   const edits=[];
+  let formatting=false,reactive=false;
   function add(node,text,values,jsx=false){
     if(!/[a-zA-Z]/.test(text)||/^([\w-]+\/|https?:|atlas-|\/)/.test(text))return;
     const key=translationKey(text);catalogue[key]=text;
@@ -32,6 +33,25 @@ export function localizeSource(source,filename,catalogue={}) {
     return agentModules.test(filename)&&ts.isReturnStatement(parent)&&ts.isTemplateExpression(node);
   }
   function walk(node){
+    if(ts.isFunctionDeclaration(node)&&node.name&&/^[A-Z]/.test(node.name.text)&&node.body){
+      let jsx=false;
+      function find(child){if(ts.isJsxElement(child)||ts.isJsxSelfClosingElement(child))jsx=true;else ts.forEachChild(child,find);}
+      find(node.body);
+      if(jsx){edits.push({start:node.body.getStart(file)+1,end:node.body.getStart(file)+1,text:'\nuseAtlasTranslation();\n'});reactive=true;}
+    }
+    if(ts.isCallExpression(node)&&ts.isPropertyAccessExpression(node.expression)&&/\/src\/(routes|components)\//.test(filename)){
+      const method=node.expression.name.text;
+      if(['toLocaleString','toLocaleDateString','toLocaleTimeString'].includes(method)){
+        const arg=node.arguments[0];
+        if(arg){edits.push({start:arg.getStart(file),end:arg.end,text:'atlasLocale()'});}
+        else {edits.push({start:node.end-1,end:node.end-1,text:'atlasLocale()'});}
+        formatting=true;
+      }
+      if(method==='toFixed'){
+        const digits=node.arguments[0]?.getText(file)??'0';
+        edits.push({start:node.getStart(file),end:node.end,text:`atlasNumber(${node.expression.expression.getText(file)}, {minimumFractionDigits:${digits},maximumFractionDigits:${digits}})`});formatting=true;return;
+      }
+    }
     if(ts.isJsxText(node)){
       const raw=node.getFullText(file);const text=raw.replace(/\s+/g,' ');
       if(text.trim()) {add(node,text,undefined,true);return;}
@@ -49,7 +69,7 @@ export function localizeSource(source,filename,catalogue={}) {
   if(!edits.length)return {code:source,catalogue};
   let code=source;
   for(const edit of edits.sort((a,b)=>b.start-a.start))code=code.slice(0,edit.start)+edit.text+code.slice(edit.end);
-  code=`import { t as atlasT } from '@/locales/i18n';\n`+code;
+  code=`import { t as atlasT${formatting?', getLocale as atlasLocale, formatNumber as atlasNumber':''} } from '@/locales/i18n';\n${reactive?"import { useTranslation as useAtlasTranslation } from 'react-i18next';\n":''}`+code;
   return {code,catalogue};
 }
 export function localizationPlugin(){
