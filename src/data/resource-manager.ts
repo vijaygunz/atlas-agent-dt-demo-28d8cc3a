@@ -41,7 +41,8 @@ export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
   const bench = new Map(getBench(3, -1, filter).map((b) => [b.practitioner.id, b]));
   return [...bench.values()]
     .map(({ practitioner: p, unallocatedDays }) => {
-      const currentPct = getAllocatedPercent(p.id, 0);
+      const currentAvailability=weeklyAvailability(p,0,allocations);
+      const currentPct = currentAvailability.workingDays?Math.round(currentAvailability.bookedDays/currentAvailability.workingDays*100):0;
       const benchState: BenchState =
         unallocatedDays > 5 ? "On bench" : currentPct < 100 ? "Partly free" : "Fully booked";
       return {
@@ -52,7 +53,7 @@ export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
         weekly: weeks.map((w) => ({
           weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
           week: w.index,
-          pct: getAllocatedPercent(p.id, w.index),
+          pct: weeklyAvailability(p,w.index,allocations).workingDays?getAllocatedPercent(p.id, w.index):0,
           leave: isOnLeave(p, w.index),
           availability: weeklyAvailability(p,w.index,allocations),
         })),

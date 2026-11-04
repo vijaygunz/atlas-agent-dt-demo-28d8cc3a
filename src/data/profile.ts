@@ -199,7 +199,7 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
       ...weekAt(w, TODAY),
       status,
       week: w,
-      allocatedPct: onLeave ? 0 : allocatedPct,
+      allocatedPct: onLeave||!availability.workingDays ? 0 : allocatedPct,
       availablePct: availability.workingDays?availability.freeDays/availability.workingDays*100:0,
       availability,
       onLeave,

@@ -25,6 +25,8 @@ describe('workforce lifecycle',()=>{
  it('checks missing location',()=>expect(workforceWarnings([{...p,city:''}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Missing location']));
  it('checks expired contractors',()=>expect(workforceWarnings([{...p,employmentType:'contractor',contractEndDate:'2026-11-01'}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Contractor past contract end']));
  it('checks missing part-time pattern',()=>expect(workforceWarnings([{...p,workingDays:[]}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Part-time pattern missing']));
+ it('checks bookings after leaving without exposing the date in the issue',()=>expect(workforceWarnings([{...p,leavingDate:'2026-11-10'}],[a],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Bookings beyond last day']));
+ it('checks book absence independently of RM',()=>expect(workforceWarnings([p],[],new Set(),from).map(w=>w.issue)).toEqual(['No ownership book']));
 });
 describe('calendar display',()=>{
  it('defaults to Monday commencing dates across year boundaries',()=>{expect(weekAt(0,from).label).toBe('w/c 2 Nov');expect(weekRange(0,12,from)).toBe('w/c 2 Nov 2026 - w/c 25 Jan 2027');});

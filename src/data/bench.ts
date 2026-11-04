@@ -38,5 +38,5 @@ export function benchAgeChart(rows:readonly {band:string}[]) {return BENCH_AGE_B
 export function getBenchTrend(people:readonly Practitioner[],from=new Date(),bookings:readonly Allocation[]=allocations) {
  people=countablePeople(people,'bench');
  const byPerson=new Map<string,Allocation[]>();bookings.forEach(a=>byPerson.set(a.practitionerId,[...(byPerson.get(a.practitionerId)??[]),a]));
- return Array.from({length:26},(_,i)=>{const week=i-13;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:new Date(w.startDate).toLocaleDateString('en-SG',{day:'numeric',month:'short',timeZone:'UTC'}),heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
+ return Array.from({length:26},(_,i)=>{const week=i-13;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:w.label,heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
 }

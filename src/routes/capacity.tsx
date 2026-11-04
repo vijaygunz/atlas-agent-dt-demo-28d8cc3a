@@ -91,7 +91,7 @@ function ChartTooltip({ active, payload, label, suffix = "" }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-card">
-      <p className="mb-1 font-medium text-popover-foreground">{label}</p>
+      <p className="mb-1 font-medium text-popover-foreground">{typeof payload[0]?.payload?.week==='number'?weekTooltip(payload[0].payload.week):label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} className="flex items-center gap-2 text-muted-foreground">
           <span className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
