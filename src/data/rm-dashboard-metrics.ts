@@ -52,5 +52,18 @@ export function portfolioPeople() { return getApWorkforce().filter(p=>p.offering
 export function floatingMetrics(date: string) { const m=dashboardMetrics(portfolioPeople(),date); return {...m,help:getOwnershipBooks().filter(b=>{const s=bookStrain(getBookMembers(b),date);return s.rising || s.unmatched.length>0;}).length}; }
 export const POD_LEADER = { id:'pod-leader',name:'Partner · Pod leader',country:'Singapore',role:'pod-leader' as const,portfolioIds:[],pods:['GenAI Pod','Databricks Pod'] };
 export function podPeople() { return getApWorkforce().filter(p=>p.pod && POD_LEADER.pods.includes(p.pod)); }
-for (const [id,[label,definition]] of Object.entries(TILE_DEFINITIONS)) registerProvenance(`rm.${id}`,{label,sourceEntities:['Practitioner','Allocation','Opportunity.requiredRoles','BookAssignment'],filtersApplied:['Current Viewing selection; floating defaults use T&T portfolio; pod leader uses assigned pods','Employment dates and leave applied to active capacity','Fictional demo data'],method:definition+ ' Capacity uses contracted FTE and capped allocation %. Bench: >5 free FTE-days over 3 weeks; availability: current-week free FTE; free days: four-week free FTE × 5 ÷ active heads. Open demand averages probability-weighted FTE over 13 weeks. No work requires no booking or 60%+ pipeline match. Bench ageing measures time since last booking end or start date (not observed continuous bench tenure).'});
+const METHODS: Partial<Record<TileId,string>> = {
+ bench:'Count active people whose sum of free FTE × 5 over weeks 1–3 exceeds 5 days.',
+ demand:'Sum role count × allocation share × probability × weeks in the 13-week window, divided by 13; exclude role lines with a recorded proposal or escalation.',
+ availabilityFte:'Sum contracted FTE × (1 − capped booked % / 100) for active people not on leave this week.',
+ availabilityPct:'Current-week availability FTE divided by all active contracted FTE, including active people on leave, × 100.',
+ freeDays:'Sum free FTE × 5 working days over the first four weeks divided by active headcount.',
+ noWork:'Count active people with no allocation anywhere in the next 13 weeks and no in-country pipeline match at 60% or above; sum their contracted FTE.',
+ ageing:'Mean days since the latest allocation ended before this window, or employment start when there is no prior booking. Estimated, not observed continuous bench tenure.',
+ limited:'Count active people with current-week free capacity greater than zero and less than 0.4 FTE.',
+ soldSoon:'Count unprogressed Sold role lines whose start week is in weeks 1–6; a line may request multiple people.',
+ help:'Count books meeting the Books under strain rules: three increases in market-weighted weekly bench-day estimates or no available matching candidate.',
+ unfilled:'Sum role count × allocation share for role lines without a recorded proposal, external-source request or escalation.',
+};
+for (const [id,[label,definition]] of Object.entries(TILE_DEFINITIONS)) registerProvenance(`rm.${id}`,{label,sourceEntities:['Practitioner','Allocation','Opportunity.requiredRoles','BookAssignment'],filtersApplied:['Selected book scope; floating default tiles use T&T portfolio; pod leader uses assigned pods','Active = started, not left, and departure date not passed','Fictional demo data'],method:METHODS[id as TileId] ?? definition});
 registerProvenance('rm.strain',{label:'Books under strain',sourceEntities:['WeeklySnapshot','Book','Opportunity','Practitioner','Allocation'],filtersApplied:['Overseen books','Last four actual market snapshots scaled to book membership'],method:'Three consecutive increases across four weekly bench-day estimates, OR open demand with no active in-country candidate at 60% match and sufficient capacity at role start. Bench trend is a market-weighted estimate, not observed book headcount history.'});
