@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Unify RM filters, searchable virtualised multi-selects and URL sharing
+- [ ] Add saved and pinned filter sets, counts and empty-filter explanation
+- [ ] Generate editable skill taxonomy and verify cross-page filtering
+
 - [x] Add per-user KPI tile selection, drag ordering and role reset with provenance
 - [x] Add RM Lead rollup, books under strain and read-only RM/book drilldown
 - [x] Add floating RM and pod-leader dashboard defaults and verify regression flows
