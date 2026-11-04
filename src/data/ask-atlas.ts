@@ -8,6 +8,8 @@ import { getPortfolioSummary } from "./portfolio";
  * the same rule as the other natural-language features.
  */
 import { askAtlasAI } from "@/lib/ask-atlas.functions";
+import { getLanguage, translateCopy } from '@/locales/i18n';
+import { languageAuditField } from '@/lib/ai-language';
 import { routeQuestion, type RoutedAnswer } from "./ask-router";
 
 import { getEscalatedApprovals } from "./approvals";
@@ -324,13 +326,13 @@ export function buildAskContext(persona: PersonaId): Ctx {
 
 /* ------------------------------------------------------------------- audit */
 
-function logAsk(question: string, outcome: string, fields: string[]): void {
+function logAsk(question: string, outcome: string, fields: string[], language: string): void {
   auditEvents.push({
     id: `aud-ask-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     timestamp: new Date().toISOString(),
     agent: "Ask Atlas",
     action: `Answered a question: "${question.slice(0, 120)}"`,
-    dataAccessed: fields,
+    dataAccessed: [...fields, languageAuditField(language)],
     outcome: outcome.slice(0, 180),
     humanOverride: false,
   });
@@ -338,39 +340,41 @@ function logAsk(question: string, outcome: string, fields: string[]): void {
 }
 
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error("timeout")), ms);
   });
   try {
     return await Promise.race([work, timeout]);
   } finally {
-    clearTimeout(timer!);
+    if (timer !== undefined) clearTimeout(timer);
   }
 }
 
 export async function askAtlas(question: string, persona: PersonaId): Promise<AskOutcome> {
+  const language = getLanguage();
   const routed = routeQuestion(question, persona);
-  if (routed) {
-    logAsk(question, `Deterministic ${routed.intent} answer: ${routed.text}`, [...routed.provenance.sourceEntities]);
+  if (routed && language === 'en') {
+    logAsk(question, `Deterministic ${routed.intent} answer: ${routed.text}`, [...routed.provenance.sourceEntities], language);
     return { text: routed.text, usedAi: false, routed };
   }
-  const context = buildAskContext(persona);
+  const context = routed ? { authoritativeAnswer: routed.text } : buildAskContext(persona);
   const fields = Object.keys(context);
   try {
     const text = await withTimeout(
-      askAtlasAI({ data: { question, persona: PERSONA_LABEL[persona], context } }),
+      askAtlasAI({ data: { question, persona: PERSONA_LABEL[persona], context, language } }),
       ASK_TIMEOUT_MS,
     );
     if (!text.trim()) throw new Error("empty response");
-    logAsk(question, text.trim(), fields);
-    return { text: text.trim(), usedAi: true };
+    logAsk(question, text.trim(), fields, language);
+    return { text: text.trim(), usedAi: true, routed: routed ? { ...routed, text: text.trim() } : undefined };
   } catch (err) {
     logAsk(
       question,
       `Assistant unavailable (${err instanceof Error ? err.message : "error"}) — fallback shown`,
       fields,
+      language,
     );
-    return { text: ASK_NO_DATA, usedAi: false };
+    return { text: String(translateCopy(ASK_NO_DATA)), usedAi: false };
   }
 }

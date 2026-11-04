@@ -41,6 +41,7 @@ export function t(key:string, values:Record<string,unknown> = {}):string {
   return String(i18n.t(key, formatted));
 }
 export function getLocale() { return localeFor(language); }
+export function getLanguage(): LanguageCode { return language; }
 export async function setLanguage(code:unknown, pseudo=false) {
   language = validLanguage(code);
   await i18n.changeLanguage(pseudo ? `${hasTranslation(language)?language:'en'}-XA` : language);

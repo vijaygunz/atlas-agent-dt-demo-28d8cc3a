@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { aiLanguageInstructions } from './ai-language';
 
 /**
  * The two natural-language entry points. Everything numeric stays in
@@ -79,12 +80,13 @@ const PARSE_SCHEMA = {
 } as const;
 
 export const parseRequestAI = createServerFn({ method: "POST" })
-  .inputValidator((input: { text: string; today: string; skills: string[] }) => input)
+  .inputValidator((input: { text: string; today: string; skills: string[]; language?: string }) => input)
   .handler(async ({ data }): Promise<AiParseFields> => {
     const { callResponses } = await import("./ai-gateway.server");
     const raw = await callResponses({
       instructions: [
-        "You read a resourcing request written in plain English by a professional-services engagement partner and turn it into structured fields.",
+        "You read a multilingual resourcing request by a professional-services engagement partner and turn it into structured fields. Map translated role, grade and capability descriptions to the canonical schema enums; map translated skill descriptions to the supplied catalogue tags.",
+        aiLanguageInstructions(data.language),
         "Return only fields the text supports; use null when something is not stated. Never guess a date that is not implied.",
         "Match skills to the supplied catalogue exactly, and return only catalogue values.",
         "Notes must be short, factual, and describe how you read the sentence.",
@@ -115,14 +117,15 @@ export interface ScenarioFacts {
 }
 
 export const explainScenarioAI = createServerFn({ method: "POST" })
-  .inputValidator((input: { facts: ScenarioFacts }) => input)
+  .inputValidator((input: { facts: ScenarioFacts; language?: string }) => input)
   .handler(async ({ data }): Promise<string> => {
     const { callResponses } = await import("./ai-gateway.server");
     return callResponses({
       instructions: [
         "You write one short paragraph (maximum 55 words) explaining a resourcing simulation to a practice leader.",
         "Use only the figures supplied — never invent, round differently, or add numbers.",
-        "No names, no bullet points, no headings. Plain British English, calm and factual.",
+        "No names, no bullet points, no headings. Calm and factual.",
+        aiLanguageInstructions(data.language),
         "Say clearly that this is a simulation, not a commitment.",
       ].join(" "),
       input: JSON.stringify(data.facts),
