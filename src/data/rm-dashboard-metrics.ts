@@ -1,4 +1,5 @@
 import { allocations, opportunities } from './seed';
+import { getBenchRows } from './bench';
 import { DEFINITIONS, weeklyAvailability, averageFreeDays4 } from './definitions';
 import { getDefinedDemand, demandSplit, getDemandScope } from './open-demand';
 import { getViewingSelection } from './rm-viewing';
@@ -30,14 +31,15 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const demands = demandForPeople(people);
  const fte = active.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
  const capacity = active.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
- const bench = active.filter(p=>[0,1,2].reduce((s,w)=>s+free(p,w)*5,0)>5);
- const noWork = active.filter(p=>!load.get(p.id)?.some(v=>v>0) && !demands.some(d=>p.country===d.opportunity.country && matchScore(p,d)>=MIN_MATCH));
+ const benchRows = getBenchRows(people,new Date(date));
+ const bench = benchRows.map(r=>r.practitioner);
+ const noWork = benchRows.filter(r=>r.segment==='No work in sight');
  const holds = getAllHolds().filter(h=>people.some(p=>p.id===h.practitionerId)).length;
  const actions = holds + demands.filter(d=>d.opportunity.pipelineStage==='Sold').length;
  const end = new Date(Date.parse(date)+42*86400000).toISOString().slice(0,10);
- const age = bench.reduce((s,p)=>{ const last = allocations.filter(a=>a.practitionerId===p.id && a.endWeek<0).sort((a,b)=>b.endWeek-a.endWeek)[0]; const lastDate = last ? new Date(Date.parse(weeks[0]?.startDate ?? date)+(last.endWeek+1)*7*86400000).toISOString().slice(0,10) : p.startDate; return s+days(lastDate,date); },0);
+ const age = benchRows.reduce((s,r)=>s+r.ageWeeks,0);
  const demand = demandSplit(getDefinedDemand(people,getDemandScope(getViewingSelection().userId))).total;
- return { resources:people.length,bench:bench.length,demand:round(demand),actions,leave:active.filter(p=>availability(p,0).state==='On leave').length,active:active.length,available:active.filter(p=>availability(p,0).counted).length,availabilityFte:round(fte),availabilityPct:round(capacity ? fte/capacity*100 : 0),soldSoon:demands.filter(d=>d.opportunity.pipelineStage==='Sold' && d.startWeek>=0 && d.startWeek<6).length,noWork:`${noWork.length} heads · ${round(noWork.reduce((s,p)=>s+p.contractedFte,0))} FTE`,limited:active.filter(p=>availability(p,0).state==='Limited capacity').length,freeDays:round(averageFreeDays4(people,allocations,date)),ageing:round(bench.length?age/bench.length:0),starting:people.filter(p=>p.startDate>date && p.startDate<=end && p.status!=='left').length,leaving:people.filter(p=>p.leavingDate && p.leavingDate>=date && p.leavingDate<=end && p.status!=='left').length,portfolioActions:actions,help:0,unfilled:round(demand),podPeople:people.length,podAvailability:round(fte),podRoles:demands.length };
+ return { resources:people.length,bench:bench.length,demand:round(demand),actions,leave:active.filter(p=>availability(p,0).state==='On leave').length,active:active.length,available:active.filter(p=>availability(p,0).counted).length,availabilityFte:round(fte),availabilityPct:round(capacity ? fte/capacity*100 : 0),soldSoon:demands.filter(d=>d.opportunity.pipelineStage==='Sold' && d.startWeek>=0 && d.startWeek<6).length,noWork:`${noWork.length} heads · ${round(noWork.reduce((s,r)=>s+r.fte,0))} FTE`,limited:active.filter(p=>availability(p,0).state==='Limited capacity').length,freeDays:round(averageFreeDays4(people,allocations,date)),ageing:round(bench.length?age/bench.length:0),starting:people.filter(p=>p.startDate>date && p.startDate<=end && p.status!=='left').length,leaving:people.filter(p=>p.leavingDate && p.leavingDate>=date && p.leavingDate<=end && p.status!=='left').length,portfolioActions:actions,help:0,unfilled:round(demand),podPeople:people.length,podAvailability:round(fte),podRoles:demands.length };
 }
 export function benchRising(series: readonly number[]) { return series.length>=4 && series.slice(-4).every((v,i,a)=>i===0 || v>(a[i-1] ?? Infinity)); }
 export function bookStrain(people: readonly Practitioner[], date: string) {
@@ -57,13 +59,13 @@ export function floatingMetrics(date: string) { const m=dashboardMetrics(filterP
 export const POD_LEADER = { id:'pod-leader',name:'Partner · Pod leader',country:'Singapore',role:'pod-leader' as const,portfolioIds:[],pods:['GenAI Pod','Databricks Pod'] };
 export function podPeople() { return getApWorkforce().filter(p=>p.pod && POD_LEADER.pods.includes(p.pod)); }
 const METHODS: Partial<Record<TileId,string>> = {
- bench:'Count active people whose sum of free FTE × 5 over weeks 1–3 exceeds 5 days.',
+ bench:DEFINITIONS.bench.method,
  demand:DEFINITIONS.openDemand.method,
  availabilityFte:DEFINITIONS.availabilityFte.method,
  availabilityPct:'Current-week availability FTE divided by all active contracted FTE, including active people on leave, × 100.',
  freeDays:DEFINITIONS.freeDays4.method,
- noWork:'Count active people with no allocation anywhere in the next 13 weeks and no in-country pipeline match at 60% or above; sum their contracted FTE.',
- ageing:'Mean days since the latest allocation ended before this window, or employment start when there is no prior booking. Estimated, not observed continuous bench tenure.',
+ noWork:DEFINITIONS.benchSegments.method,
+ ageing:DEFINITIONS.bench.method,
  limited:DEFINITIONS.availability.method,
  soldSoon:'Count unprogressed Sold role lines whose start week is in weeks 1–6; a line may request multiple people.',
  help:'Count books meeting the Books under strain rules: three increases in market-weighted weekly bench-day estimates or no available matching candidate.',

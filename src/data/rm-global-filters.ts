@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { allocations } from './seed';
-import { weeks } from './calendar';
+import { availabilityStreak, benchAgeBand } from './definitions';
 import { getSkillGroups } from './skill-taxonomy';
 import { createLocalList } from './local-store';
 import { getBookMembers,getOwnershipBooks,bookAssignments } from './books';
@@ -15,8 +15,8 @@ let current:GlobalFilters={};let version=0;const listeners=new Set<()=>void>();
 export function setGlobalFilters(filters:GlobalFilters){const next=parseGlobalFilters(filters);if(JSON.stringify(current)===JSON.stringify(next))return;current=next;version++;listeners.forEach(l=>l());}
 export const getGlobalFilters=()=>current;
 export function useGlobalFilterVersion(){return useSyncExternalStore(cb=>{listeners.add(cb);return()=>listeners.delete(cb);},()=>version,()=>0);}
-export function benchAgeDays(p:Practitioner,date:string){const previous=allocations.filter(a=>a.practitionerId===p.id&&a.endWeek<0).sort((a,b)=>b.endWeek-a.endWeek)[0];if(allocations.some(a=>a.practitionerId===p.id&&a.startWeek<=0&&a.endWeek>=0))return 0;const start=previous?Date.parse(weeks[0]?.startDate??date)+(previous.endWeek+1)*7*86400000:Date.parse(p.startDate);return Math.max(0,(Date.parse(date)-start)/86400000);}
-export function ageBand(days:number){return days<14?'0–13 days':days<28?'14–27 days':days<56?'28–55 days':'56+ days';}
+export function benchAgeDays(p:Practitioner,date:string){return availabilityStreak(p,allocations,new Date(date)).ageWeeks*7;}
+export function ageBand(days:number){return benchAgeBand(days/7);}
 export function perfBand(p:Practitioner){const pct=getYtdUtilisation(p);return pct<50?'<50%':pct<75?'50–74%':pct<90?'75–89%':'90%+';}
 export function filterPeople(people:readonly Practitioner[],filters:GlobalFilters,date:string,allowRestricted=false){
  const groups=getSkillGroups();const owners=new Map<string,Set<string>>();
