@@ -9,10 +9,13 @@ vi.mock('@tanstack/react-start', () => ({
   createServerFn: () => ({ handler: (fn: unknown) => fn, inputValidator: () => ({ handler: (fn: unknown) => fn }) }),
 }));
 
-import { parseRequestSmart } from '../nl';
+import { parseRequestSmart, explainScenarioSmart } from '../nl';
 import { askAtlas } from '../ask-atlas';
 import { explainScenarioAI } from '@/lib/nl.functions';
 import { auditEvents } from '../seed';
+import { getAuditEntries } from '../audit';
+import { defaultAssumptions, runScenario } from '../scenarios';
+import { opportunities } from '../seed';
 
 const inputs = [
   'Need a Consultant with Python for 3 weeks at 80%',
@@ -40,6 +43,7 @@ describe.each(LANGUAGES.map((language, index) => ({ ...language, input: inputs[i
     expect(state.call.mock.calls[0]?.[0].instructions).toContain(`Reply in ${label} (language code: ${code})`);
     expect(JSON.parse(state.call.mock.calls[0]?.[0].input).requestText).toBe(input);
     expect(auditEvents.at(-1)?.dataAccessed).toContain(`Language: ${code}`);
+    expect(getAuditEntries().find(entry => entry.id === auditEvents.at(-1)?.id)?.dataFields).toContainEqual({ label: 'Language', value: code, sensitive: false });
   });
 
   it('instructs Ask Atlas to preserve names and numbers and records language on success and failure', async () => {
@@ -55,10 +59,15 @@ describe.each(LANGUAGES.map((language, index) => ({ ...language, input: inputs[i
   });
 
   it('passes the selected language to scenario prose while retaining facts', async () => {
+    state.language = code;
     state.call.mockResolvedValue('80%');
     const facts = { opportunityId: 'PU-011', probabilityPct: 80, durationWeeks: 3, ramp: 'Steady', effortPct: 80, grades: ['Consultant'], beforeAvgPct: 70, afterAvgPct: 80, peakAfterPct: 90, peakWeekLabel: 'w/c 3 Nov', extraFteAtPeak: 1, unfillable: [] };
     await explainScenarioAI({ data: { facts, language: code } });
     expect(state.call.mock.calls[0]?.[0].instructions).toContain(`language code: ${code}`);
     expect(JSON.parse(state.call.mock.calls[0]?.[0].input)).toEqual(facts);
+    const opportunity = opportunities[0];
+    if (!opportunity) throw new Error('Missing scenario fixture');
+    await explainScenarioSmart(runScenario(defaultAssumptions(opportunity)));
+    expect(auditEvents.at(-1)?.dataAccessed).toContain(`Language: ${code}`);
   });
 });

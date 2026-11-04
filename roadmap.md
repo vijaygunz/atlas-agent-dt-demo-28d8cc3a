@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Pass language preference to request parsing, scenario explanations and Ask Atlas, retaining canonical values
-- [ ] Audit language for AI successes/failures and verify multilingual request flows
+- [x] Pass language preference to request parsing, scenario explanations and Ask Atlas, retaining canonical values
+- [x] Audit language for AI successes/failures and verify multilingual request flows
 
 - [x] Complete Malay, Thai, Vietnamese and Filipino catalogues with needs-review metadata
 - [x] Complete existing five catalogue gaps and validate zero missing keys across ten languages
