@@ -15,7 +15,7 @@ describe('roster rules',()=>{
  it('50–99 band starts at 50 and ends below 100',()=>{expect(rosterBand(50,false)).toBe('50-99%');expect(rosterBand(99.9,false)).toBe('50-99%');});
  it('under 50 band contains positive bookings below 50',()=>expect(rosterBand(49.9,false)).toBe('Under 50%'));
  it('zero bookings are Free',()=>expect(rosterBand(0,false)).toBe('Free'));
- it('leave takes priority, including part-time leave',()=>{const row=availabilityRoster([{...p,workingDays:['Mon','Tue'],onLeave:[{startWeek:0,endWeek:0,type:'annual'}]}],[booking],from)[0];expect(row?.cells[0]?.band).toBe('Leave');});
+ it('leave takes priority, including part-time leave',()=>{const row=availabilityRoster([{...p,workingDays:['Mon','Tue'],onLeave:[{startWeek:0,endWeek:0,type:'Annual'}]}],[booking],from)[0];expect(row?.cells[0]?.band).toBe('Leave');});
  it('weeks after leaving have no capacity rather than free capacity',()=>{const row=availabilityRoster([{...p,leavingDate:'2026-11-03'}],[],from)[0];expect(row?.cells[1]?.workingDays).toBe(0);expect(row?.cells[1]?.freeDays).toBe(0);});
  it('exports only the supplied filtered people and safe fields',()=>{const rows=rosterExportRows(availabilityRoster([p],[],from));expect(rows).toHaveLength(1);expect(rows[0]?.[0]).toBe('roster-test');expect(rows[0]).toHaveLength(24);expect(rows[0]?.slice(11)).toEqual(Array(13).fill('0%'));});
 });
