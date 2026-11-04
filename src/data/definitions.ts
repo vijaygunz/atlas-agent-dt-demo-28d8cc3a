@@ -1,0 +1,40 @@
+import { weekAt } from './calendar';
+import { createLocalList } from './local-store';
+import type { Allocation, Practitioner, WorkingDay } from './types';
+
+export const DEFINITIONS = {
+ freeDays: {label:'Free days',definition:'Own working days minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
+ availability: {label:'Availability',definition:'Fully available or Available; Limited capacity is not counted as availability.',method:'On leave takes precedence at 3+ leave days. Fully available = all working days free; Available = 3+ free days; Limited capacity = positive free days below 3 (including fractional days); Booked = 0 free days. A fully free part-time person is Fully available even with only 2 working days.'},
+ availabilityFte: {label:'Availability FTE',definition:'Eligible free days divided by 5; part-time people contribute their real capacity.',method:'Sum free days / 5 for Fully available and Available people only. Limited capacity and leave are excluded. Free capacity FTE, when explicitly labelled, includes limited capacity.'},
+ freeDays4: {label:'Average free days per person next 4 weeks',definition:'Total free days across the next four weeks divided by active headcount, not divided by four.',method:'Includes limited free days. Default RAG: green ≤3 days, amber >3 and ≤6, red >6. RM Lead may edit the thresholds.'},
+ openDemand: {label:'Open demand',definition:'Probability-weighted FTE of unfilled roles on sold work and pipeline.',method:'Unfilled count × role allocation % / 100 × probability % / 100. Sold work has 100% probability. Proposals, escalations and soft-holds do not fill roles. Tile/bar = average weekly FTE over the dated 13-week window; table = weighted FTE while each role is live. Zero-overlap roles are excluded.'},
+ demandScope: {label:'Demand scope',definition:'My offering, My portfolio, or roles explicitly open to any offering.',method:'Offering and portfolio scope are derived from people in the selected book after global filters. Open to any offering includes only flagged roles in those countries. All scopes retain global country, grade and skill refinements; matches are counted only in the current book.'},
+} as const;
+export type AvailabilityState = 'Fully available' | 'Available' | 'Limited capacity' | 'Booked' | 'On leave';
+export const AVAILABILITY_STYLES: Record<AvailabilityState,string> = {'Fully available':'bg-availability','Available':'bg-availability','Limited capacity':'bg-muted-foreground/40','Booked':'bg-primary','On leave':'bg-muted'};
+export const AVAILABILITY_FILL = 'var(--availability)';
+export function availabilityState(workingDays:number,freeDays:number,leaveDays:number):AvailabilityState {
+ if(leaveDays>=3)return 'On leave';
+ if(workingDays>0&&Math.abs(freeDays-workingDays)<0.00001)return 'Fully available';
+ if(freeDays>=3)return 'Available';
+ return freeDays>0?'Limited capacity':'Booked';
+}
+export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
+ const monday=weekAt(week,from).weekCommencing;
+ const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
+ const workingDays=p.status==='left'?0:p.workingDays.filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate);}).length;
+ const bookedPct=Math.min(100,Math.max(0,bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week).reduce((s,a)=>s+a.percent,0)));
+ const bookedDays=workingDays*bookedPct/100;
+ const leaveDays=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?workingDays:0;
+ const freeDays=Math.max(0,workingDays-bookedDays-leaveDays);
+ const state=availabilityState(workingDays,freeDays,leaveDays);
+ const counted=state==='Fully available'||state==='Available';
+ return {workingDays,bookedDays,leaveDays,freeDays,state,counted,freeCapacityFte:freeDays/5,availabilityFte:counted?freeDays/5:0};
+}
+export const ragSettings=createLocalList<{id:string;green:number;amber:number}>('atlas-availability-rag');
+export function getRagThresholds(){return ragSettings.all().find(s=>s.id==='default')??{id:'default',green:3,amber:6};}
+export function saveRagThresholds(green:number,amber:number){if(!Number.isFinite(green)||!Number.isFinite(amber)||green<0||amber<green)throw Error('Amber must be at least green; both must be non-negative.');ragSettings.set([{id:'default',green,amber}]);}
+export function freeDaysRag(value:number,thresholds=getRagThresholds()) {return value<=thresholds.green?'green':value<=thresholds.amber?'amber':'red';}
+export function averageFreeDays4(people:readonly Practitioner[],bookings:readonly Allocation[],date:string){const active=people.filter(p=>p.status!=='left'&&p.startDate<=date&&(!p.leavingDate||p.leavingDate>date));return active.length?active.reduce((sum,p)=>sum+[0,1,2,3].reduce((s,w)=>s+weeklyAvailability(p,w,bookings,new Date(date)).freeDays,0),0)/active.length:0;}
+export function weightedRoleFte(count:number,percent:number,probability:number){return Math.max(0,count)*Math.min(100,Math.max(0,percent))/100*Math.min(100,Math.max(0,probability))/100;}
+export function averageDemandFte(rows:readonly {weightedFte:number;startWeek:number;endWeek:number}[],horizon=13){return rows.reduce((s,r)=>s+r.weightedFte*Math.max(0,Math.min(horizon-1,r.endWeek)-Math.max(0,r.startWeek)+1),0)/horizon;}
