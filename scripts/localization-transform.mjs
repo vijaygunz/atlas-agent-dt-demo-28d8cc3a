@@ -22,7 +22,11 @@ export function localizeSource(source,filename,catalogue={}) {
     let owner=parent;
     while(owner&&!ts.isJsxAttribute(owner)&&!ts.isStatement(owner))owner=owner.parent;
     if(owner&&ts.isJsxAttribute(owner)&&!attributes.has(owner.name.getText(file)))return false;
-    if(ts.isArrayLiteralExpression(parent)&&/\/(rm-dashboard-config|report-navigation)\./.test(filename))return true;
+    if(ts.isArrayLiteralExpression(parent)&&/\/(rm-dashboard-config|report-navigation)\./.test(filename)){
+      let declaration=parent;
+      while(declaration&&!ts.isVariableDeclaration(declaration)&&!ts.isStatement(declaration))declaration=declaration.parent;
+      return declaration&&ts.isVariableDeclaration(declaration)&&['TILE_DEFINITIONS','RM_REPORT_TABS'].includes(declaration.name.getText(file));
+    }
     if(ts.isPropertyAssignment(parent)&&/\/rm-global-filters\./.test(filename)&&parent.parent?.getText(file).startsWith('{portfolio:'))return true;
     if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
     if(ts.isPropertyAssignment(parent)&&parent.initializer===node)return fields.has(parent.name.getText(file).replace(/['"]/g,''));
