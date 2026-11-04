@@ -75,7 +75,7 @@ function resolveSelection(s: Selection,date: string) {
  const v=resolveViewing(s.drilldown?.rmId ?? s.userId,s.drilldown?.bookId ?? s.viewing,date);
  const filtered=filterPeople(v.people,getGlobalFilters(),date);
  const ids=new Set(filtered.people.map(p=>p.id));
- return {...v,basePeople:v.people,people:filtered.people,ids,removedBy:filtered.removedBy,scopeKey:[...ids].join(','),readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():new Set([...v.actIds].filter(id=>ids.has(id))),canAct:s.drilldown?false:v.canAct};
+ return {...v,basePeople:v.people,people:filtered.people,ids,removedBy:filtered.removedBy,scopeKey:[...ids].join(','),readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():new Set([...v.actIds].filter(id=>ids.has(id))),canAct:s.drilldown?false:[...v.actIds].some(id=>ids.has(id))};
 }
 export function rmScopeFilter(): PractitionerFilter {
   const v = getRmView();
