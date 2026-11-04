@@ -11,6 +11,8 @@ import type { Practitioner } from './types';
 import type { PractitionerFilter } from './selectors';
 import { registerRmAuditContext } from './rm-audit-context';
 import { POD_LEADER, podPeople } from './rm-dashboard-metrics';
+import { filterPeople,getGlobalFilters,useGlobalFilterVersion } from './rm-global-filters';
+import { useTaxonomyVersion } from './skill-taxonomy';
 
 export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
@@ -71,7 +73,9 @@ export function getRmView() {
 }
 function resolveSelection(s: Selection,date: string) {
  const v=resolveViewing(s.drilldown?.rmId ?? s.userId,s.drilldown?.bookId ?? s.viewing,date);
- return {...v,readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():v.actIds,canAct:s.drilldown?false:v.canAct};
+ const filtered=filterPeople(v.people,getGlobalFilters(),date);
+ const ids=new Set(filtered.people.map(p=>p.id));
+ return {...v,basePeople:v.people,people:filtered.people,ids,removedBy:filtered.removedBy,scopeKey:[...ids].join(','),readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():new Set([...v.actIds].filter(id=>ids.has(id))),canAct:s.drilldown?false:v.canAct};
 }
 export function rmScopeFilter(): PractitionerFilter {
   const v = getRmView();
@@ -82,6 +86,7 @@ export function opportunityInView(o: { country: string; capability: string }) {
 }
 export function useRmViewing() {
   const session = useSession();
+  useGlobalFilterVersion();useTaxonomyVersion();
   selections.useVersion(); addedCovers.useVersion(); editedBooks.useVersion(); bookChanges.useVersion(); claims.useVersion();
   const [date, setDate] = useState(todayIso);
   useEffect(() => { const timer = window.setInterval(() => setDate(todayIso()), 30000); return () => window.clearInterval(timer); }, []);

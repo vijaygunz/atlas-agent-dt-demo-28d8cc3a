@@ -124,7 +124,7 @@ function TalentSearchPage() {
     if (s) { setFilters(s.filters); setText(s.filters.text); }
   }, [saved]);
 
-  const result = useMemo(() => runTalentSearch(filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.people.length]);
+  const result = useMemo(() => runTalentSearch(viewing.isRm ? EMPTY_FILTERS : filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.scopeKey]);
   const total = TOTAL_MATCHES(result);
   const chips = chipsFor(filters);
   const mine = (void savedVersion, savedSearchStore.all().filter((s) => s.persona === session?.id));
@@ -147,7 +147,7 @@ function TalentSearchPage() {
     <AppShell title="Talent Search" description="Find people across the firm in plain English. Edit the chips to refine.">
       {viewing.isRm && <div className="mb-4"><ViewingCount shown={total} total={viewing.people.length} /></div>}
       <div className="space-y-6">
-        <Card className="shadow-card">
+        {!viewing.isRm && <Card className="shadow-card">
           <CardContent className="space-y-3 pt-6">
             <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); parse(); }}>
               <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={EXAMPLE} className="flex-1" aria-label="Search in plain English" />
@@ -191,9 +191,9 @@ function TalentSearchPage() {
               </div>
             </details>
           </CardContent>
-        </Card>
+        </Card>}
 
-        {mine.length > 0 && (
+        {!viewing.isRm && mine.length > 0 && (
           <Card className="shadow-card">
             <CardHeader className="pb-2"><CardTitle className="text-sm">Saved searches</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-2">

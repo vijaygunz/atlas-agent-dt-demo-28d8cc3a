@@ -48,7 +48,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
     const mix = new Map<string, number>();
     rows.forEach((r) => mix.set(r.practitioner.country, (mix.get(r.practitioner.country) ?? 0) + 1));
     return { rows, series: bookSeries(mix, year, quarter) };
-  }, [level, node, year, quarter, orgVersion, viewing.userId, viewing.viewing, viewing.people.length]);
+  }, [level, node, year, quarter, orgVersion, viewing.userId, viewing.viewing, viewing.scopeKey]);
 
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
   const forward = rows.length

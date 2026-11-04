@@ -163,7 +163,7 @@ function AssignmentsPage() {
                 margin and client checks used everywhere else.
               </CardDescription>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            {!viewing.isRm && <div className="flex flex-wrap items-center gap-2">
               <ToggleGroup type="single" variant="outline" size="sm" className="flex-wrap justify-start" value={stage} onValueChange={(v) => v && setStage(v)}>
                 <ToggleGroupItem value="all">All stages</ToggleGroupItem>
                 {PIPELINE_STAGES.map((s) => (
@@ -177,7 +177,7 @@ function AssignmentsPage() {
                   {RMP_COUNTRIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
-            </div>
+            </div>}
           </CardHeader>
           <CardContent>
             {demand.length === 0 ? (

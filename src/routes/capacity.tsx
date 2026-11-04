@@ -185,7 +185,7 @@ function CapacityPage() {
       title="Capacity"
       description={`Billable capacity across ${weeks[0]?.label} – ${weeks[weeks.length - 1]?.label} for ${headcount} practitioners.`}
     >
-      <Card className="shadow-card">
+      {!viewing.isRm && <Card className="shadow-card">
         <CardContent className="flex flex-wrap items-end gap-4 pt-1">
           <FilterSelect label="Grade" value={grade} options={GRADES} onChange={setGrade} />
           <FilterSelect
@@ -210,9 +210,9 @@ function CapacityPage() {
             Reset
           </Button>
         </CardContent>
-      </Card>
+      </Card>}
 
-      {viewing.isRm ? <div className="mt-3"><ViewingCount shown={headcount} total={viewing.people.length} /></div> : <DeliverySplitCard />}
+      {!viewing.isRm && <DeliverySplitCard />}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card className="shadow-card">

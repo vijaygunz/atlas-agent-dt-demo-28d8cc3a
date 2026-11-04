@@ -56,6 +56,7 @@ import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/da
 import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
 import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
+import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -101,6 +102,7 @@ const REGIONAL_NAV: NavItem[] = [
 const RESOURCE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/book-admin", label: "Book Admin", icon: Users },
+  { to: "/skill-groupings", label: "Skill Groupings", icon: ListChecks },
   { to: "/bench", label: "Bench", icon: Users },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/capacity", label: "Capacity", icon: BarChart3 },
@@ -441,6 +443,7 @@ export function AppShell({
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
             {session?.id === 'resource-manager' && <ViewingSwitcher />}
+            {session?.id === 'resource-manager' && <GlobalFilterBar />}
             <DataBoundary>{children}</DataBoundary>
           </main>
         </div>

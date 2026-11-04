@@ -258,7 +258,7 @@ function SchedulingPage() {
       <Card>
         <CardHeader className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <ToggleGroup
+            {!viewing.isRm && <ToggleGroup
               type="single"
               variant="outline"
               value={scope}
@@ -270,7 +270,7 @@ function SchedulingPage() {
               <ToggleGroupItem value="portfolio">By portfolio</ToggleGroupItem>
               <ToggleGroupItem value="bu">By BU</ToggleGroupItem>
               <ToggleGroupItem value="ap">Full Core AP roster</ToggleGroupItem>
-            </ToggleGroup>
+            </ToggleGroup>}
             <ToggleGroup
               type="single"
               variant="outline"
@@ -302,7 +302,7 @@ function SchedulingPage() {
               <Link to="/org-structure"><Settings2 className="size-4" /> Org structure</Link>
             </Button>
           </div>
-          <div className="relative">
+          {!viewing.isRm && <div className="relative">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
@@ -310,8 +310,8 @@ function SchedulingPage() {
               placeholder="Search by name, skill or engagement"
               className="pl-9"
             />
-          </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          </div>}
+          {!viewing.isRm && <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {filterSelect("Countries", country, setCountry, AP_WORKFORCE_COUNTRIES)}
             {filterSelect("Capabilities", capability, setCapability, CAPABILITIES)}
             {filterSelect("Skill sets", skillSet, setSkillSet, SKILL_SETS)}
@@ -324,7 +324,7 @@ function SchedulingPage() {
             {orgSelect("Offerings", offering, setOffering, "offering")}
             {orgSelect("Portfolios", portfolio, setPortfolio, "portfolio")}
             {orgSelect("Business units", bu, setBu, "bu")}
-          </div>
+          </div>}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <ViewingCount shown={rows.length} total={viewing.people.length} />
             <CardDescription>
