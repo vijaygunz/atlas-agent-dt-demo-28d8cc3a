@@ -28,7 +28,8 @@ export function t(key:string, values:Record<string,unknown> = {}):string {
     queueMicrotask(()=>listeners.forEach(cb=>cb()));
     console.warn(`[Atlas i18n] Missing translation key: ${key}`);
   }
-  return String(i18n.t(key, values));
+  const formatted=Object.fromEntries(Object.entries(values).map(([name,value])=>[name,typeof value==='number'?formatNumber(value):value]));
+  return String(i18n.t(key, formatted));
 }
 export function getLocale() { return localeFor(language); }
 export async function setLanguage(code:unknown, pseudo=false) {
