@@ -18,7 +18,7 @@
 - Clearance levels are never rendered: screens show only a computed meets/does-not-meet signal plus a disclaimer, via `src/data/clearance.ts`; matching still uses the raw levels.
 - CVs: files in the private `practitioner-cvs` bucket, references in `practitioner_cvs` (service-role only); all access via `src/lib/cv.functions.ts` with signed URLs, shown only in the Resource Manager detail panel.
 - Practitioner self-service (persona, applications, self-reported preference edits) lives in `src/data/practitioner-self.ts`, stored in browser storage; applications never create allocations — the Resource Manager progresses them via the normal shortlist flow.
-- Allocation percent is a share of the practitioner's baseFTE (derived in `src/data/rm-fields.ts`); capacity selectors weight by `fteOf()` so part-time capacity is counted correctly.
+- Allocation percent is a share of the person's own working-day pattern; shared availability calculations live in `src/data/definitions.ts` so tiles, reports and weekly displays use identical capacity rules.
 - Role fill scoring (skill adjacency + grade, 60%/90% bands, upskill plans) lives in `src/data/role-fill.ts`; decisions are browser-local and never create allocations, matching the propose-then-confirm rule.
 - Practitioner schedule change requests live in `src/data/schedule-requests.ts` (browser storage); RM approval is recorded and audited but never mutates allocations.
 - Pipeline profiling (`src/data/pipeline-profile.ts`) is arithmetic over opportunity required roles and grade day rates; no stored profile data.
@@ -28,7 +28,8 @@
 - Firm-wide pool (`src/data/firm-pool.ts`) appends regional people, engagements and allocations after the Singapore seed, using its own RNG, and never adds Singapore records — keeps the Offering Lead's Singapore numbers unchanged.
 - Rich profiles (graded skills, certifications, project history, interests, 26-week availability) are derived deterministically in `src/data/profile.ts`; `Practitioner.skills: string[]` stays the matching key so matching is unaffected.
 - Opted-out interests are returned only to the person's career coach via `getProfile(id, viewerName)`.
-- `explain(metricId)` in `src/data/provenance.ts` is the single registry for "How was this calculated?" text.
+- `explain(metricId)` in `src/data/provenance.ts` remains the provenance registry; availability and demand entries delegate to `src/data/definitions.ts` to avoid duplicate definitions.
+- `src/data/open-demand.ts` composes scoped unfilled sold/pipeline rows and shared definitions; pending proposals never remove open demand, keeping planning separate from confirmed staffing.
 - Engagement Manager views (`src/data/em.ts`) compose allocations, economics and a hand-authored open-role plan; risk actions only create browser-local requests/approvals (never allocations), and margin-floor exceptions route to the Client Partner.
 - Coach views (`src/data/coach.ts`) read profiles with the coach as viewer (so opted-out interests are visible) and never expose restricted HR fields; recommendations create pending 'Coach recommendation' approvals, never assignments or practitioner contact.
 - Pursuit Lead capability queries (`src/data/capability-query.ts`) return counts only; names require a per-capability Practice Manager drill-down approval and every name view is audited. Strict counts only certified/manager-validated evidence.

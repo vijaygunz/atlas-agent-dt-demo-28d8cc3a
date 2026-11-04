@@ -17,6 +17,9 @@ export interface Provenance {
 type Entry = Omit<Provenance, "metricId" | "asOf">;
 
 const REGISTRY: Record<string, Entry> = {
+  'rm.demand': {label:DEFINITIONS.openDemand.label,sourceEntities:['Opportunity.requiredRoles','Engagement open roles'],filtersApplied:['Current book, global filters and demand scope','13-week average'],method:DEFINITIONS.openDemand.method},
+  'rm.availabilityFte': {label:DEFINITIONS.availabilityFte.label,sourceEntities:['Practitioner.workingDays','Allocation','LeavePeriod'],filtersApplied:['Active people in current view'],method:DEFINITIONS.availabilityFte.method},
+  'rm.freeDays': {label:DEFINITIONS.freeDays4.label,sourceEntities:['Practitioner.workingDays','Allocation','LeavePeriod'],filtersApplied:['Active headcount','Next four weeks'],method:DEFINITIONS.freeDays4.method},
   "practice.utilisation": { label: "Practice utilisation", sourceEntities: ["Practitioner", "Allocation"], filtersApplied: ["country = Singapore", "next 13 weeks", "people on leave excluded"], method: "Sum of allocated % ÷ available capacity weighted by base FTE." },
   "practice.bench": { label: "Bench count", sourceEntities: ["Practitioner", "Allocation"], filtersApplied: ["country = Singapore", "weeks 1–3"], method: "People with more than 5 unallocated days across the first three weeks." },
   "region.utilisation": { label: "Core AP utilisation", sourceEntities: ["Practitioner", "Allocation"], filtersApplied: ["Core AP countries (India excluded)"], method: "Allocated % ÷ available capacity, per country then pooled." },

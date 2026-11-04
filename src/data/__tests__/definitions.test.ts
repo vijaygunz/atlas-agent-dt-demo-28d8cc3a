@@ -1,0 +1,34 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { allocations, opportunities, practitioners } from '../seed';
+import { availabilityState, weeklyAvailability, averageFreeDays4, freeDaysRag, weightedRoleFte, averageDemandFte, saveRagThresholds, ragSettings } from '../definitions';
+import { getDefinedDemand, demandSplit } from '../open-demand';
+import type { Practitioner, Allocation } from '../types';
+import { setGlobalFilters } from '../rm-global-filters';
+const base=practitioners[0];if(!base)throw Error('fixture');
+const person:Practitioner={...base,id:'definition-fixture',workingDays:['Mon','Tue','Wed','Thu'],startDate:'2026-01-01',status:'active',contractedFte:0.8,onLeave:[],leavingDate:undefined,contractEndDate:undefined};
+const booking:Allocation={id:'test',practitionerId:person.id,engagementId:'test',startWeek:0,endWeek:12,percent:25,status:'confirmed'};
+afterEach(()=>{ragSettings.set([]);setGlobalFilters({});});
+describe('shared availability rules',()=>{
+ it('subtracts booked days and leave from own four-day week',()=>{const a=weeklyAvailability(person,0,[booking],new Date('2026-11-04'));expect(a.workingDays).toBe(4);expect(a.bookedDays).toBe(1);expect(a.freeDays).toBe(3);expect(a.availabilityFte).toBe(0.6);});
+ it('fully available means all scheduled days free',()=>expect(availabilityState(4,4,0)).toBe('Fully available'));
+ it('three free days are Available',()=>expect(availabilityState(5,3,0)).toBe('Available'));
+ it('two free days are Limited capacity and excluded',()=>{const a=weeklyAvailability(person,0,[{...booking,percent:50}],new Date('2026-11-04'));expect(a.state).toBe('Limited capacity');expect(a.availabilityFte).toBe(0);expect(a.freeCapacityFte).toBe(0.4);});
+ it('one free day is Limited capacity',()=>expect(availabilityState(5,1,0)).toBe('Limited capacity'));
+ it('zero free days are Booked',()=>expect(availabilityState(5,0,0)).toBe('Booked'));
+ it('three days leave take precedence',()=>expect(availabilityState(4,0,3)).toBe('On leave'));
+ it('two-day part-timers contribute 0.4 FTE when fully free',()=>expect(weeklyAvailability({...person,workingDays:['Mon','Tue'],contractedFte:0.4},0,[],new Date('2026-11-04')).availabilityFte).toBe(0.4));
+ it('weekly leave removes all own scheduled days',()=>{const a=weeklyAvailability({...person,onLeave:[{startWeek:0,endWeek:0,type:'Annual'}]},0,[],new Date('2026-11-04'));expect(a.leaveDays).toBe(4);expect(a.freeDays).toBe(0);});
+ it('four-week average is total days per active person',()=>expect(averageFreeDays4([person],[],'2026-11-04')).toBe(16));
+ it('default green is up to three',()=>expect(freeDaysRag(3)).toBe('green'));
+ it('default amber is above three up to six',()=>expect(freeDaysRag(6)).toBe('amber'));
+ it('default red is above six',()=>expect(freeDaysRag(6.01)).toBe('red'));
+ it('edited thresholds change the classification',()=>{saveRagThresholds(4,8);expect(freeDaysRag(8)).toBe('amber');expect(()=>saveRagThresholds(8,4)).toThrow();});
+});
+describe('shared open demand',()=>{
+ it('probability weights unfilled role FTE',()=>expect(weightedRoleFte(2,50,60)).toBe(0.6));
+ it('13-week average weights duration separately from live FTE',()=>expect(averageDemandFte([{weightedFte:2,startWeek:0,endWeek:5}])).toBe(12/13));
+ it('split sums exactly and sold rows are weighted at 100%',()=>{const rows=getDefinedDemand(practitioners,'portfolio');expect(rows.length).toBeGreaterThan(0);expect(rows.filter(r=>r.source==='Sold').every(r=>r.probability===100)).toBe(true);const split=demandSplit(rows);expect(split.total).toBe(split.sold+split.pipeline);});
+ it('open-to-any scope never returns unflagged roles',()=>{const rows=getDefinedDemand(practitioners,'any');expect(rows.length).toBeGreaterThan(0);expect(rows.every(r=>r.openToAnyOffering)).toBe(true);});
+ it('filled role counts reduce demand without treating a proposal as a fill',()=>{const o=opportunities[0],r=o?.requiredRoles[0];if(!o||!r)throw Error('fixture');const old=r.filledCount;try{r.filledCount=r.count;expect(getDefinedDemand(practitioners,'portfolio').some(d=>d.id===`${o.id}-0`)).toBe(false);}finally{r.filledCount=old;}});
+ it('empty books cannot expand demand scope',()=>expect(getDefinedDemand([],'any')).toEqual([]));
+});
