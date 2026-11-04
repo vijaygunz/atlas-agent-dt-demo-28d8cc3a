@@ -1,3 +1,5 @@
+import { getDefinedDemand, getDemandScope, useDemandScopeVersion } from "@/data/open-demand";
+import { averageDemandFte } from "@/data/definitions";
 import { DefinedDemand } from "@/components/rm/defined-demand";
 import { MetricInfo } from "@/components/rm/dashboard-tiles";
 import { DEFINITIONS } from "@/data/definitions";
@@ -159,7 +161,9 @@ function ProjectTooltip({ active, payload }: { active?: boolean; payload?: Array
 }
 
 function DemandPage() {
+  useDemandScopeVersion();
   const viewing = useRmViewing();
+  const definedRows=viewing.isRm?getDefinedDemand(viewing.people,getDemandScope(viewing.userId)):[];
   const filter = viewing.isRm ? rmScopeFilter() : undefined;
   const version = useSessionVersion();
   const isMobile = useIsMobile();
@@ -171,13 +175,13 @@ function DemandPage() {
       return getDemandVsSupply(filter).map((p, i) => ({
         pursuit: pursuit[i] ?? 0,
         label: p.label,
-        demand: Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
+        demand: viewing.isRm?definedRows.filter(r=>r.startWeek<=i&&r.endWeek>=i).reduce((sum,r)=>sum+r.weightedFte,0):Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
         supply: p.supplyFte,
       }));
     })();
 
-  const skillSetRows = getDemandSupplyBySkillSet(filter);
-  const productRows = getDemandSupplyByProduct(filter);
+  const skillSetRows = getDemandSupplyBySkillSet(filter).map(r=>viewing.isRm?{...r,demandFTE:averageDemandFte(definedRows.filter(d=>d.skillSet===r.skillSet))}:r).map(r=>({...r,gap:r.demandFTE-r.supplyFTE,gapStatus:(r.demandFTE-r.supplyFTE>2?"critical":r.demandFTE-r.supplyFTE>0?"watch":"healthy") as "critical"|"watch"|"healthy"})).sort((a,b)=>b.gap-a.gap);
+  const productRows = getDemandSupplyByProduct(filter).map(r=>viewing.isRm?{...r,demandFTE:averageDemandFte(definedRows.filter(d=>d.opportunity.requiredRoles[d.roleIndex]?.product===r.product))}:r).map(r=>({...r,gap:r.demandFTE-r.supplyFTE,gapStatus:(r.demandFTE-r.supplyFTE>2?"critical":r.demandFTE-r.supplyFTE>0?"watch":"healthy") as "critical"|"watch"|"healthy"})).sort((a,b)=>b.gap-a.gap);
   const projectRows = getDemandSupplyByProject(filter);
   const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
   const skillSetCallout =
@@ -232,7 +236,7 @@ function DemandPage() {
                   />
                   <Tooltip content={<SkillSetTooltip />} cursor={{ fill: "var(--muted)" }} />
                   <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                  <Bar dataKey="demandFTE" name={viewing.isRm?"Unfilled weighted demand (13-week average)":"Gross weighted role demand"} fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
                     <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                   </Bar>
                   <Bar dataKey="supplyFTE" name="Availability FTE" fill="var(--availability)" radius={[0, 3, 3, 0]}>
@@ -271,7 +275,7 @@ function DemandPage() {
                 />
                 <Tooltip content={<ProductTooltip />} cursor={{ fill: "var(--muted)" }} />
                 <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
+                <Bar dataKey="demandFTE" name={viewing.isRm?"Unfilled weighted demand (13-week average)":"Gross weighted role demand"} fill="var(--chart-2)" radius={[0, 3, 3, 0]}>
                   <LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} />
                 </Bar>
                 <Bar dataKey="supplyFTE" name="Availability FTE" fill="var(--availability)" radius={[0, 3, 3, 0]}>
@@ -285,9 +289,9 @@ function DemandPage() {
 
       <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>Total work demand against working capacity</CardTitle>
+            <CardTitle>Weekly weighted demand against working capacity</CardTitle>
             <CardDescription>
-              Demand is committed work plus probability-weighted pipeline, in FTE.
+              {viewing.isRm?"Unfilled sold and pipeline roles in the selected demand scope, in weekly FTE.":"Demand is committed work plus probability-weighted pipeline, in FTE."}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -306,7 +310,7 @@ function DemandPage() {
                   formatter={(v: number, n: string) => [`${v} FTE`, n]}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="demand" name="Weighted demand" fill="var(--primary)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="demand" name={viewing.isRm?"Unfilled weighted demand":"Weighted total work demand"} fill="var(--primary)" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="supply" name="Total working capacity" fill="var(--muted-foreground)" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="pursuit" name="Pursuit demand (holds × stage probability)" fill="var(--chart-2)" radius={[3, 3, 0, 0]} />
               </BarChart>
@@ -328,7 +332,7 @@ function DemandPage() {
                 <YAxis type="category" dataKey="project" width={isMobile ? 155 : 235} tickLine={false} axisLine={false} interval={0} tick={<ProjectTick />} />
                 <Tooltip content={<ProjectTooltip />} cursor={{ fill: "var(--muted)" }} />
                 <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="demandFTE" name="Gross weighted role demand" fill="var(--chart-2)" radius={[0, 3, 3, 0]}><LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
+                <Bar dataKey="demandFTE" name={viewing.isRm?"Unfilled weighted demand (13-week average)":"Gross weighted role demand"} fill="var(--chart-2)" radius={[0, 3, 3, 0]}><LabelList dataKey="demandFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
                 <Bar dataKey="supplyFTE" name="Staffed supply" fill="var(--chart-1)" radius={[0, 3, 3, 0]}><LabelList dataKey="supplyFTE" position="right" formatter={(value: number) => value.toFixed(1)} fontSize={11} /></Bar>
               </BarChart>
             </ResponsiveContainer>
