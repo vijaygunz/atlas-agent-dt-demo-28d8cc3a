@@ -2318,5 +2318,8 @@
   "copy_99603c07e2a20ad9": "Recorded for confirmation — no allocation or booking created",
   "copy_f751e7ea682dfed4": "Sent to Resource Manager — schedule unchanged until approved",
   "copy_907ebc1a04b5aa33": "{{value0}} by Offering Lead",
-  "copy_b4ba5e5727d2521e": "Reverted within the 24-hour window"
+  "copy_b4ba5e5727d2521e": "Reverted within the 24-hour window",
+  "copy_2a1b95bfbd7856a1": "Top risk",
+  "copy_92d43ecad5059b57": "Top opportunity",
+  "copy_3488a17b3ce54dcb": "Pyramid drift"
 }
