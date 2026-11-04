@@ -24,7 +24,7 @@ export function GlobalFilterBar(){
  const filters=parseGlobalFilters(search.rmFilters);const options=useMemo(()=>filterOptions(),[taxonomy]);
  const [open,setOpen]=useState(false);const [name,setName]=useState('');const [appliedUser,setAppliedUser]=useState('');
  const mine=savedFilterSets.all().filter(s=>s.userId===v.userId);
- const write=(next:GlobalFilters)=>{setGlobalFilters(next);void navigate({search:prev=>({...prev,rmFilters:next}),replace:true});};
+ const write=(next:GlobalFilters)=>{setGlobalFilters(next);void navigate({to:'.',search:prev=>({...prev,rmFilters:next}),replace:true});};
  useEffect(()=>{setGlobalFilters(filters);},[JSON.stringify(filters)]);
  useEffect(()=>{if(appliedUser===v.userId)return;setAppliedUser(v.userId);if(search.rmFilters!==undefined)return;const pinned=mine.find(s=>s.pinned);if(pinned)write(pinned.filters);},[v.userId]);
  if(!v.isRm)return null;
