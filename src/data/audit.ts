@@ -132,6 +132,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
   ];
 
   const dataFields: DataField[] = [
+    ...(idFrom(event.dataAccessed, 'Language: ') ? [{ label: 'Language', value: idFrom(event.dataAccessed, 'Language: ') ?? 'en', sensitive: false }] : []),
     { label: "Practitioner", value: `${p.name} (${p.id})`, sensitive: false },
     { label: "Grade", value: p.grade, sensitive: false },
     { label: "Capability", value: p.capability, sensitive: false },
