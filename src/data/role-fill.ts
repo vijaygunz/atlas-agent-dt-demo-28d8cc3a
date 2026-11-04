@@ -3,6 +3,8 @@
  * 90%+ can fill the role; 60–89% need an upskill plan reviewed first.
  * Decisions never create allocations — they are recorded and audited only.
  */
+import { weeklyAvailability } from "./definitions";
+import { allocations } from "./seed";
 import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK } from "./calendar";
 import { createLocalList } from "./local-store";
 import { getOpenDemand, type OpenDemandRow } from "./resource-manager";
@@ -59,7 +61,7 @@ function freeDays(p: Practitioner, from: number, to: number): number {
   let days = 0;
   for (let w = from; w <= to; w += 1) {
     if (isOnLeave(p, w)) continue;
-    days += Math.max(0, ((100 - getAllocatedPercent(p.id, w)) / 100) * WORKING_DAYS_PER_WEEK);
+    days += weeklyAvailability(p,w,allocations).freeDays;
   }
   return Math.round(days);
 }

@@ -1,3 +1,4 @@
+import { weeklyAvailability } from "./definitions";
 import { ensureDemoEngagement } from "./demo-path";
 import { pursuitHoldsFor } from "./pursuit-holds";
 /**
@@ -27,7 +28,7 @@ export interface Interests {
 }
 export type Confidence = "high" | "medium" | "low";
 export type WeekStatus = "confirmed" | "soft-hold" | "pipeline" | "leave" | "free";
-export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; weekCommencing: string; isoWeek: number; fyWeek: number; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence }
+export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; weekCommencing: string; isoWeek: number; fyWeek: number; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence; availability: ReturnType<typeof weeklyAvailability> }
 
 export interface Profile {
   practitioner: Practitioner;
@@ -198,7 +199,8 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
       status,
       week: w,
       allocatedPct: onLeave ? 0 : allocatedPct,
-      availablePct: onLeave ? 0 : 100 - allocatedPct,
+      availablePct: weeklyAvailability(p,w,allocations,TODAY).workingDays?weeklyAvailability(p,w,allocations,TODAY).freeDays/weeklyAvailability(p,w,allocations,TODAY).workingDays*100:0,
+      availability: weeklyAvailability(p,w,allocations,TODAY),
       onLeave,
       confidence,
     };

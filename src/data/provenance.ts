@@ -2,6 +2,7 @@
  * Provenance registry: explain(metricId) says where a number comes from so
  * pages can show "How was this calculated?". Descriptions only — no maths here.
  */
+import { DEFINITIONS } from "./definitions";
 import { weeks } from "./calendar";
 
 export interface Provenance {
@@ -22,7 +23,7 @@ const REGISTRY: Record<string, Entry> = {
   "region.headcount": { label: "Firm-wide headcount", sourceEntities: ["Practitioner"], filtersApplied: [], method: "Count of roster records, including the regional firm-wide pool." },
   "demand.skillSet": { label: "Demand vs supply by skill set", sourceEntities: ["Opportunity.requiredRoles", "Practitioner", "Allocation"], filtersApplied: ["country = Singapore", "13 weeks"], method: "Demand = role FTE × probability; supply = free FTE by skill set." },
   "margin.projected": { label: "Projected margin", sourceEntities: ["Engagement", "Allocation", "Grade day rates"], filtersApplied: [], method: "(Fee − staffing cost) ÷ fee, cost from grade day rates × allocated days." },
-  "availability.forecast": { label: "Availability forecast", sourceEntities: ["Allocation", "LeavePeriod", "Opportunity"], filtersApplied: ["26 weeks"], method: "100% − booked %. Confidence high if confirmed, medium if soft-booked or pipeline above 60%, low otherwise." },
+  "availability.forecast": { label: "Availability forecast", sourceEntities: ["Allocation", "LeavePeriod", "Opportunity"], filtersApplied: ["26 weeks"], method: DEFINITIONS.freeDays.method + " " + DEFINITIONS.availability.method },
   "profile.industryExperience": { label: "Industry experience", sourceEntities: ["Practitioner.projectHistory"], filtersApplied: [], method: "Sum of project durations per industry, in years." },
   "portfolio.engagements": { label: "Engagement Manager portfolio", sourceEntities: ["Engagement"], filtersApplied: ["engagementManagerId"], method: "Engagements assigned to the manager." },
   "pursuits.count": { label: "Active pursuits", sourceEntities: ["Pursuit"], filtersApplied: ["stage not Won/Lost"], method: "Count of pursuits still in Qualify, Respond or Orals." },

@@ -1,3 +1,4 @@
+import { weeklyAvailability, weightedRoleFte } from "./definitions";
 import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK, weeks } from "./calendar";
 import {
   allocations,
@@ -109,8 +110,9 @@ export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPo
     let capacity = 0;
     pool.forEach((p) => {
       if (isOnLeave(p, w.index)) return;
-      capacity += fteOf(p);
-      allocated += (getAllocatedPercent(p.id, w.index) / 100) * fteOf(p);
+      const a=weeklyAvailability(p,w.index,allocations);
+      capacity += a.workingDays/5;
+      allocated += a.bookedDays/5;
     });
     return {
       week: w.index,
@@ -118,7 +120,7 @@ export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPo
       startDate: w.startDate,
       weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       utilisationPct: capacity === 0 ? 0 : Math.round((allocated / capacity) * 1000) / 10,
-      availableFte: Math.round((capacity - allocated) * 10) / 10,
+      availableFte: Math.round(pool.reduce((sum,p)=>sum+weeklyAvailability(p,w.index,allocations).availabilityFte,0)*10)/10,
       capacityFte: capacity,
     };
   });
@@ -152,7 +154,7 @@ export function getBench(
         if (isOnLeave(p, w)) continue;
         const pct = getAllocatedPercent(p.id, w);
         allocatedSum += pct;
-        unallocatedDays += ((100 - pct) / 100) * WORKING_DAYS_PER_WEEK * fteOf(p);
+        unallocatedDays += weeklyAvailability(p,w,allocations).freeDays;
       }
       const next = allocations
         .filter((a) => a.practitionerId === p.id)
@@ -216,8 +218,9 @@ export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoin
     let committed = 0;
     pool.forEach((p) => {
       if (isOnLeave(p, w.index)) return;
-      supply += fteOf(p);
-      committed += (getAllocatedPercent(p.id, w.index) / 100) * fteOf(p);
+      const a=weeklyAvailability(p,w.index,allocations);
+      supply += a.workingDays/5;
+      committed += a.bookedDays/5;
     });
 
     const pipeline = opps.reduce((sum, o) => {
@@ -265,7 +268,7 @@ export function getDemandSupplyBySkillSet(filter?: PractitionerFilter): DemandSu
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
-          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
+          supplyWeeks += weeklyAvailability(practitioner,week.index,allocations).availabilityFte;
         });
 
       opportunities.filter(o => matchesOpportunity(o, legacyFilter(filter))).forEach((opportunity) => {
@@ -275,7 +278,7 @@ export function getDemandSupplyBySkillSet(filter?: PractitionerFilter): DemandSu
           .filter((role) => role.skillSet === skillSet)
           .forEach((role) => {
             demandWeeks +=
-              ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+              weightedRoleFte(role.count,role.percent,opportunity.pipelineStage==='Sold'?100:opportunity.probabilityPct);
           });
       });
     });
@@ -317,7 +320,7 @@ export function getDemandSupplyByProduct(filter?: PractitionerFilter): DemandSup
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
-          supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
+          supplyWeeks += weeklyAvailability(practitioner,week.index,allocations).availabilityFte;
         });
 
       opportunities.filter(o => matchesOpportunity(o, legacyFilter(filter))).forEach((opportunity) => {
@@ -327,7 +330,7 @@ export function getDemandSupplyByProduct(filter?: PractitionerFilter): DemandSup
           .filter((role) => role.product === product)
           .forEach((role) => {
             demandWeeks +=
-              ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+              weightedRoleFte(role.count,role.percent,opportunity.pipelineStage==='Sold'?100:opportunity.probabilityPct);
           });
       });
     });
@@ -373,7 +376,7 @@ export function getDemandSupplyByProject(filter?: PractitionerFilter): DemandSup
     .map((opportunity) => {
       const demandFTE = round(
         opportunity.requiredRoles.reduce(
-          (sum, role) => sum + ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100),
+          (sum, role) => sum + weightedRoleFte(role.count,role.percent,opportunity.pipelineStage==='Sold'?100:opportunity.probabilityPct),
           0,
         ),
       );
@@ -440,7 +443,7 @@ export function getDemandSupplyByCountry(
         .filter((practitioner) => practitioner.country === country)
         .forEach((practitioner) => {
           if (!isOnLeave(practitioner, week.index)) {
-            supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
+            supplyWeeks += weeklyAvailability(practitioner,week.index,allocations).availabilityFte;
           }
         });
       opportunities
@@ -449,7 +452,7 @@ export function getDemandSupplyByCountry(
           const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
           if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
           opportunity.requiredRoles.forEach((role) => {
-            demandWeeks += ((role.count * role.percent) / 100) * (opportunity.probabilityPct / 100);
+            demandWeeks += weightedRoleFte(role.count,role.percent,opportunity.pipelineStage==='Sold'?100:opportunity.probabilityPct);
           });
         });
     });
@@ -541,7 +544,7 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
   return weeks.map((w) => {
     let capacity = 0;
     pool.forEach((p) => {
-      if (!isOnLeave(p, w.index)) capacity += fteOf(p);
+      capacity += (weeklyAvailability(p,w.index,allocations).workingDays-weeklyAvailability(p,w.index,allocations).leaveDays)/5;
     });
 
     let committed = 0;
@@ -557,8 +560,8 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
       const used = perPerson.get(a.practitionerId) ?? 0;
       const usable = Math.max(0, Math.min(a.percent, 100 - used));
       perPerson.set(a.practitionerId, used + usable);
-      if (a.status === "confirmed") committed += (usable / 100) * fteOf(p);
-      else softHold += (usable / 100) * fteOf(p);
+      if (a.status === "confirmed") committed += (usable / 100) * weeklyAvailability(p,w.index,allocations).workingDays/5;
+      else softHold += (usable / 100) * weeklyAvailability(p,w.index,allocations).workingDays/5;
     });
 
     const gap = Math.max(0, capacity - committed - softHold);

@@ -1,3 +1,8 @@
+import { DEFINITIONS, averageFreeDays4, freeDaysRag, ragSettings, getRagThresholds } from "@/data/definitions";
+import { dashboardMetrics } from "@/data/rm-dashboard-metrics";
+import { allocations } from "@/data/seed";
+import { MetricInfo } from "./dashboard-tiles";
+import { DefinedDemand } from "./defined-demand";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -186,6 +191,9 @@ export function bookSeries(mix: Map<string, number>, year: number, quarter: Quar
 
 export function ResourceManagerReports() {
   const viewing = useRmViewing();
+  ragSettings.useVersion();
+  const metrics=dashboardMetrics(viewing.people,viewing.date);
+  const freeDays=averageFreeDays4(viewing.people,allocations,viewing.date);
   const years = getAvailableYears();
   const [year, setYear] = useState(currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>("full");
@@ -234,6 +242,8 @@ export function ResourceManagerReports() {
       description="Utilisation, bench and placements for the people in your book."
     >
       <div className="space-y-6">
+        <section className="grid gap-4 sm:grid-cols-2"><div className="space-y-2"><div className="flex items-center gap-2"><h2 className="font-semibold">Availability FTE this week</h2><MetricInfo id="rm.availabilityFte" definition={DEFINITIONS.availabilityFte.definition}/></div><p className="text-3xl font-semibold">{metrics.availabilityFte} FTE</p></div><div className="space-y-2"><div className="flex items-center gap-2"><h2 className="font-semibold">Average free days next 4 weeks</h2><MetricInfo id="rm.freeDays" definition={DEFINITIONS.freeDays4.definition}/></div><p className="text-3xl font-semibold">{freeDays.toFixed(1)} days</p><p className={`text-sm ${freeDaysRag(freeDays)==='green'?'text-success':freeDaysRag(freeDays)==='amber'?'text-warning':'text-destructive'}`}>{freeDaysRag(freeDays)} · green ≤{getRagThresholds().green}, amber ≤{getRagThresholds().amber}</p></div></section>
+        <section className="space-y-3"><div className="flex items-center gap-2"><h2 className="font-semibold">Open demand</h2><MetricInfo id="rm.demand" definition={DEFINITIONS.openDemand.definition}/></div><DefinedDemand/></section>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={String(year)} onValueChange={(v) => { setYear(Number(v)); setQuarter("full"); }}>
             <SelectTrigger className="w-32" aria-label="Year"><SelectValue /></SelectTrigger>
