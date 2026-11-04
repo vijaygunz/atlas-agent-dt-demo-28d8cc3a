@@ -24,7 +24,7 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
 export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
  const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
- const workingDays=p.status==='left'?0:p.workingDays.filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate);}).length;
+ const workingDays=(p.workingDays??[]).filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;
  const bookedPct=Math.min(100,Math.max(0,bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week).reduce((s,a)=>s+a.percent,0)));
  const bookedDays=workingDays*bookedPct/100;
  const leaveDays=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?workingDays:0;

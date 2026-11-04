@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { getApWorkforce } from '@/data/ap-workforce';
+import { WorkforceChips } from './workforce-chips';
 
 /** Clickable practitioner name that opens their profile page. */
 export function PersonLink({
@@ -15,7 +17,9 @@ export function PersonLink({
   className?: string;
   children: ReactNode;
 }) {
+  const person=getApWorkforce().find(p=>p.id===id);
   return (
+    <>
     <Link
       to="/people/$id"
       params={{ id }}
@@ -25,5 +29,7 @@ export function PersonLink({
     >
       {children}
     </Link>
+    {person&&<span className="ml-1"><WorkforceChips person={person}/></span>}
+    </>
   );
 }

@@ -1,4 +1,10 @@
 import type { Week } from "./types";
+import { getWorkforceSettings } from './workforce-settings';
+
+export function commencingLabel(date:string,year=false){return `w/c ${new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(year?{year:'numeric' as const}:{}),timeZone:'UTC'})}`;}
+export function displayWeek(index:number,from?:Date){const w=weekAt(index,from);return getWorkforceSettings().weekDisplay==='fy'?`FY week ${w.fyWeek}`:commencingLabel(w.weekCommencing);}
+export function weekTooltip(index:number,from?:Date){const w=weekAt(index,from);return `${commencingLabel(w.weekCommencing,true)} · ISO week ${w.isoWeek} · FY week ${w.fyWeek}`;}
+export function weekRange(start=0,end=12,from?:Date){return `${commencingLabel(weekAt(start,from).startDate,true)} - ${commencingLabel(weekAt(end,from).startDate,true)}`;}
 
 export const WINDOW_WEEKS = 13;
 export const WORKING_DAYS_PER_WEEK = 5;
@@ -41,7 +47,7 @@ export function weekAt(index: number, from: Date = new Date()): Week {
   d.setUTCDate(d.getUTCDate() + index * 7);
   const metadata = weekMetadata(d);
   return { index, startDate: metadata.weekCommencing, ...metadata,
-    label: `W${metadata.isoWeek} · ${d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}` };
+    get label(){return getWorkforceSettings().weekDisplay==='fy'?`FY week ${metadata.fyWeek}`:commencingLabel(metadata.weekCommencing);} };
 }
 
 /** Rolling window; the default length remains unchanged for existing stories. */
