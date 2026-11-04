@@ -29,7 +29,7 @@ export interface ScheduleRow {
   currentPct: number;
   benchDays: number;
   benchState: BenchState;
-  weekly: { week: number; pct: number; leave: boolean }[];
+  weekly: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; pct: number; leave: boolean }[];
   engagementIds: string[];
 }
 
@@ -47,6 +47,7 @@ export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
         benchDays: unallocatedDays,
         benchState,
         weekly: weeks.map((w) => ({
+          weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
           week: w.index,
           pct: getAllocatedPercent(p.id, w.index),
           leave: isOnLeave(p, w.index),

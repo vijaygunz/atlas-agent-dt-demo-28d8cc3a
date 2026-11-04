@@ -4,7 +4,7 @@
  * approves or declines with a written rationale. Allocations are never
  * mutated here — approval is recorded for the scheduling system.
  */
-import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK } from "./calendar";
+import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK, weekAt } from "./calendar";
 import { createLocalList } from "./local-store";
 import { allocations, auditEvents, engagements } from "./seed";
 import { isOnLeave } from "./selectors";
@@ -47,6 +47,9 @@ export function pendingRequestCount(): number {
 }
 
 export interface WeekCell {
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   week: number;
   client: number;
   softBooked: number;
@@ -57,12 +60,13 @@ export interface WeekCell {
 /** Days per week split by type for the next 13 weeks. */
 export function getMyWeeks(p: Practitioner): WeekCell[] {
   return Array.from({ length: WINDOW_WEEKS }, (_, w) => {
-    if (isOnLeave(p, w)) return { week: w, client: 0, softBooked: 0, leave: 5, free: 0 };
+    const metadata = weekAt(w);
+    if (isOnLeave(p, w)) return { ...metadata, week: w, client: 0, softBooked: 0, leave: 5, free: 0 };
     const mine = allocations.filter((a) => a.practitionerId === p.id && w >= a.startWeek && w <= a.endWeek);
     const toDays = (pct: number) => Math.round((pct / 100) * WORKING_DAYS_PER_WEEK * 10) / 10;
     const client = toDays(mine.filter((a) => a.status === "confirmed").reduce((s, a) => s + a.percent, 0));
     const softBooked = toDays(mine.filter((a) => a.status !== "confirmed").reduce((s, a) => s + a.percent, 0));
-    return { week: w, client, softBooked, leave: 0, free: Math.max(0, 5 - client - softBooked) };
+    return { ...metadata, week: w, client, softBooked, leave: 0, free: Math.max(0, 5 - client - softBooked) };
   });
 }
 

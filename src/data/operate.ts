@@ -9,7 +9,7 @@
  * The gap shown is forecast need minus what is booked — never booked vs target utilisation.
  * What-if changes only raise a pending change proposal; they never change allocations.
  */
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { WINDOW_WEEKS, weeks, weekAt } from "./calendar";
 import { createLocalList } from "./local-store";
 import { fteOf } from "./selectors";
 import { allocations, approvals, auditEvents, engagements, practitioners } from "./seed";
@@ -140,7 +140,7 @@ function blendedProductivity(ids: string[], prod: Record<Grade, number>) {
 }
 
 export interface WhatIf { ticketDeltaPct: number; slaTier?: SlaTier | undefined }
-export interface TowerWeek { week: number; label: string; tickets: number; baselineFte: number; changeFte: number; coverageUpliftFte: number; requiredFte: number; bookedFte: number; gapFte: number; coveragePct: number }
+export interface TowerWeek { weekCommencing: string; isoWeek: number; fyWeek: number; week: number; label: string; tickets: number; baselineFte: number; changeFte: number; coverageUpliftFte: number; requiredFte: number; bookedFte: number; gapFte: number; coveragePct: number }
 
 export function towerDemand(e: Engagement, t: ServiceTower, wi: WhatIf = { ticketDeltaPct: 0 }): TowerWeek[] {
   const tier = wi.slaTier ?? t.slaTier;
@@ -154,7 +154,7 @@ export function towerDemand(e: Engagement, t: ServiceTower, wi: WhatIf = { ticke
     const requiredFte = baselineFte + changeFte + coverageUpliftFte;
     const booked = t.team.reduce((s, id) => s + bookedFte(id, e.id, w), 0);
     return {
-      week: w, label: weeks[w]?.label ?? `W${w + 1}`, tickets,
+      ...weekAt(w), week: w, tickets,
       baselineFte: r1(baselineFte), changeFte: r1(changeFte), coverageUpliftFte: r1(coverageUpliftFte),
       requiredFte: r1(requiredFte), bookedFte: r1(booked), gapFte: r1(requiredFte - booked),
       coveragePct: requiredFte ? Math.round((booked / requiredFte) * 100) : 100,
@@ -166,7 +166,7 @@ export function towerDemand(e: Engagement, t: ServiceTower, wi: WhatIf = { ticke
 export function getOperateSeries(e: Engagement, wi?: WhatIf) {
   const per = getServiceTowers(e).map((t) => towerDemand(e, t, wi));
   return Array.from({ length: WINDOW_WEEKS }, (_, w) => ({
-    label: weeks[w]?.label ?? `W${w + 1}`,
+    ...weekAt(w),
     requiredFte: r1(per.reduce((s, t) => s + (t[w]?.requiredFte ?? 0), 0)),
     bookedFte: r1(per.reduce((s, t) => s + (t[w]?.bookedFte ?? 0), 0)),
     tickets: per.reduce((s, t) => s + (t[w]?.tickets ?? 0), 0),
