@@ -181,7 +181,7 @@ function DemandPage() {
     })();
 
   const skillSetRows = getDemandSupplyBySkillSet(filter).map(r=>viewing.isRm?{...r,demandFTE:averageDemandFte(definedRows.filter(d=>d.skillSet===r.skillSet))}:r).map(r=>({...r,gap:r.demandFTE-r.supplyFTE,gapStatus:(r.demandFTE-r.supplyFTE>2?"critical":r.demandFTE-r.supplyFTE>0?"watch":"healthy") as "critical"|"watch"|"healthy"})).sort((a,b)=>b.gap-a.gap);
-  const productRows = getDemandSupplyByProduct(filter).map(r=>viewing.isRm?{...r,demandFTE:averageDemandFte(definedRows.filter(d=>d.opportunity.requiredRoles[d.roleIndex]?.product===r.product))}:r).map(r=>({...r,gap:r.demandFTE-r.supplyFTE,gapStatus:(r.demandFTE-r.supplyFTE>2?"critical":r.demandFTE-r.supplyFTE>0?"watch":"healthy") as "critical"|"watch"|"healthy"})).sort((a,b)=>b.gap-a.gap);
+  const productRows = getDemandSupplyByProduct(filter).map(r=>viewing.isRm?{...r,demandFTE:averageDemandFte(definedRows.filter(d=>d.product===r.product))}:r).map(r=>({...r,gap:r.demandFTE-r.supplyFTE,gapStatus:(r.demandFTE-r.supplyFTE>2?"critical":r.demandFTE-r.supplyFTE>0?"watch":"healthy") as "critical"|"watch"|"healthy"})).sort((a,b)=>b.gap-a.gap);
   const projectRows = getDemandSupplyByProject(filter);
   const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
   const skillSetCallout =

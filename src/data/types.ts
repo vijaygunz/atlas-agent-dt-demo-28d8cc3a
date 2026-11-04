@@ -181,6 +181,8 @@ export interface Allocation {
   endWeek: number;
   percent: number;
   status: AllocationStatus;
+  /** Optional explicit role reference used to confirm an unfilled role. */
+  demandRoleId?: string;
   holdExpiresAt?: string | undefined;
 }
 
