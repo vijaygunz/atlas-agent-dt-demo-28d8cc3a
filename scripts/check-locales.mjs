@@ -10,9 +10,12 @@ for(const language of languages){
  const file=`${language}.json`;
  const entries=files.includes(file)?JSON.parse(await readFile(resolve(directory,file),'utf8')):{};
  const missing=Object.keys(english).filter(key=>!Object.hasOwn(entries,key));
- const unexpected=Object.keys(entries).filter(key=>!Object.hasOwn(english,key));
- console.log(`${language}: ${missing.length} missing${language==='en'?'':' (English fallback active)'}, ${unexpected.length} unknown`);
+ const unexpected=Object.keys(entries).filter(key=>key!=='_meta'&&!Object.hasOwn(english,key));
+ const tokens=value=>(String(value).match(/\{\{[^}]+\}\}/g)??[]).sort().join('|');
+ const invalid=Object.keys(english).filter(key=>Object.hasOwn(entries,key)&&(typeof entries[key]!=='string'||!entries[key].trim()||tokens(entries[key])!==tokens(english[key])));
+ console.log(`${language}: ${missing.length} missing${!files.includes(file)?' (English fallback active)':''}, ${unexpected.length} unknown, ${invalid.length} invalid${entries._meta?`, ${entries._meta.status}`:''}`);
  if(process.argv.includes('--list'))missing.forEach(key=>console.log(`  ${key}`));
- if(language==='en'||files.includes(file))count+=missing.length+unexpected.length;
+ invalid.forEach(key=>console.log(`  Invalid value or placeholders: ${key}`));
+ if(language==='en'||files.includes(file))count+=missing.length+unexpected.length+invalid.length;
 }
 process.exitCode=count?1:0;
