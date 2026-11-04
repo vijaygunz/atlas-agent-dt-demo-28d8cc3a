@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Extend fictional AP workforce lazily while preserving the existing story roster
-- [ ] Add offering portfolio/suboffering, levels and workforce lifecycle fields with restricted departure dates
-- [ ] Add dated ISO and June-financial-year week metadata and verify compatibility
+- [x] Extend fictional AP workforce lazily while preserving the existing story roster
+- [x] Add offering portfolio/suboffering, levels and workforce lifecycle fields with restricted departure dates
+- [x] Add dated ISO and June-financial-year week metadata and verify compatibility
 
 - [x] Add and backfill persisted practitioner and opportunity role skill sets
 - [x] Extend shared types, seeded data, and database mapping

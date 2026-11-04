@@ -47,7 +47,7 @@ export function weekAt(index: number, from: Date = new Date()): Week {
 /** Rolling window; the default length remains unchanged for existing stories. */
 export function buildWeeks(from: Date = new Date(), count = WINDOW_WEEKS): Week[] {
   const base = startOfWeek(from);
-  return Array.from({ length: WINDOW_WEEKS }, (_, index) => {
+  return Array.from({ length: count }, (_, index) => {
     return weekAt(index, base);
   });
 }

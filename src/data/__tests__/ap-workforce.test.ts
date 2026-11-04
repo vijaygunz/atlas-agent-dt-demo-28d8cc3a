@@ -82,7 +82,7 @@ describe('dated ISO and June financial-year weeks', () => {
   it('resets FY weeks at the Monday-based week containing 1 June', () => {
     expect(financialWeekNumber(new Date('2026-06-01'))).toBe(1);
     expect(financialWeekNumber(new Date('2026-06-08'))).toBe(2);
-    expect(financialWeekNumber(new Date('2026-05-25'))).toBe(52);
+    expect(financialWeekNumber(new Date('2026-05-25'))).toBe(53);
     expect(financialWeekNumber(new Date('2025-06-01'))).toBe(1);
     expect(financialWeekNumber(new Date('2027-06-01'))).toBe(1);
   });
