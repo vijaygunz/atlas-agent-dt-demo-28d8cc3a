@@ -6,7 +6,6 @@ import { getDecision, matchScore, MIN_MATCH } from './role-fill';
 import { getApWorkforce } from './ap-workforce';
 import { getBookMembers, getOwnershipBooks, getRollup, ownershipUsers } from './books';
 import { snapshotsFor, snapshotHeadcount } from './history';
-import { workforceOrgPath } from './workforce-org';
 import { registerProvenance } from './provenance';
 import { TILE_DEFINITIONS, type TileId } from './rm-dashboard-config';
 import type { OpenDemandRow } from './resource-manager';
@@ -33,10 +32,10 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const actions = holds + demands.filter(d=>d.opportunity.pipelineStage==='Sold').length;
  const end = new Date(Date.parse(date)+42*86400000).toISOString().slice(0,10);
  const age = bench.reduce((s,p)=>{ const last = allocations.filter(a=>a.practitionerId===p.id && a.endWeek<0).sort((a,b)=>b.endWeek-a.endWeek)[0]; const lastDate = last ? new Date(Date.parse(weeks[0]?.startDate ?? date)+(last.endWeek+1)*7*86400000).toISOString().slice(0,10) : p.startDate; return s+days(lastDate,date); },0);
- const demand = demands.reduce((s,d)=>s+d.count*d.percent/100*d.opportunity.probability/100*Math.max(0,d.endWeek-d.startWeek+1)/13,0);
+ const demand = demands.reduce((s,d)=>s+d.count*d.percent/100*d.opportunity.probabilityPct/100*Math.max(0,d.endWeek-d.startWeek+1)/13,0);
  return { resources:people.length,bench:bench.length,demand:round(demand),actions,leave:active.filter(p=>isOnLeave(p,0)).length,active:active.length,available:active.filter(p=>free(p,0)>0).length,availabilityFte:round(fte),availabilityPct:round(capacity ? fte/capacity*100 : 0),soldSoon:demands.filter(d=>d.opportunity.pipelineStage==='Sold' && d.startWeek>=0 && d.startWeek<6).length,noWork:`${noWork.length} heads · ${round(noWork.reduce((s,p)=>s+p.contractedFte,0))} FTE`,limited:active.filter(p=>free(p,0)>0 && free(p,0)<0.4).length,freeDays:round(active.length?active.reduce((s,p)=>s+[0,1,2,3].reduce((n,w)=>n+free(p,w)*5,0),0)/active.length:0),ageing:round(bench.length?age/bench.length:0),starting:people.filter(p=>p.startDate>date && p.startDate<=end && p.status!=='left').length,leaving:people.filter(p=>p.leavingDate && p.leavingDate>=date && p.leavingDate<=end && p.status!=='left').length,portfolioActions:actions,help:0,unfilled:round(demands.reduce((s,d)=>s+d.count*d.percent/100,0)),podPeople:people.length,podAvailability:round(fte),podRoles:demands.length };
 }
-export function benchRising(series: readonly number[]) { return series.length>=4 && series.slice(-4).every((v,i,a)=>i===0 || v>a[i-1]); }
+export function benchRising(series: readonly number[]) { return series.length>=4 && series.slice(-4).every((v,i,a)=>i===0 || v>(a[i-1] ?? Infinity)); }
 export function bookStrain(people: readonly Practitioner[], date: string) {
  // Market-level history is an estimate, never practitioner/book actuals.
  const mix = new Map<string,number>(); people.forEach(p=>mix.set(p.country,(mix.get(p.country)??0)+1));

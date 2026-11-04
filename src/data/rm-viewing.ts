@@ -16,7 +16,7 @@ export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
 const selections = createLocalList<Selection>('atlas-rm-viewing');
 export const claims = createLocalList<{ id: string; userId: string; at: string }>('atlas-rm-claims');
-export const rmUsers = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm' as const, portfolioIds: [] }, ...ownershipUsers, POD_LEADER];
+export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, ...ownershipUsers, POD_LEADER];
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export function getViewingSelection(): Selection {
   return selections.all()[0] ?? { id: 'current', userId: 'rm-lisa', viewing: 'today' };
