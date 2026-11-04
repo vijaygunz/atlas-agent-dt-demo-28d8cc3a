@@ -2,6 +2,9 @@
  * Resource Manager views. Thin compositions over the existing selectors —
  * no new scoring, ranking or capacity logic lives here.
  */
+import { getDefinedDemand, getDemandScope, demandSplit } from "./open-demand";
+import { getRmView } from "./rm-viewing";
+import { weeklyAvailability } from "./definitions";
 import { WINDOW_WEEKS, weeks } from "./calendar";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import {
@@ -28,7 +31,7 @@ export interface ScheduleRow {
   currentPct: number;
   benchDays: number;
   benchState: BenchState;
-  weekly: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; pct: number; leave: boolean }[];
+  weekly: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; pct: number; leave: boolean; availability: ReturnType<typeof weeklyAvailability> }[];
   engagementIds: string[];
 }
 
@@ -51,6 +54,7 @@ export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
           week: w.index,
           pct: getAllocatedPercent(p.id, w.index),
           leave: isOnLeave(p, w.index),
+          availability: weeklyAvailability(p,w.index,allocations),
         })),
         engagementIds: [
           ...new Set(allocations.filter((a) => a.practitionerId === p.id).map((a) => a.engagementId)),
@@ -84,7 +88,7 @@ export function getRmDashboard(rm = DEMO_RESOURCE_MANAGER): RmDashboard {
   return {
     myCount: rows.length,
     apBench: getBench(3, 5, getPersonaId() === 'resource-manager' ? myBook(rm) : AP_ROSTER).length,
-    openDemandFte: getOpenDemandFte(getPersonaId() === 'resource-manager' ? myBook(rm) : AP_ROSTER),
+    openDemandFte: getPersonaId() === 'resource-manager' ? demandSplit(getDefinedDemand(getRmView().people,getDemandScope(getRmView().userId))).total : getOpenDemandFte(AP_ROSTER),
     pendingActions: holds.length + unstaffedSold,
     myUtilisation: Math.round(trend.reduce((s, p) => s + p.utilisationPct, 0) / trend.length),
     myBench: rows.filter((r) => r.benchState === "On bench"),
@@ -107,6 +111,7 @@ export interface OpenDemandRow {
 }
 
 export function getOpenDemand(): OpenDemandRow[] {
+  if(getPersonaId()==='resource-manager'){const v=getRmView();return getDefinedDemand(v.people,getDemandScope(v.userId));}
   return opportunities
     .filter((o) => (RMP_COUNTRIES as readonly string[]).includes(o.country))
     .filter(o => getPersonaId() !== 'resource-manager' || opportunityInView(o))

@@ -1,3 +1,4 @@
+import { AVAILABILITY_STYLES } from "@/data/definitions";
 import { Badge } from "@/components/ui/badge";
 import type { BenchState, ScheduleRow } from "@/data/resource-manager";
 import { cn } from "@/lib/utils";
@@ -9,18 +10,10 @@ export function BookingStrip({ weekly }: { weekly: ScheduleRow["weekly"] }) {
       {weekly.map((w) => (
         <span
           key={w.week}
-          title={w.leave ? `Week ${w.week + 1}: on leave` : `Week ${w.week + 1}: ${w.pct}% booked`}
+          title={`${w.weekCommencing}: ${w.availability.state} · ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days · ${w.availability.availabilityFte.toFixed(2)} availability FTE`}
           className={cn(
             "h-4 w-3 shrink-0 rounded-[2px] border border-border",
-            w.leave
-              ? "bg-[repeating-linear-gradient(45deg,var(--muted-foreground)_0_1px,transparent_1px_4px)] opacity-60"
-              : w.pct >= 100
-                ? "bg-primary"
-                : w.pct >= 50
-                  ? "bg-primary/55"
-                  : w.pct > 0
-                    ? "bg-primary/25"
-                    : "bg-secondary",
+            AVAILABILITY_STYLES[w.availability.state],
           )}
         />
       ))}
@@ -31,21 +24,7 @@ export function BookingStrip({ weekly }: { weekly: ScheduleRow["weekly"] }) {
 export function BookingLegend() {
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-      {[
-        ["bg-primary", "Fully booked"],
-        ["bg-primary/55", "50–99%"],
-        ["bg-primary/25", "Under 50%"],
-        ["bg-secondary", "Free"],
-      ].map(([c, l]) => (
-        <span key={l} className="flex items-center gap-1.5">
-          <span className={cn("h-3 w-3 rounded-[2px] border border-border", c)} />
-          {l}
-        </span>
-      ))}
-      <span className="flex items-center gap-1.5">
-        <span className="h-3 w-3 rounded-[2px] border border-border bg-[repeating-linear-gradient(45deg,var(--muted-foreground)_0_1px,transparent_1px_4px)] opacity-60" />
-        Leave
-      </span>
+      {Object.entries(AVAILABILITY_STYLES).map(([state,style])=><span key={state} className="flex items-center gap-1.5"><span className={cn("size-3 rounded-sm border border-border",style)}/>{state}</span>)}
     </div>
   );
 }

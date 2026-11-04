@@ -1,3 +1,5 @@
+import { AVAILABILITY_STYLES, weeklyAvailability } from "@/data/definitions";
+import { allocations } from "@/data/seed";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
@@ -59,6 +61,7 @@ function barStyle(kind: Kind): { className: string; style?: React.CSSProperties 
 export function GanttLegend() {
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1.5"><span className="h-3 w-6 rounded-sm bg-availability"/>Available week</span>
       {(Object.keys(KIND_LABEL) as Kind[]).map((k) => {
         const s = barStyle(k);
         return (
@@ -299,7 +302,7 @@ export function SchedulingGantt({
                     onPointerUp={() => onRowUp(row)}
                   >
                     {Array.from({ length: N }, (_, i) => (
-                      <div key={i} className="absolute inset-y-0 border-l border-border/40" style={{ left: pct(i) }} />
+                      <div key={i} className={cn("absolute inset-y-0 border-l border-border/40", row.bars[0]?.practitioner && weeklyAvailability(row.bars[0].practitioner,i,allocations).counted ? "bg-availability/20" : "")} style={{ left: pct(i),width:pct(1) }} />
                     ))}
                     {select?.rowKey === row.key ? (
                       <div

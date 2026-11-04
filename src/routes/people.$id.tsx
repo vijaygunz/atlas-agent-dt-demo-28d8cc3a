@@ -1,3 +1,5 @@
+import { AVAILABILITY_STYLES, DEFINITIONS } from "@/data/definitions";
+import { MetricInfo } from "@/components/rm/dashboard-tiles";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, Lock } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -144,18 +146,18 @@ function PersonPage() {
         {/* Availability */}
         <Card className="shadow-card">
           <CardHeader>
-            <CardTitle className="text-base">Availability — next 26 weeks</CardTitle>
-            <CardDescription>Each column is one week. Height shows how booked the week is; the band underneath shows how sure we are.</CardDescription>
+            <div className="flex items-center gap-2"><CardTitle className="text-base">Availability — next 26 weeks</CardTitle><MetricInfo id="availability.forecast" definition={DEFINITIONS.availability.definition}/></div>
+            <CardDescription>Free working-day capacity, with forecast confidence.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
               <div className="flex min-w-[640px] gap-1">
                 {forecast.map((w) => (
-                  <div key={w.week} className="flex flex-1 flex-col items-center gap-1" title={`${w.label}: ${STATUS_LABEL[w.status]}, ${w.allocatedPct}% booked, ${w.confidence} confidence`}>
+                  <div key={w.week} className="flex flex-1 flex-col items-center gap-1" title={`${w.label}: ${w.availability.state}, ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days, ${w.availability.availabilityFte.toFixed(2)} availability FTE, ${w.confidence} confidence`}>
                     <div className="flex h-20 w-full flex-col justify-end rounded-sm bg-muted/40">
                       <div
-                        className={cn("w-full rounded-sm", STATUS_STYLE[w.status])}
-                        style={{ height: `${w.status === "free" ? 8 : w.status === "leave" ? 100 : w.status === "pipeline" ? 50 : Math.max(8, w.allocatedPct)}%` }}
+                        className={cn("w-full rounded-sm", AVAILABILITY_STYLES[w.availability.state])}
+                        style={{ height: `${Math.max(8,w.availablePct)}%` }}
                       />
                     </div>
                     <div className={cn("h-1.5 w-full rounded-full", w.confidence === "high" ? "bg-success" : w.confidence === "medium" ? "bg-warning" : "bg-border")} />
@@ -165,8 +167,8 @@ function PersonPage() {
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
-              {(Object.keys(STATUS_LABEL) as WeekStatus[]).map((s) => (
-                <span key={s} className="inline-flex items-center gap-1"><span className={cn("size-3 rounded-sm", STATUS_STYLE[s])} />{STATUS_LABEL[s]}</span>
+              {Object.entries(AVAILABILITY_STYLES).map(([s,style]) => (
+                <span key={s} className="inline-flex items-center gap-1"><span className={cn("size-3 rounded-sm", style)} />{s}</span>
               ))}
               <span className="inline-flex items-center gap-1"><span className="h-1.5 w-4 rounded-full bg-success" />High</span>
               <span className="inline-flex items-center gap-1"><span className="h-1.5 w-4 rounded-full bg-warning" />Medium</span>

@@ -366,17 +366,17 @@ export function AppShell({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Link
-                      to="/how-atlas-works"
+                      to="/definitions"
                       className={cn(
                         "inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-                        pathname === "/how-atlas-works" && "bg-secondary text-foreground",
+                        pathname === "/definitions" && "bg-secondary text-foreground",
                       )}
-                      aria-label="How Atlas works"
+                      aria-label="Definitions"
                     >
                       <Info className="size-4" />
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom">How Atlas works</TooltipContent>
+                  <TooltipContent side="bottom"><div className="space-y-2"><p>Definitions</p><Link to="/how-atlas-works" className="underline">How Atlas works</Link></div></TooltipContent>
                 </Tooltip>
 
                 {session && <DemoMode />}

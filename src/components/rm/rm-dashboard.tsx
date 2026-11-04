@@ -1,3 +1,4 @@
+import { useDemandScopeVersion } from '@/data/open-demand';
 import { Link } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
 import { CalendarRange, ClipboardList, FileBarChart, FilePlus2, Users } from "lucide-react";
@@ -32,6 +33,7 @@ const RM_QUICK_ACTIONS: QuickAction[] = [
 ];
 
 export function ResourceManagerDashboard({ name }: { name: string }) {
+  useDemandScopeVersion();
   const viewing = useRmViewing();
   const data = getRmDashboard();
   const activity = useMemo(() => getProjectDashboard("Lisa").activity, []);

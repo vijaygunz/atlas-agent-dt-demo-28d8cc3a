@@ -181,6 +181,8 @@ export interface Allocation {
   endWeek: number;
   percent: number;
   status: AllocationStatus;
+  /** Optional explicit role reference used to confirm an unfilled role. */
+  demandRoleId?: string;
   holdExpiresAt?: string | undefined;
 }
 
@@ -217,6 +219,10 @@ export interface Engagement {
 export type DeliveryModel = "project" | "operate" | "hybrid";
 
 export interface RequiredRole {
+  /** Explicit sourcing flag; does not expand a viewer's book access. */
+  openToAnyOffering?: boolean;
+  offeringId?: string;
+  filledCount?: number;
   grade: Grade;
   skillSet: SkillSet;
   product: Product;
