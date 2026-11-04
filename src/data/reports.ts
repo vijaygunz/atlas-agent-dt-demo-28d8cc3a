@@ -1,4 +1,4 @@
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { WINDOW_WEEKS, weeks, weekRange } from "./calendar";
 import { AP, snapshotHeadcount } from "./history";
 import {
   bucketSeries,
@@ -650,7 +650,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
 
   const base: ReportData = {
     persona,
-    rangeLabel: `${fromLabel} – ${toLabel}`,
+    rangeLabel: weekRange(from,to),
     periodLabel: periodLabelFor(selection),
     comparisonLabel: comparisonLabelFor(selection),
     compare: filter.compare ?? false,

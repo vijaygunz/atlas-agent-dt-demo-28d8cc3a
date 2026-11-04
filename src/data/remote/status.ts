@@ -7,6 +7,8 @@ interface Status {
   error: string | null;
   /** Last background write failure, surfaced quietly in the UI. */
   writeError: string | null;
+  lastUpdated?: string;
+  lastRun?: string;
 }
 
 let status: Status = { state: "idle", error: null, writeError: null };
@@ -17,7 +19,7 @@ function emit() {
 }
 
 export function setStatus(next: Partial<Status>): void {
-  status = { ...status, ...next };
+  status = { ...status, ...next, ...(next.state==='ready'?{lastUpdated:new Date().toISOString(),lastRun:new Date().toISOString()}:{}),...(next.state==='error'?{lastRun:new Date().toISOString()}:{} ) };
   emit();
 }
 

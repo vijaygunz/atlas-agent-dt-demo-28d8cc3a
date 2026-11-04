@@ -35,6 +35,7 @@ import type { Clearance, Grade, Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useRmViewing } from '@/data/rm-viewing';
 import { ViewingCount } from '@/components/rm/viewing-switcher';
+import { displayWeek } from '@/data/calendar';
 
 export const Route = createFileRoute("/talent-search")({
   validateSearch: (s: Record<string, unknown>) => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined }),
@@ -82,7 +83,7 @@ function chipsFor(f: TalentFilters): Array<{ key: string; label: string; clear: 
   if (f.industry) c.push({ key: "ind", label: `Industry: ${f.industry}${f.minIndustryYears ? ` ${f.minIndustryYears}+ yrs` : ""}`, clear: (x) => ({ ...x, industry: null, minIndustryYears: 0 }) });
   if (f.clientType) c.push({ key: "ct", label: `Past client: ${f.clientType}`, clear: (x) => ({ ...x, clientType: null }) });
   if (f.homeCountries.length) c.push({ key: "hc", label: `Home: ${f.homeCountries.length === SEA.length && SEA.every((s) => f.homeCountries.includes(s)) ? "SEA" : f.homeCountries.join(", ")}`, clear: (x) => ({ ...x, homeCountries: [] }) });
-  if (f.availableFromWeek !== null) c.push({ key: "av", label: `Available wk ${f.availableFromWeek + 1} for ${f.forWeeks} wks at ${f.atPercent}%`, clear: (x) => ({ ...x, availableFromWeek: null }) });
+  if (f.availableFromWeek !== null) c.push({ key: "av", label: `Available ${displayWeek(f.availableFromWeek)} for ${f.forWeeks} wks at ${f.atPercent}%`, clear: (x) => ({ ...x, availableFromWeek: null }) });
   if (f.interestRole) c.push({ key: "ir", label: `Wants role: ${f.interestRole}`, clear: (x) => ({ ...x, interestRole: null }) });
   if (f.interestIndustry) c.push({ key: "ii", label: `Wants industry: ${f.interestIndustry}`, clear: (x) => ({ ...x, interestIndustry: null }) });
   if (f.openToSecondment) c.push({ key: "os", label: "Open to secondment", clear: (x) => ({ ...x, openToSecondment: false }) });
@@ -289,7 +290,7 @@ function TalentSearchPage() {
             <CardContent>
               <ul className="space-y-2 text-sm">
                 {result.filteredOut.map((f) => (
-                  <li key={f.practitioner.id}><span className="font-medium">{f.practitioner.name}</span> <span className="text-muted-foreground">— {f.reason}</span></li>
+                  <li key={f.practitioner.id}><PersonLink id={f.practitioner.id} from="talent">{f.practitioner.name}</PersonLink> <span className="text-muted-foreground">— {f.reason}</span></li>
                 ))}
               </ul>
             </CardContent>

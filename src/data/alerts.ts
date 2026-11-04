@@ -3,7 +3,8 @@
  * roll-offs, over-allocation, soft-bookings during leave and sold work
  * starting soon with nothing placed. Read-only — no actions are taken.
  */
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { WINDOW_WEEKS, weeks,displayWeek } from "./calendar";
+import { weeklyAvailability } from './definitions';
 import { getOpenDemand } from "./resource-manager";
 import { getDecision } from "./role-fill";
 import { allocations, practitioners } from "./seed";
@@ -21,9 +22,8 @@ export interface Alert {
   action: string;
 }
 
-const free = (p: Practitioner, w: number) =>
-  isOnLeave(p, w) ? 0 : Math.round(((100 - Math.min(100, getAllocatedPercent(p.id, w))) / 100) * 5);
-const wk = (w: number) => weeks[w]?.label ?? `W${w + 1}`;
+const free = (p: Practitioner, w: number) => weeklyAvailability(p,w,allocations).freeDays;
+const wk = displayWeek;
 
 export function getAlerts(filter: (p: Practitioner) => boolean = () => true): Alert[] {
   const out: Alert[] = [];

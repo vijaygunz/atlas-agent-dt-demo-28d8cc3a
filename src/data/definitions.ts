@@ -24,7 +24,7 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
 export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
  const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
- const workingDays=p.status==='left'?0:p.workingDays.filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate);}).length;
+ const workingDays=(p.workingDays??[]).filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;
  const bookedPct=Math.min(100,Math.max(0,bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week).reduce((s,a)=>s+a.percent,0)));
  const bookedDays=workingDays*bookedPct/100;
  const leaveDays=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?workingDays:0;
@@ -53,6 +53,6 @@ export const ragSettings=createLocalList<{id:string;green:number;amber:number}>(
 export function getRagThresholds(){return ragSettings.all().find(s=>s.id==='default')??{id:'default',green:3,amber:6};}
 export function saveRagThresholds(green:number,amber:number){if(!Number.isFinite(green)||!Number.isFinite(amber)||green<0||amber<green)throw Error('Amber must be at least green; both must be non-negative.');ragSettings.set([{id:'default',green,amber}]);}
 export function freeDaysRag(value:number,thresholds=getRagThresholds()) {return value<=thresholds.green?'green':value<=thresholds.amber?'amber':'red';}
-export function averageFreeDays4(people:readonly Practitioner[],bookings:readonly Allocation[],date:string){const active=people.filter(p=>p.status!=='left'&&p.startDate<=date&&(!p.leavingDate||p.leavingDate>date));return active.length?active.reduce((sum,p)=>sum+[0,1,2,3].reduce((s,w)=>s+weeklyAvailability(p,w,bookings,new Date(date)).freeDays,0),0)/active.length:0;}
+export function averageFreeDays4(people:readonly Practitioner[],bookings:readonly Allocation[],date:string){const active=people.filter(p=>p.status!=='left'&&p.startDate<=date&&(!p.leavingDate||p.leavingDate>=date)&&(!p.contractEndDate||p.contractEndDate>=date));return active.length?active.reduce((sum,p)=>sum+[0,1,2,3].reduce((s,w)=>s+weeklyAvailability(p,w,bookings,new Date(date)).freeDays,0),0)/active.length:0;}
 export function weightedRoleFte(count:number,percent:number,probability:number){return Math.max(0,count)*Math.min(100,Math.max(0,percent))/100*Math.min(100,Math.max(0,probability))/100;}
 export function averageDemandFte(rows:readonly {weightedFte:number;startWeek:number;endWeek:number}[],horizon=13){return rows.reduce((s,r)=>s+r.weightedFte*Math.max(0,Math.min(horizon-1,r.endWeek)-Math.max(0,r.startWeek)+1),0)/horizon;}

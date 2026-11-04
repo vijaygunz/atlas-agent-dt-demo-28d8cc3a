@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { weeks } from "@/data/calendar";
+import { weeks, displayWeek } from "@/data/calendar";
 import { getSelf } from "@/data/practitioner-self";
 import {
   getMyBookings,
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/my-schedule")({
   }),
 });
 
-const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
+const wk = displayWeek;
 const TYPE_LABEL = { add: "Add booking", edit: "Edit dates or days", remove: "Request removal" } as const;
 const ADD_KINDS = ["Learning", "Business development", "Annual leave"] as const;
 

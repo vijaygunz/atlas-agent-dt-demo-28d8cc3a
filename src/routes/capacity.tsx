@@ -1,4 +1,5 @@
 import { DeliverySplitCard } from "@/components/operate/delivery-split";
+import { weekRange,weekTooltip } from '@/data/calendar';
 import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
 import { ViewingCount } from '@/components/rm/viewing-switcher';
 import { getFilteredPractitioners } from '@/data/selectors';
@@ -90,7 +91,7 @@ function ChartTooltip({ active, payload, label, suffix = "" }: any) {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-card">
-      <p className="mb-1 font-medium text-popover-foreground">{label}</p>
+      <p className="mb-1 font-medium text-popover-foreground">{typeof payload[0]?.payload?.week==='number'?weekTooltip(payload[0].payload.week):label}</p>
       {payload.map((p: any) => (
         <p key={p.dataKey} className="flex items-center gap-2 text-muted-foreground">
           <span className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
@@ -183,7 +184,7 @@ function CapacityPage() {
   return (
     <AppShell
       title="Capacity"
-      description={`Billable capacity across ${weeks[0]?.label} – ${weeks[weeks.length - 1]?.label} for ${headcount} practitioners.`}
+      description={`Billable capacity across ${weekRange()} for ${headcount} practitioners.`}
     >
       {!viewing.isRm && <Card className="shadow-card">
         <CardContent className="flex flex-wrap items-end gap-4 pt-1">
@@ -307,6 +308,7 @@ function CapacityPage() {
                   {weeks.map((w) => (
                     <th
                       key={w.index}
+                      title={weekTooltip(w.index)}
                       className="px-1 text-center text-xs font-medium text-muted-foreground"
                     >
                       {w.label}

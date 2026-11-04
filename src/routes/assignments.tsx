@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 import { getApplications, markApplicationReviewed, useSelfServiceVersion } from "@/data/practitioner-self";
 import { opportunities, practitioners } from "@/data/seed";
 import { useRmViewing } from '@/data/rm-viewing';
+import { weekRange } from '@/data/calendar';
+import { PersonLink } from '@/components/people/person-link';
 
 export const Route = createFileRoute("/assignments")({
   component: AssignmentsPage,
@@ -196,7 +198,7 @@ function AssignmentsPage() {
                         {d.opportunity.name} · {d.opportunity.client} · {d.opportunity.country}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {d.count} × {d.percent}% · weeks {d.startWeek + 1}–{d.endWeek + 1}
+                        {d.count} × {d.percent}% · {weekRange(d.startWeek,d.endWeek)}
                         {d.skills.length ? ` · ${d.skills.join(", ")}` : ""}
                       </p>
                     </div>
@@ -298,7 +300,7 @@ function AssignmentsPage() {
               ) : (
                 holds.slice(0, 6).map((h) => (
                   <div key={h.id} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="truncate">{h.practitionerName}</span>
+                    <span><PersonLink id={h.practitionerId}>{h.practitionerName}</PersonLink></span>
                     <span className="text-xs text-muted-foreground">
                       until {new Date(h.expiresAt).toLocaleDateString("en-SG", { day: "numeric", month: "short" })}
                     </span>
@@ -338,7 +340,7 @@ function ApplicationsCard({ onFind }: { onFind: (d: OpenDemandRow) => void }) {
             return (
               <div key={a.id} className="space-y-2 rounded-md border border-border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{p?.name ?? a.practitionerId}</p>
+                  <p className="font-medium"><PersonLink id={a.practitionerId}>{p?.name ?? a.practitionerId}</PersonLink></p>
                   <Badge variant={a.status === "pending" ? "outline" : "secondary"}>{a.status === "pending" ? "Pending" : "Reviewed"}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">

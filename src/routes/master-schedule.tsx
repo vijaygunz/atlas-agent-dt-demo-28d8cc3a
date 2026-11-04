@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { weeks } from "@/data/calendar";
+import { weeks, displayWeek } from "@/data/calendar";
 import { getScheduleRows, myBook } from "@/data/resource-manager";
 import {
   getDecision,
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/master-schedule")({
   }),
 });
 
-const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
+const wk = displayWeek;
 
 function MasterSchedulePage() {
   const viewing = useRmViewing();

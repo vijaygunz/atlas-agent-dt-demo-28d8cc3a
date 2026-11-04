@@ -5,7 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { weeks } from "@/data/calendar";
+import { weeks,weekRange } from "@/data/calendar";
 import { applicationFor, applyToRole, getMyOpenRoles, getSelf, useSelfServiceVersion } from "@/data/practitioner-self";
 
 export const Route = createFileRoute("/open-roles")({
@@ -53,7 +53,7 @@ function OpenRolesPage() {
                     <Badge variant="secondary" className="font-normal">{d.skillSet}</Badge>
                     <Badge variant="secondary" className="font-normal">{d.percent}% effort</Badge>
                     <Badge variant="secondary" className="font-normal">
-                      {weeks[d.startWeek]?.label ?? `Week ${d.startWeek + 1}`} → {weeks[d.endWeek]?.label ?? `Week ${d.endWeek + 1}`}
+                      {weekRange(d.startWeek,d.endWeek)}
                     </Badge>
                   </div>
                 </CardHeader>

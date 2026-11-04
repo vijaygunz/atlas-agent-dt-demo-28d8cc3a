@@ -2,6 +2,7 @@ import { AVAILABILITY_STYLES } from "@/data/definitions";
 import { Badge } from "@/components/ui/badge";
 import type { BenchState, ScheduleRow } from "@/data/resource-manager";
 import { cn } from "@/lib/utils";
+import { weekTooltip } from '@/data/calendar';
 
 /** One cell per week in the rolling 13-week window, shaded by booked %. */
 export function BookingStrip({ weekly }: { weekly: ScheduleRow["weekly"] }) {
@@ -10,10 +11,10 @@ export function BookingStrip({ weekly }: { weekly: ScheduleRow["weekly"] }) {
       {weekly.map((w) => (
         <span
           key={w.week}
-          title={`${w.weekCommencing}: ${w.availability.state} · ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days · ${w.availability.availabilityFte.toFixed(2)} availability FTE`}
+          title={`${weekTooltip(w.week)}: ${w.availability.workingDays===0?'Outside working period':w.availability.state} · ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days · ${w.availability.availabilityFte.toFixed(2)} availability FTE`}
           className={cn(
             "h-4 w-3 shrink-0 rounded-[2px] border border-border",
-            AVAILABILITY_STYLES[w.availability.state],
+            w.availability.workingDays===0?'bg-muted':AVAILABILITY_STYLES[w.availability.state],
           )}
         />
       ))}

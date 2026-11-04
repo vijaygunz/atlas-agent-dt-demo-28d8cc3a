@@ -8,6 +8,7 @@ import { pursuits } from './pursuits';
 import { workforceOfferings } from './workforce-org';
 import type { BenchEntry } from './selectors';
 import type { Allocation, Practitioner } from './types';
+import { countablePeople } from './workforce-settings';
 
 export type BenchSegment='No work in sight'|'Work coming'|'Proposed only';
 export interface WorkAhead {id:string;kind:'Confirmed'|'Soft-booked'|'Bench proposal'|'Pursuit hold';title:string;startWeek:number;endWeek:number;date:string;probability:number|null}
@@ -28,13 +29,14 @@ export function getWorkAhead(entry:BenchEntry,index=0,from=new Date()):WorkAhead
  return out.sort((a,b)=>a.startWeek-b.startWeek||a.kind.localeCompare(b.kind));
 }
 export function getBenchRows(people:readonly Practitioner[],from=new Date()) {
- return people.flatMap((p,index)=>{const own=allocations.filter(a=>a.practitionerId===p.id);const a=weeklyAvailability(p,0,own,from);if(!a.counted||a.workingDays===0)return [];
+ return countablePeople(people,'bench').flatMap((p,index)=>{const own=allocations.filter(a=>a.practitionerId===p.id);const a=weeklyAvailability(p,0,own,from);if(!a.counted||a.workingDays===0)return [];
  const entry:BenchEntry={practitioner:p,unallocatedDays:Math.round([0,1,2].reduce((s,w)=>s+weeklyAvailability(p,w,own,from).freeDays,0)*10)/10,averageAllocationPct:Math.round([0,1,2].reduce((s,w)=>s+weeklyAvailability(p,w,own,from).bookedDays/Math.max(1,weeklyAvailability(p,w,own,from).workingDays)*100,0)/3),nextAllocationWeek:null};
  const work=getWorkAhead(entry,index,from);return [{...entry,...availabilityStreak(p,own,from),fte:a.availabilityFte,work,segment:benchSegment(work),bookingsPlanned:hasBookingsPlanned(work),offeringName:workforceOfferings.find(o=>o.id===p.offeringId)?.name??p.offering}];
  }).sort((a,b)=>b.ageWeeks-a.ageWeeks||a.practitioner.name.localeCompare(b.practitioner.name));
 }
 export function benchAgeChart(rows:readonly {band:string}[]) {return BENCH_AGE_BANDS.map(band=>({band,heads:rows.filter(r=>r.band===band).length}));}
 export function getBenchTrend(people:readonly Practitioner[],from=new Date(),bookings:readonly Allocation[]=allocations) {
+ people=countablePeople(people,'bench');
  const byPerson=new Map<string,Allocation[]>();bookings.forEach(a=>byPerson.set(a.practitionerId,[...(byPerson.get(a.practitionerId)??[]),a]));
- return Array.from({length:26},(_,i)=>{const week=i-13;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:new Date(w.startDate).toLocaleDateString('en-SG',{day:'numeric',month:'short',timeZone:'UTC'}),heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
+ return Array.from({length:26},(_,i)=>{const week=i-13;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:w.label,heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
 }

@@ -22,7 +22,7 @@ import {
   type ConfirmationStep,
   type HoldView,
 } from "@/data/holds";
-import { weeks } from "@/data/calendar";
+import { weeks, weekRange } from "@/data/calendar";
 import { cn } from "@/lib/utils";
 import { displayApprovalRole } from "@/data/role-labels";
 
@@ -99,7 +99,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
           <div>
             <p className="text-xs text-muted-foreground">Window</p>
             <p className="font-medium">
-              {weeks[hold.startWeek]?.label ?? "W1"} – {weeks[hold.endWeek]?.label ?? "W13"}
+              {weekRange(hold.startWeek,hold.endWeek)}
             </p>
           </div>
           <div>

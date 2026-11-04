@@ -29,6 +29,9 @@ import { opportunities } from "@/data/seed";
 import type { Allocation, Opportunity, Practitioner } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useRmViewing } from '@/data/rm-viewing';
+import { weekTooltip, weekRange } from '@/data/calendar';
+import { WorkforceChips } from '@/components/people/workforce-chips';
+import { dailyRoster } from '@/data/workforce-review';
 
 type Kind = "confirmed" | "soft" | "Sold" | "Verbally sold" | "Proposed";
 
@@ -134,7 +137,7 @@ export function SchedulingGantt({
   };
 
   // ---- rows
-  type GRow = { key: string; title: ReactNode; sub?: string; bars: Bar[]; prefill: { title: string; client?: string } };
+  type GRow = { key: string; title: ReactNode; person?:Practitioner; sub?: string; bars: Bar[]; prefill: { title: string; client?: string } };
   const sections: { heading?: string; rows: GRow[] }[] = [];
 
   if (view === "people") {
@@ -144,6 +147,7 @@ export function SchedulingGantt({
         return {
           key: p.id,
           title: p.name,
+          person:p,
           sub: `${p.grade} · ${p.skillSet}`,
           bars: allocationsFor(p.id).map((a) => allocBar(a, engagementById(a.engagementId)?.client ?? a.engagementId, p)),
           prefill: { title: `Booking for ${p.name}` },
@@ -162,6 +166,7 @@ export function SchedulingGantt({
           row = {
             key: `${a.engagementId}-${p.id}`,
             title: p.name,
+            person:p,
             sub: p.grade,
             bars: [],
             prefill: { title: `Booking for ${p.name}`, ...(e ? { client: e.client } : {}) },
@@ -279,7 +284,7 @@ export function SchedulingGantt({
             </div>
             <div className="relative flex flex-1">
               {Array.from({ length: N }, (_, i) => (
-                <div key={i} className="flex-1 border-l border-border/60 px-1 py-2 text-center">{weekLabel(i)}</div>
+                <div key={i} title={weekTooltip(i)} className="flex-1 border-l border-border/60 px-1 py-2 text-center">{weekLabel(i)}</div>
               ))}
             </div>
           </div>
@@ -293,6 +298,7 @@ export function SchedulingGantt({
                 <div key={row.key} className="flex border-b border-border/70">
                   <div style={{ width: LABEL_W }} className="shrink-0 truncate py-2 pr-3">
                     <p className="truncate font-medium">{row.title}</p>
+                    {row.person&&<WorkforceChips person={row.person}/>}
                     {row.sub ? <p className="truncate text-[11px] text-muted-foreground">{row.sub}</p> : null}
                   </div>
                   <div
@@ -302,7 +308,7 @@ export function SchedulingGantt({
                     onPointerUp={() => onRowUp(row)}
                   >
                     {Array.from({ length: N }, (_, i) => (
-                      <div key={i} className={cn("absolute inset-y-0 border-l border-border/40", row.bars[0]?.practitioner && weeklyAvailability(row.bars[0].practitioner,i,allocations).counted ? "bg-availability/20" : "")} style={{ left: pct(i),width:pct(1) }} />
+                      <div key={i} className={cn("absolute inset-y-0 flex border-l border-border/40", row.person && weeklyAvailability(row.person,i,allocations).counted ? "bg-availability/20" : "")} style={{ left: pct(i),width:pct(1) }}>{row.person&&dailyRoster(row.person,i).map(d=><span key={d.day} title={`${d.day} ${d.date}: ${d.working?'Working':'Non-working'}`} className={cn('flex-1',!d.working&&'bg-muted/80')}/>)}</div>
                     ))}
                     {select?.rowKey === row.key ? (
                       <div
@@ -372,7 +378,7 @@ export function SchedulingGantt({
               {confirm ? (
                 <>
                   {confirm.bar.practitioner?.name} on {confirm.bar.label} ({KIND_LABEL[confirm.bar.kind].toLowerCase()}):
-                  weeks {confirm.bar.start + 1}–{confirm.bar.end + 1} → weeks {confirm.start + 1}–{confirm.end + 1}.
+                  {weekRange(confirm.bar.start,confirm.bar.end)} → {weekRange(confirm.start,confirm.end)}.
                   This goes to the approvals inbox as an allocation change. The booking stays as it is until approved.
                 </>
               ) : null}

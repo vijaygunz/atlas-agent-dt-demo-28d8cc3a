@@ -15,9 +15,10 @@ import { TILE_DEFINITIONS, type TileId } from './rm-dashboard-config';
 import type { OpenDemandRow } from './resource-manager';
 import type { Practitioner } from './types';
 import {filterPeople,getGlobalFilters} from './rm-global-filters';
+import { countablePeople } from './workforce-settings';
 const round = (n: number) => Math.round(n * 10) / 10;
 const days = (a: string, b: string) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 86400000);
-export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate > date); }
+export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate >= date)&&(!p.contractEndDate||p.contractEndDate>=date); }
 export function demandForPeople(people: readonly Practitioner[]): OpenDemandRow[] {
  return getDefinedDemand(people,'portfolio');
 }
@@ -29,8 +30,9 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const availability = (p: Practitioner,w: number) => weeklyAvailability(p,w,allocations,new Date(date));
  const free = (p: Practitioner,w: number) => availability(p,w).freeCapacityFte;
  const demands = demandForPeople(people);
- const fte = active.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
- const capacity = active.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
+ const availablePeople=countablePeople(active,'availability');
+ const fte = availablePeople.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
+ const capacity = availablePeople.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
  const benchRows = getBenchRows(people,new Date(date));
  const bench = benchRows.map(r=>r.practitioner);
  const noWork = benchRows.filter(r=>r.segment==='No work in sight');
@@ -39,7 +41,7 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const end = new Date(Date.parse(date)+42*86400000).toISOString().slice(0,10);
  const age = benchRows.reduce((s,r)=>s+r.ageWeeks,0);
  const demand = demandSplit(getDefinedDemand(people,getDemandScope(getViewingSelection().userId))).total;
- return { resources:people.length,bench:bench.length,demand:round(demand),actions,leave:active.filter(p=>availability(p,0).state==='On leave').length,active:active.length,available:active.filter(p=>availability(p,0).counted).length,availabilityFte:round(fte),availabilityPct:round(capacity ? fte/capacity*100 : 0),soldSoon:demands.filter(d=>d.opportunity.pipelineStage==='Sold' && d.startWeek>=0 && d.startWeek<6).length,noWork:`${noWork.length} heads · ${round(noWork.reduce((s,r)=>s+r.fte,0))} FTE`,limited:active.filter(p=>availability(p,0).state==='Limited capacity').length,freeDays:round(averageFreeDays4(people,allocations,date)),ageing:round(bench.length?age/bench.length:0),starting:people.filter(p=>p.startDate>date && p.startDate<=end && p.status!=='left').length,leaving:people.filter(p=>p.leavingDate && p.leavingDate>=date && p.leavingDate<=end && p.status!=='left').length,portfolioActions:actions,help:0,unfilled:round(demand),podPeople:people.length,podAvailability:round(fte),podRoles:demands.length };
+ return { resources:people.length,bench:bench.length,demand:round(demand),actions,leave:active.filter(p=>availability(p,0).state==='On leave').length,active:active.length,available:availablePeople.filter(p=>availability(p,0).counted).length,availabilityFte:round(fte),availabilityPct:round(capacity ? fte/capacity*100 : 0),soldSoon:demands.filter(d=>d.opportunity.pipelineStage==='Sold' && d.startWeek>=0 && d.startWeek<6).length,noWork:`${noWork.length} heads · ${round(noWork.reduce((s,r)=>s+r.fte,0))} FTE`,limited:availablePeople.filter(p=>availability(p,0).state==='Limited capacity').length,freeDays:round(averageFreeDays4(countablePeople(people,'availability'),allocations,date)),ageing:round(bench.length?age/bench.length:0),starting:people.filter(p=>p.startDate>date && p.startDate<=end && p.status!=='left').length,leaving:people.filter(p=>p.leavingDate && p.leavingDate>=date && p.leavingDate<=end && p.status!=='left').length,portfolioActions:actions,help:0,unfilled:round(demand),podPeople:people.length,podAvailability:round(fte),podRoles:demands.length };
 }
 export function benchRising(series: readonly number[]) { return series.length>=4 && series.slice(-4).every((v,i,a)=>i===0 || v>(a[i-1] ?? Infinity)); }
 export function bookStrain(people: readonly Practitioner[], date: string) {

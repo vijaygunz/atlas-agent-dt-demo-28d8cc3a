@@ -7,6 +7,7 @@ import {
   type WeeklySnapshot,
 } from "./history";
 
+import { weekAt } from './calendar';
 /* ------------------------------------------------------------ reporting */
 
 export type QuarterSelection = Quarter | "full";
@@ -111,7 +112,7 @@ export function bucketSeries(
   const bucket = (list: WeeklySnapshot[]) => {
     const map = new Map<string, { values: number[]; forecast: boolean }>();
     list.forEach((s, i) => {
-      const key = byMonth ? s.monthLabel : `W${i + 1}`;
+      const key = byMonth ? s.monthLabel : weekAt(0,new Date(s.weekStart)).label;
       const entry = map.get(key) ?? { values: [], forecast: false };
       entry.values.push(s[metric]);
       entry.forecast = entry.forecast || s.forecast;

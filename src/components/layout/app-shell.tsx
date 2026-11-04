@@ -57,6 +57,8 @@ import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
 import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
 import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
+import { WorkforceControls } from '@/components/rm/workforce-controls';
+import { workforceSettings } from '@/data/workforce-settings';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -227,6 +229,7 @@ export function AppShell({
     }
   }, [session, navigate]);
 
+  workforceSettings.useVersion();
   const items =
     session?.id === "project-manager"
       ? PROJECT_NAV
@@ -383,6 +386,7 @@ export function AppShell({
 
                 {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 
+                <WorkforceControls />
                 <ThemeToggle />
 
                 <DropdownMenu>
