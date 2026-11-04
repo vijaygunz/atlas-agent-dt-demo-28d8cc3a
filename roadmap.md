@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Add persistent RM Viewing selection, named ownership users and book-scoped dashboard/bench/roster/demand
+- [ ] Add Book Admin rule explanations, change history and unassigned queue
+- [ ] Add dated view/act cover with attribution, floating RM picker and actionable queue
+- [ ] Verify scoped navigation, cover expiry, persistence and existing story regressions
+
 - [x] Add ownership books, RM assignments, floating cover and T&T director data without changing screens
 - [x] Verify membership rules, weekday/date ownership, cover access and deduplicated rollups
 
