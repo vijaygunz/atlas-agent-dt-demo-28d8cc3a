@@ -8,6 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- `books.ts` isolates ownership/cover selectors over AP data from legacy managers; demo access flags are not production authorization.
 - Resource Manager fields (resourceManager, travel/work/industry preferences, pipelineStage) are derived deterministically from record IDs in `src/data/rm-fields.ts` on seed and on hydration, not stored in the database — keeps hosted rows and local seed consistent without a migration.
 - Resource Manager ownership is always re-derived from country and stable practitioner ID, never capability, during enrichment — prevents stale single-practice books after hydration.
 - Resource Manager views compose existing selectors in `src/data/resource-manager.ts`; no new scoring or capacity logic lives there.
