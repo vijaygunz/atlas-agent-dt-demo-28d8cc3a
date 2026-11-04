@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { parseGlobalFilters,setGlobalFilters } from '@/data/rm-global-filters';
+import { parseGlobalFilters,setGlobalFilters,type GlobalFilters } from '@/data/rm-global-filters';
 
 function NotFoundComponent() {
   return (
@@ -76,7 +76,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  validateSearch: (search:Record<string,unknown>) => { const rmFilters=search.rmFilters===undefined?undefined:parseGlobalFilters(search.rmFilters); setGlobalFilters(rmFilters??{});return {rmFilters}; },
+  validateSearch: (search:Record<string,unknown>):{rmFilters?:GlobalFilters} => { const rmFilters=search.rmFilters===undefined?undefined:parseGlobalFilters(search.rmFilters); setGlobalFilters(rmFilters??{});return rmFilters===undefined?{}:{rmFilters}; },
   search: {middlewares:[retainSearchParams(['rmFilters'])]},
   head: () => ({
     meta: [
