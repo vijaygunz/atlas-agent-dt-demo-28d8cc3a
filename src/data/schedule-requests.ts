@@ -9,6 +9,8 @@ import { createLocalList } from "./local-store";
 import { allocations, auditEvents, engagements } from "./seed";
 import { isOnLeave } from "./selectors";
 import type { Practitioner } from "./types";
+import { assertRmAction, rmActor } from './rm-viewing';
+import { getPersonaId } from './session';
 
 export type ChangeType = "add" | "edit" | "remove";
 export type ActivityKind = "Learning" | "Business development" | "Annual leave" | "Client";
@@ -107,6 +109,8 @@ export function decideScheduleRequest(id: string, approve: boolean, rationale: s
   const all = store.all();
   const r = all.find((x) => x.id === id);
   if (!r || r.state !== "pending") return "This request has already been decided.";
+  try { assertRmAction(r.practitionerId); } catch(e) { return e instanceof Error ? e.message : 'View only'; }
+  if (getPersonaId() === 'resource-manager') by = rmActor(r.practitionerId);
   const updated: ScheduleChangeRequest = {
     ...r,
     state: approve ? "approved" : "declined",

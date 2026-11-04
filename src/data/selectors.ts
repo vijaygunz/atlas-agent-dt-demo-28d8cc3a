@@ -27,6 +27,7 @@ import {
   type SkillSet,
   isRmpCountry,
 } from "./types";
+import { getApWorkforce } from './ap-workforce';
 
 export interface PractitionerFilter {
   roster?: readonly Practitioner[];
@@ -466,7 +467,7 @@ export function getDemandSupplyByCountry(
 }
 
 export function getPractitioner(id: string) {
-  return practitioners.find((p) => p.id === id);
+  return practitioners.find((p) => p.id === id) ?? getApWorkforce().find(p => p.id === id);
 }
 
 export function getEngagement(id: string) {

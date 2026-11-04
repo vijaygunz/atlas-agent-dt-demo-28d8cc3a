@@ -18,6 +18,7 @@ import {
 } from "@/data/pipeline-profile";
 import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
+import { opportunityInView, useRmViewing } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/pipeline")({
   component: PipelinePage,
@@ -37,9 +38,10 @@ const sgd = (n: number) => `S$${Math.round(n).toLocaleString("en-SG")}`;
 const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
 
 function PipelinePage() {
+  const viewing = useRmViewing();
   usePipelineNotesVersion();
   const session = useSession();
-  const rows = getPipeline();
+  const rows = getPipeline().filter(r => !viewing.isRm || opportunityInView(r.opportunity));
   const [selected, setSelected] = useState<string | null>(rows[0]?.opportunity.id ?? null);
   const [note, setNote] = useState("");
   const row = rows.find((r) => r.opportunity.id === selected);
