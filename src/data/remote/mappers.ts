@@ -20,6 +20,7 @@ import type {
 } from "../types";
 import type { WeeklySnapshot } from "../history";
 import { enrichOpportunity, enrichPractitioner } from "../rm-fields";
+import { weekMetadata } from '../calendar';
 
 /* ------------------------------------------------------------ practitioners */
 
@@ -318,6 +319,7 @@ export function snapshotToRow(s: WeeklySnapshot) {
 export function rowToSnapshot(r: Record<string, unknown>): WeeklySnapshot {
   return {
     weekStart: r['week_start'] as string,
+    ...weekMetadata(new Date(`${r['week_start']}T00:00:00Z`)),
     country: (r['country'] as string) ?? "Singapore",
     year: Number(r['year']),
     quarter: Number(r['quarter']) as WeeklySnapshot["quarter"],

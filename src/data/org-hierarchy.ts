@@ -7,6 +7,8 @@ import { useSyncExternalStore } from "react";
 
 import { engagements, opportunities, practitioners } from "./seed";
 import { ALL_CAPABILITIES, type Capability } from "./types";
+import { workforceOrgPath } from './workforce-org';
+export { offeringPortfolios, workforceOfferings, subOfferings } from './workforce-org';
 
 export interface BusinessUnit { id: string; name: string }
 export interface Portfolio { id: string; name: string; buId: string }
@@ -81,6 +83,7 @@ export function orgPathFor(capability: Capability): OrgPath {
 
 /** Rewrites the org fields on every record from the current hierarchy. */
 export function applyToRecords() {
+  practitioners.forEach(p => Object.assign(p, workforceOrgPath(p)));
   for (const list of [practitioners, engagements, opportunities] as const) {
     for (const r of list) Object.assign(r, orgPathFor(r.capability));
   }

@@ -71,7 +71,7 @@ const GENAI_SKILLS = ["GenAI Engineering", "Prompt Engineering", "RAG Pipelines"
  * developer/architect) practitioners carries 2-3 GenAI skills, so bench and
  * matching questions about GenAI have real answers. Idempotent on re-hydration.
  */
-function addGenAiSkills(p: Practitioner) {
+function addGenAiSkills(p: PractitionerInput) {
   const h = hash(`${p.id}-genai`);
   const ai = p.capability === "AI & Data";
   const adjacent = ["Architect", "Back End Developer", "Full Stack Developer", "Integration Developer"].includes(p.skillSet);
