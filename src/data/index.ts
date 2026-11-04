@@ -28,3 +28,4 @@ export * from "./portfolio";
 export * from './ap-workforce';
 export * from './workforce-fields';
 export * from './workforce-org';
+export * from './books';
