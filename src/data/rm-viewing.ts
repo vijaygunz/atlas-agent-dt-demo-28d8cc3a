@@ -10,12 +10,13 @@ import { getPersonaId, useSession } from './session';
 import type { Practitioner } from './types';
 import type { PractitionerFilter } from './selectors';
 import { registerRmAuditContext } from './rm-audit-context';
+import { POD_LEADER, podPeople } from './rm-dashboard-metrics';
 
 export type Viewing = 'today' | 'all' | string;
-interface Selection { id: string; userId: string; viewing: Viewing }
+interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
 const selections = createLocalList<Selection>('atlas-rm-viewing');
 export const claims = createLocalList<{ id: string; userId: string; at: string }>('atlas-rm-claims');
-export const rmUsers = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm' as const, portfolioIds: [] }, ...ownershipUsers];
+export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, ...ownershipUsers, POD_LEADER];
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export function getViewingSelection(): Selection {
   return selections.all()[0] ?? { id: 'current', userId: 'rm-lisa', viewing: 'today' };
@@ -25,12 +26,20 @@ export function setRmUser(userId: string) {
   selections.set([{ id: 'current', userId, viewing: 'today' }]);
 }
 export function setViewing(viewing: Viewing) { selections.set([{ ...getViewingSelection(), viewing }]); }
+export function openLeadershipView(rmId: string, bookId: string) {
+ const s=getViewingSelection(); const director=rmUsers.find(u=>u.id===s.userId);
+ const allowed=getOwnershipBooks().some(b=>b.id===bookId && b.scopeRules.portfolioIds?.every(id=>director?.portfolioIds.includes(id)));
+ if(director?.role!=='rm-lead-director' || !allowed) return;
+ selections.set([{...s,drilldown:{rmId,bookId}}]);
+}
+export function closeLeadershipView() { const {drilldown,...s}=getViewingSelection(); selections.set([s]); }
 
 function legacyBook(): BookAccess {
   return { book: { id: 'book-lisa', name: 'Lisa’s cross-practice book', scopeRules: {}, manualIncludes: practitioners.filter(p => p.resourceManager === DEMO_RESOURCE_MANAGER).map(p => p.id), manualExcludes: [] }, access: 'act', sources: ['assignment'], assignments: [], covers: [] };
 }
 export function visibleBooks(userId: string, date: string): BookAccess[] {
   if (userId === 'rm-lisa') return [legacyBook()];
+  if (userId === POD_LEADER.id) return [{book:{id:'book-pods',name:'GenAI + Databricks pods',scopeRules:{},manualIncludes:podPeople().map(p=>p.id),manualExcludes:[]},access:'view',sources:['assignment'],assignments:[],covers:[]}];
   const today = [...getBooksForUser(userId, date)];
   const user = rmUsers.find(u => u.id === userId);
   const all = getOwnershipBooks();
@@ -46,9 +55,10 @@ export function resolveViewing(userId: string, viewing: Viewing, date: string) {
   const available = visibleBooks(userId, date);
   const dailyIds = new Set(getBooksForUser(userId, date).map(b => b.book.id));
   if (userId === 'rm-lisa') dailyIds.add('book-lisa');
+  if (userId === POD_LEADER.id) dailyIds.add('book-pods');
   const books = available.filter(b => viewing === 'today' ? dailyIds.has(b.book.id) : viewing === 'all' ? b.sources.length > 0 : b.book.id === viewing);
   const roster = userId === 'rm-lisa' ? practitioners : getApWorkforce();
-  const membersOf = (b: BookAccess) => b.book.id === 'book-lisa' ? roster.filter(p => b.book.manualIncludes.includes(p.id)) : getBookMembers(b.book, roster);
+  const membersOf = (b: BookAccess) => ['book-lisa','book-pods'].includes(b.book.id) ? roster.filter(p => b.book.manualIncludes.includes(p.id)) : getBookMembers(b.book, roster);
   const ids = new Set(books.flatMap(b => membersOf(b).map(p => p.id)));
   const actIds = new Set(books.filter(b => b.access === 'act').flatMap(b => membersOf(b).map(p => p.id)));
   return { user, available, books, people: roster.filter(p => ids.has(p.id)), ids, actIds, date, viewing, userId,
@@ -57,7 +67,11 @@ export function resolveViewing(userId: string, viewing: Viewing, date: string) {
 }
 export function getRmView() {
   const s = getViewingSelection();
-  return resolveViewing(s.userId, s.viewing, todayIso());
+  return resolveSelection(s,todayIso());
+}
+function resolveSelection(s: Selection,date: string) {
+ const v=resolveViewing(s.drilldown?.rmId ?? s.userId,s.drilldown?.bookId ?? s.viewing,date);
+ return {...v,readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():v.actIds,canAct:s.drilldown?false:v.canAct};
 }
 export function rmScopeFilter(): PractitionerFilter {
   const v = getRmView();
@@ -72,7 +86,7 @@ export function useRmViewing() {
   const [date, setDate] = useState(todayIso);
   useEffect(() => { const timer = window.setInterval(() => setDate(todayIso()), 30000); return () => window.clearInterval(timer); }, []);
   const s = getViewingSelection();
-  return { ...resolveViewing(s.userId, s.viewing, date), isRm: session?.id === 'resource-manager' };
+  return { ...resolveSelection(s,date), isRm: session?.id === 'resource-manager' };
 }
 export function rmActor(practitionerId?: string): string {
   const v = getRmView();
@@ -97,6 +111,7 @@ export function logRmAction(action: string, subject?: string) {
   auditEvents.push({ id: `aud-rm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, timestamp: new Date().toISOString(), agent: rmActor(subject), action, dataAccessed: subject ? [`practitioner:${subject}`] : ['ownership.books'], outcome: 'Recorded in-platform', humanOverride: true });
 }
 export function setUpCover(input: Omit<CoverArrangement, 'id' | 'coveredRmId'>, userId = getViewingSelection().userId, date = todayIso()) {
+  if(getRmView().readOnly) throw new Error('Leadership drill-down is read-only.');
   if (input.from < date || input.to < input.from) throw new Error('Choose a current or future date range with the end on or after the start.');
   if ([input.from, input.to].some(d => { const parsed = new Date(`${d}T00:00:00Z`); return !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== d; })) throw new Error('Choose valid cover dates.');
   if (input.coveringRmId === userId || !ownershipUsers.some(u => u.id === input.coveringRmId && u.role !== 'rm-lead-director')) throw new Error('Choose another Resource Manager.');
@@ -113,6 +128,7 @@ export function getUnassignedPeople(): Practitioner[] {
 }
 export function saveBookOverrides(bookId: string, manualIncludes: string[], manualExcludes: string[], why: string) {
   const v = getRmView();
+  if(v.readOnly) throw new Error('Leadership drill-down is read-only.');
   const book = getOwnershipBooks().find(b => b.id === bookId);
   if (!book || !why.trim()) throw new Error('A reason is required.');
   if (!bookAssignments.some(a => a.bookId === bookId && a.rmId === v.userId) && v.user?.role !== 'rm-lead-director') throw new Error('Only an assigned RM or RM Lead can change this book.');
@@ -124,6 +140,7 @@ export function saveBookOverrides(bookId: string, manualIncludes: string[], manu
 }
 export function claimRmItem(id: string) {
   const v = getRmView();
+  if(v.readOnly) throw new Error('Leadership drill-down is read-only.');
   if (claims.all().some(c => c.id === id)) throw new Error('This item is already picked up.');
   if (!v.canAct && v.user?.role !== 'floating-rm') throw new Error('Act access is required.');
   claims.set([{ id, userId: v.userId, at: new Date().toISOString() }, ...claims.all()]);

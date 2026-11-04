@@ -3,7 +3,7 @@ import { PersonLink } from "@/components/people/person-link";
 import { CalendarRange, ClipboardList, FileBarChart, FilePlus2, Users } from "lucide-react";
 import { useMemo } from "react";
 
-import { HeroMetric, Reveal } from "@/components/dashboard/primitives";
+import { Reveal } from "@/components/dashboard/primitives";
 import {
   ActivityStrip,
   HeroHeader,
@@ -14,11 +14,14 @@ import {
 import { BenchBadge, BookingLegend, BookingStrip } from "@/components/rm/booking-strip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getProjectDashboard, greeting, type HeroTile, type Priority } from "@/data/dashboard";
+import { getProjectDashboard, greeting, type Priority } from "@/data/dashboard";
 import { getOpenDemand, getRmDashboard } from "@/data/resource-manager";
 import { weeks } from "@/data/calendar";
 import { useRmViewing } from '@/data/rm-viewing';
 import { RmNeedsAction } from './needs-action';
+import { DashboardTiles } from './dashboard-tiles';
+import { LeadershipDashboard } from './leadership-dashboard';
+import { dashboardMetrics, floatingMetrics } from '@/data/rm-dashboard-metrics';
 
 const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Open scheduling", to: "/scheduling", icon: CalendarRange },
@@ -27,32 +30,6 @@ const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Bench in my book", to: "/scheduling", icon: Users },
   { label: "My reports", to: "/reports", icon: FileBarChart },
 ];
-
-function tile(
-  id: string,
-  label: string,
-  value: number,
-  display: string,
-  tone: HeroTile["tone"],
-  footnote: string,
-  ringPct: number,
-  spark: number[],
-  suffix?: string,
-): HeroTile {
-  return {
-    id,
-    label,
-    value,
-    display,
-    ...(suffix ? { suffix } : {}),
-    ringPct,
-    delta: 0,
-    deltaSuffix: "vs last week",
-    tone,
-    footnote,
-    spark: spark.map((y, x) => ({ x, y })),
-  };
-}
 
 export function ResourceManagerDashboard({ name }: { name: string }) {
   const viewing = useRmViewing();
@@ -64,20 +41,6 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
     day: "numeric",
     month: "long",
   });
-  const trend = data.utilisationTrend.map((p) => p.pct);
-
-  const tiles: HeroTile[] = [
-    tile("rm-book", "My resources", data.myCount, String(data.myCount), "green",
-      `Average ${data.myUtilisation}% booked over 13 weeks`, data.myUtilisation, trend, "people"),
-    tile("rm-bench", "Bench in view", data.apBench, String(data.apBench),
-      data.apBench > 20 ? "amber" : "green", "People with 5+ free days in the next 3 weeks",
-      Math.min(100, data.apBench * 2), trend.map((t) => 100 - t), "people"),
-    tile("rm-demand", "Open demand", data.openDemandFte, data.openDemandFte.toFixed(1), "amber",
-      "Probability-weighted FTE in this view", Math.min(100, data.openDemandFte * 5), trend, "FTE"),
-    tile("rm-actions", "Needs action", data.pendingActions, String(data.pendingActions),
-      data.pendingActions > 0 ? "red" : "green", "Soft-bookings in my book + sold roles to staff",
-      Math.min(100, data.pendingActions * 10), trend),
-  ];
 
   const priorities: Priority[] = [
     ...(data.myBench.length
@@ -113,6 +76,9 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
   ];
 
   const slice = [...data.rows].sort((a, b) => a.currentPct - b.currentPct).slice(0, 10);
+  const role = viewing.user?.role ?? 'rm';
+  if(role==='rm-lead-director' && !viewing.readOnly) return <LeadershipDashboard />;
+  const metrics=role==='floating-rm'?floatingMetrics(viewing.date):dashboardMetrics(viewing.people,viewing.date);
 
   return (
     <div className="space-y-6">
@@ -121,14 +87,10 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
         name={viewing.user?.name ?? name}
         dateLabel={dateLabel}
         headline={viewing.user?.role === 'floating-rm' ? 'Which book are you helping with today?' : `You are viewing ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles in this view still need names.`}
-        role="Resource Manager"
+        role={role==='pod-leader'?'Partner · Pod leader':role==='floating-rm'?'Floating Resource Manager':'Resource Manager'}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tiles.map((t, i) => (
-          <HeroMetric key={t.id} tile={t} delay={60 + i * 70} />
-        ))}
-      </div>
+      <DashboardTiles userId={viewing.userId} role={role} metrics={metrics} readOnly={viewing.readOnly} />
 
       <Reveal delay={120}>
         <Card>
@@ -175,8 +137,8 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
         </Card>
       </Reveal>
 
-      <QuickActions actions={RM_QUICK_ACTIONS} />
-      <RmNeedsAction />
+      {!viewing.readOnly && <QuickActions actions={RM_QUICK_ACTIONS} />}
+      {!viewing.readOnly && <RmNeedsAction />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <PrioritiesPanel items={priorities} />

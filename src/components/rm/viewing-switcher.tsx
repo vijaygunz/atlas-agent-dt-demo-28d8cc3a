@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { bookAssignments } from '@/data/books';
 import { rmUsers, setRmUser, setViewing, setUpCover, useRmViewing } from '@/data/rm-viewing';
+import { LeadershipReadOnlyBanner } from './leadership-dashboard';
 
 export const shortDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export function ViewingCount({ shown, total }: { shown: number; total: number }) {
@@ -26,6 +27,7 @@ export function ViewingSwitcher() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   if (!v.isRm) return null;
+  if (v.readOnly) return <LeadershipReadOnlyBanner />;
   const own = v.available.filter(b => bookAssignments.some(a => a.rmId === v.userId && a.bookId === b.book.id));
   return <section className="mb-6 space-y-3 border-y border-border py-4" aria-label="Viewing books">
     <div className="flex flex-wrap items-end gap-3">
