@@ -19,6 +19,9 @@ export function localizeSource(source,filename,catalogue={}) {
   }
   function isCopy(node){
     const parent=node.parent;
+    let owner=parent;
+    while(owner&&!ts.isJsxAttribute(owner)&&!ts.isStatement(owner))owner=owner.parent;
+    if(owner&&ts.isJsxAttribute(owner)&&!attributes.has(owner.name.getText(file)))return false;
     if(ts.isArrayLiteralExpression(parent)&&/\/(rm-dashboard-config|report-navigation)\./.test(filename))return true;
     if(ts.isPropertyAssignment(parent)&&/\/rm-global-filters\./.test(filename)&&parent.parent?.getText(file).startsWith('{portfolio:'))return true;
     if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
