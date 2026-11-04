@@ -109,7 +109,29 @@ export interface LeavePeriod {
   type: "Annual" | "Medical" | "Study" | "Parental";
 }
 
-export interface Practitioner {
+export type LevelBand = Grade | 'Graduate';
+export type LevelGroup = 'Junior' | 'Mid' | 'Senior' | 'Leadership';
+export type WorkingDay = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri';
+export interface WorkforceFields {
+  offeringPortfolioId: string;
+  offeringPortfolio: string;
+  offeringId: string;
+  subOfferingId: string;
+  subOffering: string;
+  levelBand: LevelBand;
+  levelGroup: LevelGroup;
+  employmentType: 'permanent' | 'contractor' | 'secondee';
+  contractedFte: 1 | 0.8 | 0.6 | 0.4;
+  workingDays: WorkingDay[];
+  startDate: string;
+  status: 'active' | 'starting' | 'leaving' | 'left';
+  contractEndDate?: string;
+  /** Restricted: same persona masking as noticePeriod; never use in AI context. */
+  leavingDate?: string;
+}
+export type PractitionerInput = Omit<Practitioner, keyof WorkforceFields> & Partial<WorkforceFields>;
+
+export interface Practitioner extends WorkforceFields {
   id: string;
   name: string;
   grade: Grade;
@@ -285,6 +307,8 @@ export interface Week {
   index: number;
   /** Monday of the week, ISO date string. */
   startDate: string;
+  weekCommencing: string;
   isoWeek: number;
+  fyWeek: number;
   label: string;
 }

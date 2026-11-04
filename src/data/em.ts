@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { WINDOW_WEEKS, weeks, weekAt } from "./calendar";
 import { getEngagementEconomics, marginImpact } from "./economics";
 import { MARCUS_TAN_ID } from "./firm-pool";
 import { getPortfolio } from "./profile";
@@ -132,6 +132,9 @@ export function getCoverage(e: Engagement): CoverageEntry[] {
 /* ---------------------------------------------------------------- demand */
 
 export interface DemandWeek {
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   week: number;
   label: string;
   [key: string]: number | string;
@@ -143,7 +146,7 @@ export function getDemandSeries(mode: "engagement" | "grade"): { rows: DemandWee
   const keys = new Set<string>();
   const rows: DemandWeek[] = [];
   for (let w = 0; w < HORIZON; w += 1) {
-    const row: DemandWeek = { week: w, label: weekLabel(w) };
+    const row: DemandWeek = { ...weekAt(w), week: w, label: weekLabel(w) };
     for (const e of engs) {
       for (const a of liveAt(e, w)) {
         const p = person(a.practitionerId);

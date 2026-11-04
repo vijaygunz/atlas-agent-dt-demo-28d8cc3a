@@ -1,4 +1,4 @@
-import { startOfWeek, WINDOW_WEEKS } from "./calendar";
+import { startOfWeek, WINDOW_WEEKS, weekMetadata } from "./calendar";
 import { createRng } from "./random";
 import { isRmpCountry } from "./types";
 
@@ -24,6 +24,9 @@ export interface ApprovalCounts {
 export interface WeeklySnapshot {
   /** ISO date (Monday) of the snapshot week. */
   weekStart: string;
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   /** Market this week of history belongs to. */
   country: string;
   year: number;
@@ -243,6 +246,7 @@ function buildSnapshots(
 
     out.push({
       weekStart: d.toISOString().slice(0, 10),
+      ...weekMetadata(d),
       country,
       year: d.getUTCFullYear(),
       quarter: quarterOf(month),

@@ -13,6 +13,7 @@ export const SENSITIVE_FIELDS = [
   "Compensation band",
   "Visa status",
   "Notice period",
+  "Leaving date",
 ] as const;
 
 export type SensitiveField = (typeof SENSITIVE_FIELDS)[number];
@@ -341,7 +342,7 @@ export function agentNames(): string[] {
 }
 
 /** Restricted people fields for one practitioner, using the same value lists as the audit trail. */
-export function sensitiveFieldsFor(p: { id: string; performanceRating?: string; noticePeriod: boolean }): DataField[] {
+export function sensitiveFieldsFor(p: { id: string; performanceRating?: string; noticePeriod: boolean; leavingDate?: string }): DataField[] {
   let h = 0;
   for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) % 100003;
   return [
@@ -349,5 +350,6 @@ export function sensitiveFieldsFor(p: { id: string; performanceRating?: string; 
     { label: "Compensation band", value: BANDS[(h >> 2) % BANDS.length]!, sensitive: true },
     { label: "Visa status", value: VISAS[(h >> 4) % VISAS.length]!, sensitive: true },
     { label: "Notice period", value: p.noticePeriod ? "Serving notice" : "Not serving notice", sensitive: true },
+    { label: "Leaving date", value: p.leavingDate ?? 'Not recorded', sensitive: true },
   ];
 }

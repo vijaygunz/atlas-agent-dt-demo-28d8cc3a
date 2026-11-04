@@ -25,3 +25,6 @@ export * from "./profile";
 export * from "./pursuits";
 export * from "./provenance";
 export * from "./portfolio";
+export * from './ap-workforce';
+export * from './workforce-fields';
+export * from './workforce-org';

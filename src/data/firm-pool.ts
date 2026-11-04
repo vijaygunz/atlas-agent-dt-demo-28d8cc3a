@@ -6,6 +6,7 @@
  */
 import { WINDOW_WEEKS, weekDate } from "./calendar";
 import { createRng } from "./random";
+import { enrichWorkforceFields } from './workforce-fields';
 import {
   ALL_CAPABILITIES,
   GRADES,
@@ -125,7 +126,7 @@ export function extendFirmPool(practitioners: Practitioner[], engagements: Engag
       const capability = ALL_CAPABILITIES[(i * 3 + ci) % ALL_CAPABILITIES.length]!;
       const id = `P-FP-${CODES[country]}-${String(i + 1).padStart(3, "0")}`;
       const pool = SKILLS_BY_CAP[capability];
-      const p: Practitioner = {
+      const p: Practitioner = enrichWorkforceFields({
         id,
         name: `${names.first[(i + ci) % names.first.length]} ${names.last[(i * 5 + ci * 3) % names.last.length]}`,
         grade: POOL_GRADES[(i * 7 + ci) % POOL_GRADES.length]!,
@@ -157,7 +158,7 @@ export function extendFirmPool(practitioners: Practitioner[], engagements: Engag
         city: "",
         timezone: "",
         willingToTravel: undefined as unknown as boolean,
-      };
+      });
       practitioners.push(p);
 
       // ~10% bench, others 60-100% with some roll-offs.

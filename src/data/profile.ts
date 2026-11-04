@@ -5,7 +5,7 @@ import { pursuitHoldsFor } from "./pursuit-holds";
  * graded skills, certifications, project history, interests and a 26-week
  * availability forecast. The simple `skills: string[]` stays the matching key.
  */
-import { weeks, WINDOW_WEEKS } from "./calendar";
+import { weeks, WINDOW_WEEKS, weekAt } from "./calendar";
 import { MARCUS_TAN_ID } from "./firm-pool";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import type { Capability, Engagement, Industry, Practitioner } from "./types";
@@ -26,7 +26,7 @@ export interface Interests {
 }
 export type Confidence = "high" | "medium" | "low";
 export type WeekStatus = "confirmed" | "soft-hold" | "pipeline" | "leave" | "free";
-export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence }
+export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; weekCommencing: string; isoWeek: number; fyWeek: number; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence }
 
 export interface Profile {
   practitioner: Practitioner;
@@ -193,9 +193,9 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
     const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
     const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline || pursuitHold ? "pipeline" : "free";
     return {
+      ...weekAt(w, TODAY),
       status,
       week: w,
-      label: weeks[w]?.label ?? `W+${w + 1}`,
       allocatedPct: onLeave ? 0 : allocatedPct,
       availablePct: onLeave ? 0 : 100 - allocatedPct,
       onLeave,
@@ -208,7 +208,7 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
 export function getAvailableFrom(id: string): { label: string; startDate: string | null; confidence: Confidence } | null {
   const f = getAvailabilityForecast(id).find((w) => w.availablePct >= 50 && !w.onLeave);
   if (!f) return null;
-  return { label: f.label, startDate: weeks[f.week]?.startDate ?? null, confidence: f.confidence };
+  return { label: f.label, startDate: f.weekCommencing, confidence: f.confidence };
 }
 
 /* ------------------------------------------------------- selectors */

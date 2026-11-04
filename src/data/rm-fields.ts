@@ -1,10 +1,11 @@
 import { applyPipelineDates } from "./pipeline-dates";
+import { enrichWorkforceFields } from './workforce-fields';
 /**
  * Resource Manager stage-1 fields. Derived deterministically from stable IDs so
  * the same practitioner/opportunity always gets the same value, whether it came
  * from the local seed or the hosted demo tables (which don't store these yet).
  */
-import { INDUSTRIES, type Industry, type Opportunity, type Practitioner } from "./types";
+import { INDUSTRIES, type Industry, type Opportunity, type Practitioner, type PractitionerInput } from "./types";
 
 export const TRAVEL_PREFERENCES = ["Open to travel", "Limited travel", "No travel"] as const;
 export type TravelPreference = (typeof TRAVEL_PREFERENCES)[number];
@@ -70,7 +71,7 @@ const GENAI_SKILLS = ["GenAI Engineering", "Prompt Engineering", "RAG Pipelines"
  * developer/architect) practitioners carries 2-3 GenAI skills, so bench and
  * matching questions about GenAI have real answers. Idempotent on re-hydration.
  */
-function addGenAiSkills(p: Practitioner) {
+function addGenAiSkills(p: PractitionerInput) {
   const h = hash(`${p.id}-genai`);
   const ai = p.capability === "AI & Data";
   const adjacent = ["Architect", "Back End Developer", "Full Stack Developer", "Integration Developer"].includes(p.skillSet);
@@ -81,7 +82,7 @@ function addGenAiSkills(p: Practitioner) {
 }
 
 /** Re-derives demo ownership and fills other missing Resource Manager fields. */
-export function enrichPractitioner<T extends Practitioner>(p: T): T {
+export function enrichPractitioner<T extends PractitionerInput>(p: T): T & Practitioner {
   const h = hash(p.id);
   p.resourceManager = resourceManagerFor(p);
   addGenAiSkills(p);
@@ -135,7 +136,7 @@ export function enrichPractitioner<T extends Practitioner>(p: T): T {
     const r = (h >> 4) % 20;
     p.performanceRating = r < 3 ? "Exceeds" : r < 7 ? "Strong" : r < 18 ? "Meets" : "Developing";
   }
-  return p;
+  return enrichWorkforceFields(p) as T & Practitioner;
 }
 
 export const LANGUAGES = [

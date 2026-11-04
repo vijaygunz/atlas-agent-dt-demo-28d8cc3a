@@ -1,5 +1,6 @@
 import { enrichEngagement, extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
+import { enrichWorkforceFields } from './workforce-fields';
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
 const RM_BLANK = {
@@ -236,7 +237,7 @@ function buildPractitioners(): Practitioner[] {
       });
     }
 
-    return {
+    return enrichWorkforceFields({
       id: `P-${String(i + 1).padStart(3, "0")}`,
       name: makeName(i),
       grade,
@@ -253,7 +254,7 @@ function buildPractitioners(): Practitioner[] {
       careerCoach: rng.pick(LEADERS),
       practiceManager: rng.pick(LEADERS),
       ...RM_BLANK,
-    } satisfies Practitioner;
+    });
   });
 }
 
@@ -318,7 +319,7 @@ countryProfiles.slice(1).forEach(({ country, offeringLead }, countryIndex) => {
   for (let i = 0; i < headcount; i += 1) {
     const capability = CAPABILITIES[(i + countryIndex) % CAPABILITIES.length]!;
     const industry = INDUSTRIES[(i * 2 + countryIndex) % INDUSTRIES.length]!;
-    practitioners.push({
+    practitioners.push(enrichWorkforceFields({
       id: `P-${COUNTRY_CODES[country] ?? country.slice(0, 2).toUpperCase()}-${String(i + 1).padStart(2, "0")}`,
       name: `${firstNames[i % firstNames.length]} ${lastNames[(i + countryIndex) % lastNames.length]}`,
       grade: gradeMix[(i + countryIndex) % gradeMix.length]!,
@@ -335,7 +336,7 @@ countryProfiles.slice(1).forEach(({ country, offeringLead }, countryIndex) => {
       careerCoach: offeringLead,
       practiceManager: offeringLead,
       ...RM_BLANK,
-    });
+    }));
   }
 });
 

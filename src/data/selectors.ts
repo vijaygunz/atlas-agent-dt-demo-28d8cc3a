@@ -76,6 +76,9 @@ export function getAllocatedPercent(practitionerId: string, week: number): numbe
 }
 
 export interface UtilisationPoint {
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   week: number;
   label: string;
   startDate: string;
@@ -98,6 +101,7 @@ export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPo
       week: w.index,
       label: w.label,
       startDate: w.startDate,
+      weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       utilisationPct: capacity === 0 ? 0 : Math.round((allocated / capacity) * 1000) / 10,
       availableFte: Math.round((capacity - allocated) * 10) / 10,
       capacityFte: capacity,
@@ -176,6 +180,9 @@ export function getPyramid(filter?: Omit<PractitionerFilter, "grade">): PyramidR
 }
 
 export interface DemandSupplyPoint {
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   week: number;
   label: string;
   supplyFte: number;
@@ -216,6 +223,7 @@ export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoin
       week: w.index,
       label: w.label,
       supplyFte: round(supply),
+      weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       committedFte: round(committed),
       pipelineFte: round(pipeline),
       gapFte: round(supply - committed - pipeline),
@@ -501,6 +509,9 @@ export function getCapabilityHeadcount() {
 /* --------------------------------------------------- capacity & insights */
 
 export interface CapacityPoint {
+  weekCommencing: string;
+  isoWeek: number;
+  fyWeek: number;
   week: number;
   label: string;
   startDate: string;
@@ -545,6 +556,7 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
       label: w.label,
       startDate: w.startDate,
       committedFte: round(committed),
+      weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       softHoldFte: round(softHold),
       gapFte: round(gap),
       capacityFte: round(capacity),

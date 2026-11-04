@@ -1,5 +1,5 @@
 /** Weekly available headcount per grade (on-leave excluded) and pyramid ratio vs plan. */
-import { WINDOW_WEEKS } from "./calendar";
+import { WINDOW_WEEKS, weeks } from "./calendar";
 import { practitioners } from "./seed";
 import { isOnLeave, PLAN_PYRAMID } from "./selectors";
 import { GRADES, type Grade } from "./types";
@@ -7,6 +7,7 @@ import { GRADES, type Grade } from "./types";
 const JUNIOR: Grade[] = ["Analyst", "Consultant", "Senior Consultant"];
 
 export interface GradeMix {
+  weeks: typeof weeks;
   rows: { grade: Grade; perWeek: number[] }[];
   ratio: number;
   planRatio: number;
@@ -28,5 +29,5 @@ export function getGradeMixByWeek(country = "Singapore"): GradeMix {
     Math.round(
       (JUNIOR.reduce((s, g) => s + PLAN_PYRAMID[g], 0) / seniors.reduce((s, g) => s + PLAN_PYRAMID[g], 0)) * 10,
     ) / 10;
-  return { rows, ratio, planRatio, belowPlan: Math.abs(ratio - planRatio) > 0.5 };
+  return { weeks, rows, ratio, planRatio, belowPlan: Math.abs(ratio - planRatio) > 0.5 };
 }
