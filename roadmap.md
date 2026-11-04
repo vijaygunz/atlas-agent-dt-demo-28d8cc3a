@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add ownership books, RM assignments, floating cover and T&T director data without changing screens
+- [ ] Verify membership rules, weekday/date ownership, cover access and deduplicated rollups
+
 - [x] Extend fictional AP workforce lazily while preserving the existing story roster
 - [x] Add offering portfolio/suboffering, levels and workforce lifecycle fields with restricted departure dates
 - [x] Add dated ISO and June-financial-year week metadata and verify compatibility
