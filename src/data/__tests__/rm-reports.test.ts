@@ -1,0 +1,23 @@
+import {afterEach,describe,it,expect} from 'vitest';
+import {practitioners} from '../seed';
+import {workforceWeek,workforceTrend,locationLevelMatrix,partnerPods,weeklyNarrative} from '../rm-reports';
+import {workforceSettings,saveWorkforceSettings} from '../workforce-settings';
+import type {Practitioner,Allocation} from '../types';
+const fixture=practitioners[0];if(!fixture)throw Error('Missing fixture');
+const {leavingDate,contractEndDate,...clean}=fixture;
+const p:Practitioner={...clean,id:'report-test',employmentType:'permanent',status:'active',startDate:'2026-01-01',contractedFte:0.6,workingDays:['Mon','Tue','Wed'],onLeave:[],pod:'GenAI Pod',levelBand:'Consultant',city:'Singapore',country:'Singapore'};
+const from=new Date('2026-11-04');
+const booking:Allocation={id:'report-booking',practitionerId:p.id,engagementId:'test',startWeek:0,endWeek:12,percent:100,status:'confirmed'};
+afterEach(()=>workforceSettings.set([]));
+describe('RM reports',()=>{
+ it('availability FTE and percent use own working-day capacity',()=>{const w=workforceWeek([p],0,[],from);expect(w.availabilityFte).toBe(0.6);expect(w.availabilityPct).toBe(100);expect(w.headcount).toBe(1);});
+ it('fully booked part-time people have zero availability and bench',()=>{const w=workforceWeek([p],0,[booking],from);expect(w.availabilityFte).toBe(0);expect(w.bench).toBe(0);});
+ it('on leave is counted separately and stays in capacity denominator',()=>{const w=workforceWeek([{...p,onLeave:[{startWeek:0,endWeek:0,type:'Annual'}]}],0,[],from);expect(w.onLeave).toBe(1);expect(w.capacityFte).toBe(0.6);expect(w.availabilityPct).toBe(0);});
+ it('trend includes 13 historical and 13 planned weeks',()=>{const trend=workforceTrend([p],[],from);expect(trend).toHaveLength(26);expect(trend[0]?.week).toBe(-13);expect(trend[25]?.week).toBe(12);});
+ it('trend honours start and departure weeks',()=>{const trend=workforceTrend([{...p,startDate:'2026-11-09',leavingDate:'2026-11-11'}],[],from);expect(trend.find(w=>w.week===0)?.headcount).toBe(0);expect(trend.find(w=>w.week===1)?.headcount).toBe(1);expect(trend.find(w=>w.week===2)?.headcount).toBe(0);});
+ it('matrix sums availability FTE and contains only supplied cell members',()=>{const matrix=locationLevelMatrix([p],[],from);expect(matrix.cells[0]?.fte).toBe(0.6);expect(matrix.cells[0]?.people.map(r=>r.p.id)).toEqual(['report-test']);});
+ it('matrix and weekly availability honour contractor preference',()=>{saveWorkforceSettings({availabilityContractors:false});const contractor={...p,employmentType:'contractor' as const};expect(locationLevelMatrix([contractor],[],from).cells[0]?.fte).toBe(0);expect(workforceWeek([contractor],0,[],from).availabilityFte).toBe(0);});
+ it('partner report groups known pods by assigned leader, not fictional names',()=>{const pods=partnerPods([p,{...p,id:'other',pod:'Cloud Migration Pod'}],[],[],from);expect(pods.find(v=>v.pod==='GenAI Pod')?.leader).toBe('Partner · Pod leader');expect(pods.find(v=>v.pod==='Cloud Migration Pod')?.leader).toBe('Pod leader not assigned');});
+ it('partner pod availability and bench derive from same scoped people',()=>{const pod=partnerPods([p],[],[],from)[0];expect(pod?.stats.availabilityFte).toBe(0.6);expect(pod?.stats.bench).toBe(1);expect(pod?.rolesToStaff).toBe(0);});
+ it('empty summary narrative follows empty metric input',()=>expect(weeklyNarrative(workforceWeek([],0,[],from),workforceWeek([],1,[],from),0)).toBe('No people match the current Viewing selection and filters.'));
+});
