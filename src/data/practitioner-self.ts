@@ -4,6 +4,7 @@
  * and self-reported preference edits live in browser storage.
  */
 import { useSyncExternalStore } from "react";
+import { weeklyAvailability } from './definitions';
 
 import { weeks, WINDOW_WEEKS } from "./calendar";
 import { snapshotsFor } from "./history";
@@ -119,9 +120,10 @@ export function getSelfStatus(p: Practitioner): SelfStatus {
   let freeFrom: number | null = null;
   for (let w = 0; w < WINDOW_WEEKS; w += 1) {
     if (isOnLeave(p, w)) continue;
-    const free = Math.round(((100 - getAllocatedPercent(p.id, w)) / 100) * 5);
+    const availability=weeklyAvailability(p,w,allocations);
+    const free = availability.freeDays;
     benchDays += free;
-    if (free >= 5 && freeFrom === null) freeFrom = w;
+    if (availability.state==='Fully available' && freeFrom === null) freeFrom = w;
   }
   return {
     currentPct: getAllocatedPercent(p.id, 0),

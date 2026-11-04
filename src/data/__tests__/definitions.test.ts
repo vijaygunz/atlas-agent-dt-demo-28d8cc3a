@@ -4,6 +4,8 @@ import { availabilityState, weeklyAvailability, averageFreeDays4, freeDaysRag, w
 import { getDefinedDemand, demandSplit } from '../open-demand';
 import type { Practitioner, Allocation } from '../types';
 import { setGlobalFilters } from '../rm-global-filters';
+import { recordDecision } from '../role-fill';
+import { setRmUser } from '../rm-viewing';
 const base=practitioners[0];if(!base)throw Error('fixture');
 const {leavingDate,contractEndDate,...fixture}=base;
 const person:Practitioner={...fixture,id:'definition-fixture',workingDays:['Mon','Tue','Wed','Thu'],startDate:'2026-01-01',status:'active',contractedFte:0.8,onLeave:[]};
@@ -32,4 +34,5 @@ describe('shared open demand',()=>{
  it('open-to-any scope never returns unflagged roles',()=>{const rows=getDefinedDemand(practitioners,'any');expect(rows.length).toBeGreaterThan(0);expect(rows.every(r=>r.openToAnyOffering)).toBe(true);});
  it('filled role counts reduce demand without treating a proposal as a fill',()=>{const o=opportunities[0],r=o?.requiredRoles[0];if(!o||!r)throw Error('fixture');const old=r.filledCount;try{r.filledCount=r.count;expect(getDefinedDemand(practitioners,'portfolio').some(d=>d.id===`${o.id}-0`)).toBe(false);}finally{if(old===undefined)delete r.filledCount;else r.filledCount=old;}});
  it('empty books cannot expand demand scope',()=>expect(getDefinedDemand([],'any')).toEqual([]));
+ it('a pending escalation never removes an unfilled role',()=>{setRmUser('rm-lisa');const row=getDefinedDemand(practitioners,'portfolio')[0];if(!row)throw Error('fixture');recordDecision(row,'escalated','Lisa');const after=getDefinedDemand(practitioners,'portfolio').find(r=>r.id===row.id);expect(after?.weightedFte).toBe(row.weightedFte);expect(after?.status).toBe('Escalated');});
 });

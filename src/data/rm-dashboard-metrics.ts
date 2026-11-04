@@ -29,7 +29,7 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const free = (p: Practitioner,w: number) => availability(p,w).freeCapacityFte;
  const demands = demandForPeople(people);
  const fte = active.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
- const capacity = active.reduce((s,p)=>s+p.contractedFte,0);
+ const capacity = active.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
  const bench = active.filter(p=>[0,1,2].reduce((s,w)=>s+free(p,w)*5,0)>5);
  const noWork = active.filter(p=>!load.get(p.id)?.some(v=>v>0) && !demands.some(d=>p.country===d.opportunity.country && matchScore(p,d)>=MIN_MATCH));
  const holds = getAllHolds().filter(h=>people.some(p=>p.id===h.practitionerId)).length;
