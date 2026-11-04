@@ -2,7 +2,7 @@ import ts from 'typescript';
 import { createHash } from 'node:crypto';
 
 const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name']);
-const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage','outcome']);
+const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage','outcome','kind']);
 const protectedData=/\/(seed|firm-pool|ap-workforce|workforce-org|workforce-fields|profile|org-hierarchy|rm-fields|types|session)\./;
 const agentModules=/\/(ask-router|ask-atlas|digest|reasoning|shortlist|rm-reports|provenance|coach|em|handover|response-packs|scenarios)\./;
 export function translationKey(text){return 'copy_'+createHash('sha256').update(text).digest('hex').slice(0,16);}
@@ -46,7 +46,7 @@ export function localizeSource(source,filename,catalogue={}) {
       const expression=node.expression;
       if(!ts.isStringLiteral(expression)&&!ts.isTemplateExpression(expression)&&!ts.isConditionalExpression(expression)&&!ts.isBinaryExpression(expression)&&!ts.isJsxElement(expression)&&!ts.isJsxSelfClosingElement(expression)&&!ts.isArrowFunction(expression)){
         const text=expression.getText(file);
-        if(!/\.(map|filter|toFixed)\(|^(children|brand|link)$/.test(text)){
+        if(!/\.(map|filter|toFixed)\(|\.(name|client|skills?|country|city|initials|email|id|context)\b|^(children|brand|link)$/.test(text)){
           edits.push({start:expression.getStart(file),end:expression.getStart(file),text:'atlasCopy('});
           edits.push({start:expression.end,end:expression.end,text:')'});
         }
