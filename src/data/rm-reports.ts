@@ -23,10 +23,9 @@ export function workforceWeek(people:readonly Practitioner[],week:number,booking
  return {headcount,onLeave,availabilityFte,capacityFte,availabilityPct:capacityFte?availabilityFte/capacityFte*100:0,bench,benchFte,rows};
 }
 export function workforceTrend(people:readonly Practitioner[],bookings:readonly Allocation[]=allocations,from=new Date()){
- const own=new Map<string,Allocation[]>();bookings.forEach(a=>own.set(a.practitionerId,[...(own.get(a.practitionerId)??[]),a]));
+ const ids=new Set(people.map(p=>p.id));const selected=bookings.filter(a=>ids.has(a.practitionerId));
  // Keep this view's people fixed across time; workforce lifecycle changes capacity week by week.
  return Array.from({length:26},(_,i)=>{const week=i-13,w=weekAt(week,from);
-  const selected=people.flatMap(p=>own.get(p.id)??[]);
   const {rows,...metrics}=workforceWeek(people,week,selected,from);
   return {...metrics,week,label:w.label,date:w.weekCommencing,period:week<0?'Reconstructed':'Planned'};
  });
@@ -36,7 +35,7 @@ export function locationLevelMatrix(people:readonly Practitioner[],bookings:read
  const levels=[...new Set(people.map(p=>p.levelBand))].sort((a,b)=>['Graduate','Analyst','Consultant','Senior Consultant','Manager','Senior Manager','Director','Partner'].indexOf(a)-['Graduate','Analyst','Consultant','Senior Consultant','Manager','Senior Manager','Director','Partner'].indexOf(b));
  const locations=[...new Set(people.map(p=>`${p.country} · ${p.city||'Location missing'}`))].sort();
  const eligible=new Set(countablePeople(people,'availability').map(p=>p.id));
- const cells=locations.flatMap(location=>levels.map(level=>{const members=rows.filter(r=>`${r.p.country} · ${r.p.city||'Location missing'}`===location&&r.p.levelBand===level);return {key:`${location}|${level}`,location,level,people:members,fte:members.reduce((s,r)=>s+(eligible.has(r.p.id)?r.availabilityFte:0),0)};}));
+ const cells=locations.flatMap(location=>levels.map(level=>{const members=rows.filter(r=>`${r.p.country} · ${r.p.city||'Location missing'}`===location&&r.p.levelBand===level).map(r=>({...r,availabilityFte:eligible.has(r.p.id)?r.availabilityFte:0}));return {key:`${location}|${level}`,location,level,people:members,fte:members.reduce((s,r)=>s+r.availabilityFte,0)};}));
  return {locations,levels,cells,max:Math.max(0,...cells.map(c=>c.fte))};
 }
 export function partnerPods(people:readonly Practitioner[],demands:readonly DefinedDemandRow[]=getDefinedDemand(people,'portfolio'),bookings:readonly Allocation[]=allocations,from=new Date()){
