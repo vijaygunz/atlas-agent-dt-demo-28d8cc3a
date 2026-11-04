@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Translate every English key into Simplified Chinese, Traditional Chinese, Japanese, Korean and Indonesian; mark needs review
+- [ ] Load the five catalogues and validate keys and interpolation tokens
+- [ ] Verify CJK fonts and extended-text desktop/mobile layouts
+
 - [x] Add configurable English-first language framework and per-persona profile preferences
 - [x] Extract presentation copy, format dates/numbers/FTE, and connect Teams preview
 - [x] Add pseudo-locale, coverage script, missing-key warning and font fallbacks
