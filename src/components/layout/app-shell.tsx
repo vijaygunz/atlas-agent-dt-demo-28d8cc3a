@@ -410,7 +410,7 @@ export function AppShell({
                       </span>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <LanguageSettings userId={session?.id} />
+                    <LanguageSettings userId={session?.id ?? 'first-run'} />
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                       Switch demo persona

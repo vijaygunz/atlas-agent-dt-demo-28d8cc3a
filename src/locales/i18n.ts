@@ -8,7 +8,7 @@ export const i18n = createInstance();
 void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, 'en-XA': { translation: Object.fromEntries(Object.entries(en).map(([key,value]) => [key,pseudoLocalize(value)])) } },
   lng: 'en', fallbackLng: 'en', supportedLngs: [...LANGUAGES.map(l=>l.code), 'en-XA'],
-  initImmediate: false, interpolation: { escapeValue: false }, returnNull: false,
+  initAsync: false, interpolation: { escapeValue: false }, returnNull: false,
 });
 let language: LanguageCode = 'en';
 const missing = new Set<string>();
@@ -28,7 +28,7 @@ export async function setLanguage(code:unknown, pseudo=false) {
   language = validLanguage(code);
   await i18n.changeLanguage(pseudo ? 'en-XA' : language);
   document.documentElement.lang = language;
-  document.documentElement.dataset.pseudo = String(pseudo);
+  document.documentElement.dataset['pseudo'] = String(pseudo);
 }
 export function formatNumber(value:number, options:Intl.NumberFormatOptions={}) { return new Intl.NumberFormat(getLocale(),options).format(value); }
 export function formatDate(value:Date|string|number, options:Intl.DateTimeFormatOptions={}) { return new Intl.DateTimeFormat(getLocale(),{timeZone:'UTC',...options}).format(new Date(value)); }
