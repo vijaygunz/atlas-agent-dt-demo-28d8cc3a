@@ -242,7 +242,7 @@ export function getHoldViews(): HoldView[] {
  * the first approach always goes via their Career Coach or Offering Lead.
  */
 export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefined {
-  assertRmAction(hold.practitionerId);
+  assertRmAction(hold.practitioner.id);
   if (!hold.independenceGreen) return undefined;
   const now = Date.now();
   const steps: ConfirmationStep[] = [
