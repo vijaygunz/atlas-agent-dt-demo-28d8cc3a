@@ -1,10 +1,10 @@
 # Roadmap
 
-- [ ] Complete Malay, Thai, Vietnamese and Filipino catalogues with needs-review metadata
-- [ ] Complete existing five catalogue gaps and validate zero missing keys across ten languages
-- [ ] Verify Thai font and line wrapping with extended text at desktop and mobile widths
+- [x] Complete Malay, Thai, Vietnamese and Filipino catalogues with needs-review metadata
+- [x] Complete existing five catalogue gaps and validate zero missing keys across ten languages
+- [x] Verify Thai font and line wrapping with extended text at desktop and mobile widths
 
-- [ ] Complete five needs-review catalogues: blocked by translation-service credit requirement; zh-CN/ko/id have 1,200 of 2,329 keys, zh-TW/ja have 800
+- [x] Complete five needs-review catalogues; all nine translations contain 2,329 keys with valid interpolation
 - [x] Load saved catalogue translations and validate interpolation; missing-key script reports remaining gaps without hiding them
 - [x] Verify four CJK fonts and extended-text desktop/mobile layouts; Indonesian 390px extended-text check remains incomplete
 
