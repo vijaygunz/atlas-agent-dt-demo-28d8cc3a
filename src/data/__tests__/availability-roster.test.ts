@@ -4,7 +4,8 @@ import {practitioners} from '../seed';
 import {workforceSettings} from '../workforce-settings';
 import type {Allocation,Practitioner} from '../types';
 const fixture=practitioners[0];if(!fixture)throw Error('Missing fixture');
-const p:Practitioner={...fixture,id:'roster-test',employmentType:'permanent',startDate:'2026-01-01',leavingDate:undefined,contractEndDate:undefined,status:'active',workingDays:['Mon','Tue','Wed'],contractedFte:0.6,onLeave:[]};
+const {leavingDate,contractEndDate,...clean}=fixture;
+const p:Practitioner={...clean,id:'roster-test',employmentType:'permanent',startDate:'2026-01-01',status:'active',workingDays:['Mon','Tue','Wed'],contractedFte:0.6,onLeave:[]};
 const from=new Date('2026-11-04');
 const booking:Allocation={id:'test',practitionerId:p.id,engagementId:'test',startWeek:0,endWeek:12,percent:100,status:'confirmed'};
 afterEach(()=>workforceSettings.set([]));
@@ -14,7 +15,7 @@ describe('roster rules',()=>{
  it('50–99 band starts at 50 and ends below 100',()=>{expect(rosterBand(50,false)).toBe('50-99%');expect(rosterBand(99.9,false)).toBe('50-99%');});
  it('under 50 band contains positive bookings below 50',()=>expect(rosterBand(49.9,false)).toBe('Under 50%'));
  it('zero bookings are Free',()=>expect(rosterBand(0,false)).toBe('Free'));
- it('leave takes priority, including part-time leave',()=>{const row=availabilityRoster([{...p,workingDays:['Mon','Tue'],onLeave:[{startWeek:0,endWeek:0}]}],[booking],from)[0];expect(row?.cells[0]?.band).toBe('Leave');});
+ it('leave takes priority, including part-time leave',()=>{const row=availabilityRoster([{...p,workingDays:['Mon','Tue'],onLeave:[{startWeek:0,endWeek:0,type:'annual'}]}],[booking],from)[0];expect(row?.cells[0]?.band).toBe('Leave');});
  it('weeks after leaving have no capacity rather than free capacity',()=>{const row=availabilityRoster([{...p,leavingDate:'2026-11-03'}],[],from)[0];expect(row?.cells[1]?.workingDays).toBe(0);expect(row?.cells[1]?.freeDays).toBe(0);});
  it('exports only the supplied filtered people and safe fields',()=>{const rows=rosterExportRows(availabilityRoster([p],[],from));expect(rows).toHaveLength(1);expect(rows[0]?.[0]).toBe('roster-test');expect(rows[0]).toHaveLength(24);expect(rows[0]?.slice(11)).toEqual(Array(13).fill('0%'));});
 });
