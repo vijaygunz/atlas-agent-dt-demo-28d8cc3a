@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { dateFromWeekIndex } from "@/data/request";
+import { weekRange } from '@/data/calendar';
 import {
   getHold,
   getRequests,
@@ -195,8 +196,7 @@ function ShortlistsPage() {
             {request.client} · {request.capability} · {request.grade} ·{" "}
             {request.clearance !== "None" ? "clearance requirement applies · " : ""}
             {request.onsiteDays} on-site day(s) a week · {request.effortPct}% {request.effortProfile} ·
-            weeks {request.startWeek + 1}-{request.endWeek + 1} (
-            {dateFromWeekIndex(request.startWeek)} to {dateFromWeekIndex(request.endWeek)})
+            {weekRange(request.startWeek,request.endWeek)}
           </CardDescription>
         </CardHeader>
         {request.skills.length ? (

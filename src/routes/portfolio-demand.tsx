@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getDemandSeries, getSkillCollisions } from "@/data/em";
+import { displayWeek,weekRange,weekTooltip } from '@/data/calendar';
+import { workforceSettings } from '@/data/workforce-settings';
 
 export const Route = createFileRoute("/portfolio-demand")({
   component: PortfolioDemandPage,
@@ -24,8 +26,9 @@ export const Route = createFileRoute("/portfolio-demand")({
 });
 
 function PortfolioDemandPage() {
+  const settingsVersion=workforceSettings.useVersion();
   const [mode, setMode] = useState<"engagement" | "grade">("engagement");
-  const { rows, keys } = useMemo(() => getDemandSeries(mode), [mode]);
+  const { rows, keys } = useMemo(() => getDemandSeries(mode), [mode,settingsVersion]);
   const collisions = useMemo(() => getSkillCollisions(), []);
   const clashWeeks = new Set(collisions.flatMap((c) => c.weeks));
 
@@ -52,11 +55,12 @@ function PortfolioDemandPage() {
               <BarChart data={rows} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 {[...clashWeeks].map((w) => (
-                  <ReferenceArea key={w} x1={`W${w + 1}`} x2={`W${w + 1}`} fill="var(--warning)" fillOpacity={0.15} />
+                  <ReferenceArea key={w} x1={displayWeek(w)} x2={displayWeek(w)} fill="var(--warning)" fillOpacity={0.15} />
                 ))}
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
                 <YAxis tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
                 <Tooltip
+                  labelFormatter={(_,payload)=>weekTooltip(payload[0]?.payload?.week??0)}
                   contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
                   formatter={(v: number, n: string) => [`${v} FTE`, n.endsWith("__u") ? `${n.slice(0, -3)} · unfilled` : `${n} · confirmed`]}
                 />
@@ -89,7 +93,7 @@ function PortfolioDemandPage() {
                 <Badge className="bg-warning text-warning-foreground hover:bg-warning">{c.skill}</Badge>
                 <span className="text-sm font-medium">{c.engagements.map((e) => e.client).join(" · ")}</span>
                 <span className="text-xs text-muted-foreground">
-                  Weeks {c.weeks[0]! + 1}–{c.weeks[c.weeks.length - 1]! + 1}
+                  {weekRange(c.weeks[0]??0,c.weeks.at(-1)??0)}
                 </span>
               </div>
               <p className="mt-2 text-sm">{c.suggestion}</p>
