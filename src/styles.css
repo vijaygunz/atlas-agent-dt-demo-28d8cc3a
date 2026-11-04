@@ -208,6 +208,7 @@ html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="z
   overflow-wrap: anywhere;
 }
 html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is([data-slot="card-header"], [data-slot="card-content"]) { min-width: 0; overflow-wrap: anywhere; }
+html[data-pseudo="true"] :is(p, h1, h2, h3, h4, label) { overflow-wrap: anywhere; }
 html:is([lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is(h1, h2, h3, h4) { letter-spacing: 0; }
 html[lang="ja"] { --font-sans: "Noto Sans JP", "Segoe UI", sans-serif; }
 html[lang="ko"] { --font-sans: "Noto Sans KR", "Segoe UI", sans-serif; }

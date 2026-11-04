@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Translate every English key into Simplified Chinese, Traditional Chinese, Japanese, Korean and Indonesian; mark needs review
-- [ ] Load the five catalogues and validate keys and interpolation tokens
-- [ ] Verify CJK fonts and extended-text desktop/mobile layouts
+- [ ] Complete five needs-review catalogues: blocked by translation-service credit requirement; zh-CN/ko/id have 1,200 of 2,329 keys, zh-TW/ja have 800
+- [x] Load saved catalogue translations and validate interpolation; missing-key script reports remaining gaps without hiding them
+- [x] Verify four CJK fonts and extended-text desktop/mobile layouts; Indonesian 390px extended-text check remains incomplete
 
 - [x] Add configurable English-first language framework and per-persona profile preferences
 - [x] Extract presentation copy, format dates/numbers/FTE, and connect Teams preview
