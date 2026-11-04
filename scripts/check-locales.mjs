@@ -16,6 +16,6 @@ for(const language of languages){
  console.log(`${language}: ${missing.length} missing${!files.includes(file)?' (English fallback active)':''}, ${unexpected.length} unknown, ${invalid.length} invalid${entries._meta?`, ${entries._meta.status}`:''}`);
  if(process.argv.includes('--list'))missing.forEach(key=>console.log(`  ${key}`));
  invalid.forEach(key=>console.log(`  Invalid value or placeholders: ${key}`));
- if(language==='en'||files.includes(file))count+=missing.length+unexpected.length+invalid.length;
+ count+=missing.length+unexpected.length+invalid.length;
 }
 process.exitCode=count?1:0;

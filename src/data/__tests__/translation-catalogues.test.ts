@@ -3,7 +3,7 @@ import en from '@/locales/en.json';
 import { i18n } from '@/locales/i18n';
 
 const catalogues=import.meta.glob<{default:Record<string,unknown>}>('../../locales/*.json',{eager:true});
-const languages=['zh-CN','zh-TW','ja','ko','id'];
+const languages=['zh-CN','zh-TW','ja','ko','id','ms','th','vi','fil'];
 const placeholders=(value:string)=>(value.match(/\{\{[^}]+\}\}/g)??[]).sort();
 describe('review-pending translated catalogues',()=>{
  for(const language of languages){
@@ -13,8 +13,8 @@ describe('review-pending translated catalogues',()=>{
    if(!catalogue)return;
    expect(catalogue['_meta']).toMatchObject({language,status:'needs review',reviewed:false});
    const translatedKeys=Object.keys(catalogue).filter(key=>key!=='_meta');
-   expect(catalogue['_meta']).toMatchObject({complete:false,translatedKeys:translatedKeys.length,totalKeys:Object.keys(en).length});
-   expect(translatedKeys.length).toBeGreaterThan(0);
+   expect(catalogue['_meta']).toMatchObject({complete:true,translatedKeys:Object.keys(en).length,totalKeys:Object.keys(en).length});
+   expect(translatedKeys.sort()).toEqual(Object.keys(en).sort());
    for(const key of translatedKeys){
     const value=en[key as keyof typeof en];
     expect(value,key).toBeDefined();
