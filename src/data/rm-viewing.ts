@@ -8,6 +8,8 @@ import { DEMO_RESOURCE_MANAGER } from './rm-fields';
 import { auditEvents, practitioners } from './seed';
 import { getPersonaId, useSession } from './session';
 import type { Practitioner } from './types';
+import type { PractitionerFilter } from './selectors';
+import { registerRmAuditContext } from './rm-audit-context';
 
 export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing }
@@ -57,6 +59,13 @@ export function getRmView() {
   const s = getViewingSelection();
   return resolveViewing(s.userId, s.viewing, todayIso());
 }
+export function rmScopeFilter(): PractitionerFilter {
+  const v = getRmView();
+  return { roster: v.people, practitionerIds: [...v.ids], countries: [...new Set(v.people.map(p => p.country))] };
+}
+export function opportunityInView(o: { country: string; capability: string }) {
+  return getRmView().people.some(p => p.country === o.country && p.capability === o.capability);
+}
 export function useRmViewing() {
   const session = useSession();
   selections.useVersion(); addedCovers.useVersion(); editedBooks.useVersion(); bookChanges.useVersion(); claims.useVersion();
@@ -72,6 +81,11 @@ export function rmActor(practitionerId?: string): string {
   const covered = rmUsers.find(u => u.id === cover?.coveredRmId);
   return `${v.user?.name ?? 'Resource Manager'}${covered ? ` on behalf of ${covered.name}` : ''}`;
 }
+registerRmAuditContext(event => {
+  if (getPersonaId() !== 'resource-manager') return event;
+  const pid = event.dataAccessed.find(x => x.startsWith('practitioner:'))?.slice('practitioner:'.length);
+  return { ...event, agent: rmActor(pid) };
+});
 export function assertRmAction(practitionerId?: string) {
   if (getPersonaId() !== 'resource-manager') return;
   const v = getRmView();

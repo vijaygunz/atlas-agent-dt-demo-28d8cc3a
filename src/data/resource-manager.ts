@@ -15,12 +15,11 @@ import {
 import { getAllHolds } from "./request-store";
 import { RMP_COUNTRIES, type Engagement, type Grade, type Opportunity, type Practitioner } from "./types";
 import { DEMO_RESOURCE_MANAGER } from "./rm-fields";
+import { getPersonaId } from './session';
+import { opportunityInView, rmScopeFilter } from './rm-viewing';
 
 export const AP_ROSTER: PractitionerFilter = { countries: RMP_COUNTRIES };
-export const myBook = (rm = DEMO_RESOURCE_MANAGER): PractitionerFilter => ({
-  countries: RMP_COUNTRIES,
-  resourceManager: rm,
-});
+export const myBook = (rm = DEMO_RESOURCE_MANAGER): PractitionerFilter => getPersonaId() === 'resource-manager' ? rmScopeFilter() : ({ countries: RMP_COUNTRIES, resourceManager: rm });
 
 export type BenchState = "On bench" | "Partly free" | "Fully booked";
 
@@ -34,6 +33,7 @@ export interface ScheduleRow {
 }
 
 export function getScheduleRows(filter: PractitionerFilter): ScheduleRow[] {
+  if (getPersonaId() === 'resource-manager') filter = { ...filter, ...rmScopeFilter(), country: filter.country, capability: filter.capability, grade: filter.grade };
   // getBench with a zero threshold returns every matching person with their free days.
   const bench = new Map(getBench(3, -1, filter).map((b) => [b.practitioner.id, b]));
   return [...bench.values()]
@@ -83,8 +83,8 @@ export function getRmDashboard(rm = DEMO_RESOURCE_MANAGER): RmDashboard {
   const unstaffedSold = getOpenDemand().filter((d) => d.opportunity.pipelineStage === "Sold").length;
   return {
     myCount: rows.length,
-    apBench: getBench(3, 5, AP_ROSTER).length,
-    openDemandFte: getOpenDemandFte(AP_ROSTER),
+    apBench: getBench(3, 5, getPersonaId() === 'resource-manager' ? myBook(rm) : AP_ROSTER).length,
+    openDemandFte: getOpenDemandFte(getPersonaId() === 'resource-manager' ? myBook(rm) : AP_ROSTER),
     pendingActions: holds.length + unstaffedSold,
     myUtilisation: Math.round(trend.reduce((s, p) => s + p.utilisationPct, 0) / trend.length),
     myBench: rows.filter((r) => r.benchState === "On bench"),
@@ -109,6 +109,7 @@ export interface OpenDemandRow {
 export function getOpenDemand(): OpenDemandRow[] {
   return opportunities
     .filter((o) => (RMP_COUNTRIES as readonly string[]).includes(o.country))
+    .filter(o => getPersonaId() !== 'resource-manager' || opportunityInView(o))
     .flatMap((o) =>
       o.requiredRoles.map((r, i) => ({
         id: `${o.id}-${i}`,

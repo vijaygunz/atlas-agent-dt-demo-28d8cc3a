@@ -29,6 +29,8 @@ import {
 } from "./types";
 
 export interface PractitionerFilter {
+  roster?: readonly Practitioner[];
+  practitionerIds?: readonly string[];
   grade?: Grade | undefined;
   capability?: Capability | undefined;
   industry?: Industry | undefined;
@@ -48,6 +50,7 @@ function legacyFilter(filter?: PractitionerFilter): PractitionerFilter {
 
 function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
   if (!filter) return true;
+  if (filter.practitionerIds && !filter.practitionerIds.includes(p.id)) return false;
   if (filter.grade && p.grade !== filter.grade) return false;
   if (filter.capability && p.capability !== filter.capability) return false;
   if (filter.industry && p.industry !== filter.industry) return false;
@@ -61,7 +64,18 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
 
 
 /** Contracted FTE; allocation percent is read as a share of this. */
-export const fteOf = (p: Practitioner): number => p.baseFTE ?? 1;
+export const fteOf = (p: Practitioner): number => p.id.startsWith('P-AP-') ? p.contractedFte : p.baseFTE ?? 1;
+
+export function getFilteredPractitioners(filter?: PractitionerFilter): Practitioner[] {
+  return (filter?.roster ?? practitioners).filter(p => matches(p, legacyFilter(filter)));
+}
+function matchesOpportunity(o: { country: string; capability: string; industry: string }, filter: PractitionerFilter): boolean {
+  if (filter.country && o.country !== filter.country) return false;
+  if (filter.countries && !filter.countries.includes(o.country)) return false;
+  if (filter.capability && o.capability !== filter.capability) return false;
+  if (filter.industry && o.industry !== filter.industry) return false;
+  return !filter.practitionerIds || getFilteredPractitioners(filter).some(p => p.country === o.country && p.capability === o.capability);
+}
 
 export function isOnLeave(p: Practitioner, week: number): boolean {
   return p.onLeave.some((l) => week >= l.startWeek && week <= l.endWeek);
@@ -88,7 +102,7 @@ export interface UtilisationPoint {
 }
 
 export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPoint[] {
-  const pool = practitioners.filter((p) => matches(p, legacyFilter(filter)));
+  const pool = getFilteredPractitioners(filter);
   return weeks.map((w) => {
     let allocated = 0;
     let capacity = 0;
@@ -129,8 +143,7 @@ export function getBench(
   filter?: PractitionerFilter,
 ): BenchEntry[] {
   const horizon = Math.min(horizonWeeks, WINDOW_WEEKS);
-  return practitioners
-    .filter((p) => matches(p, legacyFilter(filter)))
+  return getFilteredPractitioners(filter)
     .map((p) => {
       let unallocatedDays = 0;
       let allocatedSum = 0;
@@ -165,7 +178,7 @@ export interface PyramidRow {
 
 export function getPyramid(filter?: Omit<PractitionerFilter, "grade">): PyramidRow[] {
   const scopedFilter = legacyFilter(filter);
-  const pool = practitioners.filter((p) => matches(p, scopedFilter));
+  const pool = getFilteredPractitioners(scopedFilter);
   return GRADES.map((grade) => {
     const inGrade = pool.filter((p) => p.grade === grade);
     const util = getUtilisationByWeek({ ...scopedFilter, grade });
@@ -194,13 +207,8 @@ export interface DemandSupplyPoint {
 /** Confirmed demand plus probability-weighted pipeline against available supply. */
 export function getDemandVsSupply(filter?: PractitionerFilter): DemandSupplyPoint[] {
   const scopedFilter = legacyFilter(filter);
-  const pool = practitioners.filter((p) => matches(p, scopedFilter));
-  const opps = opportunities.filter(
-    (o) =>
-      (!scopedFilter.capability || o.capability === scopedFilter.capability) &&
-      (!scopedFilter.industry || o.industry === scopedFilter.industry) &&
-      (!scopedFilter.country || o.country === scopedFilter.country),
-  );
+  const pool = getFilteredPractitioners(scopedFilter);
+  const opps = opportunities.filter(o => matchesOpportunity(o, scopedFilter));
 
   return weeks.map((w) => {
     let supply = 0;
@@ -242,7 +250,7 @@ export interface DemandSupplyBySkillSetRow {
 }
 
 /** Average weekly open demand and remaining capacity across the next 13 weeks. */
-export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
+export function getDemandSupplyBySkillSet(filter?: PractitionerFilter): DemandSupplyBySkillSetRow[] {
   const round = (value: number) => Math.round(value * 10) / 10;
 
   return SKILL_SETS.map((skillSet) => {
@@ -250,16 +258,16 @@ export function getDemandSupplyBySkillSet(): DemandSupplyBySkillSetRow[] {
     let supplyWeeks = 0;
 
     weeks.forEach((week) => {
-      practitioners
+      getFilteredPractitioners(filter)
         .filter(
-          (practitioner) => practitioner.country === "Singapore" && practitioner.skillSet === skillSet,
+          (practitioner) => practitioner.skillSet === skillSet,
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
           supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
         });
 
-      opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
+      opportunities.filter(o => matchesOpportunity(o, legacyFilter(filter))).forEach((opportunity) => {
         const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
         if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
         opportunity.requiredRoles
@@ -294,7 +302,7 @@ export interface DemandSupplyByProductRow {
 }
 
 /** Average weekly open demand and remaining capacity by platform across the next 13 weeks. */
-export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
+export function getDemandSupplyByProduct(filter?: PractitionerFilter): DemandSupplyByProductRow[] {
   const round = (value: number) => Math.round(value * 10) / 10;
 
   return PRODUCTS.map((product) => {
@@ -302,16 +310,16 @@ export function getDemandSupplyByProduct(): DemandSupplyByProductRow[] {
     let supplyWeeks = 0;
 
     weeks.forEach((week) => {
-      practitioners
+      getFilteredPractitioners(filter)
         .filter(
-          (practitioner) => practitioner.country === "Singapore" && practitioner.product === product,
+          (practitioner) => practitioner.product === product,
         )
         .forEach((practitioner) => {
           if (isOnLeave(practitioner, week.index)) return;
           supplyWeeks += Math.max(0, 1 - getAllocatedPercent(practitioner.id, week.index) / 100) * fteOf(practitioner);
         });
 
-      opportunities.filter((opportunity) => opportunity.country === "Singapore").forEach((opportunity) => {
+      opportunities.filter(o => matchesOpportunity(o, legacyFilter(filter))).forEach((opportunity) => {
         const endWeek = opportunity.expectedStartWeek + opportunity.durationWeeks - 1;
         if (week.index < opportunity.expectedStartWeek || week.index > endWeek) return;
         opportunity.requiredRoles
@@ -356,11 +364,11 @@ export interface DemandSupplyByProjectRow {
 }
 
 /** Probability-weighted required FTE against FTE already staffed to each Singapore project. */
-export function getDemandSupplyByProject(): DemandSupplyByProjectRow[] {
+export function getDemandSupplyByProject(filter?: PractitionerFilter): DemandSupplyByProjectRow[] {
   const round = (value: number) => Math.round(value * 10) / 10;
 
   return opportunities
-    .filter((opportunity) => opportunity.country === "Singapore")
+    .filter(o => matchesOpportunity(o, legacyFilter(filter)))
     .map((opportunity) => {
       const demandFTE = round(
         opportunity.requiredRoles.reduce(
@@ -372,7 +380,7 @@ export function getDemandSupplyByProject(): DemandSupplyByProjectRow[] {
         engagements
           .filter(
             (engagement) =>
-              engagement.country === "Singapore" &&
+              engagement.country === opportunity.country &&
               engagement.client === opportunity.client &&
               engagement.capability === opportunity.capability,
           )
@@ -388,6 +396,7 @@ export function getDemandSupplyByProject(): DemandSupplyByProjectRow[] {
           .filter(
             (allocation) =>
               projectIds.has(allocation.engagementId) &&
+              (!filter?.practitionerIds || filter.practitionerIds.includes(allocation.practitionerId)) &&
               week.index >= allocation.startWeek &&
               week.index <= allocation.endWeek,
           )
@@ -524,7 +533,7 @@ export interface CapacityPoint {
 
 /** Billable capacity in FTE split into confirmed, provisional bookings and gap. */
 export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] {
-  const pool = practitioners.filter((p) => matches(p, legacyFilter(filter)));
+  const pool = getFilteredPractitioners(filter);
   const ids = new Set(pool.map((p) => p.id));
   const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -541,7 +550,8 @@ export function getCapacityByWeek(filter?: PractitionerFilter): CapacityPoint[] 
     allocations.forEach((a) => {
       if (!ids.has(a.practitionerId)) return;
       if (w.index < a.startWeek || w.index > a.endWeek) return;
-      const p = practitioners.find((x) => x.id === a.practitionerId)!;
+      const p = pool.find((x) => x.id === a.practitionerId);
+      if (!p) return;
       if (isOnLeave(p, w.index)) return;
       const used = perPerson.get(a.practitionerId) ?? 0;
       const usable = Math.max(0, Math.min(a.percent, 100 - used));
