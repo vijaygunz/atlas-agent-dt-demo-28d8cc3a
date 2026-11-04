@@ -16,6 +16,8 @@ import {
 } from "@/lib/nl.functions";
 
 import { WINDOW_WEEKS, weeks } from "./calendar";
+import { getLanguage, translateCopy } from '@/locales/i18n';
+import { languageAuditField } from '@/lib/ai-language';
 import { bumpAll } from "./remote/bus";
 import {
   dateFromWeekIndex,
@@ -58,13 +60,13 @@ function escapeRegExp(value: string): string {
 
 /* ------------------------------------------------------------------- audit */
 
-function logAi(action: string, outcome: string, fields: string[]): void {
+function logAi(action: string, outcome: string, fields: string[], language: string): void {
   auditEvents.push({
     id: `aud-nl-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     timestamp: new Date().toISOString(),
     agent: "NL Interface",
     action,
-    dataAccessed: fields,
+    dataAccessed: [...fields, languageAuditField(language)],
     outcome,
     humanOverride: false,
   });
@@ -74,14 +76,14 @@ function logAi(action: string, outcome: string, fields: string[]): void {
 /* ------------------------------------------------------------- timeout box */
 
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout>;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error("timeout")), ms);
   });
   try {
     return await Promise.race([work, timeout]);
   } finally {
-    clearTimeout(timer!);
+    if (timer !== undefined) clearTimeout(timer);
   }
 }
 
@@ -139,6 +141,7 @@ function applyAiFields(base: ParseResult, ai: AiParseFields, text: string): Pars
 }
 
 export async function parseRequestSmart(text: string): Promise<NlOutcome<ParseResult>> {
+  const language = getLanguage();
   const base = parsePlainEnglish(text);
   try {
     const ai = await withTimeout(
@@ -147,6 +150,7 @@ export async function parseRequestSmart(text: string): Promise<NlOutcome<ParseRe
           text: redact(text),
           today: weeks[0]!.startDate,
           skills: [...SKILLS],
+          language,
         },
       }),
       AI_TIMEOUT_MS,
@@ -156,6 +160,7 @@ export async function parseRequestSmart(text: string): Promise<NlOutcome<ParseRe
       "Read a plain-English resourcing request",
       `Structured draft returned — ${merged.draft.grade}, ${merged.draft.skills.length} skill tag(s)`,
       ["Request text (names removed)", "Skill catalogue", "13-week calendar"],
+      language,
     );
     return { value: merged, usedAi: true };
   } catch (err) {
@@ -163,6 +168,7 @@ export async function parseRequestSmart(text: string): Promise<NlOutcome<ParseRe
       "Read a plain-English resourcing request",
       `Model unavailable (${err instanceof Error ? err.message : "error"}) — basic matching used`,
       ["Request text (names removed)"],
+      language,
     );
     return {
       value: base,
@@ -199,25 +205,27 @@ function scenarioFacts(result: ScenarioResult): ScenarioFacts {
 export async function explainScenarioSmart(
   result: ScenarioResult,
 ): Promise<NlOutcome<string>> {
+  const language = getLanguage();
   try {
     const text = await withTimeout(
-      explainScenarioAI({ data: { facts: scenarioFacts(result) } }),
+      explainScenarioAI({ data: { facts: scenarioFacts(result), language } }),
       AI_TIMEOUT_MS,
     );
     if (!text.trim()) throw new Error("empty response");
     logAi("Explained a simulated scenario", "Plain-language summary returned", [
       "Computed utilisation figures",
       "Role shortfalls (grade tags only)",
-    ]);
+    ], language);
     return { value: text.trim(), usedAi: true };
   } catch (err) {
     logAi(
       "Explained a simulated scenario",
       `Model unavailable (${err instanceof Error ? err.message : "error"}) — computed narrative used`,
       ["Computed utilisation figures"],
+      language,
     );
     return {
-      value: result.narrative,
+      value: String(translateCopy(result.narrative)),
       usedAi: false,
       fallbackNote: "AI summary unavailable — using the computed narrative",
     };
