@@ -56,7 +56,7 @@ export interface ServiceTower {
   ticketHistory: { month: string; tickets: number }[];
   /** Weekly forecast tickets for the planning window. */
   forecastWeekly: number[];
-  changeCalendar: { week: number; label: string; effortFte: number }[];
+  changeCalendar: { week: number; weekCommencing: string; isoWeek: number; fyWeek: number; label: string; effortFte: number }[];
   productivity: Record<Grade, number>;
   /** Practitioner IDs assigned to this tower's run team. */
   team: string[];
@@ -116,6 +116,7 @@ export function getServiceTowers(e: Engagement): ServiceTower[] {
     });
     const last3 = ticketHistory.slice(-3).reduce((s, x) => s + x.tickets, 0) / 3;
     const changeCalendar = Array.from({ length: 2 + (seed % 2) }, (_, k) => ({
+      ...weekAt((seed >> (k * 3)) % WINDOW_WEEKS),
       week: (seed >> (k * 3)) % WINDOW_WEEKS,
       label: (["Quarterly release", "Patch cycle", "DR test", "Major upgrade"] as const)[(seed >> (k + 5)) % 4]!,
       effortFte: r1(0.5 + ((seed >> (k + 7)) % 11) / 10),
@@ -329,6 +330,7 @@ export function getDeliverySplit(country = "Singapore") {
     const opRequired = opTowers.reduce((s, x) => s + (x[i]?.requiredFte ?? 0), 0);
     return {
       label: w.label,
+      weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       projectUtilPct: cap ? r1((proj / cap) * 100) : 0,
       operateUtilPct: cap ? r1((op / cap) * 100) : 0,
       projectBookedFte: r1(proj),

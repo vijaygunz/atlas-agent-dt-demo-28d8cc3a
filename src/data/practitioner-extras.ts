@@ -4,7 +4,7 @@
  * time breakdown and next-4-weeks plan. Derived deterministically from seed
  * data; submissions are browser-local and never change the roster record.
  */
-import { WINDOW_WEEKS } from "./calendar";
+import { WINDOW_WEEKS, weekAt } from "./calendar";
 import { createLocalList } from "./local-store";
 import { getSelfUtilisationSeries } from "./practitioner-self";
 import { getOpenDemand } from "./resource-manager";
@@ -216,13 +216,13 @@ export function getScorecard(p: Practitioner) {
 
 export function getNextFourWeeks(p: Practitioner) {
   return Array.from({ length: 4 }, (_, w) => {
-    if (isOnLeave(p, w)) return { week: w, items: ["Annual leave · 5 days"] };
+    if (isOnLeave(p, w)) return { ...weekAt(w), week: w, items: ["Annual leave · 5 days"] };
     const items = allocations
       .filter((a) => a.practitionerId === p.id && w >= a.startWeek && w <= a.endWeek)
       .map((a) => {
         const e = engagements.find((x) => x.id === a.engagementId);
         return `${e?.name ?? a.engagementId} · ${Math.round((a.percent / 100) * 5 * 10) / 10} days${a.status === "confirmed" ? "" : " (soft-booked)"}`;
       });
-    return { week: w, items: items.length ? items : ["Unallocated"] };
+    return { ...weekAt(w), week: w, items: items.length ? items : ["Unallocated"] };
   });
 }

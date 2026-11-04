@@ -26,7 +26,9 @@ export function enrichWorkforceFields(p: PractitionerInput): Practitioner {
   p.levelGroup ??= ['Graduate', 'Analyst'].includes(p.levelBand) ? 'Junior' : ['Consultant', 'Senior Consultant'].includes(p.levelBand) ? 'Mid' : ['Manager', 'Senior Manager'].includes(p.levelBand) ? 'Senior' : 'Leadership';
   p.employmentType ??= expanded && h % 10 < 2 ? 'contractor' : expanded && h % 10 === 2 ? 'secondee' : 'permanent';
   p.contractedFte ??= p.baseFTE ?? 1;
+  if (!expanded && p.baseFTE !== undefined) p.contractedFte = p.baseFTE;
   p.workingDays ??= WORKING_DAYS.slice(0, p.contractedFte * 5);
+  if (!expanded) p.workingDays = WORKING_DAYS.slice(0, p.contractedFte * 5);
   p.status ??= expanded && h % 20 === 0 ? 'starting' : expanded && h % 20 === 1 ? 'left' : p.noticePeriod || (expanded && h % 20 === 2) ? 'leaving' : 'active';
   p.startDate ??= workforceDate(p.status === 'starting' ? 7 + h % 84 : -365 - h % 3000);
   if (p.employmentType === 'contractor') p.contractEndDate ??= workforceDate(p.status === 'left' ? -7 - h % 28 : 120 + h % 365);

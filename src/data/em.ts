@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { WINDOW_WEEKS, weeks, weekAt } from "./calendar";
 import { getEngagementEconomics, marginImpact } from "./economics";
 import { MARCUS_TAN_ID } from "./firm-pool";
 import { getPortfolio } from "./profile";

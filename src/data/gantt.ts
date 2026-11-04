@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { weeks } from "./calendar";
+import { weeks, weekAt } from "./calendar";
 import { allocations, approvals, auditEvents, engagements, opportunities, practitioners } from "./seed";
 import type { Allocation, Opportunity } from "./types";
 import { savePipelineDates } from "./pipeline-dates";
@@ -30,10 +30,7 @@ export function useGanttVersion(): number {
 }
 
 export function weekLabel(index: number): string {
-  if (weeks[index]) return weeks[index]!.label;
-  const base = new Date(`${weeks[0]!.startDate}T00:00:00Z`);
-  base.setUTCDate(base.getUTCDate() + index * 7);
-  return base.toLocaleDateString("en-SG", { day: "numeric", month: "short", timeZone: "UTC" });
+  return weeks[index]?.label ?? weekAt(index).label;
 }
 
 export function weekStartDate(index: number): string {
