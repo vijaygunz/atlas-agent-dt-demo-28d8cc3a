@@ -19,6 +19,9 @@ import { getOpenDemand, getRmDashboard } from "@/data/resource-manager";
 import { weeks } from "@/data/calendar";
 import { useRmViewing } from '@/data/rm-viewing';
 import { RmNeedsAction } from './needs-action';
+import { DashboardTiles } from './dashboard-tiles';
+import { LeadershipDashboard } from './leadership-dashboard';
+import { dashboardMetrics, floatingMetrics } from '@/data/rm-dashboard-metrics';
 
 const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Open scheduling", to: "/scheduling", icon: CalendarRange },
@@ -113,6 +116,9 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
   ];
 
   const slice = [...data.rows].sort((a, b) => a.currentPct - b.currentPct).slice(0, 10);
+  const role = viewing.user?.role ?? 'rm';
+  if(role==='rm-lead-director' && !viewing.readOnly) return <LeadershipDashboard />;
+  const metrics=role==='floating-rm'?floatingMetrics(viewing.date):dashboardMetrics(viewing.people,viewing.date);
 
   return (
     <div className="space-y-6">
@@ -124,11 +130,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
         role="Resource Manager"
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {tiles.map((t, i) => (
-          <HeroMetric key={t.id} tile={t} delay={60 + i * 70} />
-        ))}
-      </div>
+      <DashboardTiles userId={viewing.userId} role={role} metrics={metrics} readOnly={viewing.readOnly} />
 
       <Reveal delay={120}>
         <Card>
@@ -175,8 +177,8 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
         </Card>
       </Reveal>
 
-      <QuickActions actions={RM_QUICK_ACTIONS} />
-      <RmNeedsAction />
+      {!viewing.readOnly && <QuickActions actions={RM_QUICK_ACTIONS} />}
+      {!viewing.readOnly && <RmNeedsAction />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <PrioritiesPanel items={priorities} />
