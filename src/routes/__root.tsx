@@ -76,7 +76,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  validateSearch: (search:Record<string,unknown>):{rmFilters?:GlobalFilters} => { const rmFilters=search['rmFilters']===undefined?undefined:parseGlobalFilters(search['rmFilters']); setGlobalFilters(rmFilters??{});return rmFilters===undefined?{}:{rmFilters}; },
+  validateSearch: (search:Record<string,unknown>):{rmFilters?:GlobalFilters} => { const rmFilters=search['rmFilters']===undefined?undefined:parseGlobalFilters(search['rmFilters']);return rmFilters===undefined?{}:{rmFilters}; },
   search: {middlewares:[retainSearchParams(['rmFilters'])]},
   head: () => ({
     meta: [
@@ -121,6 +121,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const {rmFilters}=Route.useSearch();
+  useEffect(()=>{setGlobalFilters(rmFilters??{});},[JSON.stringify(rmFilters)]);
 
   return (
     <QueryClientProvider client={queryClient}>
