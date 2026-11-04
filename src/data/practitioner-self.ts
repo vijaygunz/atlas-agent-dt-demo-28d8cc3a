@@ -13,6 +13,7 @@ import { allocations, auditEvents, engagements, practitioners } from "./seed";
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import { DEMO_PRACTITIONER_ID } from "./session";
 import { GRADES, type Industry, type Practitioner } from "./types";
+import { assertRmAction } from './rm-viewing';
 
 /* ------------------------------------------------------------- store */
 
@@ -258,6 +259,7 @@ export function markApplicationReviewed(id: string, by = "Resource Manager") {
   load();
   const app = applications.find((a) => a.id === id);
   if (!app || app.status === "reviewed") return;
+  assertRmAction(app.practitionerId);
   app.status = "reviewed";
   auditEvents.push({
     id: `aud-${id}-reviewed-${Date.now()}`,

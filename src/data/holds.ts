@@ -7,6 +7,7 @@ import { saveDemoRecord } from "./remote/demo-records";
 import { persistUpdate } from "./remote/sync";
 import type { Engagement, Grade, Practitioner } from "./types";
 import { homeOfferingLead, isCrossBorder } from "./cross-border";
+import { assertRmAction } from './rm-viewing';
 
 /** A soft-booked lasts up to 5 business days and can be placed without approval. */
 export const HOLD_BUSINESS_DAYS = 5;
@@ -241,6 +242,7 @@ export function getHoldViews(): HoldView[] {
  * the first approach always goes via their Career Coach or Offering Lead.
  */
 export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefined {
+  assertRmAction(hold.practitionerId);
   if (!hold.independenceGreen) return undefined;
   const now = Date.now();
   const steps: ConfirmationStep[] = [

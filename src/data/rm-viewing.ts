@@ -31,7 +31,7 @@ function legacyBook(): BookAccess {
 }
 export function visibleBooks(userId: string, date: string): BookAccess[] {
   if (userId === 'rm-lisa') return [legacyBook()];
-  const today = getBooksForUser(userId, date);
+  const today = [...getBooksForUser(userId, date)];
   const user = rmUsers.find(u => u.id === userId);
   const all = getOwnershipBooks();
   for (const book of all) {
@@ -76,6 +76,8 @@ export function useRmViewing() {
 }
 export function rmActor(practitionerId?: string): string {
   const v = getRmView();
+  const directlyOwned = v.books.some(b => b.access === 'act' && b.sources.includes('assignment') && (!practitionerId || getBookMembers(b.book).some(p => p.id === practitionerId)));
+  if (directlyOwned) return v.user?.name ?? 'Resource Manager';
   const cover = v.books.flatMap(b => b.covers.filter(c => c.access === 'act').map(c => ({ c, b })))
     .find(({ b }) => !practitionerId || getBookMembers(b.book).some(p => p.id === practitionerId))?.c;
   const covered = rmUsers.find(u => u.id === cover?.coveredRmId);
@@ -96,7 +98,7 @@ export function logRmAction(action: string, subject?: string) {
 }
 export function setUpCover(input: Omit<CoverArrangement, 'id' | 'coveredRmId'>, userId = getViewingSelection().userId, date = todayIso()) {
   if (input.from < date || input.to < input.from) throw new Error('Choose a current or future date range with the end on or after the start.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.from) || !/^\d{4}-\d{2}-\d{2}$/.test(input.to) || [input.from, input.to].some(d => new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) !== d)) throw new Error('Choose valid cover dates.');
+  if ([input.from, input.to].some(d => { const parsed = new Date(`${d}T00:00:00Z`); return !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== d; })) throw new Error('Choose valid cover dates.');
   if (input.coveringRmId === userId || !ownershipUsers.some(u => u.id === input.coveringRmId && u.role !== 'rm-lead-director')) throw new Error('Choose another Resource Manager.');
   if (!input.bookIds.length || input.bookIds.some(id => !bookAssignments.some(a => a.bookId === id && a.rmId === userId && a.startDate <= input.from && (!a.endDate || a.endDate >= input.to)))) throw new Error('Cover can only be granted for your own assigned books.');
   const record = { ...input, id: `cover-${Date.now()}`, coveredRmId: userId };
