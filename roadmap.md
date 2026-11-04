@@ -1,9 +1,9 @@
 # Roadmap
 
-- [ ] Standardise calendar labels and saved week-display preference
-- [ ] Add working-pattern chips, lifecycle capacity and contractor count controls
-- [ ] Add Starting soon, Leavers, Data To Check and Data & refresh tabs
-- [ ] Verify workforce rules and desktop/mobile workflows
+- [x] Standardise calendar labels and saved week-display preference
+- [x] Add working-pattern chips, lifecycle capacity and contractor count controls
+- [x] Add Starting soon, Leavers, Data To Check and Data & refresh tabs
+- [x] Verify workforce rules and desktop/mobile workflows
 
 - [x] Share bench streak, work-ahead segment and trend selectors with dashboard tiles
 - [x] Upgrade Bench charts, tabs, sortable people and work-ahead columns
