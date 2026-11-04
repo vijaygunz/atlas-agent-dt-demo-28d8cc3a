@@ -201,13 +201,14 @@
 
 .roster-grid { display: grid; grid-template-columns: 300px repeat(13, 104px); }
 
-html[data-pseudo="true"] :is(button, [role="tab"], [data-slot="card-title"], [data-slot="badge"]) {
+html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is(button, [role="tab"], [data-slot="card-title"], [data-slot="badge"]) {
   white-space: normal;
   height: auto;
   min-height: 2.25rem;
   overflow-wrap: anywhere;
 }
-html[data-pseudo="true"] :is([data-slot="card-header"], [data-slot="card-content"]) { min-width: 0; overflow-wrap: anywhere; }
+html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is([data-slot="card-header"], [data-slot="card-content"]) { min-width: 0; overflow-wrap: anywhere; }
+html:is([lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is(h1, h2, h3, h4) { letter-spacing: 0; }
 html[lang="ja"] { --font-sans: "Noto Sans JP", "Segoe UI", sans-serif; }
 html[lang="ko"] { --font-sans: "Noto Sans KR", "Segoe UI", sans-serif; }
 html[lang="zh-CN"] { --font-sans: "Noto Sans SC", "Segoe UI", sans-serif; }

@@ -5,6 +5,15 @@ import { LANGUAGES, localeFor, validLanguage, type LanguageCode } from './config
 import { pseudoLocalize } from './pseudo';
 
 export const i18n = createInstance();
+const catalogueModules=import.meta.glob<{default:Record<string,unknown>}>('./*.json',{eager:true});
+const resources:Record<string,{translation:Record<string,string>}>= {};
+for(const [path,module] of Object.entries(catalogueModules)){
+  const code=path.replace('./','').replace('.json','');
+  const translation=Object.fromEntries(Object.entries(module.default).filter((entry):entry is [string,string]=>entry[0]!=='_meta'&&typeof entry[1]==='string'));
+  resources[code]={translation};
+  resources[`${code}-XA`]={translation:Object.fromEntries(Object.entries(translation).map(([key,value])=>[key,pseudoLocalize(value)]))};
+}
+export function hasTranslation(code:string){return Object.hasOwn(resources,code);}
 const keysByCopy=new Map(Object.entries(en).map(([key,value])=>[value,key]));
 /** Translate known presentation copy at rendering time, never unknown data values. */
 export function translateCopy<T>(value:T):T|string {
@@ -13,8 +22,8 @@ export function translateCopy<T>(value:T):T|string {
   return key?t(key):value;
 }
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, 'en-XA': { translation: Object.fromEntries(Object.entries(en).map(([key,value]) => [key,pseudoLocalize(value)])) } },
-  lng: 'en', fallbackLng: 'en', supportedLngs: [...LANGUAGES.map(l=>l.code), 'en-XA'],
+  resources,
+  lng: 'en', fallbackLng: 'en', supportedLngs: [...LANGUAGES.map(l=>l.code),...Object.keys(resources)],
   initAsync: false, interpolation: { escapeValue: false }, returnNull: false,
 });
 let language: LanguageCode = 'en';
@@ -34,7 +43,7 @@ export function t(key:string, values:Record<string,unknown> = {}):string {
 export function getLocale() { return localeFor(language); }
 export async function setLanguage(code:unknown, pseudo=false) {
   language = validLanguage(code);
-  await i18n.changeLanguage(pseudo ? 'en-XA' : language);
+  await i18n.changeLanguage(pseudo ? `${hasTranslation(language)?language:'en'}-XA` : language);
   document.documentElement.lang = language;
   document.documentElement.dataset['pseudo'] = String(pseudo);
 }
