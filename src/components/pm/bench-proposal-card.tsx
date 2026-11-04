@@ -11,6 +11,7 @@ import type { BenchEntry } from "@/data";
 import { getBenchProposal, type BenchProposalOption, type ProposalKind } from "@/data/matching";
 import { getEndorsementFor, recordDecision, undoDecision, type Decision } from "@/data/store";
 import { cn } from "@/lib/utils";
+import { useRmViewing } from '@/data/rm-viewing';
 
 const KIND_ICON: Record<ProposalKind, typeof Target> = {
   Opportunity: Target,
@@ -46,6 +47,8 @@ function useCountdown(until: number | undefined): string {
 }
 
 export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: number }) {
+  const viewing = useRmViewing();
+  const readOnly = viewing.isRm && !viewing.actIds.has(entry.practitioner.id);
   const p = entry.practitioner;
   const proposal = getBenchProposal(entry, index);
   const decided = getEndorsementFor(p.id);
@@ -167,7 +170,7 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
               <span className="text-xs tabular-nums text-muted-foreground">
                 Reversible within 24h · {countdown}
               </span>
-              <Button size="sm" variant="outline" onClick={() => undoDecision(decided.id)}>
+              <Button size="sm" variant="outline" disabled={readOnly} onClick={() => undoDecision(decided.id)}>
                 <RotateCcw className="size-3.5" />
                 Undo
               </Button>
@@ -177,17 +180,18 @@ export function BenchProposalCard({ entry, index }: { entry: BenchEntry; index: 
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
+              disabled={readOnly}
               onClick={() => decide("endorsed", option)}
               {...(index === 0 ? { "data-tour": "bench-endorse" } : {})}
             >
               <Check className="size-3.5" />
               Endorse
             </Button>
-            <Button size="sm" variant="outline" onClick={() => decide("endorsed-with-change", option)}>
+            <Button size="sm" variant="outline" disabled={readOnly} onClick={() => decide("endorsed-with-change", option)}>
               <PencilLine className="size-3.5" />
               Endorse with change
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => decide("rejected", option)}>
+            <Button size="sm" variant="ghost" disabled={readOnly} onClick={() => decide("rejected", option)}>
               <X className="size-3.5" />
               Reject
             </Button>

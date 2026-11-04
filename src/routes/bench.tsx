@@ -168,7 +168,7 @@ function BenchPage() {
 
       <div className="mt-3 space-y-4">
         {bench.map((entry, i) => (
-          <div key={entry.practitioner.id} className={!viewing.isRm || viewing.actIds.has(entry.practitioner.id) ? '' : 'pointer-events-none opacity-60'}><BenchProposalCard entry={entry} index={i} /></div>
+          <BenchProposalCard key={entry.practitioner.id} entry={entry} index={i} />
         ))}
         {bench.length === 0 ? (
           <Card className="shadow-card">

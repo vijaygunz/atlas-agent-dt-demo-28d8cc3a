@@ -173,7 +173,7 @@ export const FORECAST_WEEKS = 26;
 
 /** Per-week availability for 26 weeks. Beyond the booked window nothing is known, so confidence is low. */
 export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
-  const p = practitioners.find((x) => x.id === id);
+  const p = practitioners.find((x) => x.id === id) ?? getApWorkforce().find(x => x.id === id);
   if (!p) return [];
   const mine = allocations.filter((a) => a.practitionerId === id);
   const country = p.country;

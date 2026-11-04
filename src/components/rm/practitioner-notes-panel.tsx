@@ -18,6 +18,7 @@ import {
 import { DEMO_RESOURCE_MANAGER } from "@/data/rm-fields";
 import { weeks } from "@/data/calendar";
 import { getAllocatedPercent } from "@/data/selectors";
+import { useRmViewing } from '@/data/rm-viewing';
 
 const tag = "whitespace-nowrap px-1.5 py-0 text-[10px] font-normal";
 
@@ -42,6 +43,7 @@ export function PractitionerNotesPanel({
   practitioner: Practitioner | null;
   onClose: () => void;
 }) {
+  const viewing = useRmViewing();
   useNotesVersion();
   const [note, setNote] = useState("");
   const [reply, setReply] = useState("");
@@ -50,13 +52,13 @@ export function PractitionerNotesPanel({
 
   function submitNote(e: FormEvent) {
     e.preventDefault();
-    if (!p) return;
+    if (!p || !viewing.actIds.has(p.id)) return;
     addPrivateNote(p.id, note);
     setNote("");
   }
   function submitReply(e: FormEvent) {
     e.preventDefault();
-    if (!p) return;
+    if (!p || !viewing.actIds.has(p.id)) return;
     postMessage(p.id, "resourceManager", DEMO_RESOURCE_MANAGER, reply);
     setReply("");
   }
@@ -109,7 +111,7 @@ export function PractitionerNotesPanel({
                     placeholder="Add a private note…"
                     rows={3}
                   />
-                  <Button type="submit" size="sm" disabled={!note.trim()}>Add note</Button>
+                  <Button type="submit" size="sm" disabled={!note.trim() || !viewing.actIds.has(p.id)}>Add note</Button>
                 </form>
                 {notes.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No private notes yet.</p>
@@ -159,7 +161,7 @@ export function PractitionerNotesPanel({
                     placeholder={`Reply to ${first}…`}
                     rows={3}
                   />
-                  <Button type="submit" size="sm" disabled={!reply.trim()}>Send</Button>
+                  <Button type="submit" size="sm" disabled={!reply.trim() || !viewing.actIds.has(p.id)}>Send</Button>
                 </form>
               </TabsContent>
             </Tabs>
