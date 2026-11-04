@@ -5,7 +5,7 @@ const state = vi.hoisted(() => ({ language: 'en', call: vi.fn() }));
 vi.mock('@/locales/i18n', async (importOriginal) => ({ ...await importOriginal<typeof import('@/locales/i18n')>(), getLanguage: () => state.language, translateCopy: (text: string) => text }));
 vi.mock('@/lib/ai-gateway.server', () => ({ callResponses: state.call }));
 vi.mock('@tanstack/react-start', () => ({
-  createServerFn: () => ({ inputValidator: () => ({ handler: (fn: unknown) => fn }) }),
+  createServerFn: () => ({ handler: (fn: unknown) => fn, inputValidator: () => ({ handler: (fn: unknown) => fn }) }),
 }));
 
 import { parseRequestSmart } from '../nl';
