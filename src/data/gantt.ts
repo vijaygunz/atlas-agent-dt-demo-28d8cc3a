@@ -7,7 +7,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { weeks, weekAt } from "./calendar";
+import { weeks, weekAt, weekRange } from "./calendar";
 import { allocations, approvals, auditEvents, engagements, opportunities, practitioners } from "./seed";
 import type { Allocation, Opportunity } from "./types";
 import { savePipelineDates } from "./pipeline-dates";
@@ -35,7 +35,7 @@ export function weekLabel(index: number): string {
 }
 
 export function weekStartDate(index: number): string {
-  const base = new Date(`${weeks[0]!.startDate}T00:00:00Z`);
+  const base = new Date(`${weeks[0]?.startDate??weekAt(0).startDate}T00:00:00Z`);
   base.setUTCDate(base.getUTCDate() + index * 7);
   return base.toLocaleDateString("en-SG", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
@@ -50,7 +50,7 @@ export function proposeAllocationChange(a: Allocation, startWeek: number, endWee
   const e = engagements.find((x) => x.id === a.engagementId);
   const now = new Date().toISOString();
   const id = `chg-${a.id}-${Date.now()}`;
-  const detail = `Move ${p?.name ?? a.practitionerId} on ${e?.name ?? a.engagementId} from weeks ${a.startWeek + 1}–${a.endWeek + 1} to weeks ${startWeek + 1}–${endWeek + 1}.`;
+  const detail = `Move ${p?.name ?? a.practitionerId} on ${e?.name ?? a.engagementId} from ${weekRange(a.startWeek,a.endWeek)} to ${weekRange(startWeek,endWeek)}.`;
   approvals.push({
     id: `apr-${id}`,
     type: "Allocation",

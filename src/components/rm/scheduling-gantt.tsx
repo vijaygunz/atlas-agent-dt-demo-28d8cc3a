@@ -29,6 +29,8 @@ import { opportunities } from "@/data/seed";
 import type { Allocation, Opportunity, Practitioner } from "@/data/types";
 import { cn } from "@/lib/utils";
 import { useRmViewing } from '@/data/rm-viewing';
+import { weekTooltip, weekRange } from '@/data/calendar';
+import { WorkforceChips } from '@/components/people/workforce-chips';
 
 type Kind = "confirmed" | "soft" | "Sold" | "Verbally sold" | "Proposed";
 
@@ -279,7 +281,7 @@ export function SchedulingGantt({
             </div>
             <div className="relative flex flex-1">
               {Array.from({ length: N }, (_, i) => (
-                <div key={i} className="flex-1 border-l border-border/60 px-1 py-2 text-center">{weekLabel(i)}</div>
+                <div key={i} title={weekTooltip(i)} className="flex-1 border-l border-border/60 px-1 py-2 text-center">{weekLabel(i)}</div>
               ))}
             </div>
           </div>
@@ -293,6 +295,7 @@ export function SchedulingGantt({
                 <div key={row.key} className="flex border-b border-border/70">
                   <div style={{ width: LABEL_W }} className="shrink-0 truncate py-2 pr-3">
                     <p className="truncate font-medium">{row.title}</p>
+                    {row.bars[0]?.practitioner&&<WorkforceChips person={row.bars[0].practitioner}/>}
                     {row.sub ? <p className="truncate text-[11px] text-muted-foreground">{row.sub}</p> : null}
                   </div>
                   <div
@@ -372,7 +375,7 @@ export function SchedulingGantt({
               {confirm ? (
                 <>
                   {confirm.bar.practitioner?.name} on {confirm.bar.label} ({KIND_LABEL[confirm.bar.kind].toLowerCase()}):
-                  weeks {confirm.bar.start + 1}–{confirm.bar.end + 1} → weeks {confirm.start + 1}–{confirm.end + 1}.
+                  {weekRange(confirm.bar.start,confirm.bar.end)} → {weekRange(confirm.start,confirm.end)}.
                   This goes to the approvals inbox as an allocation change. The booking stays as it is until approved.
                 </>
               ) : null}

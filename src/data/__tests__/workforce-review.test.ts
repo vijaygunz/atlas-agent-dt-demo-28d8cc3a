@@ -1,0 +1,33 @@
+import {afterEach,describe,expect,it} from 'vitest';
+import {practitioners} from '../seed';
+import {weeklyAvailability} from '../definitions';
+import {weekAt,weekRange,weekTooltip,displayWeek} from '../calendar';
+import {dailyRoster,startingSoon,leavers,workforceWarnings,bookingsPast} from '../workforce-review';
+import {countablePeople,workforceSettings,saveWorkforceSettings} from '../workforce-settings';
+import type {Practitioner,Allocation} from '../types';
+const base=practitioners[0];if(!base)throw Error('Missing fixture');const {leavingDate,contractEndDate,...clean}=base;
+const p:Practitioner={...clean,id:'workforce-test',status:'active',contractedFte:0.6,workingDays:['Mon','Tue','Wed'],employmentType:'permanent',startDate:'2026-01-01',onLeave:[]};
+const from=new Date('2026-11-04');
+const a:Allocation={id:'booking',practitionerId:p.id,engagementId:'test',startWeek:0,endWeek:12,percent:100,status:'confirmed'};
+afterEach(()=>workforceSettings.set([]));
+describe('workforce lifecycle',()=>{
+ it('three-day fully booked person is 100% utilised, not 60%',()=>{const result=weeklyAvailability(p,0,[a],from);expect(result.bookedDays).toBe(3);expect(result.bookedDays/result.workingDays*100).toBe(100);expect(result.freeDays).toBe(0);});
+ it('non-working Thursday and Friday have no roster capacity',()=>expect(dailyRoster(p,0,from).map(d=>!!d.working)).toEqual([true,true,true,false,false]));
+ it('capacity only begins on the starter date',()=>{const starter={...p,startDate:'2026-11-04'};expect(weeklyAvailability(starter,0,[],from).workingDays).toBe(1);expect(weeklyAvailability(starter,-1,[],from).workingDays).toBe(0);});
+ it('starting soon exposes the first week with free days',()=>expect(startingSoon([{...p,startDate:'2026-11-09'}],[],13,from)[0]?.firstWeek).toBe(1));
+ it('departure includes the last day and removes later days',()=>{const leaving={...p,leavingDate:'2026-11-03',status:'leaving' as const};expect(weeklyAvailability(leaving,0,[],from).workingDays).toBe(2);expect(weeklyAvailability(leaving,1,[],from).workingDays).toBe(0);});
+ it('leavers show bookings beyond last working day',()=>{const leaving={...p,leavingDate:'2026-11-10'};expect(leavers([leaving],[a],13,from)[0]?.past.map(b=>b.id)).toEqual(['booking']);expect(bookingsPast(leaving,[{...a,endWeek:0}],leaving.leavingDate,from)).toEqual([]);});
+ it('contract capacity includes end date and stops afterwards',()=>{const c={...p,employmentType:'contractor' as const,contractEndDate:'2026-11-03'};expect(weeklyAvailability(c,0,[],from).workingDays).toBe(2);expect(weeklyAvailability(c,1,[],from).freeDays).toBe(0);});
+ it('contractors are excluded from bench by default and can be included',()=>{const c={...p,employmentType:'contractor' as const};expect(countablePeople([p,c],'bench')).toEqual([p]);saveWorkforceSettings({benchContractors:true});expect(countablePeople([p,c],'bench')).toHaveLength(2);});
+ it('contractors can be excluded from availability independently',()=>{const c={...p,employmentType:'contractor' as const};saveWorkforceSettings({availabilityContractors:false});expect(countablePeople([p,c],'availability')).toEqual([p]);});
+ it('checks missing RM and book',()=>expect(workforceWarnings([{...p,resourceManager:''}],[],new Set(),from).map(w=>w.issue)).toEqual(['No Resource Manager']));
+ it('checks missing level',()=>expect(workforceWarnings([{...p,levelBand:'' as Practitioner['levelBand']}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Missing level']));
+ it('checks missing location',()=>expect(workforceWarnings([{...p,city:''}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Missing location']));
+ it('checks expired contractors',()=>expect(workforceWarnings([{...p,employmentType:'contractor',contractEndDate:'2026-11-01'}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Contractor past contract end']));
+ it('checks missing part-time pattern',()=>expect(workforceWarnings([{...p,workingDays:[]}],[],new Set([p.id]),from).map(w=>w.issue)).toEqual(['Part-time pattern missing']));
+});
+describe('calendar display',()=>{
+ it('defaults to Monday commencing dates across year boundaries',()=>{expect(weekAt(0,from).label).toBe('w/c 2 Nov');expect(weekRange(0,12,from)).toBe('w/c 2 Nov 2026 - w/c 25 Jan 2027');});
+ it('ISO and June financial weeks are both available',()=>expect(weekTooltip(0,from)).toBe('w/c 2 Nov 2026 · ISO week 45 · FY week 23'));
+ it('FY preference uses financial, not ISO, numbers',()=>{saveWorkforceSettings({weekDisplay:'fy'});expect(displayWeek(0,from)).toBe('FY week 23');});
+});

@@ -199,9 +199,10 @@ async function refreshLive() {
       ]);
     });
     applyDemoRecords(toDemoRecords(live.demo_records));
+    setStatus({state:'ready',error:null});
     bumpAll();
-  } catch {
-    /* transient — the next poll will catch up */
+  } catch (err) {
+    setStatus({error:`Background refresh failed: ${err instanceof Error?err.message:String(err)}`,lastRun:new Date().toISOString()});
   }
 }
 
