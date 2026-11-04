@@ -39,3 +39,5 @@
 - The scripted demo path lives in `src/data/demo-path.ts`: reset clears `atlas-*` browser storage (except session) and seeds the starting state; the won demo pursuit materialises its operate engagement lazily from `getPortfolio`, with team rows as soft-holds only.
 - `getApWorkforce()` lazily extends the full-firm roster without altering story arrays; India stays legacy-only. `workforce-org.ts` owns canonical OfferingPortfolio → Offering → SubOffering IDs separately from editable legacy reporting groups, preserving screens.
 - `workforce-fields.ts` enriches seed/hydrated records with levels and lifecycle fields; full-firm capacity uses contractedFte, and leavingDate is restricted like noticePeriod. Shared calendar helpers date all weeks; FY week one contains 1 June.
+
+- Bench ageing, six-week work-ahead segments and 26-week reconstructed/planned trends compose shared availability in `src/data/bench.ts`; dashboard tiles and RM age filters reuse the same streak rules, and tentative work never becomes a confirmed booking.

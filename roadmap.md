@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Share bench streak, work-ahead segment and trend selectors with dashboard tiles
+- [x] Upgrade Bench charts, tabs, sortable people and work-ahead columns
+- [x] Test bench rules and verify filtered desktop/mobile flows
+
 - [x] Centralise availability states, working-day FTE and editable four-week RAG thresholds
 - [x] Unify open demand scopes, sold/pipeline split and book-match drilldown
 - [x] Add linked Definitions page, integrate reports/tooltips and verify rules and flows

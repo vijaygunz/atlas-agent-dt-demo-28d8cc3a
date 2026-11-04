@@ -1,5 +1,6 @@
 import { getAuditEntries } from "./audit";
 import { weeks } from "./calendar";
+import { getBenchRows, getBenchTrend } from "./bench";
 import { getEngagementEconomics } from "./economics";
 import { getEngagementFinancials, type EngagementFinancials } from "./engagement-financials";
 import { getHoldViews } from "./holds";
@@ -154,7 +155,9 @@ export function getPracticeDashboard(name = "Kevin", now = Date.now()): Practice
   const singapore = { country: "Singapore" as const };
   const overall = getOverallUtilisation(singapore);
   const util = getUtilisationByWeek(singapore);
-  const bench = getBench(3, 5, singapore);
+  const benchPeople = practitioners.filter(p=>p.country==='Singapore');
+  const bench = getBenchRows(benchPeople,new Date(now));
+  const benchTrend = getBenchTrend(benchPeople,new Date(now));
   const pending = getPendingApprovals();
   const holds = getSoftHolds();
   const projectGaps = getDemandSupplyByProject();
@@ -201,11 +204,11 @@ export function getPracticeDashboard(name = "Kevin", now = Date.now()): Practice
           100 *
           6,
       ),
-      delta: bench.length - 12,
+      delta: bench.length - (benchTrend[12]?.heads ?? bench.length),
       deltaSuffix: "vs last week",
       tone: bench.length > 15 ? "red" : bench.length > 10 ? "amber" : "green",
-      footnote: "More than 5 unallocated days in 3 weeks",
-      spark: spark([11, 12, 14, 13, 15, bench.length]),
+      footnote: "Available this week · consecutive-week ageing",
+      spark: spark(benchTrend.slice(8,14).map(w=>w.heads)),
     },
     {
       id: "approvals",
