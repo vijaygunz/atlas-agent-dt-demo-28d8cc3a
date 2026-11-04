@@ -47,7 +47,7 @@ export function PractitionerNotesPanel({
   useNotesVersion();
   const [note, setNote] = useState("");
   const [reply, setReply] = useState("");
-  const p = practitioner;
+  const p = practitioner && (!viewing.isRm || viewing.ids.has(practitioner.id)) ? practitioner : null;
   const first = p?.name.split(" ")[0] ?? "";
 
   function submitNote(e: FormEvent) {

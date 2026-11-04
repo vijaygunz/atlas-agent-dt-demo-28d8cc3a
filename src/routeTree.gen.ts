@@ -55,6 +55,7 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
+import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
 import { Route as TalentSearchRouteImport } from './routes/talent-search'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
@@ -289,6 +290,11 @@ const ShortlistsRoute = ShortlistsRouteImport.update({
   path: '/shortlists',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkillGroupingsRoute = SkillGroupingsRouteImport.update({
+  id: '/skill-groupings',
+  path: '/skill-groupings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffingRisksRoute = StaffingRisksRouteImport.update({
   id: '/staffing-risks',
   path: '/staffing-risks',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
@@ -403,6 +410,7 @@ export interface FileRoutesByTo {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
@@ -455,6 +463,7 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/shortlists': typeof ShortlistsRoute
+  '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
@@ -508,6 +517,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
@@ -559,6 +569,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/shortlists'
+    | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
@@ -662,6 +674,7 @@ export interface RootRouteChildren {
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   ShortlistsRoute: typeof ShortlistsRoute
+  SkillGroupingsRoute: typeof SkillGroupingsRoute
   StaffingRisksRoute: typeof StaffingRisksRoute
   TalentSearchRoute: typeof TalentSearchRoute
   PeopleIdRoute: typeof PeopleIdRoute
@@ -991,6 +1004,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShortlistsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skill-groupings': {
+      id: '/skill-groupings'
+      path: '/skill-groupings'
+      fullPath: '/skill-groupings'
+      preLoaderRoute: typeof SkillGroupingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staffing-risks': {
       id: '/staffing-risks'
       path: '/staffing-risks'
@@ -1062,6 +1082,7 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   ShortlistsRoute: ShortlistsRoute,
+  SkillGroupingsRoute: SkillGroupingsRoute,
   StaffingRisksRoute: StaffingRisksRoute,
   TalentSearchRoute: TalentSearchRoute,
   PeopleIdRoute: PeopleIdRoute,

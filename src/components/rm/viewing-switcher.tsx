@@ -60,7 +60,6 @@ export function ViewingSwitcher() {
     </div>
     {v.covers.map(c => <div key={c.id} role="status" className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm">Covering for {rmUsers.find(u => u.id === c.coveredRmId)?.name} until {shortDate(c.to)} · {c.access === 'act' ? 'Act access' : 'View only'}</div>)}
     {success && <p role="status" className="text-sm text-success">{success}</p>}
-    <ViewingCount shown={v.people.length} total={v.people.length} />
     <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Set up cover</DialogTitle></DialogHeader>
       <form className="space-y-4" onSubmit={e => { e.preventDefault(); try { setUpCover({ coveringRmId: target, bookIds: [book], from, to, reason, access }); setOpen(false); setSuccess('Cover arranged. It expires automatically after the end date.'); } catch(e) { setError(e instanceof Error ? e.message : 'Could not arrange cover.'); } }}>
         <Label>Book</Label><Select value={book} onValueChange={setBook}><SelectTrigger aria-label="Cover book"><SelectValue /></SelectTrigger><SelectContent>{own.map(b => <SelectItem key={b.book.id} value={b.book.id}>{b.book.name}</SelectItem>)}</SelectContent></Select>

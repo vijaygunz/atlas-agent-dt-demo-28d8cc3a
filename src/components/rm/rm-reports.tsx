@@ -48,7 +48,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
     const mix = new Map<string, number>();
     rows.forEach((r) => mix.set(r.practitioner.country, (mix.get(r.practitioner.country) ?? 0) + 1));
     return { rows, series: bookSeries(mix, year, quarter) };
-  }, [level, node, year, quarter, orgVersion, viewing.userId, viewing.viewing, viewing.people.length]);
+  }, [level, node, year, quarter, orgVersion, viewing.userId, viewing.viewing, viewing.scopeKey]);
 
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
   const forward = rows.length
@@ -74,7 +74,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
             {LEVEL_LABEL[level]}: {nodeName} · {rows.length} people across Core AP
           </CardDescription>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {!viewing.isRm && <div className="flex flex-wrap gap-2">
           <Select
             value={level}
             onValueChange={(v) => {
@@ -95,7 +95,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
               {nodes.map((n) => <SelectItem key={n.id} value={n.id}>{n.name}</SelectItem>)}
             </SelectContent>
           </Select>
-        </div>
+        </div>}
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

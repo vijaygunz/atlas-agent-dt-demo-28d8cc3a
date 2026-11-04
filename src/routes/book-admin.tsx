@@ -12,6 +12,7 @@ import { bookChanges } from '@/data/ownership-store';
 import { getUnassignedPeople, saveBookOverrides, useRmViewing } from '@/data/rm-viewing';
 import { offeringPortfolios, workforceOfferings, subOfferings } from '@/data/workforce-org';
 import { PersonLink } from '@/components/people/person-link';
+import {filterPeople,getGlobalFilters} from '@/data/rm-global-filters';
 
 export const Route = createFileRoute('/book-admin')({ component: BookAdminPage, head: () => ({ meta: [
   { title: 'Book Admin · Atlas Resourcing' }, { name: 'description', content: 'Resource Manager book membership, scope rules, change history and unassigned practitioners.' }, { property: 'og:title', content: 'Book Admin · Atlas Resourcing' }, { property: 'og:description', content: 'Explicit ownership rules and temporary cover across RM books.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
@@ -21,7 +22,7 @@ function BookAdminPage() {
   const [bookId, setBookId] = useState('book-sap');
   const [query, setQuery] = useState(''); const [page, setPage] = useState(0);
   const book = books.find(b => b.id === bookId);
-  const all = getUnassignedPeople();
+  const all = filterPeople(getUnassignedPeople(),getGlobalFilters(),v.date).people;
   const people = all.filter(p => `${p.name} ${p.id} ${p.country} ${p.offering}`.toLowerCase().includes(query.toLowerCase()));
   const entries = bookChanges.all().filter(c => c.bookId === bookId);
   return <AppShell title="Book Admin" description="Book membership and ownership across Asia Pacific.">
