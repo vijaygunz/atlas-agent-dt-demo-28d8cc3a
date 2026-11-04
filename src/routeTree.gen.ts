@@ -60,6 +60,7 @@ import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
 import { Route as TalentSearchRouteImport } from './routes/talent-search'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
+import { Route as RmTabRouteImport } from './routes/rm.$tab'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -316,6 +317,11 @@ const PeopleIdRoute = PeopleIdRouteImport.update({
   path: '/people/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RmTabRoute = RmTabRouteImport.update({
+  id: '/rm/$tab',
+  path: '/rm/$tab',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -369,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
+  '/rm/$tab': typeof RmTabRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
+  '/rm/$tab': typeof RmTabRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -476,6 +484,7 @@ export interface FileRoutesById {
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
   '/people/$id': typeof PeopleIdRoute
+  '/rm/$tab': typeof RmTabRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -531,6 +540,7 @@ export interface FileRouteTypes {
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
+    | '/rm/$tab'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -584,6 +594,7 @@ export interface FileRouteTypes {
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
+    | '/rm/$tab'
   id:
     | '__root__'
     | '/'
@@ -637,6 +648,7 @@ export interface FileRouteTypes {
     | '/staffing-risks'
     | '/talent-search'
     | '/people/$id'
+    | '/rm/$tab'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -691,6 +703,7 @@ export interface RootRouteChildren {
   StaffingRisksRoute: typeof StaffingRisksRoute
   TalentSearchRoute: typeof TalentSearchRoute
   PeopleIdRoute: typeof PeopleIdRoute
+  RmTabRoute: typeof RmTabRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1052,6 +1065,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PeopleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rm/$tab': {
+      id: '/rm/$tab'
+      path: '/rm/$tab'
+      fullPath: '/rm/$tab'
+      preLoaderRoute: typeof RmTabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1107,6 +1127,7 @@ const rootRouteChildren: RootRouteChildren = {
   StaffingRisksRoute: StaffingRisksRoute,
   TalentSearchRoute: TalentSearchRoute,
   PeopleIdRoute: PeopleIdRoute,
+  RmTabRoute: RmTabRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

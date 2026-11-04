@@ -59,6 +59,7 @@ import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
 import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
 import { WorkforceControls } from '@/components/rm/workforce-controls';
 import { workforceSettings } from '@/data/workforce-settings';
+import { RmReportNavigation,EmployeePrivacyNote } from '@/components/rm/report-navigation';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -448,6 +449,8 @@ export function AppShell({
             {pathname === "/dashboard" && <OpenAsks />}
             {session?.id === 'resource-manager' && <ViewingSwitcher />}
             {session?.id === 'resource-manager' && <GlobalFilterBar />}
+            {session?.id === 'resource-manager' && <RmReportNavigation />}
+            {session?.id === 'resource-manager' && !pathname.startsWith('/rm/') && <EmployeePrivacyNote />}
             <DataBoundary>{children}</DataBoundary>
           </main>
         </div>

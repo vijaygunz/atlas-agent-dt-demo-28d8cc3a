@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Add RM tab navigation, shared report status and employee privacy notes
+- [x] Wire existing workforce/streak/trend tabs and leave future reports as placeholders
+- [x] Build filtered virtual 13-week Availability Roster and safe Excel export
+- [x] Test roster bands, scope/export and desktop/mobile tab flows
+
 - [x] Standardise calendar labels and saved week-display preference
 - [x] Add working-pattern chips, lifecycle capacity and contractor count controls
 - [x] Add Starting soon, Leavers, Data To Check and Data & refresh tabs

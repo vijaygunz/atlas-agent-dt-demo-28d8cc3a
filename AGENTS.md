@@ -42,3 +42,4 @@
 
 - Bench ageing, six-week work-ahead segments and 26-week reconstructed/planned trends compose shared availability in `src/data/bench.ts`; dashboard tiles and RM age filters reuse the same streak rules, and tentative work never becomes a confirmed booking.
 - Calendar and contractor count preferences live in workforce-settings; workforce-review composes lifecycle/check selectors, while shared weeklyAvailability owns inclusive employment-day capacity. Refresh status records actual client hydration/poll events, never simulated HR runs.
+- RM report tabs share shell navigation and status; `/rm/$tab` composes existing filtered selectors, while availability-roster reuses weeklyAvailability and exports only an explicit safe-field allowlist via browser-loaded ExcelJS.
