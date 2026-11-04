@@ -26,6 +26,8 @@ import { allocations, engagements, practitioners } from "@/data/seed";
 import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 import { getApWorkforce } from '@/data/ap-workforce';
+import { WorkforceChips } from '@/components/people/workforce-chips';
+import { weekTooltip } from '@/data/calendar';
 
 export const Route = createFileRoute("/people/$id")({
   validateSearch: (s: Record<string, unknown>) => ({ from: typeof s["from"] === "string" ? (s["from"] as string) : "direct" }),
@@ -123,6 +125,7 @@ function PersonPage() {
                 <h2 className="text-2xl font-semibold tracking-tight">{p.name}</h2>
                 <Badge variant="secondary">{p.grade}</Badge>
                 <Badge variant="outline">{p.capability}</Badge>
+                <WorkforceChips person={p}/>
               </div>
               <p className="text-sm text-muted-foreground">
                 {p.city}, {p.homeCountry} · {p.id}
@@ -153,7 +156,7 @@ function PersonPage() {
             <div className="overflow-x-auto">
               <div className="flex min-w-[640px] gap-1">
                 {forecast.map((w) => (
-                  <div key={w.week} className="flex flex-1 flex-col items-center gap-1" title={`${w.label}: ${w.availability.state}, ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days, ${w.availability.availabilityFte.toFixed(2)} availability FTE, ${w.confidence} confidence`}>
+                  <div key={w.week} className="flex flex-1 flex-col items-center gap-1" title={`${weekTooltip(w.week)}: ${w.availability.state}, ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days, ${w.availability.availabilityFte.toFixed(2)} availability FTE, ${w.confidence} confidence`}>
                     <div className="flex h-20 w-full flex-col justify-end rounded-sm bg-muted/40">
                       <div
                         className={cn("w-full rounded-sm", AVAILABILITY_STYLES[w.availability.state])}

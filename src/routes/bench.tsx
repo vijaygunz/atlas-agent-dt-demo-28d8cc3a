@@ -19,6 +19,8 @@ import { useRequestVersion } from '@/data/request-store';
 import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
 import { DEFINITIONS } from '@/data/definitions';
 import { GRADE_KPI, getYtdUtilisation } from '@/data/practitioner-extras';
+import { workforceSettings,getWorkforceSettings,saveWorkforceSettings } from '@/data/workforce-settings';
+import { weekTooltip, displayWeek } from '@/data/calendar';
 
 export const Route = createFileRoute('/bench')({
  component:BenchPage,
@@ -29,6 +31,7 @@ function WhatsNext({work}:{work:WorkAhead[]}) {
  return <div className="min-w-64 space-y-2">{work.length?work.map(w=><div key={w.id} className="border-l-2 border-border pl-2"><div className="flex flex-wrap gap-2"><Badge variant={w.kind==='Confirmed'?'default':'secondary'} className="text-[10px]">{w.kind}</Badge><span className="text-xs tabular-nums text-muted-foreground">{w.probability===null?'Probability not rated':`${w.probability}%`}</span></div><p className="mt-1 text-xs font-medium">{w.title}</p><p className="text-xs text-muted-foreground">w/c {dateLabel(w.date)}{w.startWeek<0?' · in progress':''}</p></div>):<span className="text-muted-foreground">No work recorded</span>}</div>;
 }
 function BenchPage(){
+ workforceSettings.useVersion();const settings=getWorkforceSettings();
  const viewing=useRmViewing();useSessionVersion();useRequestVersion();teamStore.useVersion();stageOverrides.useVersion();
  const [segment,setSegment]=useState('All');const [tab,setTab]=useState('people');const [onlyUnplanned,setOnlyUnplanned]=useState(false);
  const [sort,setSort]=useState<{key:'age'|'name'|'rm'|'offering'|'fte';desc:boolean}>({key:'age',desc:true});
@@ -42,6 +45,7 @@ function BenchPage(){
  const sortHead=(label:string,key:typeof sort.key)=><Button variant="ghost" size="sm" className="h-auto px-0 text-xs" onClick={()=>sortBy(key)}>{label}<ArrowUpDown className="size-3" /></Button>;
  const segments:BenchSegment[]=['No work in sight','Work coming','Proposed only'];
  return <AppShell title="Bench" description="Availability ageing and upcoming work">
+  <label className="mb-4 flex items-center gap-2 text-sm"><Switch aria-label="Include contractors in bench" checked={settings.benchContractors} onCheckedChange={benchContractors=>saveWorkforceSettings({benchContractors})}/>Include contractors in bench</label>
   <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
    <div className="flex flex-wrap gap-8"><div><p className="text-3xl font-semibold tabular-nums">{shown.length}</p><p className="text-xs text-muted-foreground">bench heads</p></div><div><p className="text-3xl font-semibold tabular-nums">{totalFte.toFixed(1)}</p><p className="text-xs text-muted-foreground">bench FTE this week</p></div><div><p className="text-3xl font-semibold tabular-nums">{shown.some(r=>r.historyLimited)?'≥':''}{shown.length?(shown.reduce((s,r)=>s+r.ageWeeks,0)/shown.length).toFixed(1):'0'}</p><p className="text-xs text-muted-foreground">average streak · weeks</p></div></div>
    <MetricInfo id="rm.bench" definition={DEFINITIONS.bench.definition}/>

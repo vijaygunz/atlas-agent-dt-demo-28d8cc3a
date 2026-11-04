@@ -29,6 +29,7 @@ import {
   isRmpCountry,
 } from "./types";
 import { getApWorkforce } from './ap-workforce';
+import { countablePeople } from './workforce-settings';
 
 export interface PractitionerFilter {
   roster?: readonly Practitioner[];
@@ -120,7 +121,7 @@ export function getUtilisationByWeek(filter?: PractitionerFilter): UtilisationPo
       startDate: w.startDate,
       weekCommencing: w.weekCommencing, isoWeek: w.isoWeek, fyWeek: w.fyWeek,
       utilisationPct: capacity === 0 ? 0 : Math.round((allocated / capacity) * 1000) / 10,
-      availableFte: Math.round(pool.reduce((sum,p)=>sum+weeklyAvailability(p,w.index,allocations).availabilityFte,0)*10)/10,
+      availableFte: Math.round(countablePeople(pool,'availability').reduce((sum,p)=>sum+weeklyAvailability(p,w.index,allocations).availabilityFte,0)*10)/10,
       capacityFte: capacity,
     };
   });

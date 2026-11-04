@@ -11,7 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { weeks } from "@/data/calendar";
+import { weeks, weekRange } from "@/data/calendar";
+import { WorkforceTabs } from '@/components/rm/workforce-tabs';
+import { dailyRoster } from '@/data/workforce-review';
 import {
   AP_ROSTER,
   engagementById,
@@ -82,8 +84,9 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
       <td className="py-2.5 pr-3">
         <p className="font-medium"><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></p>
         <p className="text-xs text-muted-foreground">
-          {p.grade} · {p.baseFTE ?? 1} FTE · {p.country}
+          {p.grade} · {p.contractedFte} FTE · {p.country}
         </p>
+        <div className="mt-1 flex gap-1" aria-label="Working days this week">{dailyRoster(p).map(d=><span key={d.day} title={`${d.day} ${d.date} · ${d.working?'Working day':'Non-working day'}`} className={`rounded-sm px-1 py-0.5 text-[10px] ${d.working?'bg-secondary text-foreground':'bg-muted text-muted-foreground/50'}`}>{d.day}</span>)}</div>
       </td>
       <td className="py-2.5 pr-3 text-xs">
         <p>{p.capability}</p>
@@ -100,7 +103,7 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
       <td className="py-2.5 pr-3"><BookingStrip weekly={r.weekly} /></td>
       <td className="py-2.5 pr-3 text-xs text-muted-foreground">
         {p.onLeave.length
-          ? p.onLeave.map((l) => `${l.type} wk ${l.startWeek + 1}–${l.endWeek + 1}`).join(", ")
+          ? p.onLeave.map((l) => `${l.type} ${weekRange(l.startWeek,l.endWeek)}`).join(", ")
           : "—"}
       </td>
       {showRm ? <td className="py-2.5 pr-3 text-xs">{p.resourceManager}</td> : null}
@@ -203,7 +206,7 @@ function SchedulingPage() {
         <th className="py-2 pr-3 font-medium">Now</th>
         <th className="py-2 pr-3 font-medium">Bench days</th>
         <th className="py-2 pr-3 font-medium">
-          {weeks[0]?.label} → {weeks[weeks.length - 1]?.label}
+          {weekRange()}
         </th>
         <th className="py-2 pr-3 font-medium">Leave</th>
         {showRm ? <th className="py-2 pr-3 font-medium">Resource Manager</th> : null}
@@ -255,6 +258,7 @@ function SchedulingPage() {
       title="Scheduling"
       description="Bookings, capacity, skills, bench and availability over the next 13 weeks."
     >
+      <WorkforceTabs people={viewing.isRm?viewing.people:rows.map(r=>r.practitioner)} horizon={horizon}/>
       <Card>
         <CardHeader className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

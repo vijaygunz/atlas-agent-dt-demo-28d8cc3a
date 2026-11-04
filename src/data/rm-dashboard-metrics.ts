@@ -15,9 +15,10 @@ import { TILE_DEFINITIONS, type TileId } from './rm-dashboard-config';
 import type { OpenDemandRow } from './resource-manager';
 import type { Practitioner } from './types';
 import {filterPeople,getGlobalFilters} from './rm-global-filters';
+import { countablePeople } from './workforce-settings';
 const round = (n: number) => Math.round(n * 10) / 10;
 const days = (a: string, b: string) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 86400000);
-export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate > date); }
+export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate >= date)&&(!p.contractEndDate||p.contractEndDate>=date); }
 export function demandForPeople(people: readonly Practitioner[]): OpenDemandRow[] {
  return getDefinedDemand(people,'portfolio');
 }
@@ -29,8 +30,9 @@ export function dashboardMetrics(people: readonly Practitioner[], date: string):
  const availability = (p: Practitioner,w: number) => weeklyAvailability(p,w,allocations,new Date(date));
  const free = (p: Practitioner,w: number) => availability(p,w).freeCapacityFte;
  const demands = demandForPeople(people);
- const fte = active.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
- const capacity = active.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
+ const availablePeople=countablePeople(active,'availability');
+ const fte = availablePeople.reduce((s,p)=>s+availability(p,0).availabilityFte,0);
+ const capacity = availablePeople.reduce((s,p)=>s+availability(p,0).workingDays/5,0);
  const benchRows = getBenchRows(people,new Date(date));
  const bench = benchRows.map(r=>r.practitioner);
  const noWork = benchRows.filter(r=>r.segment==='No work in sight');

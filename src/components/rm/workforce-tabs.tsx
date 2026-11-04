@@ -1,0 +1,28 @@
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Tabs,TabsList,TabsTrigger } from '@/components/ui/tabs';
+import { PersonLink } from '@/components/people/person-link';
+import { startingSoon,leavers,workforceWarnings } from '@/data/workforce-review';
+import { getBookMembers,getOwnershipBooks } from '@/data/books';
+import { resolveViewing } from '@/data/rm-viewing';
+import { allocations } from '@/data/seed';
+import { commencingLabel,displayWeek,weekTooltip,weekRange } from '@/data/calendar';
+import { useDataStatus } from '@/data/remote/status';
+import { useSession } from '@/data/session';
+import { canSeeRestricted } from '@/data/people-page';
+import type { Practitioner } from '@/data/types';
+
+export function WorkforceTabs({people,horizon=13}:{people:readonly Practitioner[];horizon?:number}){
+ const [tab,setTab]=useState('starting');const session=useSession(),status=useDataStatus();
+ const owned=new Set([...getOwnershipBooks().flatMap(b=>getBookMembers(b).map(p=>p.id)),...resolveViewing('rm-lisa','all',new Date().toISOString().slice(0,10)).people.map(p=>p.id)]);
+ const starters=startingSoon(people,allocations,horizon),departures=leavers(people,allocations,horizon),warnings=workforceWarnings(people,allocations,owned);
+ const errors=[status.error,status.writeError].filter((x):x is string=>!!x);
+ return <section className="mb-6 space-y-4 border-b border-border pb-6" aria-label="Workforce review"><Tabs value={tab} onValueChange={setTab}><TabsList className="h-auto flex flex-wrap justify-start"><TabsTrigger value="starting">Starting soon ({starters.length})</TabsTrigger><TabsTrigger value="leavers">Leavers ({departures.length})</TabsTrigger><TabsTrigger value="checks">Data To Check ({warnings.length})</TabsTrigger><TabsTrigger value="refresh">Data & refresh</TabsTrigger></TabsList></Tabs><p className="text-xs text-muted-foreground">{weekRange(0,horizon-1)}</p>
+ {tab==='refresh'?<div className="space-y-4 text-sm"><dl className="grid gap-4 sm:grid-cols-3"><div><dt className="text-muted-foreground">Last updated</dt><dd>{status.lastUpdated?new Date(status.lastUpdated).toLocaleString('en-SG'):'Not refreshed in this session'}</dd></div><div><dt className="text-muted-foreground">Last run status</dt><dd role="status">{status.state==='loading'?'Running':status.state==='error'?'Run failed':status.state==='ready'?(warnings.length+errors.length?`Ran with ${warnings.length+errors.length} warnings`:'Ran successfully'):'Not run'}</dd></div><div><dt className="text-muted-foreground">Last run</dt><dd>{status.lastRun?new Date(status.lastRun).toLocaleString('en-SG'):'Not run in this session'}</dd></div></dl><h3 className="font-semibold">Source feeds</h3><ul className="space-y-1 text-muted-foreground"><li>Lovable Cloud · Singapore roster, bookings, requests and weekly snapshots</li><li>Fictional AP workforce · deterministic generated records, not an external HR feed</li><li>Books, working patterns and lifecycle · derived planning data; browser-local ownership overrides</li></ul><h3 className="font-semibold">Warnings · current filtered view ({warnings.length+errors.length})</h3>{errors.map((e,i)=><p key={i} className="text-destructive">{e}</p>)}<ul className="max-h-64 space-y-1 overflow-y-auto">{warnings.map((w,i)=><li key={`${w.p.id}-${i}`}>{w.p.name} · {w.issue}</li>)}</ul>{!warnings.length&&!errors.length&&<p className="text-muted-foreground">No warnings in this view.</p>}</div>:<div className="max-h-80 overflow-auto"><table className="w-full min-w-[650px] text-sm"><thead><tr className="border-b border-border text-left text-xs text-muted-foreground"><th className="py-2 pr-4">Person</th><th>{tab==='starting'?'Start / first available week':tab==='leavers'?'Departure':'Issue'}</th><th>{tab==='leavers'?'Bookings past last day':'Action'}</th></tr></thead><tbody>
+ {tab==='starting'&&starters.map(({p,firstWeek})=><tr key={p.id} className="border-b border-border"><td className="py-3 pr-4"><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></td><td>{p.startDate} · <span title={firstWeek===null?undefined:weekTooltip(firstWeek)}>{firstWeek===null?'No free days in window':displayWeek(firstWeek)}</span></td><td><Button asChild variant="link" size="sm"><Link to="/people/$id" params={{id:p.id}} search={{from:'schedule'}}>Plan work</Link></Button></td></tr>)}
+ {tab==='leavers'&&departures.map(({p,past})=><tr key={p.id} className="border-b border-border"><td className="py-3 pr-4"><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></td><td>{canSeeRestricted(session)?p.leavingDate:'Leaving within window'}</td><td>{past.length?`${past.length} booking${past.length===1?'':'s'} beyond last day`:'No bookings past last day'}</td></tr>)}
+ {tab==='checks'&&warnings.map(({p,issue,fix},i)=><tr key={`${p.id}-${i}`} className="border-b border-border"><td className="py-3 pr-4"><PersonLink id={p.id} from="schedule">{p.name}</PersonLink></td><td>{issue}</td><td><Button asChild variant="link" size="sm">{fix==='book'?<Link to="/book-admin">Fix</Link>:<Link to="/people/$id" params={{id:p.id}} search={{from:'schedule'}}>Fix</Link>}</Button></td></tr>)}
+ </tbody></table>{(tab==='starting'&&!starters.length||tab==='leavers'&&!departures.length||tab==='checks'&&!warnings.length)&&<p role="status" className="py-6 text-sm text-muted-foreground">No {tab==='starting'?'new starters':tab==='leavers'?'leavers':'data issues'} in this filtered view.</p>}</div>}
+ </section>;
+}
