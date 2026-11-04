@@ -32,6 +32,9 @@ import { Button } from "@/components/ui/button";
 import { LANGUAGES } from "@/data/rm-fields";
 import { SchedulingGantt } from "@/components/rm/scheduling-gantt";
 import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel";
+import { useRmViewing } from '@/data/rm-viewing';
+import { ViewingCount } from '@/components/rm/viewing-switcher';
+import { AP_WORKFORCE_COUNTRIES } from '@/data/ap-workforce';
 
 type Scope = "mine" | OrgLevel | "ap";
 
@@ -116,6 +119,7 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
 }
 
 function SchedulingPage() {
+  const viewing = useRmViewing();
   const version = useRequestVersion();
   const orgVersion = useOrgVersion();
   const [scope, setScope] = useState<Scope>("mine");
@@ -146,7 +150,7 @@ function SchedulingPage() {
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<ScheduleRow["practitioner"] | null>(null);
 
-  const rows = useMemo(() => {
+  const rows = (() => {
     void version;
     const f: PractitionerFilter = { ...(scope === "mine" ? myBook() : AP_ROSTER) };
     if (country !== ALL) f.country = country;
@@ -177,7 +181,7 @@ function SchedulingPage() {
         })
       );
     });
-  }, [scope, country, capability, skillSet, grade, bench, q, version, language, offering, portfolio, bu, orgVersion, cert, pod, fte]);
+  })();
 
   const groups = useMemo(() => {
     if (view !== "engagement") return [];
@@ -308,7 +312,7 @@ function SchedulingPage() {
             />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {filterSelect("Countries", country, setCountry, RMP_COUNTRIES)}
+            {filterSelect("Countries", country, setCountry, AP_WORKFORCE_COUNTRIES)}
             {filterSelect("Capabilities", capability, setCapability, CAPABILITIES)}
             {filterSelect("Skill sets", skillSet, setSkillSet, SKILL_SETS)}
             {filterSelect("Grades", grade, setGrade, GRADES)}
@@ -322,6 +326,7 @@ function SchedulingPage() {
             {orgSelect("Business units", bu, setBu, "bu")}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
+            <ViewingCount shown={rows.length} total={viewing.people.length} />
             <CardDescription>
               {rows.length} {rows.length === 1 ? "person" : "people"} ·{" "}
               {rows.filter((r) => r.benchState === "On bench").length} on the bench

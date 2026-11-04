@@ -4,6 +4,7 @@ import { allocations, approvals, auditEvents } from "./seed";
 import { registerEmitter } from "./remote/bus";
 import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
 import type { Approval, AuditEvent } from "./types";
+import { assertRmAction } from './rm-viewing';
 
 export type Decision = "endorsed" | "endorsed-with-change" | "rejected";
 
@@ -81,6 +82,7 @@ export function recordDecision(input: {
   note?: string | undefined;
   rationale: string;
 }): EndorsementRecord {
+  assertRmAction(input.practitionerId);
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const id = `ses-${input.practitionerId}-${now}`;
@@ -151,6 +153,7 @@ export function recordDecision(input: {
 export function undoDecision(recordId: string) {
   const record = records.find((r) => r.id === recordId);
   if (!record) return;
+  assertRmAction(record.practitionerId);
 
   if (record.allocationId) {
     const i = allocations.findIndex((a) => a.id === record.allocationId);

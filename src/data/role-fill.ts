@@ -10,6 +10,8 @@ import { auditEvents, practitioners } from "./seed";
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import { DAY_RATE } from "./shortlist";
 import { GRADES, type Practitioner } from "./types";
+import { getPersonaId } from './session';
+import { assertRmAction, getRmView } from './rm-viewing';
 
 export const READY_THRESHOLD = 90;
 export const MIN_MATCH = 60;
@@ -66,7 +68,7 @@ export function getCandidates(d: OpenDemandRow): RoleCandidate[] {
   const wks = Array.from({ length: d.endWeek - d.startWeek + 1 }, (_, i) => d.startWeek + i);
   const days = wks.length * WORKING_DAYS_PER_WEEK * (d.percent / 100) * d.count;
   const value = d.opportunity.estimatedValueSgd / Math.max(1, d.opportunity.requiredRoles.length);
-  return practitioners
+  return (getPersonaId() === 'resource-manager' ? getRmView().people : practitioners)
     .filter((p) => p.country === d.opportunity.country)
     .map((p) => ({ p, match: matchScore(p, d) }))
     .filter((x) => x.match >= MIN_MATCH)
@@ -135,6 +137,7 @@ export function recordDecision(
   by: string,
   candidate?: RoleCandidate,
 ) {
+  assertRmAction(candidate?.practitioner.id);
   const entry: RoleFillDecision = {
     roleId: d.id,
     action,
@@ -160,6 +163,7 @@ export function recordDecision(
 }
 
 export function undoDecision(roleId: string) {
+  assertRmAction(getDecision(roleId)?.practitionerId);
   store.set(store.all().filter((x) => x.roleId !== roleId));
 }
 

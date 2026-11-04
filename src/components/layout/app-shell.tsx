@@ -55,6 +55,7 @@ import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
 import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/data/session";
 import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
+import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -99,6 +100,10 @@ const REGIONAL_NAV: NavItem[] = [
 
 const RESOURCE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/book-admin", label: "Book Admin", icon: Users },
+  { to: "/bench", label: "Bench", icon: Users },
+  { to: "/demand", label: "Demand vs Supply", icon: Scale },
+  { to: "/capacity", label: "Capacity", icon: BarChart3 },
   { to: "/talent-search", label: "Talent Search", icon: Search },
   { to: "/scheduling", label: "Scheduling", icon: CalendarRange },
   { to: "/assignments", label: "Assignments", icon: ListChecks },
@@ -435,6 +440,7 @@ export function AppShell({
               <p className="mt-1 text-sm text-muted-foreground">{description}</p>
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
+            {session?.id === 'resource-manager' && <ViewingSwitcher />}
             <DataBoundary>{children}</DataBoundary>
           </main>
         </div>

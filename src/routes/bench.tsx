@@ -20,6 +20,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getBench, getCapacityByWeek } from "@/data";
 import { getEndorsements, useSessionVersion } from "@/data/store";
 import { GRADE_KPI, getYtdUtilisation } from "@/data/practitioner-extras";
+import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
+import { ViewingCount } from '@/components/rm/viewing-switcher';
 
 export const Route = createFileRoute("/bench")({
   component: BenchPage,
@@ -49,24 +51,22 @@ export const Route = createFileRoute("/bench")({
 });
 
 function BenchPage() {
+  const viewing = useRmViewing();
   // Re-render whenever a decision changes the underlying allocations.
   const version = useSessionVersion();
 
-  const bench = useMemo(() => getBench(3, 5), [version]);
-  const decisions = getEndorsements();
+  const filter = viewing.isRm ? rmScopeFilter() : undefined;
+  const bench = getBench(3, 5, filter);
+  const decisions = getEndorsements().filter(d => !viewing.isRm || viewing.ids.has(d.practitionerId));
 
-  const chart = useMemo(
-    () =>
-      getCapacityByWeek()
+  const chart = getCapacityByWeek(filter)
         .slice(0, 6)
         .map((w) => ({
           label: w.label,
           committed: w.committedFte,
           softHold: w.softHoldFte,
           gap: w.gapFte,
-        })),
-    [version],
-  );
+        }));
 
   const totalDays = Math.round(bench.reduce((s, b) => s + b.unallocatedDays, 0));
 
@@ -75,6 +75,7 @@ function BenchPage() {
       title="Bench"
       description="Practitioners with more than 5 unallocated business days in the next 3 weeks."
     >
+      {viewing.isRm && <div className="mb-4"><ViewingCount shown={bench.length} total={viewing.people.length} /></div>}
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Card className="shadow-card">
           <CardHeader>
@@ -127,7 +128,7 @@ function BenchPage() {
         </Card>
       </div>
 
-      <DecisionLog />
+      {!viewing.isRm && <DecisionLog />}
 
       <Card className="mt-6 shadow-card">
         <CardHeader>
@@ -167,7 +168,7 @@ function BenchPage() {
 
       <div className="mt-3 space-y-4">
         {bench.map((entry, i) => (
-          <BenchProposalCard key={entry.practitioner.id} entry={entry} index={i} />
+          <div key={entry.practitioner.id} className={!viewing.isRm || viewing.actIds.has(entry.practitioner.id) ? '' : 'pointer-events-none opacity-60'}><BenchProposalCard entry={entry} index={i} /></div>
         ))}
         {bench.length === 0 ? (
           <Card className="shadow-card">

@@ -26,6 +26,7 @@ import {
 } from "@/data";
 import { useSessionVersion } from "@/data/store";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/demand")({
   component: DemandPage,
@@ -61,7 +62,8 @@ const GAP_STATUS = {
 } as const;
 
 function SkillSetTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const row = getDemandSupplyBySkillSet().find((item) => item.skillSet === payload?.value);
+  const viewing = useRmViewing();
+  const row = getDemandSupplyBySkillSet(viewing.isRm ? rmScopeFilter() : undefined).find((item) => item.skillSet === payload?.value);
   if (!row || !payload) return null;
   const status = GAP_STATUS[row.gapStatus];
   const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
@@ -92,7 +94,8 @@ function SkillSetTooltip({ active, payload }: { active?: boolean; payload?: Arra
 }
 
 function ProductTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const row = getDemandSupplyByProduct().find((item) => item.product === payload?.value);
+  const viewing = useRmViewing();
+  const row = getDemandSupplyByProduct(viewing.isRm ? rmScopeFilter() : undefined).find((item) => item.product === payload?.value);
   if (!row || !payload) return null;
   const status = GAP_STATUS[row.gapStatus];
   const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
@@ -123,7 +126,8 @@ function ProductTooltip({ active, payload }: { active?: boolean; payload?: Array
 }
 
 function ProjectTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const row = getDemandSupplyByProject().find((item) => item.project === payload?.value);
+  const viewing = useRmViewing();
+  const row = getDemandSupplyByProject(viewing.isRm ? rmScopeFilter() : undefined).find((item) => item.project === payload?.value);
   if (!row || !payload) return null;
   const status = GAP_STATUS[row.gapStatus];
   const width = row.gapStatus === "critical" ? 70 : row.gapStatus === "healthy" ? 50 : 40;
@@ -152,27 +156,26 @@ function ProjectTooltip({ active, payload }: { active?: boolean; payload?: Array
 }
 
 function DemandPage() {
+  const viewing = useRmViewing();
+  const filter = viewing.isRm ? rmScopeFilter() : undefined;
   const version = useSessionVersion();
   const isMobile = useIsMobile();
 
   const teamV = teamStore.useVersion();
   const stageV = stageOverrides.useVersion();
-  const series = useMemo(
-    () => {
-      const pursuit = getPursuitDemandByWeek();
-      return getDemandVsSupply().map((p, i) => ({
+  const series = (() => {
+      const pursuit = viewing.isRm ? [] : getPursuitDemandByWeek();
+      return getDemandVsSupply(filter).map((p, i) => ({
         pursuit: pursuit[i] ?? 0,
         label: p.label,
         demand: Math.round((p.committedFte + p.pipelineFte) * 10) / 10,
         supply: p.supplyFte,
       }));
-    },
-    [version, teamV, stageV],
-  );
+    })();
 
-  const skillSetRows = useMemo(() => getDemandSupplyBySkillSet(), [version]);
-  const productRows = useMemo(() => getDemandSupplyByProduct(), [version]);
-  const projectRows = useMemo(() => getDemandSupplyByProject(), [version]);
+  const skillSetRows = getDemandSupplyBySkillSet(filter);
+  const productRows = getDemandSupplyByProduct(filter);
+  const projectRows = getDemandSupplyByProject(filter);
   const topGaps = skillSetRows.filter((row) => row.gap > 0).slice(0, 2);
   const skillSetCallout =
     topGaps.length > 0

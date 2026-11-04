@@ -17,6 +17,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getProjectDashboard, greeting, type HeroTile, type Priority } from "@/data/dashboard";
 import { getOpenDemand, getRmDashboard } from "@/data/resource-manager";
 import { weeks } from "@/data/calendar";
+import { useRmViewing } from '@/data/rm-viewing';
+import { RmNeedsAction } from './needs-action';
 
 const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Open scheduling", to: "/scheduling", icon: CalendarRange },
@@ -53,12 +55,10 @@ function tile(
 }
 
 export function ResourceManagerDashboard({ name }: { name: string }) {
-  const data = useMemo(() => getRmDashboard(), []);
+  const viewing = useRmViewing();
+  const data = getRmDashboard();
   const activity = useMemo(() => getProjectDashboard("Lisa").activity, []);
-  const sold = useMemo(
-    () => getOpenDemand().filter((d) => d.opportunity.pipelineStage === "Sold"),
-    [],
-  );
+  const sold = getOpenDemand().filter((d) => d.opportunity.pipelineStage === 'Sold');
   const dateLabel = new Date().toLocaleDateString("en-SG", {
     weekday: "long",
     day: "numeric",
@@ -69,11 +69,11 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
   const tiles: HeroTile[] = [
     tile("rm-book", "My resources", data.myCount, String(data.myCount), "green",
       `Average ${data.myUtilisation}% booked over 13 weeks`, data.myUtilisation, trend, "people"),
-    tile("rm-bench", "AP bench", data.apBench, String(data.apBench),
+    tile("rm-bench", "Bench in view", data.apBench, String(data.apBench),
       data.apBench > 20 ? "amber" : "green", "People with 5+ free days in the next 3 weeks",
       Math.min(100, data.apBench * 2), trend.map((t) => 100 - t), "people"),
     tile("rm-demand", "Open demand", data.openDemandFte, data.openDemandFte.toFixed(1), "amber",
-      "Probability-weighted FTE across Core AP", Math.min(100, data.openDemandFte * 5), trend, "FTE"),
+      "Probability-weighted FTE in this view", Math.min(100, data.openDemandFte * 5), trend, "FTE"),
     tile("rm-actions", "Needs action", data.pendingActions, String(data.pendingActions),
       data.pendingActions > 0 ? "red" : "green", "Soft-bookings in my book + sold roles to staff",
       Math.min(100, data.pendingActions * 10), trend),
@@ -118,9 +118,9 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
     <div className="space-y-6">
       <HeroHeader
         greeting={greeting()}
-        name={name}
+        name={viewing.user?.name ?? name}
         dateLabel={dateLabel}
-        headline={`You look after ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles across Core AP still need names — start with the bench.`}
+        headline={viewing.user?.role === 'floating-rm' ? 'Which book are you helping with today?' : `You are viewing ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles in this view still need names.`}
         role="Resource Manager"
       />
 
@@ -176,6 +176,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
       </Reveal>
 
       <QuickActions actions={RM_QUICK_ACTIONS} />
+      <RmNeedsAction />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <PrioritiesPanel items={priorities} />

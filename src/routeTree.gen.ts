@@ -16,6 +16,7 @@ import { Route as ApprovalsRouteImport } from './routes/approvals'
 import { Route as AssignmentsRouteImport } from './routes/assignments'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as BenchRouteImport } from './routes/bench'
+import { Route as BookAdminRouteImport } from './routes/book-admin'
 import { Route as CapabilityQueryRouteImport } from './routes/capability-query'
 import { Route as CapacityRouteImport } from './routes/capacity'
 import { Route as ConversationsRouteImport } from './routes/conversations'
@@ -91,6 +92,11 @@ const AuditRoute = AuditRouteImport.update({
 const BenchRoute = BenchRouteImport.update({
   id: '/bench',
   path: '/bench',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookAdminRoute = BookAdminRouteImport.update({
+  id: '/book-admin',
+  path: '/book-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CapabilityQueryRoute = CapabilityQueryRouteImport.update({
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/book-admin': typeof BookAdminRoute
   '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/book-admin': typeof BookAdminRoute
   '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/assignments': typeof AssignmentsRoute
   '/audit': typeof AuditRoute
   '/bench': typeof BenchRoute
+  '/book-admin': typeof BookAdminRoute
   '/capability-query': typeof CapabilityQueryRoute
   '/capacity': typeof CapacityRoute
   '/conversations': typeof ConversationsRoute
@@ -460,6 +469,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/book-admin'
     | '/capability-query'
     | '/capacity'
     | '/conversations'
@@ -510,6 +520,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/book-admin'
     | '/capability-query'
     | '/capacity'
     | '/conversations'
@@ -560,6 +571,7 @@ export interface FileRouteTypes {
     | '/assignments'
     | '/audit'
     | '/bench'
+    | '/book-admin'
     | '/capability-query'
     | '/capacity'
     | '/conversations'
@@ -611,6 +623,7 @@ export interface RootRouteChildren {
   AssignmentsRoute: typeof AssignmentsRoute
   AuditRoute: typeof AuditRoute
   BenchRoute: typeof BenchRoute
+  BookAdminRoute: typeof BookAdminRoute
   CapabilityQueryRoute: typeof CapabilityQueryRoute
   CapacityRoute: typeof CapacityRoute
   ConversationsRoute: typeof ConversationsRoute
@@ -703,6 +716,13 @@ declare module '@tanstack/react-router' {
       path: '/bench'
       fullPath: '/bench'
       preLoaderRoute: typeof BenchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-admin': {
+      id: '/book-admin'
+      path: '/book-admin'
+      fullPath: '/book-admin'
+      preLoaderRoute: typeof BookAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/capability-query': {
@@ -1003,6 +1023,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssignmentsRoute: AssignmentsRoute,
   AuditRoute: AuditRoute,
   BenchRoute: BenchRoute,
+  BookAdminRoute: BookAdminRoute,
   CapabilityQueryRoute: CapabilityQueryRoute,
   CapacityRoute: CapacityRoute,
   ConversationsRoute: ConversationsRoute,

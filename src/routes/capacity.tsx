@@ -1,4 +1,7 @@
 import { DeliverySplitCard } from "@/components/operate/delivery-split";
+import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
+import { ViewingCount } from '@/components/rm/viewing-switcher';
+import { getFilteredPractitioners } from '@/data/selectors';
 import { createFileRoute } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -130,43 +133,29 @@ function FilterSelect<T extends string>({
 }
 
 function CapacityPage() {
+  const viewing = useRmViewing();
   const [grade, setGrade] = useState<string>(ALL);
   const [capability, setCapability] = useState<string>(ALL);
   const [industry, setIndustry] = useState<string>(ALL);
   const [location, setLocation] = useState<string>(ALL);
 
-  const filter: PractitionerFilter = useMemo(
-    () => ({
-      country: "Singapore",
+  const filter: PractitionerFilter = ({
+      ...(viewing.isRm ? rmScopeFilter() : { country: 'Singapore' }),
       grade: grade === ALL ? undefined : (grade as Grade),
       capability: capability === ALL ? undefined : (capability as Capability),
       industry: industry === ALL ? undefined : (industry as Industry),
       location: location === ALL ? undefined : (location as Location),
-    }),
-    [grade, capability, industry, location],
-  );
+    });
 
   const capacity = useMemo(() => getCapacityByWeek(filter), [filter]);
   const utilisation = useMemo(() => getUtilisationByWeek(filter), [filter]);
   const pyramid = useMemo(
     () =>
-      getPyramidVsPlan({
-        country: "Singapore",
-        capability: filter.capability,
-        industry: filter.industry,
-        location: filter.location,
-      }),
-    [filter.capability, filter.industry, filter.location],
+      getPyramidVsPlan(filter),
+    [filter],
   );
 
-  const headcount = practitioners.filter(
-    (p) =>
-      (!filter.grade || p.grade === filter.grade) &&
-      (!filter.capability || p.capability === filter.capability) &&
-      (!filter.industry || p.industry === filter.industry) &&
-      (!filter.location || p.location === filter.location) &&
-      p.country === "Singapore",
-  ).length;
+  const headcount = getFilteredPractitioners(filter).length;
 
   const heatmapGrades = filter.grade ? [filter.grade] : GRADES;
   const heatmap = heatmapGrades.map((g) => ({
@@ -223,7 +212,7 @@ function CapacityPage() {
         </CardContent>
       </Card>
 
-      <DeliverySplitCard />
+      {viewing.isRm ? <div className="mt-3"><ViewingCount shown={headcount} total={viewing.people.length} /></div> : <DeliverySplitCard />}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card className="shadow-card">
