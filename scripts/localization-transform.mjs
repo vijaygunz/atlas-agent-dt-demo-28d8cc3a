@@ -1,7 +1,7 @@
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
 
-const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name']);
+const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name','headline','greeting','actionLabel']);
 const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage','outcome']);
 const protectedData=/\/(seed|firm-pool|ap-workforce|workforce-org|workforce-fields|profile|org-hierarchy|rm-fields|types|session)\./;
 const agentModules=/\/(ask-router|ask-atlas|digest|reasoning|shortlist|rm-reports|provenance|coach|em|handover|response-packs|scenarios)\./;
@@ -29,6 +29,7 @@ export function localizeSource(source,filename,catalogue={}) {
     }
     if(ts.isPropertyAssignment(parent)&&/\/rm-global-filters\./.test(filename)&&parent.parent?.getText(file).startsWith('{portfolio:'))return true;
     if(ts.isPropertyAssignment(parent)&&/\/digest\./.test(filename)&&parent.name.getText(file)==='kind')return true;
+    if(ts.isPropertyAssignment(parent)&&/\/open-demand\./.test(filename)&&parent.parent?.parent?.getText(file).startsWith('DEMAND_SCOPES'))return true;
     if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
     if(ts.isPropertyAssignment(parent)&&parent.initializer===node)return fields.has(parent.name.getText(file).replace(/['"]/g,''));
     if(ts.isCallExpression(parent)&&parent.arguments[0]===node){
