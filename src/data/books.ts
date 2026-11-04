@@ -3,6 +3,7 @@
  */
 import { getApWorkforce } from './ap-workforce';
 import type { LevelBand, LevelGroup, Practitioner, WorkingDay } from './types';
+import { addedCovers, editedBooks } from './ownership-store';
 
 export interface BookScopeRules {
   portfolioIds?: string[];
@@ -97,7 +98,7 @@ export function getOwnershipBooks(): Book[] {
   return [
     { id: 'book-sap', name: 'SAP', scopeRules: { portfolioIds: ['op-tt'], offeringIds: ['off-sap'] }, manualIncludes: [], manualExcludes: [] },
     { id: 'book-finance-supply', name: 'Finance Transformation + Supply Chain', scopeRules: sharedScope, manualIncludes: [], manualExcludes: shared.slice(500).map(p => p.id) },
-  ];
+  ].map(book => editedBooks.all().find(b => b.id === book.id) ?? book);
 }
 
 /** ISO date-only or Date input; evaluate weekdays in UTC, endpoints inclusive. */
@@ -117,7 +118,7 @@ export function isAssignmentActive(assignment: BookAssignment, date: string | Da
 /** Includes incoming and outgoing cover, even on a non-working day within its date range. */
 export function getActiveCover(userId: string, date: string | Date): CoverArrangement[] {
   const { value } = ownershipDay(date);
-  return coverArrangements.filter(c => (c.coveringRmId === userId || c.coveredRmId === userId) && c.from <= value && value <= c.to);
+  return [...coverArrangements, ...addedCovers.all()].filter(c => (c.coveringRmId === userId || c.coveredRmId === userId) && c.from <= value && value <= c.to);
 }
 export interface BookAccess {
   book: Book;
