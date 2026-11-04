@@ -10,6 +10,7 @@ import { registerProvenance } from './provenance';
 import { TILE_DEFINITIONS, type TileId } from './rm-dashboard-config';
 import type { OpenDemandRow } from './resource-manager';
 import type { Practitioner } from './types';
+import {filterPeople,getGlobalFilters} from './rm-global-filters';
 const round = (n: number) => Math.round(n * 10) / 10;
 const days = (a: string, b: string) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 86400000);
 export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate > date); }
@@ -46,10 +47,10 @@ export function bookStrain(people: readonly Practitioner[], date: string) {
  return { rising:benchRising(series.map(([,v])=>v)), unmatched, series };
 }
 export function leadershipRows(directorId: string,date: string) {
- return getRollup(directorId).books.flatMap(({book,assignments})=>{ const people=getBookMembers(book); const metrics=dashboardMetrics(people,date); const strain=bookStrain(people,date); return assignments.map(a=>({ id:`${a.rmId}/${book.id}`,rmId:a.rmId,rmName:ownershipUsers.find(u=>u.id===a.rmId)?.name ?? a.rmId,book,people,metrics,strain,dataIssues:people.filter(p=>!p.subOfferingId || (p.employmentType==='contractor' && !p.contractEndDate) || p.workingDays.length===0).length })); });
+ return getRollup(directorId).books.flatMap(({book,assignments})=>{ const people=filterPeople(getBookMembers(book),getGlobalFilters(),date).people; const metrics=dashboardMetrics(people,date); const strain=bookStrain(people,date); return assignments.map(a=>({ id:`${a.rmId}/${book.id}`,rmId:a.rmId,rmName:ownershipUsers.find(u=>u.id===a.rmId)?.name ?? a.rmId,book,people,metrics,strain,dataIssues:people.filter(p=>!p.subOfferingId || (p.employmentType==='contractor' && !p.contractEndDate) || p.workingDays.length===0).length })); });
 }
 export function portfolioPeople() { return getApWorkforce().filter(p=>p.offeringPortfolioId==='op-tt'); }
-export function floatingMetrics(date: string) { const m=dashboardMetrics(portfolioPeople(),date); return {...m,help:getOwnershipBooks().filter(b=>{const s=bookStrain(getBookMembers(b),date);return s.rising || s.unmatched.length>0;}).length}; }
+export function floatingMetrics(date: string) { const m=dashboardMetrics(filterPeople(portfolioPeople(),getGlobalFilters(),date).people,date); return {...m,help:getOwnershipBooks().filter(b=>{const s=bookStrain(filterPeople(getBookMembers(b),getGlobalFilters(),date).people,date);return s.rising || s.unmatched.length>0;}).length}; }
 export const POD_LEADER = { id:'pod-leader',name:'Partner · Pod leader',country:'Singapore',role:'pod-leader' as const,portfolioIds:[],pods:['GenAI Pod','Databricks Pod'] };
 export function podPeople() { return getApWorkforce().filter(p=>p.pod && POD_LEADER.pods.includes(p.pod)); }
 const METHODS: Partial<Record<TileId,string>> = {

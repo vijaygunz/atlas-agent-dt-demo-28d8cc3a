@@ -7,12 +7,15 @@ import { opportunities } from '@/data/seed';
 import { weeks } from '@/data/calendar';
 import { workforceOrgPath } from '@/data/workforce-org';
 import { getDecision, useRoleFillVersion } from '@/data/role-fill';
+import {portfolioPeople} from '@/data/rm-dashboard-metrics';
+import {filterPeople,getGlobalFilters} from '@/data/rm-global-filters';
 
 export function RmNeedsAction() {
   const v = useRmViewing(); useRoleFillVersion();
   const [error, setError] = useState('');
   const floating = v.user?.role === 'floating-rm';
-  const rows = opportunities.filter(o => workforceOrgPath({ capability: o.capability }).offeringPortfolioId === 'op-tt' && (floating || v.people.some(p => p.country === o.country && p.capability === o.capability)))
+  const people=floating?filterPeople(portfolioPeople(),getGlobalFilters(),v.date).people:v.people;
+  const rows = opportunities.filter(o => workforceOrgPath({ capability: o.capability }).offeringPortfolioId === 'op-tt' && people.some(p => p.country === o.country && p.capability === o.capability))
     .flatMap(o => o.requiredRoles.map((r, i) => ({ o, r, id: `${o.id}-${i}` }))).filter(d => !getDecision(d.id));
   return <section className="mt-6 space-y-3" aria-label="Needs action queue"><h2 className="text-lg font-semibold">{floating ? 'Portfolio-wide needs action' : 'Needs action in this view'}</h2>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

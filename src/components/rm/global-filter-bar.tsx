@@ -9,6 +9,7 @@ import { getGlobalFilters,setGlobalFilters,parseGlobalFilters,FILTER_KEYS,FILTER
 import { getApWorkforce } from '@/data/ap-workforce';
 import { getSkillGroups,useTaxonomyVersion } from '@/data/skill-taxonomy';
 import { FilterMultiSelect,type FilterOption } from './filter-multiselect';
+import { workforceOfferings } from '@/data/workforce-org';
 function filterOptions():Record<FilterKey,FilterOption[]>{
  const roster=getApWorkforce();const groups=getSkillGroups();
  const defs:Record<FilterKey,FilterOption[]>={portfolio:[],offering:[],subOffering:[],country:[],city:[],levelBand:[],levelGroup:[],rm:[],podLeader:[{value:'pod-leader',label:'Partner · GenAI + Databricks',group:'Pod leaders'}],skillGroup:groups.map(g=>({value:g.id,label:g.name,group:'Skill groupings'})),skill:groups.flatMap(g=>g.skills.map(s=>({value:s,label:s,group:g.name}))),employment:['permanent','contractor','secondee'].map(v=>({value:v,label:v,group:'Employment'})),fte:['1','0.8','0.6','0.4'].map(v=>({value:v,label:`${v} FTE`,group:'Contracted capacity'})),status:['active','starting','leaving'].map(v=>({value:v,label:v,group:'Workforce status'})),perf:['<50%','50–74%','75–89%','90%+'].map(v=>({value:v,label:v,group:'Estimated YTD utilisation · restricted'})),benchAge:['0–13 days','14–27 days','28–55 days','56+ days'].map(v=>({value:v,label:v,group:'Estimated time since last booking'}))};
@@ -19,7 +20,7 @@ function filterOptions():Record<FilterKey,FilterOption[]>{
 }
 export function GlobalFilterBar(){
  const v=useRmViewing();const taxonomy=useTaxonomyVersion();savedFilterSets.useVersion();
- const search=useSearch({strict:false});const navigate=useNavigate();
+ const search=useSearch({from:'__root__'});const navigate=useNavigate({from:'__root__'});
  const filters=parseGlobalFilters(search.rmFilters);const options=useMemo(()=>filterOptions(),[taxonomy]);
  const [open,setOpen]=useState(false);const [name,setName]=useState('');const [appliedUser,setAppliedUser]=useState('');
  const mine=savedFilterSets.all().filter(s=>s.userId===v.userId);
