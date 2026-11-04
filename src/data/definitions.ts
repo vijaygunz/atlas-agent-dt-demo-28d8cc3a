@@ -38,6 +38,7 @@ export function benchAgeBand(age:number){return age<=0?'Not available':age<=2?BE
 export function availabilityStreak(p:Practitioner,bookings:readonly Allocation[],from:Date=new Date()) {
  const monday=startOfWeek(from);const earliest=startOfWeek(new Date(p.startDate));
  const maximum=Math.max(0,Math.floor((monday.getTime()-earliest.getTime())/(7*86400000))+1);
+ if(maximum===0)return {ageWeeks:0,since:null,band:benchAgeBand(0)};
  const own=bookings.filter(a=>a.practitionerId===p.id);let ageWeeks=maximum;
  // Capacity is constant between booking/leave boundaries; inspect each boundary,
  // plus employment start, rather than iterating years of unchanged free weeks.
