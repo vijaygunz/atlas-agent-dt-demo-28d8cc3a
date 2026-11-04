@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Add configurable English-first language framework and per-persona profile preferences
+- [x] Extract presentation copy, format dates/numbers/FTE, and connect Teams preview
+- [x] Add pseudo-locale, coverage script, missing-key warning and font fallbacks
+- [x] Verify preferences, pseudo-locale and Teams preview across desktop/mobile
+
 - [x] Fill Partner View with pod-leader/pod availability, bench and roles
 - [x] Add Summary headline tiles and a data-generated weekly narrative
 - [x] Add Location x Level heat matrix with scoped people drilldown

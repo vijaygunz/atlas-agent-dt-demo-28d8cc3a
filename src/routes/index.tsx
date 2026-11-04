@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEMO_PERSONAS, signIn, type PersonaId } from "@/data/session";
+import { LanguageSettings } from '@/components/language-settings';
+import { getLanguageProfile, saveLanguageProfile, applyUserLanguage } from '@/locales/preferences';
 
 export const Route = createFileRoute("/")({
   component: LoginPage,
@@ -38,7 +40,9 @@ function LoginPage() {
     if (pending) return;
     setPending(id);
     window.setTimeout(() => {
+      if (!getLanguageProfile(id).languageChosen) saveLanguageProfile(id,getLanguageProfile('first-run'));
       signIn(id);
+      void applyUserLanguage(id);
       void navigate({ to: "/dashboard" });
     }, 700);
   }
@@ -87,6 +91,7 @@ function LoginPage() {
             Use your practice credentials or pick a demo profile.
           </p>
 
+          <div className="mt-5"><LanguageSettings /></div>
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Work email</Label>

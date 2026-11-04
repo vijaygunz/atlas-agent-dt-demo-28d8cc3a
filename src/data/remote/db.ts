@@ -46,6 +46,7 @@ import { setStatus } from "./status";
 import { enablePersistence, replaceContents, withoutSync } from "./sync";
 import { applyToRecords } from "../org-hierarchy";
 import { enrichEngagement } from "../firm-pool";
+import { hydrateLanguageProfiles } from '@/locales/preferences';
 
 const LIVE_POLL_MS = 5000;
 
@@ -77,6 +78,7 @@ function toDemoRecords(rows: Row[]): DemoRecordRow[] {
 
 function applyDemoRecords(incoming: DemoRecordRow[]) {
   const records = reconcileDemoRecords(incoming);
+  hydrateLanguageProfiles(records);
   hydrateRequests(records.filter((r) => r.kind === "request").map((r) => r.payload as ResourceRequest));
   hydrateHolds(records.filter((r) => r.kind === "soft-hold").map((r) => r.payload as SoftHoldRecord));
   hydrateEndorsements(

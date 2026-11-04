@@ -60,6 +60,7 @@ import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
 import { WorkforceControls } from '@/components/rm/workforce-controls';
 import { workforceSettings } from '@/data/workforce-settings';
 import { RmReportNavigation,EmployeePrivacyNote } from '@/components/rm/report-navigation';
+import { LanguageSettings } from '@/components/language-settings';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -326,7 +327,7 @@ export function AppShell({
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
-            <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+            <div className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2 sm:px-6">
               <Button
                 variant="ghost"
                 size="icon"
@@ -342,7 +343,7 @@ export function AppShell({
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
                   <SelectTrigger
                     data-tour="persona-switcher"
-                    className="hidden h-9 w-[190px] text-xs sm:flex"
+                    className="hidden h-9 w-[190px] text-xs min-[900px]:flex"
                     aria-label="Persona switcher"
                   >
                     <SelectValue />
@@ -364,7 +365,7 @@ export function AppShell({
                   aria-label="Start demo tour"
                 >
                   <Play className="size-3.5" />
-                  <span className="hidden sm:inline">Start Demo Tour</span>
+                  <span className="hidden min-[900px]:inline">Start Demo Tour</span>
                 </Button>
 
                 <Tooltip>
@@ -408,6 +409,8 @@ export function AppShell({
                         {session ? session.email : "No active session"}
                       </span>
                     </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <LanguageSettings userId={session?.id ?? 'first-run'} />
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                       Switch demo persona

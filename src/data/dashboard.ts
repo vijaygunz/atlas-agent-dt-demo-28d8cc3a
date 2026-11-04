@@ -115,6 +115,8 @@ function spark(values: number[]) {
   return values.map((y, x) => ({ x, y }));
 }
 
+import { t as localeText, getLocale } from '@/locales/i18n';
+
 export function greeting(date = new Date()): string {
   const hour = Number(
     new Intl.DateTimeFormat("en-SG", {
@@ -123,13 +125,13 @@ export function greeting(date = new Date()): string {
       timeZone: "Asia/Singapore",
     }).format(date),
   );
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+  if (hour < 12) return localeText('greeting_morning');
+  if (hour < 18) return localeText('greeting_afternoon');
+  return localeText('greeting_evening');
 }
 
 export function todayLabel(date = new Date()): string {
-  return new Intl.DateTimeFormat("en-SG", {
+  return new Intl.DateTimeFormat(getLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
