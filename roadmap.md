@@ -1,5 +1,11 @@
 # Roadmap
 
+- [ ] Fill Partner View with pod-leader/pod availability, bench and roles
+- [ ] Add Summary headline tiles and a data-generated weekly narrative
+- [ ] Add Location x Level heat matrix with scoped people drilldown
+- [ ] Expand Weekly Trend to headcount, leave, availability FTE and percentage
+- [ ] Test report calculations and verify filtered desktop/mobile reports
+
 - [x] Add RM tab navigation, shared report status and employee privacy notes
 - [x] Wire existing workforce/streak/trend tabs and leave future reports as placeholders
 - [x] Build filtered virtual 13-week Availability Roster and safe Excel export
