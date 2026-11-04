@@ -25,7 +25,7 @@ export function localizeSource(source,filename,catalogue={}) {
     if(ts.isArrayLiteralExpression(parent)&&/\/(rm-dashboard-config|report-navigation)\./.test(filename)){
       let declaration=parent;
       while(declaration&&!ts.isVariableDeclaration(declaration)&&!ts.isStatement(declaration))declaration=declaration.parent;
-      return declaration&&ts.isVariableDeclaration(declaration)&&['TILE_DEFINITIONS','RM_REPORT_TABS'].includes(declaration.name.getText(file));
+      return declaration&&ts.isVariableDeclaration(declaration)&&['TILE_DEFINITIONS','RM_REPORT_TABS'].includes(declaration.name.getText(file))&&(/\/rm-dashboard-config\./.test(filename)||parent.elements[0]!==node);
     }
     if(ts.isPropertyAssignment(parent)&&/\/rm-global-filters\./.test(filename)&&parent.parent?.getText(file).startsWith('{portfolio:'))return true;
     if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
