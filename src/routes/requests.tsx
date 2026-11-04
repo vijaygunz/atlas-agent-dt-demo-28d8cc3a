@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { weeks } from "@/data/calendar";
+import { weeks, displayWeek } from "@/data/calendar";
 import {
   decideScheduleRequest,
   getScheduleRequests,
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/requests")({
   }),
 });
 
-const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
+const wk = displayWeek;
 export const TYPE_LABEL = { add: "Add booking", edit: "Edit dates or days", remove: "Request removal" } as const;
 
 function RequestsPage() {

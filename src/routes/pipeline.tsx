@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { weeks } from "@/data/calendar";
+import { weeks, displayWeek, weekTooltip } from "@/data/calendar";
 import {
   addNote,
   DEFAULT_TARGET_MARGIN,
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/pipeline")({
 });
 
 const sgd = (n: number) => `S$${Math.round(n).toLocaleString("en-SG")}`;
-const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
+const wk = displayWeek;
 
 function PipelinePage() {
   const viewing = useRmViewing();
@@ -144,7 +144,7 @@ function PipelinePage() {
                   <thead>
                     <tr className="text-muted-foreground">
                       <th className="py-1 pr-2 text-left font-medium">Role</th>
-                      {weeks.map((w) => <th key={w.index} className="px-1 py-1 font-medium">{w.label}</th>)}
+                      {weeks.map((w) => <th key={w.index} title={weekTooltip(w.index)} className="px-1 py-1 font-medium">{w.label}</th>)}
                     </tr>
                   </thead>
                   <tbody>

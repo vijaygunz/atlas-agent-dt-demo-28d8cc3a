@@ -13,6 +13,7 @@ import { registerRmAuditContext } from './rm-audit-context';
 import { POD_LEADER, podPeople } from './rm-dashboard-metrics';
 import { filterPeople,getGlobalFilters,useGlobalFilterVersion } from './rm-global-filters';
 import { useTaxonomyVersion } from './skill-taxonomy';
+import { workforceSettings } from './workforce-settings';
 
 export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
@@ -85,6 +86,7 @@ export function opportunityInView(o: { country: string; capability: string }) {
   return getRmView().people.some(p => p.country === o.country && p.capability === o.capability);
 }
 export function useRmViewing() {
+  workforceSettings.useVersion();
   const session = useSession();
   useGlobalFilterVersion();useTaxonomyVersion();
   selections.useVersion(); addedCovers.useVersion(); editedBooks.useVersion(); bookChanges.useVersion(); claims.useVersion();

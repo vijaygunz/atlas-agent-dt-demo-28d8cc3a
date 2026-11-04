@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { weeks } from "@/data/calendar";
+import { weeks, displayWeek } from "@/data/calendar";
 import type { OpenDemandRow } from "@/data/resource-manager";
 import {
   getCandidates,
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/role-fill")({
   }),
 });
 
-const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
+const wk = displayWeek;
 
 function RoleFillPage() {
   useRmViewing();

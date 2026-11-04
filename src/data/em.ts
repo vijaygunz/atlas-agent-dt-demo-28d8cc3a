@@ -89,8 +89,7 @@ function liveAt(e: Engagement, w: number) {
 }
 
 export function weekLabel(w: number): string {
-  const wk = weeks[w];
-  return wk ? `W${w + 1}` : `W${w + 1}`;
+  return weekAt(w).label;
 }
 
 /* ---------------------------------------------------------------- roll-offs */

@@ -1,4 +1,5 @@
 import { DeliverySplitCard } from "@/components/operate/delivery-split";
+import { weekRange,weekTooltip } from '@/data/calendar';
 import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
 import { ViewingCount } from '@/components/rm/viewing-switcher';
 import { getFilteredPractitioners } from '@/data/selectors';
@@ -183,7 +184,7 @@ function CapacityPage() {
   return (
     <AppShell
       title="Capacity"
-      description={`Billable capacity across ${weeks[0]?.label} – ${weeks[weeks.length - 1]?.label} for ${headcount} practitioners.`}
+      description={`Billable capacity across ${weekRange()} for ${headcount} practitioners.`}
     >
       {!viewing.isRm && <Card className="shadow-card">
         <CardContent className="flex flex-wrap items-end gap-4 pt-1">
@@ -307,6 +308,7 @@ function CapacityPage() {
                   {weeks.map((w) => (
                     <th
                       key={w.index}
+                      title={weekTooltip(w.index)}
                       className="px-1 text-center text-xs font-medium text-muted-foreground"
                     >
                       {w.label}

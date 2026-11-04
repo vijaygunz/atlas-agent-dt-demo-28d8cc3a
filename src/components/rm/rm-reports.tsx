@@ -35,6 +35,7 @@ import {
   type OrgLevel,
 } from "@/data/org-hierarchy";
 import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
+import { countablePeople } from '@/data/workforce-settings';
 
 const LEVEL_LABEL: Record<OrgLevel, string> = { offering: "Offering", portfolio: "Portfolio", bu: "Business unit" };
 
@@ -59,7 +60,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
   const forward = rows.length
     ? r1(rows.reduce((s, r) => s + r.weekly.reduce((a, w) => a + w.pct, 0) / r.weekly.length, 0) / rows.length)
     : 0;
-  const benchNow = rows.filter((r) => r.benchState === "On bench").length;
+  const benchNow = Number(dashboardMetrics(rows.map(r=>r.practitioner),viewing.date).bench);
   const staff = series.length ? r1(series.reduce((s, p) => s + p.staff, 0) / series.length) : 0;
   const benchTarget = Math.max(3, Math.round(rows.length * 0.08));
   const rag = (v: number, good: boolean, ok: boolean): Rag => (good ? "green" : ok ? "amber" : "red");
@@ -193,7 +194,7 @@ export function ResourceManagerReports() {
   const viewing = useRmViewing();
   ragSettings.useVersion();
   const metrics=dashboardMetrics(viewing.people,viewing.date);
-  const freeDays=averageFreeDays4(viewing.people,allocations,viewing.date);
+  const freeDays=averageFreeDays4(countablePeople(viewing.people,'availability'),allocations,viewing.date);
   const years = getAvailableYears();
   const [year, setYear] = useState(currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>("full");
@@ -224,9 +225,9 @@ export function ResourceManagerReports() {
     },
     {
       label: "People on the bench now",
-      value: String(book.myBench.length),
+      value: String(metrics.bench),
       target: "≤ 3",
-      rag: book.myBench.length <= 3 ? "green" : book.myBench.length <= 6 ? "amber" : "red",
+      rag: Number(metrics.bench) <= 3 ? "green" : Number(metrics.bench) <= 6 ? "amber" : "red",
     },
     {
       label: "Average time to staff",
