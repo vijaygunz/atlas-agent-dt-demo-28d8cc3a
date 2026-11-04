@@ -75,7 +75,6 @@ function BenchPage() {
       title="Bench"
       description="Practitioners with more than 5 unallocated business days in the next 3 weeks."
     >
-      {viewing.isRm && <div className="mb-4"><ViewingCount shown={bench.length} total={viewing.people.length} /></div>}
       <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Card className="shadow-card">
           <CardHeader>

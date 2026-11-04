@@ -40,8 +40,8 @@ function AlertsPage() {
   return (
     <AppShell title="Alerts" description="Atlas checks every booking, soft-booking and roll-off against availability. Nothing here changes on its own.">
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <Button size="sm" variant={mine ? "default" : "outline"} onClick={() => setMine(true)}>My resources</Button>
-        <Button size="sm" variant={!mine ? "default" : "outline"} onClick={() => setMine(false)}>All Core AP</Button>
+        {!viewing.isRm && <><Button size="sm" variant={mine ? "default" : "outline"} onClick={() => setMine(true)}>My resources</Button>
+        <Button size="sm" variant={!mine ? "default" : "outline"} onClick={() => setMine(false)}>All Core AP</Button></>}
         <span className="ml-auto text-sm text-muted-foreground">
           {alerts.filter((a) => a.severity === "High").length} high · {alerts.length} total
         </span>

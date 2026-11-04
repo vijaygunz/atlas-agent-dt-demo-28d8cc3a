@@ -5,7 +5,7 @@ const store=createLocalList<SkillGroup>('atlas-skill-taxonomy');
 export const useTaxonomyVersion=store.useVersion;
 export function skillGroupFor(skill:string):string {
  if(/sap.*(finance|fi\b|co\b)|s\/4.*finance/i.test(skill))return 'SAP Finance';
- if(/sap.*(supply|mm\b|sd\b|logistics)|supply chain/i.test(skill))return 'SAP Supply Chain';
+ if(/sap.*(supply|mm\b|sd\b|logistics|ibp)|supply chain/i.test(skill))return 'SAP Supply Chain';
  if(/sap|s\/4|abap/i.test(skill))return 'SAP Platform';
  if(/sql|python|data|spark|etl|dbt|snowflake|databricks/i.test(skill))return 'Data Engineering';
  if(/cloud|aws|azure|kubernetes|terraform/i.test(skill))return 'Cloud Engineering';

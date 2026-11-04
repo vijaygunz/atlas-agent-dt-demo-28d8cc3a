@@ -145,7 +145,6 @@ function TalentSearchPage() {
 
   return (
     <AppShell title="Talent Search" description="Find people across the firm in plain English. Edit the chips to refine.">
-      {viewing.isRm && <div className="mb-4"><ViewingCount shown={total} total={viewing.people.length} /></div>}
       <div className="space-y-6">
         {!viewing.isRm && <Card className="shadow-card">
           <CardContent className="space-y-3 pt-6">

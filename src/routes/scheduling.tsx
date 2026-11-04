@@ -326,7 +326,7 @@ function SchedulingPage() {
             {orgSelect("Business units", bu, setBu, "bu")}
           </div>}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <ViewingCount shown={rows.length} total={viewing.people.length} />
+            {!viewing.isRm && <ViewingCount shown={rows.length} total={viewing.people.length} />}
             <CardDescription>
               {rows.length} {rows.length === 1 ? "person" : "people"} ·{" "}
               {rows.filter((r) => r.benchState === "On bench").length} on the bench
