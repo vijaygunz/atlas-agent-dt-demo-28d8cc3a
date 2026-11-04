@@ -4,7 +4,7 @@ import { saveLanguageProfile, useLanguageProfile, applyUserLanguage } from '@/lo
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { t } from '@/locales/i18n';
+import { t,hasTranslation } from '@/locales/i18n';
 
 export function LanguageSettings({userId='first-run'}:{userId?:string}) {
   useTranslation();
@@ -21,7 +21,7 @@ export function LanguageSettings({userId='first-run'}:{userId?:string}) {
       <SelectTrigger id={`language-${userId}`} className="w-full" aria-label={t('language_label')}><SelectValue /></SelectTrigger>
       <SelectContent>{LANGUAGES.map(language=><SelectItem key={language.code} value={language.code}><span lang={language.code}>{language.label}</span></SelectItem>)}</SelectContent>
     </Select>
-    {profile.language!=='en'&&<p className="text-xs text-muted-foreground">{t('language_fallback')}</p>}
+    {!hasTranslation(profile.language)&&<p className="text-xs text-muted-foreground">{t('language_fallback')}</p>}
     <div className="flex items-center justify-between gap-3"><Label htmlFor={`pseudo-${userId}`} className="min-w-0 flex-1 text-xs leading-relaxed">{t('language_pseudo')}</Label><Switch id={`pseudo-${userId}`} checked={profile.pseudo} onCheckedChange={pseudo=>save({pseudo})} /></div>
   </div>;
 }
