@@ -10,6 +10,7 @@ import { weeks } from "@/data/calendar";
 import { DEMO_RESOURCE_MANAGER } from "@/data/rm-fields";
 import { useRoleFillVersion } from "@/data/role-fill";
 import { cn } from "@/lib/utils";
+import { useRmViewing } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/alerts")({
   component: AlertsPage,
@@ -32,9 +33,10 @@ const TONE: Record<Severity, string> = {
 };
 
 function AlertsPage() {
+  const viewing = useRmViewing();
   useRoleFillVersion();
   const [mine, setMine] = useState(true);
-  const alerts = getAlerts(mine ? (p) => p.resourceManager === DEMO_RESOURCE_MANAGER : undefined);
+  const alerts = getAlerts(viewing.isRm ? p => viewing.ids.has(p.id) : mine ? (p) => p.resourceManager === DEMO_RESOURCE_MANAGER : undefined);
   return (
     <AppShell title="Alerts" description="Atlas checks every booking, soft-booking and roll-off against availability. Nothing here changes on its own.">
       <div className="mb-4 flex flex-wrap items-center gap-2">

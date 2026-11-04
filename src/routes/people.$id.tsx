@@ -23,6 +23,7 @@ import {
 import { allocations, engagements, practitioners } from "@/data/seed";
 import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
+import { getApWorkforce } from '@/data/ap-workforce';
 
 export const Route = createFileRoute("/people/$id")({
   validateSearch: (s: Record<string, unknown>) => ({ from: typeof s["from"] === "string" ? (s["from"] as string) : "direct" }),
@@ -78,7 +79,7 @@ function PersonPage() {
   const { id } = Route.useParams();
   const { from } = Route.useSearch();
   const session = useSession();
-  const exists = practitioners.some((p) => p.id === id);
+  const exists = practitioners.some((p) => p.id === id) || getApWorkforce().some(p => p.id === id);
 
   useEffect(() => {
     if (session && exists) logProfileView(id, session, from, `${id}-${session.id}-${from}`);

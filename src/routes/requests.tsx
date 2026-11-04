@@ -16,6 +16,7 @@ import {
 import { practitioners } from "@/data/seed";
 import { decideSkill, getSkillSubmissions, useSkillSubmissionsVersion } from "@/data/practitioner-extras";
 import { useSession } from "@/data/session";
+import { useRmViewing } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/requests")({
   component: RequestsPage,
@@ -35,11 +36,12 @@ const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
 export const TYPE_LABEL = { add: "Add booking", edit: "Edit dates or days", remove: "Request removal" } as const;
 
 function RequestsPage() {
+  const viewing = useRmViewing();
   useScheduleRequestsVersion();
   useSkillSubmissionsVersion();
   const session = useSession();
-  const skillSubs = getSkillSubmissions().filter((x) => x.state === "pending");
-  const all = getScheduleRequests();
+  const skillSubs = getSkillSubmissions().filter((x) => x.state === 'pending' && (!viewing.isRm || viewing.ids.has(x.practitionerId)));
+  const all = getScheduleRequests().filter(r => !viewing.isRm || viewing.ids.has(r.practitionerId));
   const pending = all.filter((r) => r.state === "pending");
   const decided = all.filter((r) => r.state !== "pending");
   return (
@@ -60,8 +62,8 @@ function RequestsPage() {
                     <div className="text-xs text-muted-foreground">Evidence: {x.evidence}</div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" onClick={() => decideSkill(x.id, true, session?.name ?? "Resource Manager")}>Verify</Button>
-                    <Button size="sm" variant="outline" onClick={() => decideSkill(x.id, false, session?.name ?? "Resource Manager")}>Decline</Button>
+                    <Button size="sm" disabled={viewing.isRm && !viewing.actIds.has(x.practitionerId)} onClick={() => decideSkill(x.id, true, session?.name ?? "Resource Manager")}>Verify</Button>
+                    <Button size="sm" variant="outline" disabled={viewing.isRm && !viewing.actIds.has(x.practitionerId)} onClick={() => decideSkill(x.id, false, session?.name ?? "Resource Manager")}>Decline</Button>
                   </div>
                 </div>
               ))}

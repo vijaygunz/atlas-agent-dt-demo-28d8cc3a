@@ -26,6 +26,7 @@ import { engagementById, type ScheduleRow } from "@/data/resource-manager";
 import { opportunities } from "@/data/seed";
 import type { Allocation, Opportunity, Practitioner } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { useRmViewing } from '@/data/rm-viewing';
 
 type Kind = "confirmed" | "soft" | "Sold" | "Verbally sold" | "Proposed";
 
@@ -101,6 +102,7 @@ export function SchedulingGantt({
   windowWeeks: number;
   proposedBy: string;
 }) {
+  const viewing = useRmViewing();
   useGanttVersion();
   const navigate = useNavigate();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -200,6 +202,7 @@ export function SchedulingGantt({
   // ---- pointer handlers
   function onBarDown(e: RPointerEvent, bar: Bar, mode: Drag["mode"]) {
     e.stopPropagation();
+    if (viewing.isRm && (bar.practitioner ? !viewing.actIds.has(bar.practitioner.id) : !viewing.canAct)) { setDetail({ bar, x: e.clientX, y: e.clientY }); return; }
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setDetail(null);
     setDrag({ barId: bar.id, mode, x0: e.clientX, start: bar.start, end: bar.end, moved: false });
@@ -234,6 +237,7 @@ export function SchedulingGantt({
     return clamp(Math.floor((e.clientX - rect.left) / (rect.width / N)));
   }
   function onRowDown(e: RPointerEvent<HTMLDivElement>, key: string) {
+    if (viewing.isRm && !viewing.canAct) return;
     setDetail(null);
     e.currentTarget.setPointerCapture(e.pointerId);
     const w = weekAt(e, e.currentTarget);

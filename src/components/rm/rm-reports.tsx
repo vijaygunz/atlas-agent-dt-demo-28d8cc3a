@@ -29,10 +29,12 @@ import {
   useOrgVersion,
   type OrgLevel,
 } from "@/data/org-hierarchy";
+import { useRmViewing, rmScopeFilter } from '@/data/rm-viewing';
 
 const LEVEL_LABEL: Record<OrgLevel, string> = { offering: "Offering", portfolio: "Portfolio", bu: "Business unit" };
 
 function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection }) {
+  const viewing = useRmViewing();
   const orgVersion = useOrgVersion();
   const [level, setLevel] = useState<OrgLevel>("offering");
   const [node, setNode] = useState("all");
@@ -46,7 +48,7 @@ function OrgRollup({ year, quarter }: { year: number; quarter: QuarterSelection 
     const mix = new Map<string, number>();
     rows.forEach((r) => mix.set(r.practitioner.country, (mix.get(r.practitioner.country) ?? 0) + 1));
     return { rows, series: bookSeries(mix, year, quarter) };
-  }, [level, node, year, quarter, orgVersion]);
+  }, [level, node, year, quarter, orgVersion, viewing.userId, viewing.viewing, viewing.people.length]);
 
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
   const forward = rows.length
@@ -183,14 +185,17 @@ export function bookSeries(mix: Map<string, number>, year: number, quarter: Quar
 }
 
 export function ResourceManagerReports() {
+  const viewing = useRmViewing();
   const years = getAvailableYears();
   const [year, setYear] = useState(currentDataYear());
   const [quarter, setQuarter] = useState<QuarterSelection>("full");
-  const book = useMemo(() => getRmDashboard(), []);
+  const book = getRmDashboard();
 
-  const series = useMemo(() => bookSeries(myPractitionerCountries(), year, quarter), [year, quarter]);
+  const mix = new Map<string, number>();
+  viewing.people.forEach(p => mix.set(p.country, (mix.get(p.country) ?? 0) + 1));
+  const series = bookSeries(mix, year, quarter);
 
-  const current = getOverallUtilisation({ resourceManager: "Lisa", countries: [...myPractitionerCountries().keys()] });
+  const current = getOverallUtilisation(rmScopeFilter());
   const avgUtil = series.length ? r1(series.reduce((s, p) => s + p.utilisation, 0) / series.length) : 0;
   const benchTotal = series.reduce((s, p) => s + p.bench, 0);
   const placements = series.reduce((s, p) => s + p.placements, 0);

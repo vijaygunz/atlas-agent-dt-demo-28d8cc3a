@@ -22,6 +22,7 @@ import {
 import { useSession } from "@/data/session";
 import { addTeamNote, getTeamNotes, useTeamNotesVersion } from "@/data/team-notes";
 import { cn } from "@/lib/utils";
+import { useRmViewing, rmActor } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/master-schedule")({
   component: MasterSchedulePage,
@@ -40,10 +41,11 @@ export const Route = createFileRoute("/master-schedule")({
 const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
 
 function MasterSchedulePage() {
+  const viewing = useRmViewing();
   useRoleFillVersion();
   useTeamNotesVersion();
   const session = useSession();
-  const by = session?.name ?? "Resource Manager";
+  const by = viewing.isRm ? rmActor() : session?.name ?? 'Resource Manager';
   const people = getScheduleRows(myBook()).filter((r) => r.benchState !== "Fully booked");
   const roles = getRoleQueue().slice(0, 14);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -55,6 +57,7 @@ function MasterSchedulePage() {
     const d = roles.find((r) => r.id === roleId);
     const row = people.find((r) => r.practitioner.id === personId);
     if (!d || !row) return;
+    if (viewing.isRm && !viewing.actIds.has(personId)) return setMsg('This book is view-only. Ask its owner for act cover.');
     const match = matchScore(row.practitioner, d);
     if (match < MIN_MATCH) {
       setMsg(`${row.practitioner.name} matches ${d.grade} ${d.skillSet} at only ${match}% — below the 60% minimum.`);

@@ -1,6 +1,7 @@
 import { enrichEngagement, extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
 import { enrichWorkforceFields } from './workforce-fields';
+import { withRmAuditContext } from './rm-audit-context';
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
 const RM_BLANK = {
@@ -720,6 +721,10 @@ export const auditEvents: AuditEvent[] = makeSynced(
   }),
   { table: "audit_events", toRow: auditToRow },
 );
+
+// Attribute before persistence; seeding/hydration bypass this method.
+const pushAuditEvents = auditEvents.push.bind(auditEvents);
+auditEvents.push = (...events: AuditEvent[]) => pushAuditEvents(...events.map(withRmAuditContext));
 
 // Resource Manager stage-1 fields (derived deterministically from IDs).
 extendFirmPool(practitioners, engagements, allocations);

@@ -33,6 +33,8 @@ import {
 } from "@/data/talent-search";
 import type { Clearance, Grade, Industry } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { useRmViewing } from '@/data/rm-viewing';
+import { ViewingCount } from '@/components/rm/viewing-switcher';
 
 export const Route = createFileRoute("/talent-search")({
   validateSearch: (s: Record<string, unknown>) => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined }),
@@ -107,6 +109,7 @@ function Pick<T extends string>({ label, value, options, onChange, render }: { l
 }
 
 function TalentSearchPage() {
+  const viewing = useRmViewing();
   const session = useSession();
   const { saved } = Route.useSearch();
   const savedVersion = savedSearchStore.useVersion();
@@ -121,7 +124,7 @@ function TalentSearchPage() {
     if (s) { setFilters(s.filters); setText(s.filters.text); }
   }, [saved]);
 
-  const result = useMemo(() => runTalentSearch(filters, session?.name), [filters, session?.name]);
+  const result = useMemo(() => runTalentSearch(filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.people.length]);
   const total = TOTAL_MATCHES(result);
   const chips = chipsFor(filters);
   const mine = (void savedVersion, savedSearchStore.all().filter((s) => s.persona === session?.id));
@@ -142,6 +145,7 @@ function TalentSearchPage() {
 
   return (
     <AppShell title="Talent Search" description="Find people across the firm in plain English. Edit the chips to refine.">
+      {viewing.isRm && <div className="mb-4"><ViewingCount shown={total} total={viewing.people.length} /></div>}
       <div className="space-y-6">
         <Card className="shadow-card">
           <CardContent className="space-y-3 pt-6">

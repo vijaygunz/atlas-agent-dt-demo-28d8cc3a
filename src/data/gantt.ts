@@ -11,6 +11,7 @@ import { weeks, weekAt } from "./calendar";
 import { allocations, approvals, auditEvents, engagements, opportunities, practitioners } from "./seed";
 import type { Allocation, Opportunity } from "./types";
 import { savePipelineDates } from "./pipeline-dates";
+import { assertRmAction, logRmAction } from './rm-viewing';
 
 let version = 0;
 const listeners = new Set<() => void>();
@@ -44,6 +45,7 @@ export function getPendingChange(allocationId: string) {
 }
 
 export function proposeAllocationChange(a: Allocation, startWeek: number, endWeek: number, proposedBy: string) {
+  assertRmAction(a.practitionerId);
   const p = practitioners.find((x) => x.id === a.practitionerId);
   const e = engagements.find((x) => x.id === a.engagementId);
   const now = new Date().toISOString();
@@ -72,11 +74,13 @@ export function proposeAllocationChange(a: Allocation, startWeek: number, endWee
 }
 
 export function updateOpportunityDates(o: Opportunity, startWeek: number, endWeek: number) {
+  assertRmAction();
   const target = opportunities.find((x) => x.id === o.id);
   if (!target) return;
   target.expectedStartWeek = Math.max(0, startWeek);
   target.durationWeeks = Math.max(1, endWeek - startWeek + 1);
   savePipelineDates(target.id, { expectedStartWeek: target.expectedStartWeek, durationWeeks: target.durationWeeks });
+  logRmAction(`Pipeline dates updated: ${target.name}`);
   emit();
 }
 

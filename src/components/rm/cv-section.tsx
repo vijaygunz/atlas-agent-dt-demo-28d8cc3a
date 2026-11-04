@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { auditEvents } from "@/data/seed";
 import { createCvUpload, finalizeCvUpload, getCv, type CvInfo } from "@/lib/cv.functions";
+import { useRmViewing } from '@/data/rm-viewing';
 
 const ACCEPT = ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const ALLOWED = new Set([
@@ -15,6 +16,7 @@ const ALLOWED = new Set([
 ]);
 
 export function CvSection({ practitionerId, name }: { practitionerId: string; name: string }) {
+  const viewing = useRmViewing();
   const fetchCv = useServerFn(getCv);
   const prepare = useServerFn(createCvUpload);
   const finalize = useServerFn(finalizeCvUpload);
@@ -39,6 +41,7 @@ export function CvSection({ practitionerId, name }: { practitionerId: string; na
   }, [load]);
 
   async function onFile(file: File) {
+    if (viewing.isRm && !viewing.actIds.has(practitionerId)) return;
     setError(null);
     if (!ALLOWED.has(file.type)) return setError("Only PDF or Word files can be uploaded.");
     if (file.size > 10 * 1024 * 1024) return setError("That file is larger than 10MB.");
@@ -92,7 +95,7 @@ export function CvSection({ practitionerId, name }: { practitionerId: string; na
           </a>
         </Button>
       ) : null}
-      <Button size="sm" variant="outline" className="h-7" disabled={busy} onClick={() => input.current?.click()}>
+      <Button size="sm" variant="outline" className="h-7" disabled={busy || (viewing.isRm && !viewing.actIds.has(practitionerId))} onClick={() => input.current?.click()}>
         {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Upload className="size-3.5" />}
         {cv ? "Replace" : "Upload"}
       </Button>

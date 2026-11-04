@@ -12,6 +12,7 @@ import { matchScore } from "./role-fill";
 import { allocations, auditEvents, engagements } from "./seed";
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import type { Grade, Practitioner } from "./types";
+import { assertRmAction } from './rm-viewing';
 
 /** Billable utilisation KPI per grade (demo planning values). */
 export const GRADE_KPI: Record<Grade, number> = {
@@ -123,6 +124,7 @@ export function submitSkill(
 }
 
 export function decideSkill(id: string, verify: boolean, by: string) {
+  assertRmAction(subs.all().find(s => s.id === id)?.practitionerId);
   subs.set(subs.all().map((s) => (s.id === id ? { ...s, state: verify ? "verified" : "declined" } : s)));
   auditEvents.push({
     id: `aud-${id}-${Date.now()}`,

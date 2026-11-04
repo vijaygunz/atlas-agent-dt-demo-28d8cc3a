@@ -10,6 +10,8 @@ import { getAvailabilityForecast, getProfile, type Confidence, type Proficiency,
 import { independenceFlags, practitioners, SKILLS } from "./seed";
 import type { FitFactor } from "./shortlist";
 import { ALL_CAPABILITIES, GRADES, INDUSTRIES, type Clearance, type Grade, type Industry, type Practitioner } from "./types";
+import { getPersonaId } from './session';
+import { getRmView } from './rm-viewing';
 
 export type DeliveryExp = "project" | "operate" | "hybrid";
 
@@ -153,12 +155,13 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
   const results: TalentResult[] = [];
   const filteredOut: TalentFilteredOut[] = [];
 
-  for (const p of practitioners) {
+  for (const p of getPersonaId() === 'resource-manager' ? getRmView().people : practitioners) {
     if (f.grades.length && !f.grades.includes(p.grade)) continue;
     if (f.homeCountries.length && !f.homeCountries.includes(p.homeCountry)) continue;
     if (f.clearance && CLEARANCE_RANK[p.clearance] < CLEARANCE_RANK[f.clearance]) continue;
 
-    const prof = getProfile(p.id, viewerName)!;
+    const prof = getProfile(p.id, viewerName);
+    if (!prof) continue;
     const skillHits = f.skills.filter((s) => prof.skills.some((x) => x.name === s && x.proficiency >= f.minProficiency && (!f.evidence.length || f.evidence.includes(x.evidence))));
     if (f.skills.length && !skillHits.length) continue;
     if (f.certifications.length && !f.certifications.some((c) => prof.certifications.some((x) => x.name === c))) continue;

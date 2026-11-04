@@ -5,6 +5,7 @@ import { allocations, approvals, auditEvents, engagements } from "./seed";
 import { registerEmitter } from "./remote/bus";
 import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
 import type { RequestDraft, ResourceRequest } from "./request";
+import { assertRmAction } from './rm-viewing';
 
 export interface SoftHoldRecord {
   id: string;
@@ -81,6 +82,7 @@ export function getRequest(id: string): ResourceRequest | undefined {
 }
 
 export function submitRequest(draft: RequestDraft): ResourceRequest {
+  assertRmAction();
   const now = Date.now();
   const request: ResourceRequest = { ...draft, id: `req-${now}`, createdAt: now };
   requests = [request, ...requests];
@@ -114,6 +116,7 @@ export function placeSoftHold(input: {
   practitionerId: string;
   practitionerName: string;
 }): SoftHoldRecord {
+  assertRmAction(input.practitionerId);
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const id = `hold-${input.request.id}-${input.practitionerId}`;
@@ -176,6 +179,7 @@ export function placeSoftHold(input: {
 export function releaseSoftHold(holdId: string) {
   const hold = holds.find((h) => h.id === holdId);
   if (!hold) return;
+  assertRmAction(hold.practitionerId);
   postStatus(objKey("hold", hold.id), hold.practitionerName, "Soft-booking released", { to: ["project-manager"], kind: "update" });
 
   const ai = allocations.findIndex((a) => a.id === hold.allocationId);

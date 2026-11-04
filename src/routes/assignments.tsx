@@ -25,6 +25,7 @@ import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
 import { getApplications, markApplicationReviewed, useSelfServiceVersion } from "@/data/practitioner-self";
 import { opportunities, practitioners } from "@/data/seed";
+import { useRmViewing } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/assignments")({
   component: AssignmentsPage,
@@ -64,6 +65,7 @@ function StageBadge({ stage }: { stage: PipelineStage }) {
 }
 
 function AssignmentsPage() {
+  const viewing = useRmViewing();
   const navigate = useNavigate();
   const session = useSession();
   const version = useRequestVersion();
@@ -75,24 +77,17 @@ function AssignmentsPage() {
         : "Resource Manager";
 
   const [stage, setStage] = useState<string>("all");
-  const [country, setCountry] = useState<string>("Singapore");
+  const [country, setCountry] = useState<string>('all');
 
-  const demand = useMemo(
-    () =>
-      getOpenDemand()
+  const demand = getOpenDemand()
         .filter((d) => (stage === "all" ? true : d.opportunity.pipelineStage === stage))
         .filter((d) => (country === "all" ? true : d.opportunity.country === country))
         .sort(
           (a, b) =>
             STAGE_RANK[a.opportunity.pipelineStage] - STAGE_RANK[b.opportunity.pipelineStage] ||
             a.startWeek - b.startWeek,
-        ),
-    [stage, country],
-  );
-  const holds = useMemo(() => {
-    void version;
-    return getAllHolds();
-  }, [version]);
+        );
+  const holds = getAllHolds().filter(h => !viewing.isRm || viewing.ids.has(h.practitionerId));
 
   function findCandidates(d: OpenDemandRow) {
     const base = defaultDraft();
@@ -208,7 +203,7 @@ function AssignmentsPage() {
                     <Button
                       size="sm"
                       variant={d.opportunity.pipelineStage === "Proposed" ? "outline" : "default"}
-                      disabled={d.opportunity.country !== "Singapore"}
+                      disabled={d.opportunity.country !== 'Singapore' || (viewing.isRm && !viewing.canAct)}
                       title={d.opportunity.country !== "Singapore" ? "Shortlists cover the Singapore roster for now" : undefined}
                       onClick={() => findCandidates(d)}
                     >
@@ -287,7 +282,7 @@ function AssignmentsPage() {
                   <Input id="role-effort" type="number" min={10} max={100} step={10} value={effort} onChange={(e) => setEffort(e.target.value)} />
                 </div>
                 {formError ? <p className="text-xs text-destructive">{formError}</p> : null}
-                <Button type="submit" className="w-full">Create role and shortlist</Button>
+                <Button type="submit" className="w-full" disabled={viewing.isRm && !viewing.canAct}>Create role and shortlist</Button>
               </form>
             </CardContent>
           </Card>
@@ -322,9 +317,10 @@ function AssignmentsPage() {
 }
 
 function ApplicationsCard({ onFind }: { onFind: (d: OpenDemandRow) => void }) {
+  const viewing = useRmViewing();
   const v = useSelfServiceVersion();
   void v;
-  const apps = getApplications();
+  const apps = getApplications().filter(a => !viewing.isRm || viewing.ids.has(a.practitionerId));
   return (
     <Card>
       <CardHeader>
@@ -350,12 +346,12 @@ function ApplicationsCard({ onFind }: { onFind: (d: OpenDemandRow) => void }) {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {d ? (
-                    <Button size="sm" disabled={d.opportunity.country !== "Singapore"} onClick={() => { markApplicationReviewed(a.id); onFind(d); }}>
+                    <Button size="sm" disabled={d.opportunity.country !== 'Singapore' || (viewing.isRm && !viewing.actIds.has(a.practitionerId))} onClick={() => { markApplicationReviewed(a.id); onFind(d); }}>
                       Review in shortlist
                     </Button>
                   ) : null}
                   {a.status === "pending" ? (
-                    <Button size="sm" variant="outline" onClick={() => markApplicationReviewed(a.id)}>Mark reviewed</Button>
+                    <Button size="sm" variant="outline" disabled={viewing.isRm && !viewing.actIds.has(a.practitionerId)} onClick={() => markApplicationReviewed(a.id)}>Mark reviewed</Button>
                   ) : null}
                 </div>
               </div>

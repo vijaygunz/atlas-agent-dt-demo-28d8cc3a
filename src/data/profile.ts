@@ -9,6 +9,7 @@ import { weeks, WINDOW_WEEKS, weekAt } from "./calendar";
 import { MARCUS_TAN_ID } from "./firm-pool";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import type { Capability, Engagement, Industry, Practitioner } from "./types";
+import { getApWorkforce } from './ap-workforce';
 
 export type Proficiency = 1 | 2 | 3 | 4;
 export const PROFICIENCY_LABELS: Record<Proficiency, string> = { 1: "Aware", 2: "Practitioner", 3: "Expert", 4: "Thought leader" };
@@ -145,7 +146,7 @@ const cache = new Map<string, Omit<Profile, "interests" | "interestsHidden"> & {
  * opted out are only returned to their own career coach.
  */
 export function getProfile(id: string, viewerName?: string): Profile | undefined {
-  const p = practitioners.find((x) => x.id === id);
+  const p = practitioners.find((x) => x.id === id) ?? getApWorkforce().find(x => x.id === id);
   if (!p) return undefined;
   let c = cache.get(id);
   if (!c || c.practitioner !== p) {
@@ -172,7 +173,7 @@ export const FORECAST_WEEKS = 26;
 
 /** Per-week availability for 26 weeks. Beyond the booked window nothing is known, so confidence is low. */
 export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
-  const p = practitioners.find((x) => x.id === id);
+  const p = practitioners.find((x) => x.id === id) ?? getApWorkforce().find(x => x.id === id);
   if (!p) return [];
   const mine = allocations.filter((a) => a.practitionerId === id);
   const country = p.country;

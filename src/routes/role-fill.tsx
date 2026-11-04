@@ -21,6 +21,7 @@ import {
 } from "@/data/role-fill";
 import { useSession } from "@/data/session";
 import { cn } from "@/lib/utils";
+import { useRmViewing } from '@/data/rm-viewing';
 
 export const Route = createFileRoute("/role-fill")({
   component: RoleFillPage,
@@ -39,6 +40,7 @@ export const Route = createFileRoute("/role-fill")({
 const wk = (i: number) => weeks[i]?.label ?? `W${i + 1}`;
 
 function RoleFillPage() {
+  useRmViewing();
   useRoleFillVersion();
   const queue = getRoleQueue();
   const open = queue.filter((d) => !getDecision(d.id)).length;
@@ -56,6 +58,7 @@ function RoleFillPage() {
 }
 
 function RoleCard({ d }: { d: OpenDemandRow }) {
+  const viewing = useRmViewing();
   const session = useSession();
   const by = session?.name ?? "Resource Manager";
   const decision = getDecision(d.id);
@@ -80,7 +83,7 @@ function RoleCard({ d }: { d: OpenDemandRow }) {
                   ? `Proposed ${decision.practitionerId}${decision.upskill ? " + upskill" : ""}`
                   : decision.action === "external" ? "External source requested" : "Escalated"}
               </Badge>
-              <Button size="sm" variant="ghost" onClick={() => undoDecision(d.id)}>Undo</Button>
+              <Button size="sm" variant="ghost" disabled={viewing.isRm && !viewing.canAct} onClick={() => undoDecision(d.id)}>Undo</Button>
             </div>
           ) : (
             <Button size="sm" variant="outline" onClick={() => setExpanded((v) => !v)}>
@@ -103,8 +106,8 @@ function RoleCard({ d }: { d: OpenDemandRow }) {
             />
           ))}
           <div className="flex flex-wrap gap-2 border-t pt-3">
-            <Button size="sm" variant="outline" onClick={() => recordDecision(d, "external", by)}>Request external source</Button>
-            <Button size="sm" variant="outline" onClick={() => recordDecision(d, "escalated", by)}>Escalate to Offering Lead</Button>
+            <Button size="sm" variant="outline" disabled={viewing.isRm && !viewing.canAct} onClick={() => recordDecision(d, "external", by)}>Request external source</Button>
+            <Button size="sm" variant="outline" disabled={viewing.isRm && !viewing.canAct} onClick={() => recordDecision(d, "escalated", by)}>Escalate to Offering Lead</Button>
           </div>
         </CardContent>
       )}
@@ -115,6 +118,8 @@ function RoleCard({ d }: { d: OpenDemandRow }) {
 function CandidateRow({
   c, d, showPlan, onTogglePlan, onPick,
 }: { c: RoleCandidate; d: OpenDemandRow; showPlan: boolean; onTogglePlan: () => void; onPick: () => void }) {
+  const viewing = useRmViewing();
+  const readOnly = viewing.isRm && !viewing.actIds.has(c.practitioner.id);
   const ready = c.match >= READY_THRESHOLD;
   const plan = !ready && showPlan ? getUpskillPlan(c.practitioner, d) : null;
   const available = c.weeksFree === c.totalWeeks;
@@ -132,7 +137,7 @@ function CandidateRow({
           </Badge>
           <Badge variant="outline" className="font-normal">Margin {c.marginPct}%</Badge>
           {ready ? (
-            <Button size="sm" onClick={onPick} disabled={c.weeksFree === 0}>Propose</Button>
+            <Button size="sm" onClick={onPick} disabled={c.weeksFree === 0 || readOnly}>Propose</Button>
           ) : (
             <Button size="sm" variant="outline" onClick={onTogglePlan}>{showPlan ? "Hide upskill plan" : "Review upskill plan"}</Button>
           )}
@@ -154,7 +159,7 @@ function CandidateRow({
                 ? `Not enough free days before start (${plan.freeDaysBeforeStart}); fits within 13 weeks (${plan.freeDays13Weeks} free days) alongside the role.`
                 : `Cannot be completed within 13 weeks at current availability (${plan.freeDays13Weeks} free days).`}
           </p>
-          <Button size="sm" onClick={onPick} disabled={plan.feasible === "not-feasible" || c.weeksFree === 0}>
+          <Button size="sm" onClick={onPick} disabled={plan.feasible === 'not-feasible' || c.weeksFree === 0 || readOnly}>
             Propose with upskill plan
           </Button>
         </div>

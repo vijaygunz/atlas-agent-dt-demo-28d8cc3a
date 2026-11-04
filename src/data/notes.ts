@@ -8,6 +8,7 @@ import { useSyncExternalStore } from "react";
 
 import { practitioners } from "./seed";
 import { DEMO_RESOURCE_MANAGER } from "./rm-fields";
+import { assertRmAction, rmActor, getRmView, logRmAction } from './rm-viewing';
 
 export interface PrivateNote {
   id: string;
@@ -161,16 +162,18 @@ export function getPrivateNotes(practitionerId: string): PrivateNote[] {
 }
 
 export function addPrivateNote(practitionerId: string, text: string) {
+  assertRmAction(practitionerId);
   const t = text.trim().slice(0, 1000);
   if (!t) return;
   get().privateNotes.push({
     id: `pn-${Date.now()}`,
     practitionerId,
-    authorId: DEMO_RESOURCE_MANAGER,
+    authorId: rmActor(practitionerId),
     text: t,
     timestamp: new Date().toISOString(),
   });
   commit();
+  if (getRmView().covers.length) logRmAction('Private note added under cover (content not logged)', practitionerId);
 }
 
 export function getThread(practitionerId: string): NoteMessage[] {
@@ -183,6 +186,7 @@ export function hasThread(practitionerId: string): boolean {
 
 /** Either side may post; the demo UI only posts as the Resource Manager. */
 export function postMessage(practitionerId: string, authorRole: NoteAuthorRole, authorName: string, text: string) {
+  if (authorRole === 'resourceManager') { assertRmAction(practitionerId); authorName = rmActor(practitionerId); }
   const t = text.trim().slice(0, 1000);
   if (!t) return;
   const s = get();
@@ -193,4 +197,5 @@ export function postMessage(practitionerId: string, authorRole: NoteAuthorRole, 
   }
   thread.messages.push({ id: `msg-${Date.now()}`, authorRole, authorName, text: t, timestamp: new Date().toISOString() });
   commit();
+  if (authorRole === 'resourceManager' && getRmView().covers.length) logRmAction('Discussion reply sent under cover (content not logged)', practitionerId);
 }
