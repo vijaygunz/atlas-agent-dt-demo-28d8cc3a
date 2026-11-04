@@ -39,7 +39,7 @@ export function localizeSource(source,filename,catalogue={}) {
       const expression=node.expression;
       if(!ts.isStringLiteral(expression)&&!ts.isTemplateExpression(expression)&&!ts.isConditionalExpression(expression)&&!ts.isBinaryExpression(expression)&&!ts.isJsxElement(expression)&&!ts.isJsxSelfClosingElement(expression)&&!ts.isArrowFunction(expression)){
         const text=expression.getText(file);
-        if(!/\.(map|filter)\(|^(children|brand|link)$/.test(text)){
+        if(!/\.(map|filter|toFixed)\(|^(children|brand|link)$/.test(text)){
           edits.push({start:expression.getStart(file),end:expression.getStart(file),text:'atlasCopy('});
           edits.push({start:expression.end,end:expression.end,text:')'});
         }
