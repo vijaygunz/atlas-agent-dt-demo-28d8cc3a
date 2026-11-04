@@ -234,13 +234,13 @@ function CapacityPage() {
                     dataKey="softHoldFte"
                     name="Soft-booked"
                     stackId="c"
-                    fill="oklch(0.78 0.16 75)"
+                    fill="var(--warning)"
                   />
                   <Bar
                     dataKey="gapFte"
-                    name="Gap"
+                    name="Free capacity FTE (includes limited)"
                     stackId="c"
-                    fill="oklch(0.82 0 0)"
+                    fill="var(--availability)"
                     radius={[4, 4, 0, 0]}
                   />
                 </BarChart>

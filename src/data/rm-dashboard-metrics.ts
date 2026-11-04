@@ -18,8 +18,7 @@ const round = (n: number) => Math.round(n * 10) / 10;
 const days = (a: string, b: string) => Math.max(0, (Date.parse(b) - Date.parse(a)) / 86400000);
 export function isActiveOn(p: Practitioner, date: string) { return p.status !== 'left' && p.startDate <= date && (!p.leavingDate || p.leavingDate > date); }
 export function demandForPeople(people: readonly Practitioner[]): OpenDemandRow[] {
- const keys = new Set(people.map(p => `${p.country}|${p.capability}`));
- return opportunities.filter(o => keys.has(`${o.country}|${o.capability}`)).flatMap(o => o.requiredRoles.map((r,i) => ({ id: `${o.id}-${i}`, opportunity: o, roleIndex:i, grade:r.grade, skillSet:r.skillSet, skills:r.skills, count:r.count, percent:r.percent, startWeek:o.expectedStartWeek, endWeek:Math.min(12,o.expectedStartWeek+o.durationWeeks-1) }))).filter(d => !getDecision(d.id));
+ return getDefinedDemand(people,'portfolio');
 }
 export function dashboardMetrics(people: readonly Practitioner[], date: string): Record<TileId, number | string> {
  const active = people.filter(p => isActiveOn(p,date));
