@@ -62,12 +62,14 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
+  --color-availability: var(--availability);
   --color-warning-foreground: var(--warning-foreground);
   --font-sans: var(--font-sans);
   --shadow-card: var(--shadow-card);
 }
 
 :root {
+  --availability: oklch(0.75 0.17 55);
   --radius: 0.625rem;
   --font-sans: "Aptos", "Aptos Display", "Calibri", "Segoe UI", system-ui, sans-serif;
 
@@ -118,6 +120,7 @@
 }
 
 .dark {
+  --availability: oklch(0.78 0.16 55);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.97 0 0);
   --card: oklch(0.2 0 0);
