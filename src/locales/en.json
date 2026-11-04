@@ -1,0 +1,11 @@
+{
+  "language_label": "Language",
+  "language_fallback": "English text · local dates and numbers",
+  "language_pseudo": "Long-text preview (+40%)",
+  "language_missing": "Missing translation keys: {{keys}}",
+  "language_save_error": "Your language preference could not be saved. Please try again.",
+  "calendar_commencing": "w/c {{date}}",
+  "calendar_fy": "FY week {{week}}",
+  "calendar_tooltip": "{{date}} · ISO week {{iso}} · FY week {{fy}}",
+  "format_fte": "{{value}} FTE"
+}

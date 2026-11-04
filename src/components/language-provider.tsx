@@ -1,0 +1,25 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { useSession } from '@/data/session';
+import { i18n, missingKeys, subscribeMissing, t } from '@/locales/i18n';
+import { loadLanguageProfiles, applyUserLanguage } from '@/locales/preferences';
+
+export function LanguageProvider({children}:{children:ReactNode}) {
+  const session=useSession();
+  const [version,setVersion]=useState(0);
+  const [missing,setMissing]=useState<string[]>([]);
+  useEffect(()=>{
+    loadLanguageProfiles();
+    void applyUserLanguage(session?.id??'first-run');
+  },[session?.id]);
+  useEffect(()=>{
+    const refresh=()=>setVersion(v=>v+1);
+    i18n.on('languageChanged',refresh);
+    const unsubscribe=subscribeMissing(()=>setMissing(missingKeys()));
+    return()=>{i18n.off('languageChanged',refresh);unsubscribe();};
+  },[]);
+  return <I18nextProvider i18n={i18n}>
+    <div key={version} className="contents">{children}</div>
+    {import.meta.env.DEV&&missing.length>0&&<div role="alert" className="fixed bottom-2 left-2 z-50 max-w-sm break-words border border-warning bg-background p-3 text-xs text-foreground">{t('language_missing',{keys:missing.join(', ')})}</div>}
+  </I18nextProvider>;
+}
