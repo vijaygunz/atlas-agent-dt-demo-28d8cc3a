@@ -4,7 +4,7 @@ import { saveLanguageProfile, useLanguageProfile, applyUserLanguage } from '@/lo
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { t,hasTranslation } from '@/locales/i18n';
+import { t } from '@/locales/i18n';
 
 export function LanguageSettings({userId='first-run'}:{userId?:string}) {
   useTranslation();
