@@ -38,7 +38,7 @@ export function getDefinedDemand(people:readonly Practitioner[],scope:DemandScop
   const startWeek=o.expectedStartWeek,endWeek=o.expectedStartWeek+o.durationWeeks-1;if(endWeek<0||startWeek>12)return [];
   const decision=getDecision(roleId);
   const row:OpenDemandRow={id:roleId,opportunity:o,roleIndex:index,grade:r.grade,skillSet:r.skillSet,skills:r.skills,count:unfilled,percent:r.percent,startWeek,endWeek};
-  const matchingPeople=people.filter(p=>p.country===o.country&&matchScore(p,row)>=MIN_MATCH&&weeklyAvailability(p,Math.max(0,startWeek),allocations).freeCapacityFte>=r.percent/100).length;
+  const matchingPeople=people.filter(p=>{const a=weeklyAvailability(p,Math.max(0,startWeek),allocations);return p.country===o.country&&matchScore(p,row)>=MIN_MATCH&&a.counted&&a.freeCapacityFte>=r.percent/100;}).length;
   const probability=o.pipelineStage==='Sold'?100:o.probabilityPct;
   return [{...row,product:r.product,weightedFte:weightedRoleFte(unfilled,r.percent,probability),probability,source:o.pipelineStage==='Sold'?'Sold' as const:'Pipeline' as const,status:decision?.action==='proposed'?'Proposal pending':decision?.action==='external'?'External sourcing':decision?.action==='escalated'?'Escalated':'Unfilled',matchingPeople,offeringId,portfolioId:path.offeringPortfolioId,openToAnyOffering:any,engagementName:engagementName??o.name}];
  });

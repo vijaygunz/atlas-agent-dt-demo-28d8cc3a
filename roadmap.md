@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Centralise availability states, working-day FTE and editable four-week RAG thresholds
-- [ ] Unify open demand scopes, sold/pipeline split and book-match drilldown
-- [ ] Add linked Definitions page, integrate reports/tooltips and verify rules and flows
+- [x] Centralise availability states, working-day FTE and editable four-week RAG thresholds
+- [x] Unify open demand scopes, sold/pipeline split and book-match drilldown
+- [x] Add linked Definitions page, integrate reports/tooltips and verify rules and flows
 
 - [x] Unify RM filters, searchable virtualised multi-selects and URL sharing
 - [x] Add saved and pinned filter sets, counts and empty-filter explanation
