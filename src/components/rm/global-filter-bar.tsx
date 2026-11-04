@@ -20,7 +20,7 @@ function filterOptions():Record<FilterKey,FilterOption[]>{
 }
 export function GlobalFilterBar(){
  const v=useRmViewing();const taxonomy=useTaxonomyVersion();savedFilterSets.useVersion();
- const search=useSearch({from:'__root__'});const navigate=useNavigate({from:'/'});
+ const search=useSearch({from:'__root__'});const navigate=useNavigate();
  const filters=parseGlobalFilters(search.rmFilters);const options=useMemo(()=>filterOptions(),[taxonomy]);
  const [open,setOpen]=useState(false);const [name,setName]=useState('');const [appliedUser,setAppliedUser]=useState('');
  const mine=savedFilterSets.all().filter(s=>s.userId===v.userId);
