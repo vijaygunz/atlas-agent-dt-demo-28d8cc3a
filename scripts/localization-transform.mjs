@@ -1,0 +1,62 @@
+import ts from 'typescript';
+import { createHash } from 'node:crypto';
+
+const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name']);
+const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage']);
+const protectedData=/\/(seed|firm-pool|ap-workforce|workforce-org|workforce-fields|profile|org-hierarchy|rm-fields|types|session)\./;
+const agentModules=/\/(ask-router|ask-atlas|digest|reasoning|shortlist|rm-reports|provenance|coach|em|handover|response-packs|scenarios)\./;
+export function translationKey(text){return 'copy_'+createHash('sha256').update(text).digest('hex').slice(0,16);}
+export function localizeSource(source,filename,catalogue={}) {
+  if(!/\/src\/(routes|components|data|lib)\//.test(filename)||/\/(locales|integrations|__tests__)\//.test(filename)||protectedData.test(filename))return {code:source,catalogue};
+  const file=ts.createSourceFile(filename,source,ts.ScriptTarget.Latest,true,filename.endsWith('tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+  const edits=[];
+  function add(node,text,values,jsx=false){
+    if(!/[a-zA-Z]/.test(text)||/^([\w-]+\/|https?:|atlas-|\/)/.test(text))return;
+    const key=translationKey(text);catalogue[key]=text;
+    const call=`atlasT(${JSON.stringify(key)}${values?`, {${values}}`:''})`;
+    edits.push({start:node.getStart(file),end:node.end,text:jsx?`{${call}}`:call});
+  }
+  function isCopy(node){
+    const parent=node.parent;
+    if(ts.isJsxAttribute(parent))return attributes.has(parent.name.getText(file));
+    if(ts.isPropertyAssignment(parent)&&parent.initializer===node)return fields.has(parent.name.getText(file).replace(/['"]/g,''));
+    if(ts.isCallExpression(parent)&&parent.arguments[0]===node){
+      const call=parent.expression.getText(file);
+      return /(?:toast(?:\.(?:error|success|info))?|Error|alert)$/.test(call);
+    }
+    if(ts.isBinaryExpression(parent)&&parent.operatorToken.kind!==ts.SyntaxKind.PlusToken)return false;
+    if(ts.isJsxExpression(parent))return true;
+    let ancestor=parent;
+    while(ancestor && (ts.isConditionalExpression(ancestor)||ts.isParenthesizedExpression(ancestor)))ancestor=ancestor.parent;
+    if(ancestor&&ts.isJsxExpression(ancestor))return true;
+    return agentModules.test(filename)&&ts.isReturnStatement(parent)&&ts.isTemplateExpression(node);
+  }
+  function walk(node){
+    if(ts.isJsxText(node)){
+      const raw=node.getFullText(file);const text=raw.replace(/\s+/g,' ');
+      if(text.trim()) {add(node,text,undefined,true);return;}
+    }
+    if(ts.isStringLiteral(node)&&isCopy(node)){add(node,node.text,undefined,ts.isJsxAttribute(node.parent));return;}
+    if(ts.isNoSubstitutionTemplateLiteral(node)&&isCopy(node)){add(node,node.text);return;}
+    if(ts.isTemplateExpression(node)&&isCopy(node)){
+      let text=node.head.text;const params=[];
+      node.templateSpans.forEach((span,index)=>{text+=`{{value${index}}}`+span.literal.text;params.push(`value${index}: (${span.expression.getText(file)})`);});
+      add(node,text,params.join(', '));return;
+    }
+    ts.forEachChild(node,walk);
+  }
+  walk(file);
+  if(!edits.length)return {code:source,catalogue};
+  let code=source;
+  for(const edit of edits.sort((a,b)=>b.start-a.start))code=code.slice(0,edit.start)+edit.text+code.slice(edit.end);
+  code=`import { t as atlasT } from '@/locales/i18n';\n`+code;
+  return {code,catalogue};
+}
+export function localizationPlugin(){
+  return {name:'atlas-localization',enforce:'pre',transform(source,id){
+    const filename=id.split('?')[0];
+    if(!filename||! /\.[jt]sx?$/.test(filename))return;
+    const result=localizeSource(source,filename);
+    if(result.code!==source)return {code:result.code,map:null};
+  }};
+}
