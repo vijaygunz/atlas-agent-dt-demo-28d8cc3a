@@ -60,6 +60,7 @@ import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
 import { WorkforceControls } from '@/components/rm/workforce-controls';
 import { workforceSettings } from '@/data/workforce-settings';
 import { RmReportNavigation,EmployeePrivacyNote } from '@/components/rm/report-navigation';
+import { LanguageSettings } from '@/components/language-settings';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -408,6 +409,8 @@ export function AppShell({
                         {session ? session.email : "No active session"}
                       </span>
                     </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <LanguageSettings userId={session?.id} />
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                       Switch demo persona

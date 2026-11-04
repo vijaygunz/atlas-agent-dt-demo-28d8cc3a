@@ -19,7 +19,7 @@ export function LanguageProvider({children}:{children:ReactNode}) {
     return()=>{i18n.off('languageChanged',refresh);unsubscribe();};
   },[]);
   return <I18nextProvider i18n={i18n}>
-    <div key={version} className="contents">{children}</div>
+    <div className="contents" data-language-revision={version}>{children}</div>
     {import.meta.env.DEV&&missing.length>0&&<div role="alert" className="fixed bottom-2 left-2 z-50 max-w-sm break-words border border-warning bg-background p-3 text-xs text-foreground">{t('language_missing',{keys:missing.join(', ')})}</div>}
   </I18nextProvider>;
 }
