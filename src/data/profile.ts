@@ -193,14 +193,15 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
       ? "high"
       : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
     const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
+    const availability=weeklyAvailability(p,w,mine,TODAY);
     const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline || pursuitHold ? "pipeline" : "free";
     return {
       ...weekAt(w, TODAY),
       status,
       week: w,
       allocatedPct: onLeave ? 0 : allocatedPct,
-      availablePct: weeklyAvailability(p,w,allocations,TODAY).workingDays?weeklyAvailability(p,w,allocations,TODAY).freeDays/weeklyAvailability(p,w,allocations,TODAY).workingDays*100:0,
-      availability: weeklyAvailability(p,w,allocations,TODAY),
+      availablePct: availability.workingDays?availability.freeDays/availability.workingDays*100:0,
+      availability,
       onLeave,
       confidence,
     };

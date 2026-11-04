@@ -200,6 +200,7 @@ function believableFee(o: Opportunity): number {
 
 export function enrichOpportunity<T extends Opportunity>(o: T): T {
   o.pipelineStage ||= pipelineStageFor(o);
+  o.requiredRoles.forEach((role,index)=>{role.openToAnyOffering ??= index===0 && hash(`${o.id}-${index}`)%3===0;});
   o.estimatedValueSgd = believableFee(o);
   return applyPipelineDates(o);
 }
