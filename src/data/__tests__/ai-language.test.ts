@@ -49,7 +49,7 @@ describe.each(LANGUAGES.map((language, index) => ({ ...language, input: inputs[i
     expect(state.call.mock.calls[0]?.[0].instructions).toContain(`language code: ${code}`);
     expect(state.call.mock.calls[0]?.[0].instructions).toContain('names, identifiers and skill tags unchanged');
     expect(auditEvents.at(-1)?.dataAccessed).toContain(`Language: ${code}`);
-    state.call.mockRejectedValue(new Error('unavailable'));
+    state.call.mockResolvedValue('');
     await askAtlas('Lisa Python status?', 'resource-manager');
     expect(auditEvents.at(-1)?.dataAccessed).toContain(`Language: ${code}`);
   });
