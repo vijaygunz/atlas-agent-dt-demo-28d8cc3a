@@ -1,4 +1,4 @@
-import { weekAt } from './calendar';
+import { startOfWeek } from './calendar';
 import { createLocalList } from './local-store';
 import type { Allocation, Practitioner, WorkingDay } from './types';
 
@@ -20,7 +20,7 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
  return freeDays>0?'Limited capacity':'Booked';
 }
 export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
- const monday=weekAt(week,from).weekCommencing;
+ const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
  const workingDays=p.status==='left'?0:p.workingDays.filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate);}).length;
  const bookedPct=Math.min(100,Math.max(0,bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week).reduce((s,a)=>s+a.percent,0)));

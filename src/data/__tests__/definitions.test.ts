@@ -5,7 +5,8 @@ import { getDefinedDemand, demandSplit } from '../open-demand';
 import type { Practitioner, Allocation } from '../types';
 import { setGlobalFilters } from '../rm-global-filters';
 const base=practitioners[0];if(!base)throw Error('fixture');
-const person:Practitioner={...base,id:'definition-fixture',workingDays:['Mon','Tue','Wed','Thu'],startDate:'2026-01-01',status:'active',contractedFte:0.8,onLeave:[],leavingDate:undefined,contractEndDate:undefined};
+const {leavingDate,contractEndDate,...fixture}=base;
+const person:Practitioner={...fixture,id:'definition-fixture',workingDays:['Mon','Tue','Wed','Thu'],startDate:'2026-01-01',status:'active',contractedFte:0.8,onLeave:[]};
 const booking:Allocation={id:'test',practitionerId:person.id,engagementId:'test',startWeek:0,endWeek:12,percent:25,status:'confirmed'};
 afterEach(()=>{ragSettings.set([]);setGlobalFilters({});});
 describe('shared availability rules',()=>{
@@ -29,6 +30,6 @@ describe('shared open demand',()=>{
  it('13-week average weights duration separately from live FTE',()=>expect(averageDemandFte([{weightedFte:2,startWeek:0,endWeek:5}])).toBe(12/13));
  it('split sums exactly and sold rows are weighted at 100%',()=>{const rows=getDefinedDemand(practitioners,'portfolio');expect(rows.length).toBeGreaterThan(0);expect(rows.filter(r=>r.source==='Sold').every(r=>r.probability===100)).toBe(true);const split=demandSplit(rows);expect(split.total).toBe(split.sold+split.pipeline);});
  it('open-to-any scope never returns unflagged roles',()=>{const rows=getDefinedDemand(practitioners,'any');expect(rows.length).toBeGreaterThan(0);expect(rows.every(r=>r.openToAnyOffering)).toBe(true);});
- it('filled role counts reduce demand without treating a proposal as a fill',()=>{const o=opportunities[0],r=o?.requiredRoles[0];if(!o||!r)throw Error('fixture');const old=r.filledCount;try{r.filledCount=r.count;expect(getDefinedDemand(practitioners,'portfolio').some(d=>d.id===`${o.id}-0`)).toBe(false);}finally{r.filledCount=old;}});
+ it('filled role counts reduce demand without treating a proposal as a fill',()=>{const o=opportunities[0],r=o?.requiredRoles[0];if(!o||!r)throw Error('fixture');const old=r.filledCount;try{r.filledCount=r.count;expect(getDefinedDemand(practitioners,'portfolio').some(d=>d.id===`${o.id}-0`)).toBe(false);}finally{if(old===undefined)delete r.filledCount;else r.filledCount=old;}});
  it('empty books cannot expand demand scope',()=>expect(getDefinedDemand([],'any')).toEqual([]));
 });
