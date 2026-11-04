@@ -29,14 +29,14 @@ export function ViewingSwitcher() {
   const own = v.available.filter(b => bookAssignments.some(a => a.rmId === v.userId && a.bookId === b.book.id));
   return <section className="mb-6 space-y-3 border-y border-border py-4" aria-label="Viewing books">
     <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-0 flex-1 space-y-1 sm:flex-none">
+      <div className="w-full min-w-0 space-y-1 sm:w-auto sm:flex-none">
         <Label className="text-xs">Resource Manager</Label>
         <Select value={v.userId} onValueChange={setRmUser}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Resource Manager identity"><SelectValue /></SelectTrigger>
           <SelectContent>{rmUsers.map(u => <SelectItem key={u.id} value={u.id}>{u.name}{u.role === 'rm-lead-director' ? ' · RM Lead' : ''}</SelectItem>)}</SelectContent>
         </Select>
       </div>
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="w-full min-w-0 space-y-1 sm:w-auto sm:flex-1">
         <Label className="text-xs">{v.user?.role === 'floating-rm' ? 'Which book are you helping with today?' : 'Viewing'}</Label>
         <Select value={v.viewing} onValueChange={setViewing}>
           <SelectTrigger className="w-full" aria-label="Viewing"><SelectValue placeholder="Choose a book" /></SelectTrigger>
