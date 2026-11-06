@@ -10,7 +10,7 @@ export function BookingDropRow({ id,children,onPointerDown,onPointerUp }: {id:st
  const {setNodeRef}=useDroppable({id,data:{personId:id}});
  return <div ref={setNodeRef} data-person-row={id} className="relative overflow-hidden" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>{children}</div>;
 }
-export function EditableBooking({ bar,personId,enabled,selected,label,style,onSelect,onContext,onKeyboard }: {bar:TimelineBar;personId:string;enabled:boolean;selected:boolean;label:string;style:CSSProperties;onSelect:(shift:boolean)=>void;onContext:(action:'split'|'copy'|'release')=>void;onKeyboard:(days:number)=>void}) {
+export function EditableBooking({ bar,personId,enabled,selected,label,style,onSelect,onContext,onKeyboard,displayTitle }: {bar:TimelineBar;personId:string;enabled:boolean;selected:boolean;label:string;style:CSSProperties;onSelect:(shift:boolean)=>void;onContext:(action:'split'|'copy'|'release')=>void;onKeyboard:(days:number)=>void;displayTitle?:string}) {
  const editable=enabled&&!bar.pendingApproval&&['soft','confirmed'].includes(bar.kind);
  const {setNodeRef,listeners,attributes,transform,isDragging}=useDraggable({id:bar.id,disabled:!editable,data:{bar,personId,mode:'move'}});
  const left=useDraggable({id:`resize-start-${bar.id}`,disabled:!editable,data:{bar,personId,mode:'start'}});

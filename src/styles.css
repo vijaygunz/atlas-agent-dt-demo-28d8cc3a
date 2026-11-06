@@ -215,6 +215,9 @@
 .timeline-internal { background: var(--timeline-internal); color: var(--timeline-internal-ink); border: 1px solid var(--timeline-internal-ink); }
 .timeline-booking, html[data-pseudo] .timeline-booking, html[lang] .timeline-booking { height: 22px; min-height: 22px; white-space: nowrap; line-height: 1; }
 .timeline-booking:hover { filter: brightness(0.96); }
+.client-needs { background: repeating-linear-gradient(135deg, var(--muted) 0 5px, var(--border) 5px 7px); }
+.client-candidate-factors > div > div { grid-template-columns: minmax(0, 1fr) 70px; gap: 6px; }
+.client-candidate-factors > div > div > span:last-child { grid-column: 1 / -1; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .timeline-scroll { --timeline-left: 230px; } .timeline-left { grid-template-columns: minmax(0, 1fr) 52px 36px; } }
 
 html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is(button, [role="tab"], [data-slot="card-title"], [data-slot="badge"]) {
