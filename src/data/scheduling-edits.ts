@@ -13,9 +13,9 @@ import { homeOfferingLead, isCrossBorder } from './cross-border';
 import { getPersona } from './session';
 import type { Allocation, Practitioner } from './types';
 
-export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string; pattern?: string[] }
+export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined }
 export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string }
-export interface SavedBookingEdit extends BookingEdit { savedAt: number; actor: string; state: 'applied'|'pending'|'rejected'|'reverted'; chain: ChainStep[]; original?: Allocation; result?: Allocation; priorDates?: { start: string; end: string }; }
+export interface SavedBookingEdit extends BookingEdit { savedAt: number; actor: string; state: 'applied'|'pending'|'rejected'|'reverted'; chain: ChainStep[]; original?: Allocation | undefined; result?: Allocation | undefined; priorDates?: { start: string; end: string } | undefined; }
 export const savedBookingEdits = createLocalList<SavedBookingEdit>('atlas-scheduling-edits');
 export const REVERSAL_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const newEditId = () => `schedule-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -51,7 +51,7 @@ export function validateEdit(edit: BookingEdit, p: Practitioner, bars: TimelineB
  const base = bookingDetails(p, b, bars);
  const engagement = engagements.find(e => e.id === s.engagementId);
  const red = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status === 'red');
- const review = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status === 'amber');
+ const review = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status !== 'green');
  // New bookings and reassignments must check the actual destination client, not the old allocation.
  const linked = { ...b, id: allocations.find(a => a.engagementId === s.engagementId)?.id ?? b.id };
  const checks = bookingDetails(p, linked, bars).checks;
@@ -84,7 +84,7 @@ function chainFor(s: BookingSnapshot): ChainStep[] {
 }
 function toAllocation(s: BookingSnapshot, now: number): Allocation {
  const monday = startOfWeek(new Date()).toISOString().slice(0,10);
- return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, demandRoleId: s.roleId, startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
+ return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, ...(s.roleId ? {demandRoleId:s.roleId}:{}), startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
 }
 function apply(e: SavedBookingEdit) {
  const id = e.before?.bar.id ?? e.after?.bar.id;
@@ -138,7 +138,7 @@ export function decideSchedulingEdit(id: string, decision: string, rationale: st
  if (rationale.trim().length < 10) throw Error('Provide a decision rationale.');
  if (decision === 'approve-with-change') throw Error('Amended dates must return to Scheduling for validation.');
  if (decision === 'escalate') return e;
- let state = e.state; let chain = e.chain;
+ let state: SavedBookingEdit['state'] = e.state; let chain = e.chain;
  if (decision === 'reject') { state = 'rejected'; chain = chain.map(s => s.status === 'pending' ? { ...s, status: 'blocked' } : s); }
  else { const role = viewer.id === 'practice-manager' ? ['Practice Manager','Home-country Offering Lead'] : ['Engagement Partner']; const next = chain.find(s => s.status === 'pending'); if (!next || !role.includes(next.role)) throw Error('The next named approval step must be completed first.'); chain = chain.map(s => s === next ? { ...s, status: 'approved', note: `${viewer.name}: ${rationale}` } : s); if (chain.every(s => s.status === 'approved' || s.status === 'not required')) { const blocked = blockingReason(e); if (blocked) throw Error(blocked); state = 'applied'; } }
  const updated = { ...e, chain, state }; savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? updated : r)); if (state === 'applied') apply(updated); const a = approvals.find(a => a.id === id); if (a) a.status = state === 'applied' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending'; audit(updated, `Scheduling approval ${decision} by ${viewer.name}`); bumpAll(); return updated;
