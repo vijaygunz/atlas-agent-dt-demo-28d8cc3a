@@ -221,6 +221,10 @@
 .app-layout[data-density="compact"] .h-80:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-72:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-64:has(.recharts-responsive-container) { height: var(--chart-height); }
 .app-layout[data-density="compact"] .page-purpose { display: none; }
 .roster-viewport { height: calc(100dvh - 290px); min-height: 240px; }
+.timeline-viewport { height: calc(100dvh - 400px); min-height: 260px; }
+.app-layout[data-density="compact"] .timeline-left > div > .flex { flex-wrap: nowrap; }
+.app-layout[data-density="compact"] .timeline-left [class*="rounded"] { white-space: nowrap; }
+.page-header + [data-testid] { min-width: 0; }
 .roster-grid [role="columnheader"] { padding-block: 8px; }
 .roster-person { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px; }
 .roster-person > * { min-width: 0; }

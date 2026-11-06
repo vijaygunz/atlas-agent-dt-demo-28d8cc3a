@@ -59,7 +59,7 @@ import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
 import { GlobalFilterBar } from '@/components/rm/global-filter-bar';
 import { WorkforceControls } from '@/components/rm/workforce-controls';
 import { workforceSettings } from '@/data/workforce-settings';
-import { RmReportNavigation,EmployeePrivacyNote } from '@/components/rm/report-navigation';
+import { RmReportNavigation } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
 
