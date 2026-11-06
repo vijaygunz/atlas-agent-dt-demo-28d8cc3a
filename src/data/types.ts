@@ -201,6 +201,7 @@ export interface ClientConstraints {
 }
 
 export interface Engagement {
+  letterRequiresChangeNotification?: boolean;
   engagementCode?: string;
   opportunityCode?: string;
   workstreams?: {code:string;name:string}[];
