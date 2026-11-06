@@ -4,7 +4,6 @@ import {createLocalList} from './local-store';
 import {HOLIDAY_COUNTRIES,isPublicHoliday} from './admin-calendar';
 import {startOfWeek} from './calendar';
 import {assertAdmin} from './admin-policy';
-import {recordAdminChange} from './admin-changes';
 
 export interface Workstream {code:string;name:string}
 export interface BookingCommercial {workstreamCode:string;billRate:number;costRate:number;hours:number}
@@ -16,7 +15,7 @@ const levels:LevelBand[]=['Graduate',...GRADES];
 const multipliers:Record<string,number>={'Australia':1.25,'New Zealand':1.15,'Singapore':1,'Malaysia':0.65,'Indonesia':0.55,'Thailand':0.6,'Vietnam':0.5,'Philippines':0.55,'Japan':1.2,'China':0.85,'Hong Kong':1.15,'Taiwan':0.8,'South Korea':1.05};
 export function getRateCard():RateCardRow[]{return Object.values(HOLIDAY_COUNTRIES).flatMap(country=>levels.map((levelBand,i)=>{const id=`${country}:${levelBand}`;return rateCardStore.all().find(r=>r.id===id)??{id,country,levelBand,billRate:Math.round((90+i*35)*(multipliers[country]??1)),costRate:Math.round((48+i*19)*(multipliers[country]??1))};}));}
 export function standardRate(p:Pick<Practitioner,'homeCountry'|'country'|'levelBand'>){return getRateCard().find(r=>r.country===(p.homeCountry||p.country)&&r.levelBand===p.levelBand)??{billRate:160,costRate:86};}
-export function saveRateCard(row:RateCardRow){assertAdmin();if(!getRateCard().some(r=>r.id===row.id&&r.country===row.country&&r.levelBand===row.levelBand)||![row.billRate,row.costRate].every(n=>Number.isFinite(n)&&n>=0))throw Error('Choose valid non-negative hourly rates.');recordAdminChange('rate-card',`${row.country} · ${row.levelBand}: ${row.billRate}/${row.costRate} SGD per hour`);rateCardStore.set([row,...rateCardStore.all().filter(r=>r.id!==row.id)]);}
+export async function saveRateCard(row:RateCardRow){assertAdmin();if(!getRateCard().some(r=>r.id===row.id&&r.country===row.country&&r.levelBand===row.levelBand)||![row.billRate,row.costRate].every(n=>Number.isFinite(n)&&n>=0))throw Error('Choose valid non-negative hourly rates.');const {recordAdminChange}=await import('./admin-changes');recordAdminChange('rate-card',`${row.country} · ${row.levelBand}: ${row.billRate}/${row.costRate} SGD per hour`);rateCardStore.set([row,...rateCardStore.all().filter(r=>r.id!==row.id)]);}
 function codeNumber(id:string){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h;}
 export function commercialEngagement(e:Engagement){const h=codeNumber(e.id);return {engagementCode:e.engagementCode??(e.id==='E-001'?'ENG-24-10387':`ENG-24-${10000+h}`),opportunityCode:e.opportunityCode??(e.id==='E-001'?'OPP-889214':`OPP-${800000+h}`),workstreams:e.workstreams??[{code:`${e.id}.01`,name:'Mobilisation'},{code:`${e.id}.02`,name:'Delivery'},{code:`${e.id}.03`,name:'Transition'}]};}
 export function enrichCommercialEngagement(e:Engagement){Object.assign(e,commercialEngagement(e));return e;}
