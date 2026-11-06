@@ -198,7 +198,7 @@ export function getAuditEntries(country?: Country): AuditEntry[] {
 }
 
 export function maskField(field: DataField, persona: AuditPersona): string {
-  if (!field.sensitive || canSeeSensitive(persona)) return field.value;
+  if (!field.sensitive || canSeeSensitiveField(field.label,persona)) return field.value;
   return "•••••• restricted";
 }
 

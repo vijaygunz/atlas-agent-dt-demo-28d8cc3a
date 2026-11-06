@@ -114,6 +114,7 @@ registerRmAuditContext(event => {
 });
 export function assertRmAction(practitionerId?: string) {
   if (getPersonaId() !== 'resource-manager') return;
+  if(!hasPermission(currentRole(),'edit bookings'))throw Error('Your role cannot edit bookings.');
   const v = getRmView();
   if (practitionerId ? !v.actIds.has(practitionerId) : !v.canAct) throw new Error('This book is view-only. Ask its owner for act cover.');
 }

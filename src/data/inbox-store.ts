@@ -1,3 +1,4 @@
+import {currentRole,hasPermission} from './admin-policy';
 import { objKey, postStatus } from "./collab";
 import { useSyncExternalStore } from "react";
 
@@ -113,6 +114,7 @@ export function decideInboxItem(input: {
   rationale: string;
   decidedBy: string;
 }): InboxDecisionRecord {
+  if(currentRole()&&!hasPermission(currentRole(),'approve'))throw Error('Your role cannot approve.');
   const { item, decision, rationale, decidedBy } = input;
   if (item.id.startsWith('schedule-')) {
     const updated = decideSchedulingEdit(item.id, decision, rationale);

@@ -1,3 +1,4 @@
+import {usePolicyVersion} from '@/data/admin-policy';
 import { PersonLink } from "@/components/people/person-link";
 import {
   ChevronDown,
@@ -27,7 +28,7 @@ import {
   RETENTION_NOTICE,
   agentNames,
   auditToCsv,
-  canSeeSensitive,
+  canSeeSensitive,canSeeSensitiveField,
   downloadCsv,
   getAuditEntries,
   getNegotiationThreads,
@@ -49,6 +50,7 @@ function formatTs(iso: string): string {
 }
 
 export function AuditView({ persona }: { persona: AuditPersona }) {
+  usePolicyVersion();
   const [agent, setAgent] = useState(ALL);
   const [action, setAction] = useState(ALL);
   const [from, setFrom] = useState("");
@@ -247,7 +249,7 @@ export function AuditView({ persona }: { persona: AuditPersona }) {
                           ) : null}
                           <div className="mt-2 grid gap-2 sm:grid-cols-2">
                             {e.dataFields.map((f) => {
-                              const masked = f.sensitive && !cleared;
+                              const masked = f.sensitive && !canSeeSensitiveField(f.label,persona);
                               return (
                                 <div
                                   key={f.label}
