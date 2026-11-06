@@ -58,6 +58,7 @@ export const ASK_NO_DATA =
   "I can't answer that from Atlas data. Try asking about availability, utilisation, a talent search, a capability count or a scenario.";
 
 const PERSONA_LABEL: Record<PersonaId, string> = {
+  partner: "the Finance Transformation Partner",
   "practice-manager": "the Offering Lead",
   "project-manager": "the Engagement Partner",
   "regional-managing-partner": "the Regional Managing Partner",

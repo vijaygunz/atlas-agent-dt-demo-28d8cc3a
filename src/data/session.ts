@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export type PersonaId =
+  | "partner"
   | "practice-manager"
   | "project-manager"
   | "regional-managing-partner"
@@ -22,6 +23,7 @@ export type DemoPersona = {
 };
 
 export const DEMO_PERSONAS: DemoPersona[] = [
+  { id: "partner", name: "James Okafor", initials: "JO", role: "Partner", context: "Finance Transformation Offering", email: "james@atlas-demo.sg" },
   {
     id: "regional-managing-partner",
     name: "Rob",
@@ -107,6 +109,7 @@ function hydrate() {
   hydrated = true;
   const saved = window.localStorage.getItem(STORAGE_KEY);
   if (
+    saved === "partner" ||
     saved === "practice-manager" ||
     saved === "project-manager" ||
     saved === "regional-managing-partner" ||

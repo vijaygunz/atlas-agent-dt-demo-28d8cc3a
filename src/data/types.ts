@@ -174,6 +174,9 @@ export interface Practitioner extends WorkforceFields {
 export type AllocationStatus = "confirmed" | "soft-hold";
 
 export interface Allocation {
+  purpose?: 'pursuit-support';
+  pursuitName?: string;
+  opportunityCode?: string;
   workstreamCode?: string;
   billRate?: number;
   costRate?: number;

@@ -162,6 +162,14 @@ const PRACTITIONER_NAV: NavItem[] = [
 ];
 
 const COLLAPSE_KEY = "atlas-sidebar-collapsed";
+const PARTNER_NAV: NavItem[] = [
+ {to:'/dashboard',label:'My Pods',icon:Users},
+ {to:'/partner/bench',label:'Bench in my Offering',icon:Users},
+ {to:'/partner/pursuits',label:'Pursuits',icon:Briefcase},
+ {to:'/approvals',label:'Approvals',icon:CheckSquare},
+ {to:'/talent-search',label:'Talent Search',icon:Search},
+ {to:'/partner/reports',label:'Reports',icon:FileBarChart},
+];
 
 function NavList({
   items,
@@ -239,7 +247,7 @@ export function AppShell({
   workforceSettings.useVersion();
   usePolicyVersion(); useRmViewing(); calendarSettings.useVersion(); holidayStore.useVersion();
   const baseItems =
-    session?.id === "project-manager"
+    session?.id === "partner" ? PARTNER_NAV : session?.id === "project-manager"
       ? PROJECT_NAV
       : session?.id === "regional-managing-partner"
         ? REGIONAL_NAV
