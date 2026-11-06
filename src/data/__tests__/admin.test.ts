@@ -11,7 +11,8 @@ import {dailyRoster} from '../workforce-review';
 import {availabilityRoster} from '../availability-roster';
 import {practitioners,auditEvents} from '../seed';
 const seed=practitioners[0];if(!seed)throw Error('Missing fixture');
-const p={...seed,id:'holiday-test',country:'Australia' as const,homeCountry:'Singapore' as const,startDate:'2020-01-01',leavingDate:undefined,contractEndDate:undefined,status:'active' as const,workingDays:['Mon','Tue','Wed'] as ('Mon'|'Tue'|'Wed')[],contractedFte:0.6,onLeave:[]};
+const {leavingDate,contractEndDate,...base}=seed;
+const p={...base,id:'holiday-test',country:'Australia' as const,homeCountry:'Singapore' as const,startDate:'2020-01-01',status:'active' as const,workingDays:['Mon','Tue','Wed'] as ('Mon'|'Tue'|'Wed')[],contractedFte:0.6 as const,onLeave:[]};
 beforeEach(()=>{permissionStore.set([]);fieldPolicyStore.set([]);holidayStore.set([]);calendarSettings.set([]);ragSettings.set([]);adminChanges.set([]);signIn('resource-manager');setRmUser('rm-helen');});
 describe('Admin prototype rules',()=>{
  it('only RM Lead and National RM Admin may access Admin',()=>{for(const role of ADMIN_ROLES)expect(hasPermission(role,'access Admin')).toBe(['RM Lead','National RM Admin'].includes(role));});
