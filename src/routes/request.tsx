@@ -32,6 +32,10 @@ import { submitRequest } from "@/data/request-store";
 import type { Capability, Clearance, Grade } from "@/data/types";
 import { CLEARANCE_REQUIREMENT_LABEL } from "@/data/clearance";
 import { cn } from "@/lib/utils";
+import { RequestUpliftFields } from '@/components/pm/request-uplift-fields';
+import { getChangeRequest } from '@/data/change-requests';
+import { subOfferings } from '@/data/workforce-org';
+import { toast } from 'sonner';
 
 export const Route = createFileRoute("/request")({
   validateSearch: (search: Record<string, unknown>): { title?: string | undefined; client?: string | undefined; start?: number | undefined; end?: number | undefined } => ({
@@ -73,6 +77,10 @@ function DraftSummary({ draft }: { draft: RequestDraft }) {
     ["Client", draft.client],
     ["Capability", draft.capability],
     ["Grade", draft.grade],
+    ['Upper level',draft.gradeMax??draft.grade],
+    ['Linked to',draft.changeRequestId?getChangeRequest(draft.changeRequestId)?.code??draft.changeRequestId:'Original scope'],
+    ['Source from',(draft.sourceTeamIds??[]).map(id=>subOfferings.find(s=>s.id===id)?.name??id).join(', ')||'Any team'],
+    ['Project experience',draft.projectExperience??'Any experience'],
     ["Skills", draft.skills.length ? draft.skills.join(", ") : "None specified"],
     ["Clearance", CLEARANCE_REQUIREMENT_LABEL[draft.clearance]],
     ["On-site", `${draft.onsiteDays} day(s) per week`],
@@ -144,6 +152,7 @@ function RequestPage() {
   }
 
   function submit(payload: RequestDraft) {
+    try {
     const request = submitRequest({
       ...payload,
       title:
@@ -151,6 +160,7 @@ function RequestPage() {
         `${payload.grade}${payload.skills[0] ? ` · ${payload.skills[0]}` : ""} for ${payload.client}`,
     });
     void navigate({ to: "/shortlists", search: { request: request.id } });
+    }catch(error){toast.error(error instanceof Error?error.message:'Unable to submit request.');}
   }
 
   return (
@@ -175,6 +185,7 @@ function RequestPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              <RequestUpliftFields draft={draft} onChange={setDraft}/>
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="title">Request title</Label>

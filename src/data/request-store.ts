@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { allocations, approvals, auditEvents, engagements, independenceFlags, practitioners } from "./seed";
 import { getApWorkforce } from './ap-workforce';
 import { GRADES } from './types';
-import { getChangeRequest } from './change-requests';
+import { getChangeRequest, getChangeRequests, saveChangeRequest } from './change-requests';
 import { notify } from './collab';
 import { registerEmitter } from "./remote/bus";
 import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
@@ -87,6 +87,7 @@ export function getRequest(id: string): ResourceRequest | undefined {
 
 export function submitRequest(draft: RequestDraft): ResourceRequest {
   assertRmAction();
+  if(draft.newCr&&draft.engagementId){const code=`CR-${String(getChangeRequests(draft.engagementId).length+1).padStart(2,'0')}`;const id=`${draft.engagementId}:${code}`;saveChangeRequest({...draft.newCr,id,code,engagementId:draft.engagementId,status:'draft'});const {newCr,...rest}=draft;draft={...rest,changeRequestId:id};}
   if(draft.gradeMax&&GRADES.indexOf(draft.gradeMax)<GRADES.indexOf(draft.grade))throw Error('The upper level must not be below the lower level.');
   if(draft.changeRequestId){const cr=getChangeRequest(draft.changeRequestId);if(!cr||cr.engagementId!==draft.engagementId)throw Error('Choose a change request on the selected engagement.');}
   const now = Date.now();

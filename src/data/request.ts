@@ -7,6 +7,7 @@ export type EffortProfile = "Steady" | "Front-loaded" | "Ramp-up" | "Tapered";
 export const EFFORT_PROFILES: EffortProfile[] = ["Steady", "Front-loaded", "Ramp-up", "Tapered"];
 
 export interface ResourceRequest {
+  newCr?: {addedBudget:number;addedHours:number;description:string};
   engagementId?: string;
   changeRequestId?: string;
   gradeMax?: Grade;
