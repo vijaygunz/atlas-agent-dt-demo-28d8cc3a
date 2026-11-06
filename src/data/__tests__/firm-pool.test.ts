@@ -24,8 +24,10 @@ describe("firm-wide pool", () => {
     expect(share).toBeGreaterThan(0.14);
     expect(share).toBeLessThan(0.26);
   });
-  it("forecasts 26 weeks", () => {
-    expect(getAvailabilityForecast(practitioners[0]!.id)).toHaveLength(26);
+  it("forecasts 52 weeks", () => {
+    const person=practitioners[0];
+    if(!person)throw Error('Missing practitioner');
+    expect(getAvailabilityForecast(person.id)).toHaveLength(52);
   });
   it("gives every person 2-8 past projects", () => {
     for (const p of practitioners.slice(0, 200)) {
