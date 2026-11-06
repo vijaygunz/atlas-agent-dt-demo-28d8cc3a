@@ -199,7 +199,37 @@
   }
 }
 
-.roster-grid { display: grid; grid-template-columns: 300px repeat(13, 104px); }
+.roster-grid { display: grid; grid-template-columns: 240px repeat(13, minmax(76px, 1fr)); }
+
+/* Presentation-only density; booking/capacity rules remain unchanged. */
+.app-layout { --table-row: 40px; --roster-row: 56px; --chart-height: 320px; --timeline-row: 76px; }
+.app-layout[data-density="compact"] { font-size: 13px; --table-row: 32px; --roster-row: 32px; --chart-height: 216px; --timeline-row: 28px; }
+.app-layout h1, .app-layout h2, .app-layout h3, .app-layout h4 { letter-spacing: 0; }
+.app-layout[data-density="compact"] .text-sm { font-size: 13px; }
+.app-layout[data-density="compact"] .ui-card-header { padding: 12px; }
+.app-layout[data-density="compact"] .ui-card-content, .app-layout[data-density="compact"] .ui-card-footer { padding: 0 12px 12px; }
+.app-layout[data-density="compact"] .space-y-6 > :not(:last-child) { margin-block-end: 12px; }
+.app-layout[data-density="compact"] .space-y-4 > :not(:last-child) { margin-block-end: 8px; }
+.app-layout[data-density="compact"] .gap-6, .app-layout[data-density="compact"] .gap-4 { gap: 12px; }
+.app-layout[data-density="compact"] [data-tile] { padding: 12px; }
+.app-layout[data-density="compact"] [data-tile] > div:first-child { min-height: 24px; align-items: center; }
+.app-layout[data-density="compact"] [data-tile] .text-3xl { font-size: 24px; line-height: 1.2; }
+.app-layout[data-density="compact"] td, .app-layout[data-density="compact"] th { height: var(--table-row); padding-block: 4px; }
+.viewport-table { max-height: calc(100dvh - 240px); }
+.app-layout table thead { position: sticky; top: 0; z-index: 10; background: var(--background); }
+.app-layout .overflow-x-auto:has(> table), .app-layout .overflow-auto:has(> table) { overflow: auto; max-height: calc(100dvh - 250px); }
+.app-layout[data-density="compact"] .h-80:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-72:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-64:has(.recharts-responsive-container) { height: var(--chart-height); }
+.app-layout[data-density="compact"] .page-purpose { display: none; }
+.roster-viewport { height: calc(100dvh - 290px); min-height: 240px; }
+.roster-grid [role="columnheader"] { padding-block: 8px; }
+.roster-person { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px; }
+.roster-person > * { min-width: 0; }
+.app-layout[data-density="compact"] .roster-person .text-muted-foreground { font-size: 10px; }
+@media (min-width: 1500px) {
+  .report-chart-table { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: 12px; }
+  .report-chart-table > * { min-width: 0; }
+}
+@media (max-width: 600px) { .rm-underline-tab { padding-inline: 4px; font-size: 10px; } }
 
 .timeline-scroll { --timeline-left: 340px; }
 .timeline-header, .timeline-row { grid-template-columns: var(--timeline-left) 1fr; }
