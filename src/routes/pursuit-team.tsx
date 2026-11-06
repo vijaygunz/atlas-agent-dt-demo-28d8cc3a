@@ -24,6 +24,11 @@ import { PURSUIT_STAGES, pursuits } from "@/data/pursuits";
 import { practitioners } from "@/data/seed";
 import { parseTalentQuery, runTalentSearch } from "@/data/talent-search";
 import { weeks } from "@/data/calendar";
+import { commencingLabel, weekAt } from '@/data/calendar';
+import { useSession } from '@/data/session';
+import { canViewRfpName, auditRfpNames, rfpPursuits, restoreRfpPursuits } from '@/data/rfp-teams';
+import { drilldowns, requestDrilldown } from '@/data/capability-query';
+import { useEffect } from 'react';
 
 export const Route = createFileRoute("/pursuit-team")({
   validateSearch: (s: Record<string, unknown>): { p?: string } => (typeof s["p"] === "string" ? { p: s["p"] } : {}),
@@ -45,6 +50,8 @@ const STATUS_CLASS: Record<string, string> = {
 };
 
 function PursuitTeamPage() {
+  rfpPursuits.useVersion(); restoreRfpPursuits();
+  const session=useSession(); const approvalVersion=drilldowns.useVersion();
   teamStore.useVersion();
   stageOverrides.useVersion();
   useCollabVersion();
@@ -53,6 +60,7 @@ function PursuitTeamPage() {
   const p = pursuits.find((x) => x.id === pid)!;
   const stage = stageOf(p);
   const team = teamFor(p.id);
+  useEffect(()=>{if(session?.id==='pursuit-lead')auditRfpNames(team.filter(m=>{const person=practitioners.find(pr=>pr.id===m.practitionerId);return person&&canViewRfpName(person.capability,session.id);}).map(m=>m.practitionerId));},[pid,approvalVersion,session?.id]);
   const win = pursuitWindow(p);
   const closed = isClosed(p);
 
@@ -74,7 +82,7 @@ function PursuitTeamPage() {
           <SelectContent>{PURSUIT_STAGES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
         </Select>
         <Badge variant="outline">Hold probability {probabilityOf(p)}%</Badge>
-        <span className="text-xs text-muted-foreground">Delivery window if won: {weeks[win.start]?.label ?? `week ${win.start + 1}`} for 12 weeks</span>
+        <span className="text-xs text-muted-foreground">Delivery window if won: {commencingLabel(weekAt(win.start,new Date(weeks[0]?.startDate??'2026-11-02')).startDate,true)} for {win.end-win.start+1} weeks</span>
       </div>
 
       <div className="mb-4 space-y-2">
@@ -93,7 +101,8 @@ function PursuitTeamPage() {
             {team.map((m) => {
               const pr = practitioners.find((x) => x.id === m.practitionerId);
               if (!pr) return null;
-              const strip = getAvailabilityForecast(pr.id).slice(0, 26);
+              if(!canViewRfpName(pr.capability,session?.id??null))return <div key={m.practitionerId} className="flex flex-wrap items-center gap-2 border-b py-2 text-sm"><Badge variant="outline">{pr.grade} · {pr.capability} · Indicative</Badge><Button size="sm" variant="outline" onClick={()=>requestDrilldown(pr.capability,p.id,'RFP team name drill-down')}>Request names</Button></div>;
+              const strip = getAvailabilityForecast(pr.id);
               return (
                 <div key={m.practitionerId} className="space-y-2 rounded-md border border-border p-2 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -108,13 +117,13 @@ function PursuitTeamPage() {
                       <Button size="sm" variant="ghost" disabled={closed} onClick={() => upsertMember({ ...m, mode: "removed", hold: false })}>Remove</Button>
                     </span>
                   </div>
-                  <div className="flex gap-px" aria-label="26-week availability">
-                    {strip.map((w) => <div key={w.week} title={`${w.label}: ${w.status}`} className={`h-2 flex-1 rounded-sm ${STATUS_CLASS[w.status]}`} />)}
+                  <div className="flex gap-px" aria-label="52-week availability">
+                    {strip.map((w) => <div key={w.week} title={`${w.label}: ${w.status} · ${w.confidence} confidence · ${w.confidenceReason}`} className={`h-2 flex-1 rounded-sm ${STATUS_CLASS[w.status]}`} />)}
                   </div>
                 </div>
               );
             })}
-            <p className="text-xs text-muted-foreground">Next 26 weeks: green = booked, light green = soft-booked, dark = pipeline (incl. pursuit holds), grey = leave, blank = free.</p>
+            <p className="text-xs text-muted-foreground">Next 52 weeks: green = booked, light green = soft-booked, dark = pipeline, grey = leave, blank = free. Beyond confirmed bookings: Low confidence, pipeline and expected roll-offs only.</p>
           </CardContent>
         </Card>
         <TeamSearch pursuitId={p.id} disabled={closed} existing={team.map((m) => m.practitionerId)} />
@@ -124,6 +133,7 @@ function PursuitTeamPage() {
 }
 
 function TeamSearch({ pursuitId, disabled, existing }: { pursuitId: string; disabled: boolean; existing: string[] }) {
+  const session=useSession();drilldowns.useVersion();
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   const results = useMemo(() => (q ? runTalentSearch(parseTalentQuery(q).filters, "Sarah Wong", 12) : null), [q]);
@@ -139,7 +149,7 @@ function TeamSearch({ pursuitId, disabled, existing }: { pursuitId: string; disa
           <Button type="submit" size="sm"><Search className="size-4" /></Button>
         </form>
         {results?.results.length === 0 && <p className="text-sm text-muted-foreground">No matches.</p>}
-        {results?.results.map((r) => (
+        {results?.results.filter(r=>canViewRfpName(r.practitioner.capability,session?.id??null)).map((r) => (
           <div key={r.practitioner.id} className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-sm">
             <span className="min-w-0">
               <span className="font-medium">{r.practitioner.name}</span>

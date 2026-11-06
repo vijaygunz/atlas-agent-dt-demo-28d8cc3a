@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { cn } from "@/lib/utils";
 import { RfpDateChip } from '@/components/rfp-search-controls';
 import { runTalentSearch, type TalentFilters } from '@/data/talent-search';
+import { weeks, weekAt } from '@/data/calendar';
 
 type Msg = { id: number; side: "you" | "atlas"; text: string; routed?: RoutedAnswer | undefined };
 
@@ -146,7 +147,7 @@ function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => vo
   const [filters,setFilters]=useState<TalentFilters|undefined>(r.talentFilters);
   const [changed,setChanged]=useState(false);
   const revised=changed&&filters?runTalentSearch(filters):null;
-  const query=filters&&changed?`${filters.skills.join(' ')} from ${new Date(Date.parse(r.talentFilters?.dateWindow?.startDate??new Date().toISOString().slice(0,10)) + ((filters.availableFromWeek??0)-(r.talentFilters?.availableFromWeek??0))*7*86400000).toISOString().slice(0,10)} for ${filters.forWeeks} weeks at ${filters.atPercent}%`:r.link.search?.q;
+  const query=filters&&changed?`${r.link.search?.q??''} from ${weekAt(filters.availableFromWeek??0,new Date(weeks[0]?.startDate??'2026-11-02')).startDate} for ${filters.forWeeks} weeks at ${filters.atPercent}%`:r.link.search?.q;
   return (
     <div className="mt-2 space-y-2">
       {filters&&<RfpDateChip filters={filters} onChange={f=>{setFilters(f);setChanged(true);}}/>}

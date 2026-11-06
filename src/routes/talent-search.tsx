@@ -44,7 +44,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button as FilterButton } from '@/components/ui/button';
 
 export const Route = createFileRoute("/talent-search")({
-  validateSearch: (s: Record<string, unknown>) => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined, q: typeof s['q'] === 'string' ? s['q'] : undefined }),
+  validateSearch: (s: Record<string, unknown>): { saved?: string; q?: string } => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined, q: typeof s['q'] === 'string' ? s['q'] : undefined }),
   component: TalentSearchPage,
   head: () => ({
     meta: [
@@ -89,7 +89,6 @@ function chipsFor(f: TalentFilters): Array<{ key: string; label: string; clear: 
   if (f.industry) c.push({ key: "ind", label: `Industry: ${f.industry}${f.minIndustryYears ? ` ${f.minIndustryYears}+ yrs` : ""}`, clear: (x) => ({ ...x, industry: null, minIndustryYears: 0 }) });
   if (f.clientType) c.push({ key: "ct", label: `Past client: ${f.clientType}`, clear: (x) => ({ ...x, clientType: null }) });
   if (f.homeCountries.length) c.push({ key: "hc", label: `Home: ${f.homeCountries.length === SEA.length && SEA.every((s) => f.homeCountries.includes(s)) ? "SEA" : f.homeCountries.join(", ")}`, clear: (x) => ({ ...x, homeCountries: [] }) });
-  if (f.availableFromWeek !== null) c.push({ key: "av", label: `Available ${displayWeek(f.availableFromWeek)} for ${f.forWeeks} wks at ${f.atPercent}%`, clear: (x) => ({ ...x, availableFromWeek: null }) });
   if (f.interestRole) c.push({ key: "ir", label: `Wants role: ${f.interestRole}`, clear: (x) => ({ ...x, interestRole: null }) });
   if (f.interestIndustry) c.push({ key: "ii", label: `Wants industry: ${f.interestIndustry}`, clear: (x) => ({ ...x, interestIndustry: null }) });
   if (f.openToSecondment) c.push({ key: "os", label: "Open to secondment", clear: (x) => ({ ...x, openToSecondment: false }) });
@@ -163,7 +162,7 @@ function TalentSearchPage() {
   return (
     <AppShell title="Talent Search" description="Find people across the firm in plain English. Edit the chips to refine.">
       <div className="space-y-6">
-        {<Card className="shadow-card">
+        <Card className="shadow-card">
           <CardContent className="space-y-3 pt-6">
             <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); parse(); }}>
               <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={EXAMPLE} className="flex-1" aria-label="Search in plain English" />
@@ -208,7 +207,7 @@ function TalentSearchPage() {
               </div>
             </details>
           </CardContent>
-        </Card>}
+        </Card>
 
         {!viewing.isRm && mine.length > 0 && (
           <Card className="shadow-card">

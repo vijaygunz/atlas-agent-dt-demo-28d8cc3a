@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 import { getApWorkforce } from '@/data/ap-workforce';
 import { WorkforceChips } from '@/components/people/workforce-chips';
 import { weekTooltip } from '@/data/calendar';
+import { canViewRfpName } from '@/data/rfp-teams';
+import { drilldowns } from '@/data/capability-query';
 
 export const Route = createFileRoute("/people/$id")({
   validateSearch: (s: Record<string, unknown>) => ({ from: typeof s["from"] === "string" ? (s["from"] as string) : "direct" }),
@@ -84,6 +86,7 @@ function PersonPage() {
   const { id } = Route.useParams();
   const { from } = Route.useSearch();
   const session = useSession();usePolicyVersion();
+  drilldowns.useVersion();
   const exists = practitioners.some((p) => p.id === id) || getApWorkforce().some(p => p.id === id);
 
   useEffect(() => {
@@ -99,6 +102,7 @@ function PersonPage() {
     );
   }
   const p = profile.practitioner;
+  if(!canViewRfpName(p.capability,session?.id??null))return <AppShell title="Practitioner Profile"><p className="text-sm text-muted-foreground">Name drill-down approval is required for this Offering.</p></AppShell>;
   const forecast = getAvailabilityForecast(id);
   const availableFrom = getAvailableFrom(id);
   const current = allocations.find((a) => a.practitionerId === id && a.startWeek <= 0 && a.endWeek >= 0);
@@ -140,7 +144,7 @@ function PersonPage() {
             </div>
             <div className="rounded-lg border bg-muted/30 p-4 md:min-w-56">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Available from</p>
-              <p className="mt-1 text-xl font-semibold">{availableFrom ? `${availableFrom.label}` : "Not in next 26 weeks"}</p>
+              <p className="mt-1 text-xl font-semibold">{availableFrom ? `${availableFrom.label}` : "Not in next 52 weeks"}</p>
               {availableFrom?.startDate && <p className="text-xs text-muted-foreground">week of {availableFrom.startDate}</p>}
               {availableFrom && <div className="mt-2"><ConfidenceChip c={availableFrom.confidence} /></div>}
             </div>
@@ -150,12 +154,12 @@ function PersonPage() {
         {/* Availability */}
         <Card className="shadow-card">
           <CardHeader>
-            <div className="flex items-center gap-2"><CardTitle className="text-base">Availability — next 26 weeks</CardTitle><MetricInfo id="availability.forecast" definition={DEFINITIONS.availability.definition}/></div>
-            <CardDescription>Free working-day capacity, with forecast confidence.</CardDescription>
+            <div className="flex items-center gap-2"><CardTitle className="text-base">Availability — next 52 weeks</CardTitle><MetricInfo id="availability.forecast" definition={DEFINITIONS.availability.definition}/></div>
+            <CardDescription>Beyond confirmed bookings: Low confidence — pipeline and expected roll-offs only.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <div className="flex min-w-[640px] gap-1">
+              <div className="flex min-w-[1664px] gap-1">
                 {forecast.map((w) => (
                   <div key={w.week} className="flex flex-1 flex-col items-center gap-1" title={`${weekTooltip(w.week)}: ${w.availability.state}, ${w.availability.freeDays.toFixed(1)} free days / ${w.availability.workingDays} working days, ${w.availability.availabilityFte.toFixed(2)} availability FTE, ${w.confidence} confidence`}>
                     <div className="flex h-20 w-full flex-col justify-end rounded-sm bg-muted/40">

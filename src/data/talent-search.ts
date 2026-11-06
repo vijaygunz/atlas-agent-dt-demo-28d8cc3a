@@ -102,8 +102,8 @@ export function parseTalentQuery(text: string): ParsedSearch {
     f.dateWindow = window; f.availableFromWeek = window.startWeek;
     notes.push(`${window.source} → w/c ${window.startDate} to w/c ${window.endDate}. ${window.outsideForecast ? 'Outside the 52-week forecast; choose an earlier or shorter window.' : 'Monday of the containing week.'}`);
   }
-  const forW = t.match(/for (\d+) weeks?/); if (forW) f.forWeeks = Number(forW[1]);
-  const pct = t.match(/(\d{2,3})\s*%/); if (pct) f.atPercent = Number(pct[1]);
+  const forW = [...t.matchAll(/for (\d+) weeks?/g)].at(-1); if (forW) f.forWeeks = Number(forW[1]);
+  const pct = [...t.matchAll(/(\d{1,3})\s*%/g)].at(-1); if (pct) f.atPercent = Math.max(1,Math.min(100,Number(pct[1])));
 
   const gm: Array<[RegExp, Grade]> = [[/\bdirectors?\b/, "Director"], [/senior managers?/, "Senior Manager"], [/\bmanagers?\b/, "Manager"], [/senior consultants?/, "Senior Consultant"], [/\bconsultants?\b/, "Consultant"], [/\banalysts?\b|\bjuniors?\b/, "Analyst"]];
   for (const [re, g] of gm) if (re.test(t)) { f.grades = [g]; break; }

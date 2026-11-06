@@ -15,7 +15,9 @@ export function parseRelativeWindow(text: string, now = new Date()): SearchWindo
   const quarter = t.match(/\bq([1-4])\s+(next|this)\s+fy\b/);
   const explicit = t.match(/\b(?:from|starting|start)\s+(\d{4}-\d{2}-\d{2})\b/);
   const month = t.match(new RegExp(`\\b(?:from|starting|available(?: from)?)\\s+(${MONTHS.join('|')})(?:\\s+(20\\d{2}))?\\b`));
-  if (relative) {
+  if (explicit) {
+    date = new Date(`${explicit[1]}T00:00:00Z`); source = explicit[0];
+  } else if (relative) {
     date = new Date(now); source = relative[0];
     const n = Number(relative[1]);
     if (relative[2]?.startsWith('month')) {
@@ -29,8 +31,6 @@ export function parseRelativeWindow(text: string, now = new Date()): SearchWindo
     if (now < new Date(Date.UTC(y, m - 1, d))) y -= 1;
     if (quarter[2] === 'next') y += 1;
     date = new Date(Date.UTC(y, m - 1 + (Number(quarter[1]) - 1) * 3, d)); source = quarter[0];
-  } else if (explicit) {
-    date = new Date(`${explicit[1]}T00:00:00Z`); source = explicit[0];
   } else if (month) {
     const m = MONTHS.indexOf(month[1] ?? '');
     let y = Number(month[2] ?? now.getUTCFullYear());
@@ -42,8 +42,8 @@ export function parseRelativeWindow(text: string, now = new Date()): SearchWindo
   if (!date || !Number.isFinite(date.getTime())) return null;
   const startDate = startOfWeek(date).toISOString().slice(0,10);
   const startWeek = dateToForecastWeek(startDate);
-  const duration = Math.max(1, Number(t.match(/\bfor\s+(\d+)\s+weeks?\b/)?.[1] ?? 4));
-  const percent = Math.max(1, Math.min(100, Number(t.match(/(\d{1,3})\s*%/)?.[1] ?? 50)));
+  const duration = Math.max(1, Number([...t.matchAll(/\bfor\s+(\d+)\s+weeks?\b/g)].at(-1)?.[1] ?? 4));
+  const percent = Math.max(1, Math.min(100, Number([...t.matchAll(/(\d{1,3})\s*%/g)].at(-1)?.[1] ?? 50)));
   const end = startOfWeek(date); end.setUTCDate(end.getUTCDate() + (duration - 1) * 7);
   return { startWeek, startDate, endDate: end.toISOString().slice(0,10), weeks: duration, percent, source, outsideForecast: startWeek < 0 || startWeek + duration > 52 };
 }

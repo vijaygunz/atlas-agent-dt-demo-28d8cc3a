@@ -45,7 +45,8 @@ export function deliverRfpDigests(now = new Date()) {
     const p = pursuits.find(p => p.id === w.pursuitId);
     if (!p?.rfpWindow || p.rfpWindow.startDate <= now.toISOString().slice(0,10) || ['Won','Lost'].includes(p.stage) || w.lastDigest === week) return w;
     const ids = new Set(teamFor(p.id).filter(m => m.mode === 'indicative').map(m => m.practitionerId));
-    const changed = allocations.filter(a => ids.has(a.practitionerId) && a.status === 'confirmed' && !w.baseline.includes(signature(a)));
+    const base = new Date(weeks[0]?.startDate ?? '2026-11-02');
+    const changed = allocations.filter(a => ids.has(a.practitionerId) && a.status === 'confirmed' && !w.baseline.includes(signature(a)) && weekAt(a.startWeek,base).startDate < (p.rfpWindow?.startDate??'') && weekAt(a.endWeek,base).startDate >= week);
     const names = [...new Set(changed.map(a => practitioners.find(p => p.id === a.practitionerId)?.name ?? a.practitionerId))];
     const title = `Weekly RFP team digest · ${p.name}`;
     const body = names.length ? `${names.join(', ')} became booked before RFP start w/c ${p.rfpWindow.startDate}. Review the indicative team.` : `No new confirmed bookings for the indicative team before RFP start w/c ${p.rfpWindow.startDate}.`;
