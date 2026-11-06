@@ -1,0 +1,6 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AppShell } from '@/components/layout/app-shell';
+import { PartnerBench, PartnerPursuits, PartnerReports } from '@/components/partner/partner-views';
+import { useSession } from '@/data/session';
+export const Route=createFileRoute('/partner/$view')({component:PartnerPage,head:({params})=>{const label=params.view==='bench'?'Bench in my Offering':params.view==='reports'?'Offering Reports':'Partner Pursuits';return {meta:[{title:`${label} · Atlas Resourcing`},{name:'description',content:`Finance Transformation ${label.toLowerCase()} and pursuit support for James Okafor.`},{property:'og:title',content:`${label} · Atlas Resourcing`},{property:'og:description',content:'Offering-scoped bench, pursuit dates and approved bid support.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}});
+function PartnerPage(){const {view}=Route.useParams();const session=useSession();return <AppShell title={view==='bench'?'Bench in my Offering':view==='reports'?'Reports':'Pursuits'} description="Finance Transformation · Singapore">{session?.id!=='partner'?<p>Choose the Partner persona to view this Offering.</p>:view==='bench'?<PartnerBench/>:view==='reports'?<PartnerReports/>:view==='pursuits'?<PartnerPursuits/>:<p>View not found.</p>}</AppShell>;}
