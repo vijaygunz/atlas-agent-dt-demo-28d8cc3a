@@ -1,10 +1,11 @@
 import { startOfWeek } from './calendar';
 import { createLocalList } from './local-store';
 import type { Allocation, Practitioner, WorkingDay } from './types';
+import { isPublicHoliday, getHolidays, holidayCountry } from './admin-calendar';
 import { getBookingDates } from './booking-dates';
 
 export const DEFINITIONS = {
- freeDays: {label:'Free days',definition:'Own working days minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
+ freeDays: {label:'Free days',definition:'Own working days, excluding home-country public holidays, minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
  availability: {label:'Availability',definition:'Fully available or Available; Limited capacity is not counted as availability.',method:'On leave takes precedence at 3+ leave days. Fully available = all working days free; Available = 3+ free days; Limited capacity = positive free days below 3 (including fractional days); Booked = 0 free days. A fully free part-time person is Fully available even with only 2 working days.'},
  availabilityFte: {label:'Availability FTE',definition:'Eligible free days divided by 5; part-time people contribute their real capacity.',method:'Sum free days / 5 for Fully available and Available people only. Limited capacity and leave are excluded. Free capacity FTE, when explicitly labelled, includes limited capacity.'},
  freeDays4: {label:'Average free days per person next 4 weeks',definition:'Total free days across the next four weeks divided by active headcount, not divided by four.',method:'Includes limited free days. Default RAG: green ≤3 days, amber >3 and ≤6, red >6. RM Lead may edit the thresholds.'},
@@ -25,15 +26,16 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
 export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
  const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
- const workingDays=(p.workingDays??[]).filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;
+ const workingDays=(p.workingDays??[]).filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return !isPublicHoliday(p,date)&&date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;
  const own=bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week);
  const precise=own.map(a=>({a,dates:getBookingDates(a.id)}));
- const bookedDays=precise.some(a=>a.dates)?(p.workingDays??[]).reduce((sum,day)=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);if(date<p.startDate||(p.leavingDate&&date>p.leavingDate)||(p.contractEndDate&&date>p.contractEndDate)||(p.status==='left'&&!p.leavingDate))return sum;return sum+Math.min(100,Math.max(0,precise.filter(({dates})=>!dates||(dates.start<=date&&dates.end>=date)).reduce((s,{a})=>s+a.percent,0)))/100;},0):workingDays*Math.min(100,Math.max(0,own.reduce((s,a)=>s+a.percent,0)))/100;
+ const bookedDays=precise.some(a=>a.dates)?(p.workingDays??[]).reduce((sum,day)=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);if(isPublicHoliday(p,date)||date<p.startDate||(p.leavingDate&&date>p.leavingDate)||(p.contractEndDate&&date>p.contractEndDate)||(p.status==='left'&&!p.leavingDate))return sum;return sum+Math.min(100,Math.max(0,precise.filter(({dates})=>!dates||(dates.start<=date&&dates.end>=date)).reduce((s,{a})=>s+a.percent,0)))/100;},0):workingDays*Math.min(100,Math.max(0,own.reduce((s,a)=>s+a.percent,0)))/100;
  const leaveDays=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?workingDays:0;
  const freeDays=Math.max(0,workingDays-bookedDays-leaveDays);
  const state=availabilityState(workingDays,freeDays,leaveDays);
  const counted=state==='Fully available'||state==='Available';
- return {workingDays,bookedDays,leaveDays,freeDays,state,counted,freeCapacityFte:freeDays/5,availabilityFte:counted?freeDays/5:0};
+ const country=holidayCountry(p.homeCountry||p.country);const holidays=getHolidays().filter(h=>h.country===country&&h.date>=monday&&h.date<=new Date(start.getTime()+6*86400000).toISOString().slice(0,10));
+ return {holidays,workingDays,bookedDays,leaveDays,freeDays,state,counted,freeCapacityFte:freeDays/5,availabilityFte:counted?freeDays/5:0};
 }
 export const BENCH_AGE_BANDS = ['1–2 weeks','3–4 weeks','5–8 weeks','9+ weeks'] as const;
 export function benchAgeBand(age:number){return age<=0?'Not available':age<=2?BENCH_AGE_BANDS[0]:age<=4?BENCH_AGE_BANDS[1]:age<=8?BENCH_AGE_BANDS[2]:BENCH_AGE_BANDS[3];}

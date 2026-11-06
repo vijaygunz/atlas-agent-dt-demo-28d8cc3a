@@ -135,6 +135,7 @@ export function signOut() {
 }
 
 export function getPersonaId(): PersonaId | null {
+  hydrate();
   return current;
 }
 

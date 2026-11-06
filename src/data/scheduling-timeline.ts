@@ -1,3 +1,4 @@
+import { isPublicHoliday } from './admin-calendar';
 import { startOfWeek, weekAt } from './calendar';
 import { weeklyAvailability } from './definitions';
 import { getWorkAhead } from './bench';
@@ -14,7 +15,7 @@ export const daysBetween = (start: string, end: string) => Math.round((dayStamp(
 export function isWorkingDate(p: Practitioner, date: string) {
   const day = new Date(dayStamp(date)).getUTCDay();
   const name = (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const)[day];
-  return (p.workingDays as readonly string[]).includes(name ?? '') && date >= p.startDate && (!p.leavingDate || date <= p.leavingDate) && (!p.contractEndDate || date <= p.contractEndDate) && (p.status !== 'left' || !!p.leavingDate);
+  return !isPublicHoliday(p,date) && (p.workingDays as readonly string[]).includes(name ?? '') && date >= p.startDate && (!p.leavingDate || date <= p.leavingDate) && (!p.contractEndDate || date <= p.contractEndDate) && (p.status !== 'left' || !!p.leavingDate);
 }
 export function stackBars(bars: readonly TimelineBar[]) {
   const ends: string[] = [];

@@ -1,5 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
+  Settings2,
   Activity,
   ArrowRightLeft,
   BarChart3,
@@ -63,6 +64,9 @@ import { RmReportNavigation } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
 
+import {canAccessAdmin,usePolicyVersion} from '@/data/admin-policy';
+import {useRmViewing} from '@/data/rm-viewing';
+import {calendarSettings,holidayStore} from '@/data/admin-calendar';
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
 const PRACTICE_NAV: NavItem[] = [
@@ -106,8 +110,6 @@ const REGIONAL_NAV: NavItem[] = [
 
 const RESOURCE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/book-admin", label: "Book Admin", icon: Users },
-  { to: "/skill-groupings", label: "Skill Groupings", icon: ListChecks },
   { to: "/bench", label: "Bench", icon: Users },
   { to: "/demand", label: "Demand vs Supply", icon: Scale },
   { to: "/capacity", label: "Capacity", icon: BarChart3 },
@@ -234,7 +236,8 @@ export function AppShell({
   }, [session, navigate]);
 
   workforceSettings.useVersion();
-  const items =
+  usePolicyVersion(); useRmViewing(); calendarSettings.useVersion(); holidayStore.useVersion();
+  const baseItems =
     session?.id === "project-manager"
       ? PROJECT_NAV
       : session?.id === "regional-managing-partner"
@@ -250,6 +253,7 @@ export function AppShell({
                 : session?.id === "pursuit-lead"
                   ? PURSUIT_NAV
                   : PRACTICE_NAV;
+  const items=canAccessAdmin()?[...baseItems,{to:"/admin",label:"Admin",icon:Settings2}]:baseItems;
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
@@ -453,8 +457,8 @@ export function AppShell({
                 <div className="min-w-0"><h1 className="text-xl font-semibold">{title}</h1><p className="page-purpose text-xs text-muted-foreground">{description}</p></div>
                 {session?.id === 'resource-manager' && <ViewingSwitcher compact />}
               </div>
-              {session?.id === 'resource-manager' && <GlobalFilterBar />}
-              {session?.id === 'resource-manager' && <RmReportNavigation />}
+              {session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <GlobalFilterBar />}
+              {session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
             <DataBoundary>{children}</DataBoundary>
