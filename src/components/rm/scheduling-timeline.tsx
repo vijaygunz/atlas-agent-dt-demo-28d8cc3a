@@ -15,6 +15,7 @@ import { teamStore, stageOverrides } from '@/data/pursuit-holds';
 import { allocationIndex, bookedPercentOnDate, dateAfter, daysBetween, isWorkingDate, rangeUtilisation, timelineBars, type TimelineKind } from '@/data/scheduling-timeline';
 import { formatDate, formatNumber, t } from '@/locales/i18n';
 import { cn } from '@/lib/utils';
+import { BookingDetailsPanel, type BookingSelection } from './booking-details-panel';
 
 const KIND_LABELS: Record<TimelineKind, string> = { confirmed: 'Confirmed', soft: 'Soft-booked', proposed: 'Proposed by agent', pursuit: 'Pursuit hold', leave: 'Leave', internal: 'Training / internal' };
 const kindLabel = (kind: TimelineKind) => t(`timeline_kind_${kind}`, { defaultValue: KIND_LABELS[kind] });
@@ -37,8 +38,10 @@ export function SchedulingTimeline() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [details, setDetails] = useState<BookingSelection | null>(null);
   const [jumpId, setJumpId] = useState<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { setDetails(null); }, [viewing.scopeKey]);
   const valid = start <= end && daysBetween(start, end) < 732;
   const count = valid ? daysBetween(start, end) + 1 : 0;
   const dayWidth = zoom === 'day' ? 42 : zoom === 'week' ? 20 : 8;
@@ -117,5 +120,6 @@ export function SchedulingTimeline() {
       </div>
       {todayOffset >= 0 && todayOffset < count && <span className="pointer-events-none absolute top-10 z-40 bg-destructive px-1 text-[10px] text-destructive-foreground" style={{ left: `calc(var(--timeline-left) + ${(todayOffset + .5) * dayWidth}px)` }}>Today</span>}
     </div></DndContext>}
+    <BookingDetailsPanel selection={details} onClose={() => setDetails(null)} />
   </section>;
 }
