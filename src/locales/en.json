@@ -2643,5 +2643,6 @@
   "copy_65208ac64c10b99e": "Soft-booked {{value0}} · {{value1}}",
   "copy_bec5e58eaa2ee8fe": "Include other teams · ",
   "copy_dd3f0ec2c02eaff6": " eligible matches outside source team",
-  "copy_b46717db45557439": "Source RM {{value0}} notified"
+  "copy_b46717db45557439": "Source RM {{value0}} notified",
+  "copy_8237903ee4db9e6f": "{{value0}} client-approved; candidate cost is within the remaining uplift budget."
 }

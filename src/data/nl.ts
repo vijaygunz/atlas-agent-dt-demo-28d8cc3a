@@ -138,7 +138,8 @@ function applyAiFields(base: ParseResult, ai: AiParseFields, text: string): Pars
   if(base.draft.changeRequestId)draft.changeRequestId=base.draft.changeRequestId;
   if(base.draft.engagementId)draft.engagementId=base.draft.engagementId;
 
-  ai.notes.slice(0, 6).forEach((n) => notes.push(n));
+  ai.notes.slice(0, 6).forEach((n) => notes.push(n.replace(/CLIENT_\d+/g,draft.client)));
+  if(base.draft.sourceTeamIds||base.draft.gradeMax){draft.client=base.draft.client;draft.title=`${draft.grade}${draft.gradeMax?' to '+draft.gradeMax:''} for ${draft.client}`;}
   notes.push(`Start week beginning ${dateFromWeekIndex(draft.startWeek)}, ${duration} week(s).`);
   notes.push(
     client ? `Client matched locally to ${client.client}.` : `No client named — defaulted to ${draft.client}, please confirm.`,

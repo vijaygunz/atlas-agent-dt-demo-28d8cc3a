@@ -256,7 +256,7 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
   const recorded=confirmations.get(hold.id);if(recorded)return recorded;
   const now = Date.now();
   const steps: ConfirmationStep[] = [
-    ...(budget.cr?[{label:'Change request budget check',actor:hold.engagement?.partner??'Client Partner',role:'CR budget',status:'done' as const,detail:`${budget.cr.code} client-approved; SGD ${Math.round(budget.required)} within SGD ${Math.round(budget.remaining)} available.`,at:now}]:[]),
+    ...(budget.cr?[{label:'Change request budget check',actor:hold.engagement?.partner??'Client Partner',role:'CR budget',status:'done' as const,detail:`${budget.cr.code} client-approved; candidate cost is within the remaining uplift budget.`,at:now}]:[]),
     {
       label: "First approach via Career Coach",
       actor: hold.practitioner.careerCoach,

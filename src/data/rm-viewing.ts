@@ -21,7 +21,7 @@ export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
 const selections = createLocalList<Selection>('atlas-rm-viewing');
 export const claims = createLocalList<{ id: string; userId: string; at: string }>('atlas-rm-claims');
-export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader'|'national-rm-admin';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, ...ownershipUsers, POD_LEADER, {id:'rm-national-admin',name:'National RM Admin',country:'Australia',role:'national-rm-admin',portfolioIds:[]}];
+export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader'|'national-rm-admin';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, {id:'rm-rajesh',name:'Rajesh Kumar',country:'Singapore',role:'rm',portfolioIds:[]}, {id:'rm-hannah',name:'Hannah Lee',country:'Singapore',role:'rm',portfolioIds:[]}, ...ownershipUsers, POD_LEADER, {id:'rm-national-admin',name:'National RM Admin',country:'Australia',role:'national-rm-admin',portfolioIds:[]}];
 registerPolicyIdentity(()=>{const u=rmUsers.find(u=>u.id===getViewingSelection().userId);return {role:u?.role??'rm',name:u?.name??'Lisa'};});
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export function getViewingSelection(): Selection {
@@ -44,7 +44,9 @@ function legacyBook(): BookAccess {
   return { book: { id: 'book-lisa', name: 'Lisa’s cross-practice book', scopeRules: {}, manualIncludes: practitioners.filter(p => p.resourceManager === DEMO_RESOURCE_MANAGER).map(p => p.id), manualExcludes: [] }, access: 'act', sources: ['assignment'], assignments: [], covers: [] };
 }
 export function visibleBooks(userId: string, date: string): BookAccess[] {
-  if (userId === 'rm-lisa') return [legacyBook()];
+  const rm=rmUsers.find(u=>u.id===userId);const hc=getApWorkforce().filter(p=>p.subOfferingId==='sub-hc-owt'&&p.resourceManager===rm?.name);const hcBook:BookAccess={book:{id:`book-hc-${userId}`,name:'HC OWT cross-practice book',scopeRules:{},manualIncludes:hc.map(p=>p.id),manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
+  if (userId === 'rm-lisa') return [legacyBook(),...(hc.length?[hcBook]:[])];
+  if(['rm-rajesh','rm-hannah'].includes(userId))return [hcBook];
   if (userId === POD_LEADER.id) return [{book:{id:'book-pods',name:'GenAI + Databricks pods',scopeRules:{},manualIncludes:podPeople().map(p=>p.id),manualExcludes:[]},access:'view',sources:['assignment'],assignments:[],covers:[]}];
   const today = [...getBooksForUser(userId, date)];
   const user = rmUsers.find(u => u.id === userId);
@@ -61,10 +63,11 @@ export function resolveViewing(userId: string, viewing: Viewing, date: string) {
   const available = visibleBooks(userId, date);
   const dailyIds = new Set(getBooksForUser(userId, date).map(b => b.book.id));
   if (userId === 'rm-lisa') dailyIds.add('book-lisa');
+  if(['rm-lisa','rm-rajesh','rm-hannah'].includes(userId))dailyIds.add(`book-hc-${userId}`);
   if (userId === POD_LEADER.id) dailyIds.add('book-pods');
   const books = available.filter(b => viewing === 'today' ? dailyIds.has(b.book.id) : viewing === 'all' ? b.sources.length > 0 : b.book.id === viewing);
-  const roster = userId === 'rm-lisa' ? practitioners : getApWorkforce();
-  const membersOf = (b: BookAccess) => ['book-lisa','book-pods'].includes(b.book.id) ? roster.filter(p => b.book.manualIncludes.includes(p.id)) : getBookMembers(b.book, roster);
+  const roster = userId === 'rm-lisa' ? [...practitioners,...getApWorkforce().filter(p=>p.subOfferingId==='sub-hc-owt')] : getApWorkforce();
+  const membersOf = (b: BookAccess) => (['book-lisa','book-pods'].includes(b.book.id)||b.book.id.startsWith('book-hc-')) ? roster.filter(p => b.book.manualIncludes.includes(p.id)) : getBookMembers(b.book, roster);
   const ids = new Set(books.flatMap(b => membersOf(b).map(p => p.id)));
   const actIds = new Set(books.filter(b => b.access === 'act').flatMap(b => membersOf(b).map(p => p.id)));
   return { user, available, books, people: roster.filter(p => ids.has(p.id)), ids, actIds, date, viewing, userId,
