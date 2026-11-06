@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add browser pricing upload, saved mapping, row diagnostics and sample template
+- [ ] Preview weekly demand/money, confirm version diffs and audit imported demand
+- [ ] Connect imported roles to Client Scheduling and weighted Open Demand; test end to end
+
 - [x] Add deterministic commercial codes, WBS workstreams, booking hours/money and editable Admin rate card
 - [x] Connect code search/filters to Client Scheduling and restricted details/visible-range footers
 - [x] Verify arithmetic, restrictions, code navigation, booking details, rate save/reload, mobile layout and 62 regression tests; commercial fields remain prototype enrichment, with new translations needing review
