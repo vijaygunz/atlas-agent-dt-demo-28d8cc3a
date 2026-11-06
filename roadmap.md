@@ -1,9 +1,9 @@
 # Roadmap
 
-- [ ] Consolidate guarded Admin area with Book Admin and Skill Groupings
-- [ ] Add country public holidays and shared holiday-aware capacity/display
-- [ ] Add audited permissions, restricted-field policy and organisation settings
-- [ ] Verify Admin route access, calendar changes, masking and regression tests
+- [x] Consolidate prototype-guarded Admin area with Book Admin and Skill Groupings
+- [x] Add 13-country public holidays and shared holiday-aware capacity/display
+- [x] Add audited prototype permissions, restricted-field policy and organisation settings
+- [x] Verify Lisa/Coach direct-link blocking, RM Lead edits/settings, mobile calendar, 51 regression tests, locale coverage and successful build; production authorization is not supplied
 
 - [x] Compact overlay filters and shared sticky RM header with tab overflow
 - [x] Per-user density, collapsible RM dashboard sections and viewport-sized tables/timeline rows
