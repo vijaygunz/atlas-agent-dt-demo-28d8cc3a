@@ -70,7 +70,7 @@ function priorWork(p: Practitioner, client: string): boolean {
   });
 }
 
-export function buildShortlist(req: ResourceRequest): ShortlistResult {
+export function buildShortlist(req: ResourceRequest, options?: { roster: readonly Practitioner[]; load?: (p: Practitioner, week: number) => number }): ShortlistResult {
   const wks = windowWeeks(req);
   const candidates: ShortlistCandidate[] = [];
   const filteredOut: FilteredOut[] = [];
@@ -79,7 +79,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
 
   const scored: Array<{ c: ShortlistCandidate; score: number }> = [];
 
-  practitioners.filter((p) => p.country === "Singapore").forEach((p) => {
+  (options?.roster ?? practitioners.filter((p) => p.country === "Singapore")).forEach((p) => {
     const gradeGap = GRADES.indexOf(p.grade) - GRADES.indexOf(req.grade);
     const matchedSkills = req.skills.filter((s) => p.skills.includes(s));
     const missingSkills = req.skills.filter((s) => !p.skills.includes(s));
@@ -119,7 +119,7 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
       return;
     }
 
-    const loads = wks.map((w) => getAllocatedPercent(p.id, w));
+    const loads = wks.map((w) => options?.load ? options.load(p,w) : getAllocatedPercent(p.id, w));
     const avgLoad = loads.reduce((s, v) => s + v, 0) / loads.length;
     const freeCapacity = Math.max(0, 100 - avgLoad);
     const weeksFree = loads.filter((l) => 100 - l >= req.effortPct).length;
@@ -156,7 +156,8 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
     );
 
     // Project experience: past projects in the client's industry or using requested skills.
-    const prof = getProfile(p.id, p.careerCoach)!;
+    const prof = getProfile(p.id);
+    if (!prof) return;
     const targetIndustry = clientEngagement?.industry ?? p.industry;
     const relevantProjects = prof.projectHistory.filter(
       (h) => h.industry === targetIndustry || h.skillsUsed.some((x) => req.skills.includes(x)),
@@ -166,8 +167,8 @@ export function buildShortlist(req: ResourceRequest): ShortlistResult {
     const shared = prof.interests?.shareWithStaffing ?? false;
     const interestHits = shared
       ? [
-          prof.interests!.preferredIndustries.includes(targetIndustry) ? "industry" : "",
-          req.skills.some((x) => prof.interests!.skillsToGrow.includes(x)) ? "skills to grow" : "",
+          prof.interests?.preferredIndustries.includes(targetIndustry) ? "industry" : "",
+          req.skills.some((x) => prof.interests?.skillsToGrow.includes(x)) ? "skills to grow" : "",
         ].filter(Boolean)
       : [];
     const interestPct = shared ? 40 + interestHits.length * 30 : 50;
