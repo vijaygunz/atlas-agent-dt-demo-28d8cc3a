@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Verify sign-in in all ten languages, mid-session switching, reloads and sign-out/re-entry
+- [ ] Exercise persona navigation and multilingual request/Ask Atlas flows; report any limits
+
 - [x] Keep the sign-in language after entry and prevent saved test-language mode or stale refreshes overriding it
 - [x] Verify English selection, reload persistence and test-language reset with regression tests and browser checks
 
