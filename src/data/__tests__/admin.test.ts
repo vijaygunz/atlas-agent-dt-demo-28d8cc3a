@@ -4,7 +4,8 @@ import {setRmUser} from '../rm-viewing';
 import {hasPermission,canAccessAdmin,permissionStore,fieldPolicyStore,canSeeField,ADMIN_ROLES} from '../admin-policy';
 import {holidayStore,calendarSettings,getHolidays,parseHolidayCsv,isPublicHoliday,HOLIDAY_COUNTRIES} from '../admin-calendar';
 import {changePermission,changeFieldRoles,saveHolidays,saveAdminSettings,adminChanges} from '../admin-changes';
-import {weeklyAvailability,ragSettings,getRagThresholds} from '../definitions';
+import {weeklyAvailability,availabilityStreak,ragSettings,getRagThresholds} from '../definitions';
+import {workforceSettings,getWorkforceSettings,saveWorkforceSettings} from '../workforce-settings';
 import {financialWeekNumber} from '../calendar';
 import {isWorkingDate} from '../scheduling-timeline';
 import {dailyRoster} from '../workforce-review';
@@ -13,7 +14,7 @@ import {practitioners,auditEvents} from '../seed';
 const seed=practitioners[0];if(!seed)throw Error('Missing fixture');
 const {leavingDate,contractEndDate,...base}=seed;
 const p={...base,id:'holiday-test',country:'Australia' as const,homeCountry:'Singapore' as const,startDate:'2020-01-01',status:'active' as const,workingDays:['Mon','Tue','Wed'] as ('Mon'|'Tue'|'Wed')[],contractedFte:0.6 as const,onLeave:[]};
-beforeEach(()=>{permissionStore.set([]);fieldPolicyStore.set([]);holidayStore.set([]);calendarSettings.set([]);ragSettings.set([]);adminChanges.set([]);signIn('resource-manager');setRmUser('rm-helen');});
+beforeEach(()=>{permissionStore.set([]);fieldPolicyStore.set([]);holidayStore.set([]);calendarSettings.set([]);workforceSettings.set([]);ragSettings.set([]);adminChanges.set([]);signIn('resource-manager');setRmUser('rm-helen');});
 describe('Admin prototype rules',()=>{
  it('only RM Lead and National RM Admin may access Admin',()=>{for(const role of ADMIN_ROLES)expect(hasPermission(role,'access Admin')).toBe(['RM Lead','National RM Admin'].includes(role));});
  it('Lisa cannot access Admin, while Helen and National RM Admin can',()=>{setRmUser('rm-lisa');expect(canAccessAdmin()).toBe(false);setRmUser('rm-helen');expect(canAccessAdmin()).toBe(true);setRmUser('rm-national-admin');expect(canAccessAdmin()).toBe(true);signIn('coach');expect(canAccessAdmin()).toBe(false);});
@@ -23,6 +24,8 @@ describe('Admin prototype rules',()=>{
  it('non-admin changes are blocked',()=>{setRmUser('rm-lisa');expect(()=>saveHolidays([{id:'h',country:'SG',date:'2026-11-03',name:'Test'}])).toThrow('restricted');});
 });
 describe('Country holiday capacity',()=>{
+ it('Admin week-label changes replace a previously saved display setting',()=>{saveWorkforceSettings({weekDisplay:'date',benchContractors:true});saveAdminSettings({id:'default',fyStart:'06-01',weekDisplay:'fy',opportunityCodeLabel:'Opportunity code'},3,6);expect(getWorkforceSettings().weekDisplay).toBe('fy');expect(getWorkforceSettings().benchContractors).toBe(true);});
+ it('holiday-only weeks break a bench streak even without booking boundaries',()=>{holidayStore.set(['02','03','04'].map(day=>({id:day,country:'SG' as const,date:`2026-11-${day}`,name:'Planning closure'})));expect(availabilityStreak(p,[],new Date('2026-11-09')).ageWeeks).toBe(1);});
  it('seeds all 13 countries in 2026 and 2027',()=>{expect(Object.keys(HOLIDAY_COUNTRIES)).toHaveLength(13);for(const country of Object.keys(HOLIDAY_COUNTRIES))for(const year of ['2026','2027'])expect(getHolidays().some(h=>h.country===country&&h.date.startsWith(year))).toBe(true);});
  it('homeCountry determines holidays, not host country',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);expect(isPublicHoliday(p,'2026-11-03')).toBe(true);expect(isPublicHoliday({...p,homeCountry:'Australia'},'2026-11-03')).toBe(false);});
  it('holiday reduces a 3-day working pattern to 2 days and 0.4 availability FTE',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);const a=weeklyAvailability(p,0,[],new Date('2026-11-02'));expect(a.workingDays).toBe(2);expect(a.freeDays).toBe(2);expect(a.availabilityFte).toBe(0.4);expect(a.leaveDays).toBe(0);});
