@@ -85,13 +85,13 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
 
   return (
     <div className="space-y-6">
-      <CollapsibleDashboardSection id="rm-overview" title="Overview"><HeroHeader
+      <CollapsibleDashboardSection id="rm-overview" title="Overview"><div className="rm-greeting"><HeroHeader
         greeting={greeting()}
         name={viewing.user?.name ?? name}
         dateLabel={dateLabel}
         headline={viewing.user?.role === 'floating-rm' ? 'Which book are you helping with today?' : `You are viewing ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles in this view still need names.`}
         role={role==='pod-leader'?'Partner · Pod leader':role==='floating-rm'?'Floating Resource Manager':'Resource Manager'}
-      /></CollapsibleDashboardSection>
+      /></div></CollapsibleDashboardSection>
 
       <DashboardTiles userId={viewing.userId} role={role} metrics={metrics} readOnly={viewing.readOnly} />
 

@@ -9,10 +9,12 @@ export function usePresentationPreference<T>(name: string, fallback: T) {
   const key = `atlas-presentation-${user}-${name}`;
   const [value, setValue] = useState<T>(fallback);
   useEffect(() => {
-    try { const saved = localStorage.getItem(key); setValue(saved === null ? fallback : JSON.parse(saved)); }
-    catch { setValue(fallback); }
+    const read = () => { try { const saved = localStorage.getItem(key); setValue(saved === null ? fallback : JSON.parse(saved)); } catch { setValue(fallback); } };
+    read();
+    window.addEventListener('atlas-presentation-change', read);
+    return () => window.removeEventListener('atlas-presentation-change', read);
   }, [key]);
-  return [value, (next: T) => { setValue(next); localStorage.setItem(key, JSON.stringify(next)); }] as const;
+  return [value, (next: T) => { setValue(next); localStorage.setItem(key, JSON.stringify(next)); window.dispatchEvent(new Event('atlas-presentation-change')); }] as const;
 }
 
 export function DensitySettings({ value, onChange }: { value: string; onChange: (value: 'compact' | 'comfortable') => void }) {
