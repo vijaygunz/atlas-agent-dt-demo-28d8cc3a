@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Add James's Partner persona, Offering-scoped home, pods, bench, pursuits and reports
-- [ ] Add date-aware bid-help selection and shortage alternatives, named-RM approvals and purple capacity-consuming support bookings
-- [ ] Verify Partner → owning RM → Scheduling → updated bench flow, persistence, mobile layout and regression rules
+- [x] Add James's Partner persona, Offering-scoped home, pods, bench, pursuits and reports
+- [x] Add date-aware bid-help selection and shortage alternatives, named-RM approvals and purple capacity-consuming support bookings
+- [x] Verify Partner → owning RM → Scheduling → updated bench flow (two-week weekly-average bench 9 → 8), reload, mobile pages/shortage options and 50 regression tests; requests remain browser-local, and new copy uses English fallback pending translation review
 
 - [x] Add engagement CR editor/links, strict level ranges, hierarchical source-team selection and 60 HC OWT practitioners (20 with M&A evidence)
 - [x] Connect plain-English review, source-first shortlists, outside-team toggle, project histories and source-RM notification/book selection
