@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add James's Partner persona, Offering-scoped home, pods, bench, pursuits and reports
+- [ ] Add date-aware bid-help selection and shortage alternatives, named-RM approvals and purple capacity-consuming support bookings
+- [ ] Verify Partner → owning RM → Scheduling → updated bench flow, persistence, mobile layout and regression rules
+
 - [x] Add engagement CR editor/links, strict level ranges, hierarchical source-team selection and 60 HC OWT practitioners (20 with M&A evidence)
 - [x] Connect plain-English review, source-first shortlists, outside-team toggle, project histories and source-RM notification/book selection
 - [x] Verify CR budget block/raise and client-approved confirmation, structured/new-CR mobile flow and source RM notification; 32 uplift, 28 pricing, 62 shared and 40 scheduling test runs passed
