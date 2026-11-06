@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
+import { PricingImportDialog } from '@/components/pricing-import-dialog';
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -114,6 +115,7 @@ function MyEngagementPage() {
       description="The financial picture for the engagement you run: chargeability, margin, burn and team cost."
     >
       <div className="mb-6 max-w-sm">
+        <div className="mb-3"><PricingImportDialog key={engagementId} targetId={engagementId}/></div>
         <Label className="mb-1.5 block text-xs text-muted-foreground">Engagement</Label>
         <Select value={engagementId} onValueChange={setEngagementId}>
           <SelectTrigger>
