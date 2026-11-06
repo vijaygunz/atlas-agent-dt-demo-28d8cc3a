@@ -214,6 +214,8 @@
 .app-layout[data-density="compact"] [data-tile] { padding: 12px; }
 .app-layout[data-density="compact"] .rm-greeting > * { padding: 12px; border-radius: 8px; }
 .app-layout[data-density="compact"] .rm-greeting [class*="p-7"], .app-layout[data-density="compact"] .rm-greeting [class*="p-8"] { padding: 12px; }
+.app-layout[data-density="compact"] .rm-greeting [class*="py-8"] { padding-block: 12px; }
+.app-layout[data-density="compact"] .rm-greeting [class*="px-7"] { padding-inline: 12px; }
 .app-layout[data-density="compact"] .rm-greeting .leading-relaxed { line-height: 1.3; }
 .app-layout[data-density="compact"] .rm-greeting h1, .app-layout[data-density="compact"] .rm-greeting h2 { font-size: 20px; }
 .app-layout[data-density="compact"] .rm-greeting [class*="mt-"] { margin-top: 4px; }
@@ -232,6 +234,9 @@
 .app-layout[data-density="compact"] .h-80:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-72:has(.recharts-responsive-container), .app-layout[data-density="compact"] .h-64:has(.recharts-responsive-container) { height: var(--chart-height); }
 .app-layout[data-density="compact"] .page-purpose { display: none; }
 .roster-viewport { height: calc(100dvh - 290px); min-height: 240px; }
+.app-layout[data-density="compact"] .roster-viewport { height: calc(100dvh - 240px); }
+.app-layout[data-density="compact"] [aria-label="Availability Roster"] > div:first-child h2 { display: none; }
+.app-layout[data-density="compact"] [aria-label="Availability Roster"] { position: relative; }
 .timeline-viewport { height: calc(100dvh - 400px); min-height: 260px; }
 .app-layout[data-density="compact"] .timeline-left > div > .flex { flex-wrap: nowrap; }
 .app-layout[data-density="compact"] .timeline-left [class*="rounded"] { white-space: nowrap; }
