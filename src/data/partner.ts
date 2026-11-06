@@ -66,7 +66,7 @@ export function bidCandidates(d:BidDraft,people:readonly Practitioner[]=getApWor
   for(let date=d.start;date<=d.end;date=addDays(date,1)){if(bidAvailability(r.practitioner,{...d,start:date},bookings,from).eligible){availableFrom=date;break;}}
   return {...r,availableFrom};
  }).sort((a,b)=>Number(b.eligible)-Number(a.eligible)||sort(a,b));
- return {exact,alternatives,unavailable:rows.filter(r=>r.ownOffering&&!r.eligible),shortfall:Math.max(0,d.count-exact.length)};
+ return {exact,alternatives,unavailable:rows.filter(r=>r.ownOffering&&(!r.eligible||!benchNow(r.practitioner))),shortfall:Math.max(0,d.count-exact.length)};
 }
 function audit(action:string,r:SupportRequest){auditEvents.push({id:`aud-${r.id}-${r.status}`,timestamp:new Date().toISOString(),agent:getPersonaId()==='partner'?PARTNER.name:r.rmName,action,dataAccessed:[`practitioner:${r.practitionerId}`,`pursuit:${r.draft.pursuitId}`,'availability','independence'],outcome:r.status,humanOverride:true});}
 export function requestBidHelp(d:BidDraft,ids:string[],from=new Date()){

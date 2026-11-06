@@ -77,6 +77,7 @@ export function isEmEngagement(id: string): boolean {
 }
 
 export function getOpenRoles(e: Engagement): OpenRole[] {
+  if(e.id.endsWith('-SUPPORT'))return [];
   return (ROLE_PLAN[e.client] ?? []).map((r, i) => ({ ...r, id: `OR-${e.id}-${i + 1}`, engagementId: e.id }));
 }
 
