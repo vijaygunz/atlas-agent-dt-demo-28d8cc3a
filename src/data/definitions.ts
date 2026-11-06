@@ -45,9 +45,10 @@ export function availabilityStreak(p:Practitioner,bookings:readonly Allocation[]
  const maximum=Math.min(14,employmentWeeks);
  if(maximum===0)return {ageWeeks:0,since:null,band:benchAgeBand(0),historyLimited:false};
  const own=bookings.filter(a=>a.practitionerId===p.id);let ageWeeks=maximum;
- // Capacity is constant between booking/leave boundaries; inspect each boundary,
- // plus employment start, rather than iterating years of unchanged free weeks.
+ // Holidays can change availability between booking boundaries.
  const candidates=new Set([0,-maximum+1]);
+ const country=holidayCountry(p.homeCountry||p.country);
+ getHolidays().filter(h=>h.country===country).forEach(h=>{const week=Math.floor((startOfWeek(new Date(h.date)).getTime()-monday.getTime())/(7*86400000));if(week<=0&&week>-maximum)candidates.add(week);});
  [...own,...p.onLeave].forEach(a=>{[a.startWeek,a.startWeek-1,a.endWeek,a.endWeek+1].forEach(w=>{if(w<=0&&w>-maximum)candidates.add(w);});});
  for(const week of [...candidates].sort((a,b)=>b-a)){const a=weeklyAvailability(p,week,own,from);if(!a.counted||a.workingDays===0){ageWeeks=-week;break;}}
  const since=new Date(monday);since.setUTCDate(since.getUTCDate()-(ageWeeks-1)*7);

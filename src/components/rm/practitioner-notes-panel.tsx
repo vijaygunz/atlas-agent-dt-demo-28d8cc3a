@@ -19,6 +19,7 @@ import { DEMO_RESOURCE_MANAGER } from "@/data/rm-fields";
 import { weeks } from "@/data/calendar";
 import { getAllocatedPercent } from "@/data/selectors";
 import { useRmViewing } from '@/data/rm-viewing';
+import { canSeeField, usePolicyVersion } from '@/data/admin-policy';
 
 const tag = "whitespace-nowrap px-1.5 py-0 text-[10px] font-normal";
 
@@ -44,6 +45,7 @@ export function PractitionerNotesPanel({
   onClose: () => void;
 }) {
   const viewing = useRmViewing();
+  usePolicyVersion();
   useNotesVersion();
   const [note, setNote] = useState("");
   const [reply, setReply] = useState("");
@@ -79,8 +81,7 @@ export function PractitionerNotesPanel({
               </SheetDescription>
               <p className="pt-1 text-xs">
                 <span className="text-muted-foreground">Performance + utilisation: </span>
-                {/* Resource Managers are not cleared for restricted people data (same rule as the audit log). */}
-                <span className="rounded bg-muted/60 px-1 text-muted-foreground">•••••• restricted</span>
+                <span className="rounded bg-muted/60 px-1 text-muted-foreground">{canSeeField('perf util %')?p.performanceRating:'•••••• restricted'}</span>
                 {" · "}
                 {Math.round(weeks.reduce((sum, w) => sum + getAllocatedPercent(p.id, w.index), 0) / weeks.length)}% avg utilisation (13 wks)
               </p>

@@ -15,9 +15,11 @@ import type { Practitioner } from '@/data/types';
 import { EditableBooking } from './editable-booking';
 import { cn } from '@/lib/utils';
 import { formatNumber, t } from '@/locales/i18n';
+import { getHolidays, holidayCountry, holidayStore } from '@/data/admin-calendar';
 
 interface Props { people:{p:Practitioner;bars:TimelineBar[]}[];drafts:BookingEdit[];start:string;end:string;anchor:Date;dayWidth:number;zoom:string;editMode:boolean;actIds:Set<string>;selected:Set<string>;onSelect:(b:ClientBooking,shift:boolean)=>void;onContext:(b:ClientBooking,action:'split'|'copy'|'release')=>void;onKeyboard:(b:ClientBooking,days:number)=>void;onCandidate:(role:ClientRole,gap:StaffingGap,p:Practitioner)=>void }
 export function ClientScheduling(props:Props){
+ holidayStore.useVersion();
  const {people,drafts,start,end,anchor,dayWidth,editMode,actIds}=props;
  const [collapsed,setCollapsed]=useState<Set<string>>(new Set());
  const [target,setTarget]=useState<{role:ClientRole;gap:StaffingGap}|null>(null);
@@ -45,7 +47,7 @@ export function ClientScheduling(props:Props){
 function RoleTrack({role,position,editMode,selected,actIds,open,onSelect,onContext,onKeyboard}:{role:ClientRole;position:(a:string,b:string)=>{left:number;width:number};editMode:boolean;selected:Set<string>;actIds:Set<string>;open:(r:ClientRole,g:StaffingGap)=>void;onSelect:Props['onSelect'];onContext:Props['onContext'];onKeyboard:Props['onKeyboard']}){
  const {setNodeRef,isOver}=useDroppable({id:`client-role-${role.id}`,disabled:!editMode,data:{clientRole:role}});
  return <div ref={setNodeRef} data-client-role={role.id} className={cn('absolute inset-0',isOver&&'ring-2 ring-primary')}>
- {role.bookings.map((b,i)=><EditableBooking key={b.bar.id} bar={b.bar} personId={b.person.id} enabled={editMode&&actIds.has(b.person.id)} selected={selected.has(b.bar.id)} label={`${b.person.name} · ${b.bar.title}`} displayTitle={b.person.name} style={{...position(b.bar.start,b.bar.end),top:8+i*26}} onSelect={shift=>onSelect(b,shift)} onContext={a=>onContext(b,a)} onKeyboard={d=>onKeyboard(b,d)}/>)}
+ {role.bookings.map((b,i)=><div key={b.bar.id}><EditableBooking bar={b.bar} personId={b.person.id} enabled={editMode&&actIds.has(b.person.id)} selected={selected.has(b.bar.id)} label={`${b.person.name} · ${b.bar.title}`} displayTitle={b.person.name} style={{...position(b.bar.start,b.bar.end),top:8+i*26}} onSelect={shift=>onSelect(b,shift)} onContext={a=>onContext(b,a)} onKeyboard={d=>onKeyboard(b,d)}/>{getHolidays().filter(h=>h.country===holidayCountry(b.person.homeCountry||b.person.country)&&h.date>=b.bar.start&&h.date<=b.bar.end).map(h=><span key={h.id} title={h.name} className="holiday-pattern pointer-events-none absolute z-10 h-6" style={{...position(h.date,h.date),top:8+i*26}}/>)}</div>)}
  {role.explicit&&staffingGaps(role).map(g=><div key={g.start} className="client-needs absolute flex h-8 items-center gap-2 overflow-hidden rounded-sm border border-border px-2 text-xs" style={{...position(g.start,g.end),top:8+role.bookings.length*26}}><span className="shrink-0">{t('client_needs',{defaultValue:'Needs staffing'})}</span><Button size="sm" variant="outline" className="h-6 shrink-0 px-2 text-xs" aria-label={`Find candidates for ${role.id}`} onClick={()=>open(role,g)}><UserSearch className="size-3"/>{t('client_find',{defaultValue:'Find candidates'})}</Button></div>)}
  </div>;
 }
