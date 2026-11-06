@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Run the full existing regression suite and translation checks (225 passed on sequential rerun)
+- [x] Execute the eight-persona functionality pass; partial business-action coverage, not full sign-off
+- [x] Record verified outcomes, reproduced translation issues and unverified workflows in the functionality report
+
 - [x] Verify sign-in in all ten languages, mid-session switching, reloads and sign-out/re-entry
 - [x] Exercise loaded navigation for all eight personas and multilingual request/Ask Atlas flows; report remaining English helper copy, a missing-key warning and intermittent AI fallback
 
