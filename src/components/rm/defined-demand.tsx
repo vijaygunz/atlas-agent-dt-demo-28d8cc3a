@@ -6,8 +6,10 @@ import { DEMAND_SCOPES, demandSplit, getDefinedDemand, getDemandScope, setDemand
 import { DEFINITIONS } from '@/data/definitions';
 import { weekAt } from '@/data/calendar';
 import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/components/ui/select';
+import { pricingVersions } from '@/data/pricing-import';
+import { stageOverrides } from '@/data/pursuit-holds';
 export function DefinedDemand({compact=false}:{compact?:boolean}){
- const v=useRmViewing();useDemandScopeVersion();const scope=getDemandScope(v.userId);
+ const v=useRmViewing();useDemandScopeVersion();pricingVersions.useVersion();stageOverrides.useVersion();const scope=getDemandScope(v.userId);
  const rows=getDefinedDemand(v.isRm?v.people:getFilteredPractitioners(),scope);const split=demandSplit(rows);
  return <section className="min-w-0 space-y-3" aria-label="Open demand scope">{compact?<Select value={scope} onValueChange={id=>setDemandScope(v.userId,id as keyof typeof DEMAND_SCOPES)}><SelectTrigger className="h-7 w-full text-xs" aria-label="Demand scope"><SelectValue/></SelectTrigger><SelectContent>{Object.entries(DEMAND_SCOPES).map(([id,label])=><SelectItem key={id} value={id}>{label}</SelectItem>)}</SelectContent></Select>:<div className="flex flex-wrap gap-1" role="group" aria-label="Demand scope">{Object.entries(DEMAND_SCOPES).map(([id,label])=><Button key={id} size="sm" variant={scope===id?'default':'outline'} onClick={()=>setDemandScope(v.userId,id as keyof typeof DEMAND_SCOPES)}>{label}</Button>)}</div>}
  <p className={compact?'text-xl font-semibold tabular-nums':'text-3xl font-semibold tabular-nums'}>{split.total.toFixed(1)} <span className="text-sm font-normal text-muted-foreground">average weekly open FTE</span></p>
