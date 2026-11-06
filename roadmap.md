@@ -1,8 +1,10 @@
 # Roadmap
 
-- [ ] Add engagement CR links, level ranges, source-team selection and HC OWT fictional cohort
-- [ ] Connect plain-English parsing, source-first shortlists, project evidence and RM notifications
-- [ ] Gate confirmation by CR budget, support budget-raise requests and verify complete uplift flow
+- [x] Add engagement CR editor/links, strict level ranges, hierarchical source-team selection and 60 HC OWT practitioners (20 with M&A evidence)
+- [x] Connect plain-English review, source-first shortlists, outside-team toggle, project histories and source-RM notification/book selection
+- [x] Verify CR budget block/raise and client-approved confirmation, structured/new-CR mobile flow and source RM notification; 32 uplift, 28 pricing, 62 shared and 40 scheduling test runs passed
+- [ ] Hosted request/hold refresh remains inconsistent on repeat browser runs; full repeatable hosted-flow sign-off needs reconciliation investigation
+- [ ] New uplift labels use English fallback in non-English catalogues; translation review remains outstanding
 
 - [x] Add browser pricing upload, saved template mapping, worksheet selection, row diagnostics and downloadable summary/weekly template
 - [x] Preview weekly hours/FTE and policy-masked money, confirm role/version diffs and audit filename/uploader/time; imports remain browser-local planning data
