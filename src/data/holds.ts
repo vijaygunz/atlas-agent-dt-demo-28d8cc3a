@@ -87,6 +87,11 @@ export function hydrateConfirmations(list: ConfirmationRecord[]): void {
   list.forEach((record) => confirmations.set(record.holdId, record));
 }
 
+/** Read a recorded chain without constructing hold views or mutating seed flags. */
+export function getRecordedConfirmation(holdId: string): ConfirmationRecord | undefined {
+  return confirmations.get(holdId);
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const off = subscribeRequests(listener);

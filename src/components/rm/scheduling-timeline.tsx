@@ -15,6 +15,7 @@ import { teamStore, stageOverrides } from '@/data/pursuit-holds';
 import { allocationIndex, bookedPercentOnDate, dateAfter, daysBetween, isWorkingDate, rangeUtilisation, timelineBars, type TimelineKind } from '@/data/scheduling-timeline';
 import { formatDate, formatNumber, t } from '@/locales/i18n';
 import { cn } from '@/lib/utils';
+import { BookingDetailsPanel, type BookingSelection } from './booking-details-panel';
 
 const KIND_LABELS: Record<TimelineKind, string> = { confirmed: 'Confirmed', soft: 'Soft-booked', proposed: 'Proposed by agent', pursuit: 'Pursuit hold', leave: 'Leave', internal: 'Training / internal' };
 const kindLabel = (kind: TimelineKind) => t(`timeline_kind_${kind}`, { defaultValue: KIND_LABELS[kind] });
@@ -37,8 +38,10 @@ export function SchedulingTimeline() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [details, setDetails] = useState<BookingSelection | null>(null);
   const [jumpId, setJumpId] = useState<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => { setDetails(null); }, [viewing.scopeKey]);
   const valid = start <= end && daysBetween(start, end) < 732;
   const count = valid ? daysBetween(start, end) + 1 : 0;
   const dayWidth = zoom === 'day' ? 42 : zoom === 'week' ? 20 : 8;
@@ -110,12 +113,13 @@ export function SchedulingTimeline() {
         {vertical.getVirtualItems().map(item => { const row = rows[item.index]; if (!row) return null; const person = row.person; return <div key={item.key} className="timeline-row absolute grid w-full border-b border-border" style={{ top: item.start - 64, height: item.size }}>
           {!person ? <><div className="sticky left-0 z-20 border-r border-border bg-secondary"><Button variant="ghost" className="h-full w-full justify-start rounded-none px-3 text-xs" onClick={() => setCollapsed(current => { const next = new Set(current); if (next.has(row.group)) next.delete(row.group); else next.add(row.group); return next; })} aria-expanded={!collapsed.has(row.group)}>{collapsed.has(row.group) ? <ChevronRight className="size-3" /> : <ChevronDown className="size-3" />}<span className="truncate">{row.group}</span><span className="ml-auto tabular-nums">{row.count}</span></Button></div><div className="bg-secondary/50" /></> : <><div className={cn('timeline-left sticky left-0 z-20 grid items-center gap-2 border-r border-border bg-background px-3', query && person.p.name.toLowerCase().includes(query.toLowerCase()) && 'bg-accent')}><div className="min-w-0"><p className="truncate text-xs font-medium" title={person.p.name}>{person.p.name}</p><WorkforceChips person={person.p} /></div><span className="text-[11px]">{person.p.levelBand}</span><span className="text-right text-xs tabular-nums">{formatNumber(person.util)}%</span></div>
           <div className="relative overflow-hidden">{visibleDays.map(d => { const date = dateAfter(start, d.index); const over = bookedPercentOnDate(person.p, person.bars, date); return <div key={d.key} className={cn('absolute inset-y-0 border-r border-border/40', !isWorkingDate(person.p, date) && 'bg-muted')} style={{ left: d.start, width: dayWidth }}>{over > 100 && <span className="absolute inset-x-0 bottom-0 h-1 bg-destructive" title={`${date}: ${over}%`} />}</div>; })}
-            {person.bars.filter(b => daysBetween(start, b.end) >= minDay && daysBetween(start, b.start) <= maxDay).map(b => { const left = Math.max(0, daysBetween(start, b.start)); const right = Math.min(count, daysBetween(start, b.end) + 1); return <Button key={b.id} variant="ghost" aria-pressed={selected === b.id} aria-label={`${kindLabel(b.kind)}: ${b.title}${b.percent === null ? '' : ` · ${b.percent}%`}`} title={`${b.title} · ${b.start} – ${b.end}${b.percent === null ? '' : ` · ${b.percent}%`}`} onClick={() => setSelected(b.id)} className={cn('timeline-booking absolute justify-start overflow-hidden rounded-sm px-2 text-[11px]', `timeline-${b.kind}`, selected === b.id && 'ring-2 ring-foreground ring-offset-1')} style={{ left: left * dayWidth + 2, width: Math.max(2, (right - left) * dayWidth - 4), top: 8 + b.lane * 26 }}><span className="truncate">{b.title}{b.percent === null ? '' : ` · ${formatNumber(b.percent)}%`}</span></Button>; })}
+            {person.bars.filter(b => daysBetween(start, b.end) >= minDay && daysBetween(start, b.start) <= maxDay).map(b => { const left = Math.max(0, daysBetween(start, b.start)); const right = Math.min(count, daysBetween(start, b.end) + 1); return <Button key={b.id} variant="ghost" aria-pressed={selected === b.id} aria-label={`${kindLabel(b.kind)}: ${b.title}${b.percent === null ? '' : ` · ${b.percent}%`}`} title={`${b.title} · ${b.start} – ${b.end}${b.percent === null ? '' : ` · ${b.percent}%`}`} onClick={() => { setSelected(b.id); setDetails({ person: person.p, bar: b, bars: person.bars }); }} className={cn('timeline-booking absolute justify-start overflow-hidden rounded-sm px-2 text-[11px]', `timeline-${b.kind}`, selected === b.id && 'ring-2 ring-foreground ring-offset-1')} style={{ left: left * dayWidth + 2, width: Math.max(2, (right - left) * dayWidth - 4), top: 8 + b.lane * 26 }}><span className="truncate">{b.title}{b.percent === null ? '' : ` · ${formatNumber(b.percent)}%`}</span></Button>; })}
             {todayOffset >= 0 && todayOffset < count && <div className="pointer-events-none absolute inset-y-0 z-10 border-l-2 border-destructive" style={{ left: (todayOffset + .5) * dayWidth }} />}
           </div></>}
         </div>; })}
       </div>
       {todayOffset >= 0 && todayOffset < count && <span className="pointer-events-none absolute top-10 z-40 bg-destructive px-1 text-[10px] text-destructive-foreground" style={{ left: `calc(var(--timeline-left) + ${(todayOffset + .5) * dayWidth}px)` }}>Today</span>}
     </div></DndContext>}
+    <BookingDetailsPanel selection={details} onClose={() => setDetails(null)} />
   </section>;
 }

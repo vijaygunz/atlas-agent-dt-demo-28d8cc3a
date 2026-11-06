@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add booking details, collapsible checks/economics and existing discussion thread; missing role/approval/attendance evidence stays explicit
+- [x] Verify all six non-saving forms, unchanged saved staffing state, discussion posting, X/Esc and mobile layout; 29 tests and ten-language catalogue checks passed
+
 - [x] Build the read-only RM scheduling timeline with shared scope, grouped rows and two-axis virtualisation
 - [x] Verify timeline dates, stacking and part-time utilisation (26 tests); booking selection, zoom/grouping, saved filters, 765-person scrolling and desktop/tablet/mobile layouts passed with no page errors
 
