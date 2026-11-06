@@ -63,6 +63,7 @@ import { workforceSettings } from '@/data/workforce-settings';
 import { RmReportNavigation } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
+import { CommercialSearch } from './commercial-search';
 
 import {canAccessAdmin,usePolicyVersion} from '@/data/admin-policy';
 import {useRmViewing} from '@/data/rm-viewing';
@@ -346,6 +347,7 @@ export function AppShell({
               <span className="hidden min-w-0 truncate sm:block min-[900px]:hidden">{brand}</span>
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
+                <CommercialSearch />
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
                   <SelectTrigger
                     data-tour="persona-switcher"

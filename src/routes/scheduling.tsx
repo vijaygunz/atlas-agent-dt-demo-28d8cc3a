@@ -42,6 +42,7 @@ import { SchedulingTimeline } from '@/components/rm/scheduling-timeline';
 type Scope = "mine" | OrgLevel | "ap";
 
 export const Route = createFileRoute("/scheduling")({
+  validateSearch:(s:Record<string,unknown>)=>({board:s['board']==='client'?'client' as const:'resource' as const,engagement:typeof s['engagement']==='string'?s['engagement']:undefined}),
   component: SchedulingPage,
   head: () => ({
     meta: [
@@ -124,7 +125,8 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
 
 function SchedulingPage() {
   const viewing = useRmViewing();
-  return viewing.isRm ? <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell> : <LegacySchedulingPage />;
+  const search=Route.useSearch();
+  return viewing.isRm||search.board==='client' ? <AppShell title="Scheduling" description=""><SchedulingTimeline targetEngagement={search.engagement} initialView={search.board}/></AppShell> : <LegacySchedulingPage />;
 }
 
 function LegacySchedulingPage() {

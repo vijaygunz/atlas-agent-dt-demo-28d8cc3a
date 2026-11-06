@@ -1,4 +1,5 @@
 import {createFileRoute,notFound} from '@tanstack/react-router';
+import {AdminRateCard} from '@/components/rm/admin-rate-card';
 import {BookAdminPage} from '@/components/rm/admin-books';
 import {SkillGroupingPage} from '@/components/rm/admin-skills';
 import {HolidaysPage,PermissionsPage,RestrictedFieldsPage,AdminSettingsPage,AdminChangeLog} from '@/components/rm/admin-pages';

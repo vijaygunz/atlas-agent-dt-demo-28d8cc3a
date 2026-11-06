@@ -1,0 +1,10 @@
+import {useState} from 'react';
+import {useNavigate} from '@tanstack/react-router';
+import {Search} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Dialog,DialogContent,DialogHeader,DialogTitle} from '@/components/ui/dialog';
+import {engagements,allocations} from '@/data/seed';
+import {useRmViewing} from '@/data/rm-viewing';
+import {commercialEngagement} from '@/data/commercial';
+export function CommercialSearch(){const [open,setOpen]=useState(false),[query,setQuery]=useState('');const viewing=useRmViewing(),navigate=useNavigate();const matches=engagements.filter(e=>!viewing.isRm||allocations.some(a=>a.engagementId===e.id&&viewing.ids.has(a.practitionerId))).filter(e=>{const c=commercialEngagement(e);return `${c.engagementCode} ${c.opportunityCode} ${e.name} ${e.client}`.toLowerCase().includes(query.trim().toLowerCase());}).slice(0,30);return <><Button variant="ghost" size="icon" aria-label="Global search" title="Global search" onClick={()=>{setQuery('');setOpen(true);}}><Search className="size-4"/></Button><Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Search engagements</DialogTitle></DialogHeader><Input aria-label="Search engagements and codes" placeholder="Engagement or opportunity code" value={query} onChange={e=>setQuery(e.target.value)}/><div className="max-h-80 overflow-auto">{matches.map(e=>{const c=commercialEngagement(e);return <Button key={e.id} variant="ghost" className="h-auto w-full justify-start whitespace-normal py-3 text-left" onClick={()=>{setOpen(false);void navigate({to:'/scheduling',search:prev=>({...prev,board:'client',engagement:e.id})});}}><span><span className="block font-medium">{c.engagementCode} · {c.opportunityCode}</span><span className="block text-xs text-muted-foreground">{e.client} · {e.name}</span></span></Button>;})}{!matches.length&&<p className="py-4 text-sm text-muted-foreground">No matching engagements in your current scope.</p>}</div></DialogContent></Dialog></>;}
