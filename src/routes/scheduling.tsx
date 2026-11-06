@@ -124,6 +124,11 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
 
 function SchedulingPage() {
   const viewing = useRmViewing();
+  return viewing.isRm ? <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell> : <LegacySchedulingPage />;
+}
+
+function LegacySchedulingPage() {
+  const viewing = useRmViewing();
   const version = useRequestVersion();
   const orgVersion = useOrgVersion();
   const [scope, setScope] = useState<Scope>("mine");
@@ -253,8 +258,6 @@ function SchedulingPage() {
       </Select>
     );
   };
-
-  if (viewing.isRm) return <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell>;
 
   return (
     <AppShell
