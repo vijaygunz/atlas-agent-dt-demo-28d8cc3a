@@ -10,12 +10,13 @@ import { Label } from '@/components/ui/label';
 import { bookAssignments } from '@/data/books';
 import { rmUsers, setRmUser, setViewing, setUpCover, useRmViewing } from '@/data/rm-viewing';
 import { LeadershipReadOnlyBanner } from './leadership-dashboard';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 export const shortDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export function ViewingCount({ shown, total }: { shown: number; total: number }) {
   return <p className="text-sm text-muted-foreground" data-testid="viewing-count">Showing {shown.toLocaleString()} of {total.toLocaleString()} people in this view</p>;
 }
-export function ViewingSwitcher() {
+export function ViewingSwitcher({ compact = false }: { compact?: boolean }) {
   const v = useRmViewing();
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState('rm-natasha');
@@ -26,6 +27,7 @@ export function ViewingSwitcher() {
   const [reason, setReason] = useState<'leave' | 'sick' | 'other'>('leave');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  if (compact) return <Popover><PopoverTrigger asChild><Button variant="outline" size="sm" className="max-w-[220px]" aria-label="Viewing books"><BookOpen className="size-3.5 shrink-0" /><span className="min-w-0 truncate">Viewing · {v.viewing === 'today' ? 'Today’s books' : v.viewing === 'all' ? 'All my books' : v.available.find(b => b.book.id === v.viewing)?.book.name ?? v.viewing}</span></Button></PopoverTrigger><PopoverContent align="end" className="max-h-[75dvh] w-[min(560px,calc(100vw-24px))] overflow-auto"><ViewingSwitcher /></PopoverContent></Popover>;
   if (!v.isRm) return null;
   if (v.readOnly) return <LeadershipReadOnlyBanner />;
   const own = v.available.filter(b => bookAssignments.some(a => a.rmId === v.userId && a.bookId === b.book.id));
