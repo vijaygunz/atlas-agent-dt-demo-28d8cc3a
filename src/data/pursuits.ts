@@ -14,6 +14,8 @@ export interface Pursuit {
   capabilityQueries: string[];
   /** Practitioner IDs pencilled in for the bid team / proposed delivery team. */
   proposedTeam: string[];
+  rfpWindow?: { startDate: string; endDate: string; startWeek: number; forWeeks: number; percent: number };
+  rfpOwner?: string;
 }
 
 export const pursuits: Pursuit[] = [

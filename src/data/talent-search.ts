@@ -12,6 +12,8 @@ import type { FitFactor } from "./shortlist";
 import { ALL_CAPABILITIES, GRADES, INDUSTRIES, type Clearance, type Grade, type Industry, type Practitioner } from "./types";
 import { getPersonaId } from './session';
 import { getRmView } from './rm-viewing';
+import { parseRelativeWindow, type SearchWindow } from './relative-dates';
+import { classifyRfpWindow, type RfpGroup, RFP_GROUPS } from './rfp-availability';
 
 export type DeliveryExp = "project" | "operate" | "hybrid";
 
@@ -36,6 +38,7 @@ export interface TalentFilters {
   deliveryModel: DeliveryExp | null;
   /** Client to check independence against. */
   client: string | null;
+  dateWindow?: SearchWindow | null;
 }
 
 export const EMPTY_FILTERS: TalentFilters = {
@@ -60,12 +63,6 @@ const CERT_KEYWORDS: Array<[RegExp, string]> = [
   [/servicenow csa|\bcsa\b/, "ServiceNow Certified System Administrator"],
   [/\btogaf\b/, "TOGAF Enterprise Architecture"],
 ];
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-
-function weekFromDate(d: Date): number {
-  const start = Date.parse(weeks[0]?.startDate ?? "2026-10-26");
-  return Math.max(0, Math.min(25, Math.floor((d.getTime() - start) / (7 * 864e5))));
-}
 
 export interface ParsedSearch { filters: TalentFilters; notes: string[] }
 
@@ -100,15 +97,13 @@ export function parseTalentQuery(text: string): ParsedSearch {
 
   if (/open to (singapore )?secondment|willing to (relocate|travel)|mobile/.test(t)) f.openToSecondment = true;
 
-  const mon = MONTHS.findIndex((m) => new RegExp(`(available|from|start(ing)?)\\s+(from\\s+)?(early\\s+|mid\\s+)?${m}`).test(t));
-  if (mon >= 0) {
-    const base = new Date(weeks[0]?.startDate ?? "2026-10-26");
-    const y = mon < base.getMonth() ? base.getFullYear() + 1 : base.getFullYear();
-    f.availableFromWeek = weekFromDate(new Date(y, mon, 1));
-    notes.push(`"Available from ${MONTHS[mon]}" read as week ${f.availableFromWeek + 1} of the forecast.`);
-  } else if (/available (now|immediately)/.test(t)) f.availableFromWeek = 0;
-  const forW = t.match(/for (\d+) weeks?/); if (forW) f.forWeeks = Number(forW[1]);
-  const pct = t.match(/(\d{2,3})\s*%/); if (pct) f.atPercent = Number(pct[1]);
+  const window = parseRelativeWindow(text);
+  if (window) {
+    f.dateWindow = window; f.availableFromWeek = window.startWeek;
+    notes.push(`${window.source} → w/c ${window.startDate} to w/c ${window.endDate}. ${window.outsideForecast ? 'Outside the 52-week forecast; choose an earlier or shorter window.' : 'Monday of the containing week.'}`);
+  }
+  const forW = [...t.matchAll(/for (\d+) weeks?/g)].at(-1); if (forW) f.forWeeks = Number(forW[1]);
+  const pct = [...t.matchAll(/(\d{1,3})\s*%/g)].at(-1); if (pct) f.atPercent = Math.max(1,Math.min(100,Number(pct[1])));
 
   const gm: Array<[RegExp, Grade]> = [[/\bdirectors?\b/, "Director"], [/senior managers?/, "Senior Manager"], [/\bmanagers?\b/, "Manager"], [/senior consultants?/, "Senior Consultant"], [/\bconsultants?\b/, "Consultant"], [/\banalysts?\b|\bjuniors?\b/, "Analyst"]];
   for (const [re, g] of gm) if (re.test(t)) { f.grades = [g]; break; }
@@ -141,12 +136,14 @@ export interface TalentResult {
   matchedProjects: string[];
   factors: FitFactor[];
   why: string;
+  availabilityGroup: RfpGroup;
+  confidenceReason: string;
 }
 export interface TalentFilteredOut { practitioner: Practitioner; reason: string }
 export interface TalentSearchResult {
   results: TalentResult[];
   filteredOut: TalentFilteredOut[];
-  summary: { byCountry: Record<string, number>; byGrade: Record<string, number>; byCapability: Record<string, number> };
+  summary: { byCountry: Record<string, number>; byGrade: Record<string, number>; byCapability: Record<string, number>; byGroup: Record<RfpGroup, number> };
 }
 
 const clientTypeOf = (client: string) => client.split(" ")[0]!;
@@ -183,11 +180,13 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
     if (f.interestIndustry && !(i?.preferredIndustries.includes(f.interestIndustry))) continue;
     if (f.openToSecondment && !(i ? i.mobility === "open to secondment" : p.willingToTravel)) continue;
 
-    const forecast = getAvailabilityForecast(p.id);
     const from = f.availableFromWeek ?? 0;
-    const win = forecast.slice(from, from + Math.max(1, f.forWeeks));
+    if(from<0 || from+f.forWeeks>52)continue;
+    const forecast = getAvailabilityForecast(p.id,from,Math.max(1,f.forWeeks));
+    const win = forecast;
     const okWeeks = win.filter((w) => w.availablePct >= f.atPercent).length;
-    if (f.availableFromWeek !== null && okWeeks < Math.ceil(win.length * 0.75)) continue;
+    const availabilityGroup = f.availableFromWeek !== null ? classifyRfpWindow(p.id, from, f.forWeeks, f.atPercent, forecast) : 'Free';
+    if (!availabilityGroup) continue;
     const conf: Confidence = win.some((w) => w.confidence === "low") ? "low" : win.some((w) => w.confidence === "medium") ? "medium" : "high";
 
     if (f.client) {
@@ -203,7 +202,7 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
       ? Math.round((prof.skills.filter((x) => skillHits.includes(x.name) && (x.evidence === "certified" || x.evidence === "manager-validated")).length / skillHits.length) * 100)
       : 40;
 
-    const firstOk = forecast.find((w) => w.availablePct >= f.atPercent);
+    const firstOk = win.find((w) => w.availablePct >= f.atPercent);
     const why = [
       skillHits.length ? `Has ${skillHits.join(", ")} at the level asked` : `Works in ${p.capability}`,
       projects.length ? `${projects.length} relevant past project${projects.length > 1 ? "s" : ""}${f.industry ? ` in ${f.industry}` : ""}` : "",
@@ -215,7 +214,9 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
     results.push({
       practitioner: p,
       confidence: conf,
-      availableFromLabel: firstOk ? firstOk.label : "Beyond 26 weeks",
+      availabilityGroup,
+      confidenceReason: win.find(w => w.confidence === conf)?.confidenceReason ?? '',
+      availableFromLabel: firstOk ? firstOk.label : "Beyond 52 weeks",
       matchedSkills: skillHits,
       matchedProjects: projects.slice(0, 3).map((h) => `${h.engagementName} · ${h.client} (${h.industry})`),
       factors: [
@@ -229,10 +230,11 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
     });
   }
 
-  results.sort((a, b) => b.factors.reduce((s, x) => s + x.value, 0) - a.factors.reduce((s, x) => s + x.value, 0));
+  results.sort((a, b) => RFP_GROUPS.indexOf(a.availabilityGroup) - RFP_GROUPS.indexOf(b.availabilityGroup) || b.factors.reduce((s, x) => s + x.value, 0) - a.factors.reduce((s, x) => s + x.value, 0));
   const top = results.slice(0, limit);
-  const summary = { byCountry: {} as Record<string, number>, byGrade: {} as Record<string, number>, byCapability: {} as Record<string, number> };
+  const summary = { byCountry: {} as Record<string, number>, byGrade: {} as Record<string, number>, byCapability: {} as Record<string, number>, byGroup: Object.fromEntries(RFP_GROUPS.map(g => [g, 0])) as Record<RfpGroup, number> };
   results.forEach((r) => {
+    summary.byGroup[r.availabilityGroup] += 1;
     summary.byCountry[r.practitioner.homeCountry] = (summary.byCountry[r.practitioner.homeCountry] ?? 0) + 1;
     summary.byGrade[r.practitioner.grade] = (summary.byGrade[r.practitioner.grade] ?? 0) + 1;
     summary.byCapability[r.practitioner.capability] = (summary.byCapability[r.practitioner.capability] ?? 0) + 1;

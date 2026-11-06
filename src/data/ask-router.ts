@@ -14,9 +14,12 @@ import { getCountryComparison, getOverallUtilisation, getUtilisationByWeek } fro
 import { practitioners } from "./seed";
 import type { PersonaId } from "./session";
 import { EMPTY_FILTERS, parseTalentQuery, runTalentSearch, TOTAL_MATCHES } from "./talent-search";
+import type { TalentFilters } from './talent-search';
+import { parseRelativeWindow } from './relative-dates';
+import { canViewRfpName, auditRfpNames } from './rfp-teams';
 
 export type AskLinkTo = "/talent-search" | "/capability-query" | "/scenarios" | "/capacity" | "/people/$id" | "/dashboard" | "/";
-export interface AskLink { to: AskLinkTo; label: string; params?: { id: string } }
+export interface AskLink { to: AskLinkTo; label: string; params?: { id: string }; search?: { q: string } }
 export type AskIntent = "scenario" | "capability" | "availability" | "utilisation" | "talent";
 export interface RoutedAnswer {
   intent: AskIntent;
@@ -24,6 +27,7 @@ export interface RoutedAnswer {
   numbers: { label: string; value: string }[];
   link: AskLink;
   provenance: Provenance;
+  talentFilters?: TalentFilters;
 }
 
 const COUNTRIES = ["Singapore", "Malaysia", "Indonesia", "Thailand", "Philippines", "Vietnam", "Australia"];
@@ -82,6 +86,7 @@ function availability(q: string, persona: PersonaId): RoutedAnswer | null {
   const self = /\b(i|me|my)\b/i.test(q) && persona === "practitioner" ? getSelf() : undefined;
   const p = named ?? self;
   if (!p) return null;
+  if (!canViewRfpName(p.capability,persona)) return null;
   const f = getAvailabilityForecast(p.id);
   const firstFree = f.find((w) => w.availablePct >= 50 && !w.onLeave);
   const free13 = f.slice(0, 13).reduce((s, w) => s + (w.availablePct / 100) * 5, 0);
@@ -89,7 +94,7 @@ function availability(q: string, persona: PersonaId): RoutedAnswer | null {
     intent: "availability",
     text: firstFree
       ? `${p.name} is next at least 50% free from ${firstFree.label} (${firstFree.availablePct}% free, ${firstFree.confidence.toLowerCase()} confidence).`
-      : `${p.name} is not 50% free at any point in the next 26 weeks.`,
+      : `${p.name} is not 50% free at any point in the next 52 weeks.`,
     numbers: [
       { label: "Free days, next 13 weeks", value: `${Math.round(free13)}` },
       { label: "Booked this week", value: `${f[0]?.allocatedPct ?? 0}%` },
@@ -136,28 +141,32 @@ function utilisation(q: string, persona: PersonaId): RoutedAnswer | null {
 }
 
 function talent(q: string, persona: PersonaId): RoutedAnswer | null {
-  if (!/\b(who|find|anyone|people|someone|bench|search)\b/i.test(q)) return null;
+  if (!/\b(who|find|anyone|people|someone|bench|search|available|rfp)\b/i.test(q)) return null;
   const { filters, notes } = parseTalentQuery(q);
   const used = Object.entries(filters).filter(([k, v]) => k !== "text" && JSON.stringify(v) !== JSON.stringify((EMPTY_FILTERS as unknown as Record<string, unknown>)[k]));
   if (!used.length) return null;
   const r = runTalentSearch(filters);
   const total = TOTAL_MATCHES(r);
-  const countsOnly = persona === "pursuit-lead" || persona === "regional-managing-partner";
-  const top = r.results.slice(0, 3);
+  const top = r.results.filter(t=>canViewRfpName(t.practitioner.capability,persona)).slice(0, 3);
+  const countsOnly = persona === "regional-managing-partner" || (persona === 'pursuit-lead' && !top.length);
+  if(persona==='pursuit-lead'&&top.length)auditRfpNames(top.map(t=>t.practitioner.id));
+  const conversion = filters.dateWindow ? ` ${filters.dateWindow.source} → w/c ${filters.dateWindow.startDate} to w/c ${filters.dateWindow.endDate}, ${filters.forWeeks} weeks at ${filters.atPercent}%. Low confidence beyond confirmed bookings: pipeline and expected roll-offs only.` : '';
   const byCountry = Object.entries(r.summary.byCountry).sort((a, b) => b[1] - a[1]).slice(0, 3);
   return {
     intent: "talent",
     text: total === 0
       ? "Nobody matches those filters. Try loosening the skill, grade or availability."
       : countsOnly
-        ? `${total} people match. Top countries: ${byCountry.map(([c, n]) => `${c} ${n}`).join(", ")}.`
-        : `${total} people match. Best fits: ${top.map((t) => `${t.practitioner.name} (${t.practitioner.grade}, ${t.practitioner.country}, available ${t.availableFromLabel})`).join("; ")}.`,
+        ? `${total} people match.${conversion} Counts by level: ${Object.entries(r.summary.byGrade).map(([k,n])=>`${k} ${n}`).join(', ')}. By Offering: ${Object.entries(r.summary.byCapability).map(([k,n])=>`${k} ${n}`).join(', ')}. Names need approved drill-down.`
+        : `${total} people match.${conversion} Best fits: ${top.map((t) => `${t.practitioner.name} (${t.practitioner.grade}, ${t.availabilityGroup}, ${t.confidence} confidence)`).join("; ")}.`,
     numbers: [
       { label: "Matches", value: `${total}` },
+      ...Object.entries(r.summary.byGroup).map(([label,n])=>({label,value:String(n)})),
       { label: "Filtered out (independence)", value: `${r.filteredOut.length}` },
       ...byCountry.map(([c, n]) => ({ label: c, value: `${n}` })),
     ],
-    link: { to: "/talent-search", label: "Open Talent Search" },
+    link: { to: "/talent-search", label: "Open Talent Search", search: {q} },
+    talentFilters: filters,
     provenance: prov("practice.bench", "Talent search matches", ["Practitioner", "Profile", "Allocation", "Independence register"], notes.length ? notes : used.map(([k]) => k), "parseTalentQuery() turns the question into filters; runTalentSearch() keeps people meeting every filter and ranks by the visible fit factors."),
   };
 }
@@ -165,6 +174,7 @@ function talent(q: string, persona: PersonaId): RoutedAnswer | null {
 const ROUTES = [scenario, capability, availability, utilisation, talent];
 
 export function routeQuestion(question: string, persona: PersonaId): RoutedAnswer | null {
+  if(parseRelativeWindow(question)&&/available|availability|rfp|people|who|find/i.test(question))return talent(question,persona);
   if(persona==='partner'){
     if(!/bench|available|offering|people|bid|pursuit|approval/i.test(question))return null;
     const m=partnerMetrics();return {intent:'availability',text:`${PARTNER.offering}: ${m.people} people, ${m.benchNow} on bench now, ${m.benchNext} average weekly bench people over the next two weeks. ${m.pending} pursuit-support requests await owning RM approval.`,numbers:[{label:'Bench now',value:String(m.benchNow)},{label:'Next 2 weeks',value:String(m.benchNext)}],link:{to:'/dashboard',label:'Open My Pods'},provenance:prov('practice.bench','Offering bench',['Practitioner','Allocation'],['Singapore','Finance Transformation'],'Shared weeklyAvailability and bench selectors; only approved pursuit support consumes capacity.')};

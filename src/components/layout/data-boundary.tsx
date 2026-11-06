@@ -6,6 +6,7 @@ import { useDataStatus } from "@/data/remote/status";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { restoreSupport } from '@/data/partner';
+import { deliverRfpDigests, restoreRfpPursuits } from '@/data/rfp-teams';
 
 function LoadingShell() {
   return (
@@ -33,7 +34,12 @@ export function DataBoundary({ children }: { children: ReactNode }) {
   useEffect(() => {
     startDataLayer();
   }, []);
-  useEffect(()=>{if(state==='ready')restoreSupport();},[state]);
+  useEffect(()=>{
+    if(state!=='ready')return;
+    restoreSupport(); restoreRfpPursuits(); deliverRfpDigests();
+    const timer=window.setInterval(()=>deliverRfpDigests(),60000);
+    return ()=>window.clearInterval(timer);
+  },[state]);
 
   if (state === "error") {
     return (

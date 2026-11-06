@@ -10,6 +10,7 @@ import { objKey, postStatus } from "./collab";
  * it never creates allocations directly.
  */
 import { weeks } from "./calendar";
+import { dateToForecastWeek } from './relative-dates';
 import { createLocalList } from "./local-store";
 import { pursuits, type Pursuit, type PursuitStage } from "./pursuits";
 import { approvals, auditEvents, independenceFlags, practitioners } from "./seed";
@@ -34,6 +35,7 @@ export const isClosed = (p: Pursuit) => ["Won", "Lost"].includes(stageOf(p));
 
 /** Delivery window if won: starts 4 weeks after submission, runs 12 weeks. */
 export function pursuitWindow(p: Pursuit): { start: number; end: number } {
+  if (p.rfpWindow) { const start = dateToForecastWeek(p.rfpWindow.startDate); return { start, end: start + p.rfpWindow.forWeeks - 1 }; }
   const idx = weeks.findIndex((w) => w.startDate >= p.submissionDate);
   const start = Math.max(0, (idx < 0 ? weeks.length : idx) + 4);
   return { start, end: start + 11 };

@@ -3,7 +3,7 @@ import { ensureDemoEngagement } from "./demo-path";
 import { pursuitHoldsFor } from "./pursuit-holds";
 /**
  * Rich practitioner profiles derived deterministically from the roster record:
- * graded skills, certifications, project history, interests and a 26-week
+ * graded skills, certifications, project history, interests and a 52-week
  * availability forecast. The simple `skills: string[]` stays the matching key.
  */
 import { weeks, WINDOW_WEEKS, weekAt } from "./calendar";
@@ -28,7 +28,7 @@ export interface Interests {
 }
 export type Confidence = "high" | "medium" | "low";
 export type WeekStatus = "confirmed" | "soft-hold" | "pipeline" | "leave" | "free";
-export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; weekCommencing: string; isoWeek: number; fyWeek: number; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence; availability: ReturnType<typeof weeklyAvailability> }
+export interface AvailabilityWeek { status: WeekStatus; week: number; label: string; weekCommencing: string; isoWeek: number; fyWeek: number; allocatedPct: number; availablePct: number; onLeave: boolean; confidence: Confidence; confidenceReason: string; pipelineProbabilities: number[]; availability: ReturnType<typeof weeklyAvailability> }
 
 export interface Profile {
   practitioner: Practitioner;
@@ -171,26 +171,29 @@ export function getProfile(id: string, viewerName?: string): Profile | undefined
 
 /* ---------------------------------------------------- availability */
 
-export const FORECAST_WEEKS = 26;
+export const FORECAST_WEEKS = 52;
 
-/** Per-week availability for 26 weeks. Beyond the booked window nothing is known, so confidence is low. */
-export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
+/** Forecasts retain actual confirmed bookings; otherwise long-range estimates are low confidence. */
+export function getAvailabilityForecast(id: string, start = 0, count = FORECAST_WEEKS): AvailabilityWeek[] {
   const p = practitioners.find((x) => x.id === id) ?? getApWorkforce().find(x => x.id === id);
   if (!p) return [];
   const mine = allocations.filter((a) => a.practitionerId === id);
   const country = p.country;
   // Pursuit soft-holds are not bookings: they only surface as pipeline.
   const holds = pursuitHoldsFor(id);
-  return Array.from({ length: FORECAST_WEEKS }, (_, w) => {
+  return Array.from({ length: Math.max(0,Math.min(count,FORECAST_WEEKS-start)) }, (_, offset) => {
+    const w = start + offset;
     const onLeave = p.onLeave.some((l) => w >= l.startWeek && w <= l.endWeek);
     const live = mine.filter((a) => w >= a.startWeek && w <= a.endWeek);
     const allocatedPct = Math.min(100, live.reduce((s, a) => s + a.percent, 0));
     const hasSoft = live.some((a) => a.status === "soft-hold");
-    const strongPipeline = opportunities.some(
-      (o) => o.country === country && o.probabilityPct > 60 && w >= o.expectedStartWeek && w < o.expectedStartWeek + o.durationWeeks &&
+    const pipelineProbabilities = opportunities.filter(
+      (o) => o.country === country && o.probabilityPct > 0 && w >= o.expectedStartWeek && w < o.expectedStartWeek + o.durationWeeks &&
         o.requiredRoles.some((r) => r.grade === p.grade && r.skillSet === p.skillSet),
-    );
-    const confidence: Confidence = onLeave || (live.length && !hasSoft && w < WINDOW_WEEKS)
+    ).map(o => o.probabilityPct).concat(holds.filter(h => w >= h.start && w <= h.end).map(h => h.probability));
+    const strongPipeline = pipelineProbabilities.some(probability => probability >= 60);
+    const confirmed = live.some(a => a.status === 'confirmed');
+    const confidence: Confidence = w >= WINDOW_WEEKS && !confirmed ? 'low' : onLeave || (live.length && !hasSoft)
       ? "high"
       : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
     const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
@@ -205,6 +208,8 @@ export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
       availability,
       onLeave,
       confidence,
+      pipelineProbabilities,
+      confidenceReason: confidence === 'low' ? 'Low: beyond confirmed bookings; pipeline and expected roll-offs only, not a staffing commitment.' : confidence === 'medium' ? 'Tentative soft-bookings or pipeline overlap; dates may change.' : 'Based on recorded bookings, leave and current working-day capacity.',
     };
   });
 }

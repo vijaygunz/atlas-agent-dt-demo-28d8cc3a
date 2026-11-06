@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { RfpDateChip } from '@/components/rfp-search-controls';
+import { runTalentSearch, type TalentFilters } from '@/data/talent-search';
+import { weeks, weekAt } from '@/data/calendar';
 
 type Msg = { id: number; side: "you" | "atlas"; text: string; routed?: RoutedAnswer | undefined };
 
@@ -141,8 +144,14 @@ export function AskAtlas() {
 }
 
 function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => void }) {
+  const [filters,setFilters]=useState<TalentFilters|undefined>(r.talentFilters);
+  const [changed,setChanged]=useState(false);
+  const revised=changed&&filters?runTalentSearch(filters):null;
+  const query=filters&&changed?`${r.link.search?.q??''} from ${weekAt(filters.availableFromWeek??0,new Date(weeks[0]?.startDate??'2026-11-02')).startDate} for ${filters.forWeeks} weeks at ${filters.atPercent}%`:r.link.search?.q;
   return (
     <div className="mt-2 space-y-2">
+      {filters&&<RfpDateChip filters={filters} onChange={f=>{setFilters(f);setChanged(true);}}/>}
+      {revised&&<p className="text-xs">Updated window: {Object.values(revised.summary.byCountry).reduce((s,n)=>s+n,0)} matches · {Object.entries(revised.summary.byGroup).map(([g,n])=>`${g}: ${n}`).join(' · ')}</p>}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-md bg-background/60 p-2 text-xs">
         {r.numbers.map((n) => (
           <div key={n.label} className="contents">
@@ -151,7 +160,7 @@ function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => vo
           </div>
         ))}
       </dl>
-      {r.link.to === "/people/$id" && r.link.params ? (
+      {r.link.to === '/talent-search' ? <Link to="/talent-search" search={query?{q:query}:{}} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">{r.link.label} →</Link> : r.link.to === "/people/$id" && r.link.params ? (
         <Link to="/people/$id" params={r.link.params} search={{ from: "direct" }} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">
           {r.link.label} →
         </Link>

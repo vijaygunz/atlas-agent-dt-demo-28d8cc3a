@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add 52-week forecasts and shared relative-date parsing with confidence-grouped Talent Search / Ask Atlas
+- [ ] Save indicative RFP pursuits without holds and deliver weekly in-app EM booking-change digests
+- [ ] Preserve Pursuit Lead counts / approved name access; test rules and desktop/mobile end-to-end flows
+
 - [x] Add shared Shift dates dialog, scope/exceptions, before/after checks and partial/swap/release resolutions
 - [x] Route shifts through pending tray, grouped owning-RM then Partner approvals, 24h soft reversals and targeted notification/client drafts
 - [x] Verify three-week shift with unticked exception, full grouped approval, Client tray cancellation, desktop/mobile previews, 28 regression tests and locale coverage; workflow remains browser-local and new non-English labels use English fallback
