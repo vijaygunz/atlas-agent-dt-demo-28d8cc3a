@@ -1,0 +1,4 @@
+- Commercial identifiers and WBS defaults are enriched deterministically without replacing legacy IDs, preserving existing stories and links.
+- Commercial money uses the shared country/level hourly rate card, eight-hour working days and home-country holiday/lifecycle rules; all amounts are SGD planning values so cross-country sums have one unit.
+- Booking rates are snapshots, not live rate-card references; scheduling commits persist money through the existing reversible/approval draft overlay and recompute hours after date changes.
+- Commercial fields are additive prototype enrichment, not new hosted columns; restricted money is masked by admin-policy at presentation boundaries, not production authorization.

@@ -2,6 +2,8 @@ import { enrichEngagement, extendFirmPool } from "./firm-pool";
 import { enrichOpportunity, enrichPractitioner } from "./rm-fields";
 import { enrichWorkforceFields } from './workforce-fields';
 import { withRmAuditContext } from './rm-audit-context';
+import { enrichCommercialAllocation } from './commercial';
+import { registerEmitter } from './remote/bus';
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
 const RM_BLANK = {
@@ -731,5 +733,7 @@ extendFirmPool(practitioners, engagements, allocations);
 practitioners.forEach(enrichPractitioner);
 opportunities.forEach(enrichOpportunity);
 engagements.forEach(enrichEngagement);
+const enrichMoney=()=>{const people=new Map(practitioners.map(p=>[p.id,p]));const projects=new Map(engagements.map(e=>[e.id,e]));allocations.forEach(a=>{const p=people.get(a.practitionerId),e=projects.get(a.engagementId);if(p&&e)enrichCommercialAllocation(a,p,e);});};
+enrichMoney();registerEmitter(enrichMoney);
 
 export { weeks };

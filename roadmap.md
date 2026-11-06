@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add deterministic commercial codes, WBS workstreams, booking hours/money and editable Admin rate card
+- [x] Connect code search/filters to Client Scheduling and restricted details/visible-range footers
+- [x] Verify arithmetic, restrictions, code navigation, booking details, rate save/reload, mobile layout and 62 regression tests; commercial fields remain prototype enrichment, with new translations needing review
+
 - [x] Consolidate prototype-guarded Admin area with Book Admin and Skill Groupings
 - [x] Add 13-country public holidays and shared holiday-aware capacity/display
 - [x] Add audited prototype permissions, restricted-field policy and organisation settings

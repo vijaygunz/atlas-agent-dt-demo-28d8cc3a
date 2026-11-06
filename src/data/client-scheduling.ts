@@ -30,7 +30,7 @@ export function clientSchedule(people:readonly {p:Practitioner;bars:TimelineBar[
   const s=edits.find(e=>e.after?.bar.id===bar.id)?.after??pending?.after??snapshot(r.p.id,bar);
   return s?.engagementId?[{person:r.p,bar,snapshot:s}]:[];
  }));
- return engagements.filter(e=>countries.has(e.country)&&(capabilities.has(e.capability)||bookings.some(b=>b.snapshot.engagementId===e.id))).flatMap(engagement=>{
+ return engagements.filter(e=>countries.has(e.country)&&(!filters.engagementCode?.length||filters.engagementCode.includes(e.engagementCode??''))&&(!filters.opportunityCode?.length||filters.opportunityCode.includes(e.opportunityCode??''))&&(capabilities.has(e.capability)||bookings.some(b=>b.snapshot.engagementId===e.id))).flatMap(engagement=>{
   const own=bookings.filter(b=>b.snapshot.engagementId===engagement.id);
   const roles:ClientRole[]=getOpenRoles(engagement).map(r=>({id:r.id,engagement,grade:r.grade,skills:[r.skill],start:weekAt(r.startWeek,anchor).startDate,end:dateAfter(weekAt(r.endWeek,anchor).startDate,6),percent:r.percent,bookings:own.filter(b=>b.snapshot.roleId===r.id),explicit:true}));
   own.filter(b=>!roles.some(r=>r.id===b.snapshot.roleId)).forEach(b=>{roles.push({id:b.snapshot.roleId??`unlinked-${b.bar.id}`,engagement,grade:b.person.grade,skills:[],start:b.bar.start,end:b.bar.end,percent:b.bar.percent??100,bookings:[b],explicit:false});});

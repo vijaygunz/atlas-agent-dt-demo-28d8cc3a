@@ -7,6 +7,7 @@
 import { WINDOW_WEEKS, weekDate } from "./calendar";
 import { createRng } from "./random";
 import { enrichWorkforceFields } from './workforce-fields';
+import { enrichCommercialEngagement } from './commercial';
 import {
   ALL_CAPABILITIES,
   GRADES,
@@ -199,6 +200,7 @@ function h(s: string) {
  * Re-applied after hydration because hosted rows do not store these fields.
  */
 export function enrichEngagement(e: Engagement): Engagement {
+  enrichCommercialEngagement(e);
   if (!e.deliveryModel) {
     const r = h(e.id) % 10;
     e.deliveryModel =

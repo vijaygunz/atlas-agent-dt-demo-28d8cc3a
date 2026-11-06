@@ -174,6 +174,10 @@ export interface Practitioner extends WorkforceFields {
 export type AllocationStatus = "confirmed" | "soft-hold";
 
 export interface Allocation {
+  workstreamCode?: string;
+  billRate?: number;
+  costRate?: number;
+  hours?: number;
   id: string;
   practitionerId: string;
   engagementId: string;
@@ -194,6 +198,9 @@ export interface ClientConstraints {
 }
 
 export interface Engagement {
+  engagementCode?: string;
+  opportunityCode?: string;
+  workstreams?: {code:string;name:string}[];
   id: string;
   name: string;
   client: string;
