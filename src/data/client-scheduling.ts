@@ -1,4 +1,4 @@
-import { allocations, engagements } from './seed';
+import { engagements } from './seed';
 import { getOpenRoles } from './em';
 import { dateAfter, daysBetween, type TimelineBar } from './scheduling-timeline';
 import { snapshot, savedBookingEdits, newEditId, type BookingEdit, type BookingSnapshot } from './scheduling-edits';
@@ -13,7 +13,7 @@ export interface ClientEngagement { engagement: Engagement; roles: ClientRole[] 
 export function staffingGaps(role: ClientRole, start=role.start, end=role.end): StaffingGap[] {
  const gaps:StaffingGap[]=[];let current:StaffingGap|undefined;
  for(let day=start>role.start?start:role.start;day<=end&&day<=role.end;day=dateAfter(day,1)){
-  const staffed=role.bookings.some(b=>!b.bar.pendingApproval&&b.bar.start<=day&&b.bar.end>=day&&['soft','confirmed'].includes(b.bar.kind));
+  const staffed=role.bookings.some(b=>b.bar.start<=day&&b.bar.end>=day&&['soft','confirmed'].includes(b.bar.kind));
   if(!staffed){if(current)current.end=day;else{current={start:day,end:day};gaps.push(current);}}else current=undefined;
  }
  return gaps;
