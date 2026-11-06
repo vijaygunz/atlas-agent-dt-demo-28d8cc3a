@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add Scheduling edit interactions and shared pending draft tray with undo/redo
+- [ ] Validate and save reversible soft bookings or confirmed approval requests with cover audit attribution
+- [ ] Connect details actions and verify edits, blocked saves, cancellation and approval flows
+
 - [x] Add booking details, collapsible checks/economics and existing discussion thread; missing role/approval/attendance evidence stays explicit
 - [x] Verify all six non-saving forms, unchanged saved staffing state, discussion posting, X/Esc and mobile layout; 29 tests and ten-language catalogue checks passed
 
