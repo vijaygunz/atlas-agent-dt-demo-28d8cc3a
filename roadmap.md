@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Keep the sign-in language after entry and prevent saved test-language mode or stale refreshes overriding it
-- [ ] Verify English selection, reload persistence and test-language reset with regression tests and browser checks
+- [x] Keep the sign-in language after entry and prevent saved test-language mode or stale refreshes overriding it
+- [x] Verify English selection, reload persistence and test-language reset with regression tests and browser checks
 
 - [x] Pass language preference to request parsing, scenario explanations and Ask Atlas, retaining canonical values
 - [x] Audit language for AI successes/failures and verify multilingual request flows
