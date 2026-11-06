@@ -34,6 +34,7 @@ export const subOfferings: SubOffering[] = [
   { id: 'sub-hr', name: 'HR Technology', offeringId: 'off-hr', capability: 'ERP', skills: ['Workday', 'SAP SuccessFactors', 'HR Service Delivery'] },
   { id: 'sub-change', name: 'Organisation Design & Change', offeringId: 'off-change', capability: 'Strategy', skills: ['Change Management', 'Organisation Design', 'Culture Transformation'] },
   { id: 'sub-strategy', name: 'Business Strategy', offeringId: 'off-strategy', capability: 'Strategy', skills: ['Operating Model Design', 'Process Mining', 'Financial Modelling'] },
+  { id:'sub-hc-owt',name:'Organisation & Workforce Transformation (HC OWT)',offeringId:'off-workforce',capability:'Strategy',skills:['Organisation Design','Workforce Planning','Change Management'] },
   { id: 'sub-risk', name: 'Regulatory Risk', offeringId: 'off-risk', capability: 'Risk', skills: ['Basel III', 'PDPA', 'Data Governance'] },
 ];
 

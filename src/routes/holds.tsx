@@ -25,6 +25,8 @@ import {
 import { weeks, weekRange } from "@/data/calendar";
 import { cn } from "@/lib/utils";
 import { displayApprovalRole } from "@/data/role-labels";
+import { CrBudgetCheck,holdCrBudget } from '@/components/pm/cr-budget-check';
+import { changeRequests,crCommitments } from '@/data/change-requests';
 
 export const Route = createFileRoute("/holds")({
   component: HoldsPage,
@@ -54,6 +56,8 @@ function stepIcon(status: ConfirmationStep["status"]) {
 }
 
 function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
+  changeRequests.useVersion();crCommitments.useVersion();
+  const budget=holdCrBudget(hold);
   const remaining = hold.expiresAt - now;
   const urgent = remaining < 24 * 3_600_000;
   const confirmation = hold.confirmation;
@@ -91,6 +95,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <CrBudgetCheck hold={hold}/>
         <div className="grid gap-3 text-sm sm:grid-cols-4">
           <div>
             <p className="text-xs text-muted-foreground">Effort</p>
@@ -211,7 +216,7 @@ function HoldCard({ hold, now }: { hold: HoldView; now: number }) {
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled={!hold.independenceGreen} onClick={() => requestConfirmation(hold)}>
+            <Button disabled={!hold.independenceGreen||!budget.passed} onClick={() => requestConfirmation(hold)}>
               Request confirmation
             </Button>
             <p className="text-xs text-muted-foreground">

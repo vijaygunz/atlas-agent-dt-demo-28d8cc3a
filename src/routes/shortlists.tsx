@@ -38,6 +38,8 @@ import {
   useRequestVersion,
 } from "@/data/request-store";
 import { buildShortlist, DAY_RATE, type ShortlistCandidate } from "@/data/shortlist";
+import { Switch } from '@/components/ui/switch';
+import { toast } from 'sonner';
 
 export const Route = createFileRoute("/shortlists")({
   component: ShortlistsPage,
@@ -128,12 +130,13 @@ function ShortlistsPage() {
   const requests = useMemo(() => getRequests(), [version]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [compare, setCompare] = useState<string[]>([]);
+  const [includeOthers,setIncludeOthers]=useState(false);
 
   const activeId = selectedId ?? search.request ?? requests[0]?.id ?? null;
   const request = requests.find((r) => r.id === activeId) ?? null;
 
   // Built once per request: placing a soft-booked must not reshuffle the list.
-  const result = useMemo(() => (request ? buildShortlist(request) : null), [request]);
+  const result = useMemo(() => (request ? buildShortlist(request,{includeOtherTeams:includeOthers}) : null), [request,includeOthers]);
 
   const comparePair =
     result?.candidates.filter((c) => compare.includes(c.practitioner.id)) ?? [];
@@ -216,6 +219,7 @@ function ShortlistsPage() {
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
+        {!!request.sourceTeamIds?.length&&<label className="flex items-center gap-2 text-sm"><Switch checked={includeOthers} onCheckedChange={setIncludeOthers}/>Include other teams · {result.outsideTeamCount??0} eligible matches outside source team</label>}
         <h2 className="text-lg font-semibold tracking-tight">Shortlist</h2>
         <Badge variant="secondary" className="font-normal">
           {result.candidates.length} candidates
@@ -251,13 +255,13 @@ function ShortlistsPage() {
                     : [...prev, c.practitioner.id].slice(-2),
                 )
               }
-              onSoftHold={() =>
-                placeSoftHold({
+              onSoftHold={() => {
+                try{placeSoftHold({
                   request,
                   practitionerId: c.practitioner.id,
                   practitionerName: c.practitioner.name,
-                })
-              }
+                });toast.success(`Source RM ${c.practitioner.resourceManager} notified`);}catch(error){toast.error(error instanceof Error?error.message:'Unable to place soft booking.');}
+              }}
               onRelease={() => hold && releaseSoftHold(hold.id)}
             />
           );

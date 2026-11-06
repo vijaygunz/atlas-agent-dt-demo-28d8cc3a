@@ -96,6 +96,7 @@ function buildCerts(p: Practitioner): Certification[] {
 }
 
 function buildHistory(p: Practitioner): ProjectHistoryItem[] {
+  if(p.subOfferingId==='sub-hc-owt'&&p.skills.includes('M&A'))return [{engagementName:'M&A workforce integration · Project Cedar',client:'Bank B',industry:'Banking',role:'Organisation transformation lead',start:'2025-01-06',end:'2025-08-29',skillsUsed:['M&A','Organisation Design','Workforce Planning'],deliveryModel:'project'},{engagementName:'M&A organisation due diligence · Project Orchid',client:'Insurer D',industry:'Banking',role:'Workstream lead',start:'2024-02-05',end:'2024-07-26',skillsUsed:['M&A','Change Management'],deliveryModel:'project'}];
   const h = hash(`${p.id}-hist`);
   const n = 2 + (h % 7);
   let cursor = 1;

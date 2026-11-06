@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ReasoningTrace } from "@/components/pm/reasoning-trace";
 import type { ShortlistCandidate } from "@/data/shortlist";
 import { cn } from "@/lib/utils";
+import { canSeeField,usePolicyVersion } from '@/data/admin-policy';
 
 export function FactorBars({ candidate }: { candidate: ShortlistCandidate }) {
   return (
@@ -54,6 +55,7 @@ export function CandidateCard({
   tour?: boolean;
 }) {
   const p = candidate.practitioner;
+  usePolicyVersion();
   return (
     <Card className={cn("shadow-card", selected && "ring-2 ring-primary")}>
       <CardHeader className="pb-3">
@@ -68,6 +70,7 @@ export function CandidateCard({
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            {candidate.sourceTeam&&<Badge variant="outline">Source team · {p.subOffering}</Badge>}
             {candidate.priorClientWork ? (
               <Badge variant="secondary" className="font-normal">
                 Worked with this client
@@ -93,7 +96,7 @@ export function CandidateCard({
           steps={[
             {
               label: "Built the eligible pool",
-              detail: `${evaluatedCount} Singapore practitioners had a relevant capability or skill and were within one grade of the request.`,
+              detail: `${evaluatedCount} Singapore practitioners matched the requested level eligibility and capability, skills or source-team criteria.`,
             },
             {
               label: "Applied hard eligibility checks",
@@ -112,6 +115,8 @@ export function CandidateCard({
         />
 
         <FactorBars candidate={candidate} />
+        <p className="text-sm">Cost to project · {p.levelBand}: {canSeeField('rates')?`SGD ${candidate.costToProject.toLocaleString('en-SG')}`:'Restricted'}</p>
+        {!!candidate.pastProjects?.length&&<div className="space-y-1"><p className="text-xs font-medium">M&A past projects</p>{candidate.pastProjects.map(project=><p key={project} className="text-xs text-muted-foreground">{project}</p>)}</div>}
 
         <div className="flex flex-wrap gap-1.5">
           {candidate.matchedSkills.map((s) => (
