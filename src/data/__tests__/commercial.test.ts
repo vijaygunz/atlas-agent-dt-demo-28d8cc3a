@@ -1,0 +1,25 @@
+import {beforeEach,describe,it,expect} from 'vitest';
+import {bookedMoney,bookingCommercial,bookingHours,commercialEngagement,getRateCard,rateCardStore,saveRateCard} from '../commercial';
+import {holidayStore} from '../admin-calendar';
+import {signIn} from '../session';
+import {setRmUser} from '../rm-viewing';
+import {practitioners,engagements,allocations} from '../seed';
+import {canSeeField,permissionStore,fieldPolicyStore} from '../admin-policy';
+import {filterPeople,setGlobalFilters} from '../rm-global-filters';
+const base=practitioners[0],e=engagements[0];if(!base||!e)throw Error('Missing fixture');
+const {leavingDate,contractEndDate,...rest}=base;
+const p={...rest,id:'commercial-test',homeCountry:'Singapore',country:'Australia',startDate:'2020-01-01',workingDays:['Mon','Tue','Wed'] as ('Mon'|'Tue'|'Wed')[],contractedFte:0.6 as const};
+beforeEach(()=>{holidayStore.set([]);rateCardStore.set([]);permissionStore.set([]);fieldPolicyStore.set([]);setGlobalFilters({});signIn('resource-manager');setRmUser('rm-helen');});
+describe('commercial arithmetic',()=>{
+ it('revenue = hours × billRate and cost = hours × costRate',()=>{expect(bookedMoney(20,150,80)).toEqual({hours:20,revenue:3000,cost:1600,margin:1400,marginPct:1400/3000*100});});
+ it('zero revenue has no percentage margin',()=>{expect(bookedMoney(10,0,50).marginPct).toBeNull();expect(bookedMoney(10,0,50).margin).toBe(-500);});
+ it('3-day person at 50% books 12 hours, holidays remove their own hours',()=>{expect(bookingHours(p,'2026-11-02','2026-11-08',50)).toBe(12);holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);expect(bookingHours(p,'2026-11-02','2026-11-08',50)).toBe(8);});
+ it('visible-range totals exclude dates outside the window',()=>{const c=bookingCommercial(p,e,'2026-11-02','2026-11-15',100,{billRate:150,costRate:80},{start:'2026-11-09',end:'2026-11-15'});expect(c.hours).toBe(24);expect(c.revenue).toBe(3600);expect(c.cost).toBe(1920);});
+ it('explicit hours are prorated by eligible working hours, not calendar days',()=>{expect(bookingCommercial(p,e,'2026-11-02','2026-11-15',100,{hours:60,billRate:100,costRate:50},{start:'2026-11-09',end:'2026-11-15'}).hours).toBe(30);});
+ it('commercial codes and WBS codes are stable and engagement codes unique',()=>{expect(commercialEngagement(e).engagementCode).toBe('ENG-24-10387');expect(commercialEngagement(e).opportunityCode).toBe('OPP-889214');expect(new Set(engagements.map(e=>commercialEngagement(e).engagementCode)).size).toBe(engagements.length);expect(commercialEngagement(e).workstreams).toHaveLength(3);});
+ it('every existing booking has commercial fields after seed enrichment',()=>{expect(allocations.every(a=>a.workstreamCode&&a.billRate!==undefined&&a.costRate!==undefined&&a.hours!==undefined)).toBe(true);});
+ it('13 countries have a rate for every level band',()=>{expect(getRateCard()).toHaveLength(91);});
+ it('Admin rate changes are immediate, other roles cannot edit',async()=>{const r=getRateCard().find(r=>r.country==='Singapore'&&r.levelBand===p.levelBand);if(!r)throw Error('Missing rate');await saveRateCard({...r,billRate:200,costRate:110});expect(bookingCommercial(p,e,'2026-11-02','2026-11-08',100).billRate).toBe(200);setRmUser('rm-lisa');await expect(saveRateCard(r)).rejects.toThrow('restricted');});
+ it('code filters return only people booked on the selected engagement',()=>{const people=filterPeople(practitioners,{engagementCode:['ENG-24-10387']},'2026-11-02').people;expect(people.length).toBeGreaterThan(0);expect(people.every(p=>allocations.some(a=>a.practitionerId===p.id&&a.engagementId===e.id))).toBe(true);});
+ it('money is restricted for Lisa, visible to RM Lead by default',()=>{setRmUser('rm-lisa');expect(canSeeField('rates')).toBe(false);expect(canSeeField('revenue')).toBe(false);setRmUser('rm-helen');expect(canSeeField('rates')).toBe(true);expect(canSeeField('revenue')).toBe(true);});
+});
