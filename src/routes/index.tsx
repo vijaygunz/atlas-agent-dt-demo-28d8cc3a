@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEMO_PERSONAS, signIn, type PersonaId } from "@/data/session";
 import { LanguageSettings } from '@/components/language-settings';
-import { getLanguageProfile, saveLanguageProfile, applyUserLanguage } from '@/locales/preferences';
+import { prepareSignInLanguage, applyUserLanguage } from '@/locales/preferences';
 
 export const Route = createFileRoute("/")({
   component: LoginPage,
@@ -40,7 +40,7 @@ function LoginPage() {
     if (pending) return;
     setPending(id);
     window.setTimeout(() => {
-      if (!getLanguageProfile(id).languageChosen) saveLanguageProfile(id,getLanguageProfile('first-run'));
+      prepareSignInLanguage(id);
       signIn(id);
       void applyUserLanguage(id);
       void navigate({ to: "/dashboard" });
