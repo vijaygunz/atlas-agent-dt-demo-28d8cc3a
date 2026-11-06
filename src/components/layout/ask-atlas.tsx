@@ -153,7 +153,7 @@ function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => vo
       {filters&&<RfpDateChip filters={filters} onChange={f=>{setFilters(f);setChanged(true);}}/>}
       {revised&&<p className="text-xs">Updated window: {Object.values(revised.summary.byCountry).reduce((s,n)=>s+n,0)} matches · {Object.entries(revised.summary.byGroup).map(([g,n])=>`${g}: ${n}`).join(' · ')}</p>}
       <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-md bg-background/60 p-2 text-xs">
-        {r.numbers.map((n) => (
+        {(revised ? [{label:'Matches',value:String(Object.values(revised.summary.byCountry).reduce((s,n)=>s+n,0))},...Object.entries(revised.summary.byGroup).map(([label,n])=>({label,value:String(n)}))] : r.numbers).map((n) => (
           <div key={n.label} className="contents">
             <dt className="text-muted-foreground">{n.label}</dt>
             <dd className="text-right font-medium tabular-nums">{n.value}</dd>

@@ -198,7 +198,7 @@ export function getAvailabilityForecast(id: string, start = 0, count = FORECAST_
       : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
     const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
     const availability=weeklyAvailability(p,w,mine,TODAY);
-    const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : strongPipeline || pursuitHold ? "pipeline" : "free";
+    const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : pipelineProbabilities.length || pursuitHold ? "pipeline" : "free";
     return {
       ...weekAt(w, TODAY),
       status,

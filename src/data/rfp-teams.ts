@@ -53,7 +53,7 @@ export function deliverRfpDigests(now = new Date()) {
     const recipients = [...new Set<PersonaId>(['engagement-manager', p.rfpOwner as PersonaId])].filter(Boolean);
     notifications.set([...recipients.map(to => ({ id: `rfp-digest-${p.id}-${week}-${to}`, to, kind: 'update' as const, objKey: `pursuit:${p.id}`, objLabel: p.name, title, body: to === 'pursuit-lead' ? `${names.length} indicative members became booked; review approved name drill-downs. RFP start w/c ${p.rfpWindow?.startDate}.` : body, createdAt: now.toISOString(), read: false })), ...notifications.all()]);
     sent += 1;
-    return { ...w, lastDigest: week };
+    return { ...w, baseline: allocations.filter(a=>ids.has(a.practitionerId)).map(signature), lastDigest: week };
   }));
   return sent;
 }
