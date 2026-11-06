@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, ChevronRight, GripVertical, X, UserSearch } from 'lucide-react';
@@ -29,6 +29,7 @@ export function ClientScheduling(props:Props){
  const vertical=useVirtualizer({count:rows.length,getScrollElement:()=>scroll.current,estimateSize:i=>rows[i]?.height??72,overscan:5,getItemKey:i=>rows[i]?.id??i});
  const count=daysBetween(start,end)+1;
  const horizontal=useVirtualizer({horizontal:true,count,getScrollElement:()=>scroll.current,estimateSize:()=>dayWidth,overscan:8});
+ useEffect(()=>{horizontal.measure();vertical.measure();},[dayWidth,target,collapsed,grouped,horizontal,vertical]);
  const days=horizontal.getVirtualItems();const width=count*dayWidth;
  const shortlisted=useMemo(()=>target?buildShortlist(roleRequest(target.role,target.gap,anchor),{roster:people.map(r=>r.p).filter(p=>p.country===target.role.engagement.country),load:(p,week)=>{const bars=people.find(r=>r.p.id===p.id)?.bars??[];return Math.min(100,Math.max(...Array.from({length:5},(_,i)=>bookedPercentOnDate(p,bars,dateAfter(weekAt(week,anchor).startDate,i)))));}}):null,[target,people,anchor]);
  function collapse(id:string){setCollapsed(s=>{const n=new Set(s);if(n.has(id))n.delete(id);else n.add(id);return n;});}

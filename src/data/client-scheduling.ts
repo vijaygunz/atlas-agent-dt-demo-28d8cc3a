@@ -5,6 +5,8 @@ import { snapshot, savedBookingEdits, newEditId, type BookingEdit, type BookingS
 import { weekAt } from './calendar';
 import type { Engagement, Grade, Practitioner } from './types';
 import type { ResourceRequest } from './request';
+import { getGlobalFilters } from './rm-global-filters';
+import { getSkillGroups } from './skill-taxonomy';
 
 export interface ClientBooking { person: Practitioner; bar: TimelineBar; snapshot: BookingSnapshot }
 export interface ClientRole { id: string; engagement: Engagement; grade: Grade; skills: string[]; start: string; end: string; percent: number; bookings: ClientBooking[]; explicit: boolean }
@@ -22,6 +24,7 @@ export function staffingGaps(role: ClientRole, start=role.start, end=role.end): 
 export function clientSchedule(people:readonly {p:Practitioner;bars:TimelineBar[]}[], edits:readonly BookingEdit[],start:string,end:string,anchor:Date):ClientEngagement[]{
  if(!people.length)return [];
  const countries=new Set(people.map(r=>r.p.country));const capabilities=new Set(people.map(r=>r.p.capability));
+ const filters=getGlobalFilters();
  const bookings=people.flatMap(r=>r.bars.filter(b=>['confirmed','soft'].includes(b.kind)||b.pendingApproval).flatMap(bar=>{
   const pending=savedBookingEdits.all().find(e=>`pending-${e.id}`===bar.id);
   const s=edits.find(e=>e.after?.bar.id===bar.id)?.after??pending?.after??snapshot(r.p.id,bar);
@@ -31,7 +34,7 @@ export function clientSchedule(people:readonly {p:Practitioner;bars:TimelineBar[
   const own=bookings.filter(b=>b.snapshot.engagementId===engagement.id);
   const roles:ClientRole[]=getOpenRoles(engagement).map(r=>({id:r.id,engagement,grade:r.grade,skills:[r.skill],start:weekAt(r.startWeek,anchor).startDate,end:dateAfter(weekAt(r.endWeek,anchor).startDate,6),percent:r.percent,bookings:own.filter(b=>b.snapshot.roleId===r.id),explicit:true}));
   own.filter(b=>!roles.some(r=>r.id===b.snapshot.roleId)).forEach(b=>{roles.push({id:b.snapshot.roleId??`unlinked-${b.bar.id}`,engagement,grade:b.person.grade,skills:[],start:b.bar.start,end:b.bar.end,percent:b.bar.percent??100,bookings:[b],explicit:false});});
-  const visible=roles.filter(r=>r.start<=end&&r.end>=start);return visible.length?[{engagement,roles:visible}]:[];
+  const visible=roles.filter(r=>r.start<=end&&r.end>=start&&(!filters.levelBand?.length||filters.levelBand.includes(r.grade))&&(!filters.skill?.length||!r.explicit||filters.skill.some(s=>r.skills.includes(s)))&&(!filters.skillGroup?.length||!r.explicit||getSkillGroups().some(g=>filters.skillGroup?.includes(g.id)&&g.skills.some(s=>r.skills.includes(s)))));return visible.length?[{engagement,roles:visible}]:[];
  }).sort((a,b)=>a.engagement.client.localeCompare(b.engagement.client)||a.engagement.name.localeCompare(b.engagement.name));
 }
 export function roleRequest(role:ClientRole,gap:StaffingGap,anchor:Date):ResourceRequest{
