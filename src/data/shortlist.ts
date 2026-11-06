@@ -98,7 +98,7 @@ export function buildShortlist(req: ResourceRequest, options?: { roster?: readon
       p.capability === req.capability || matchedSkills.length > 0;
     const withinRange=req.gradeMax?GRADES.indexOf(p.grade)>=GRADES.indexOf(req.grade)&&GRADES.indexOf(p.grade)<=GRADES.indexOf(req.gradeMax):gradeGap>=-1&&gradeGap<=1;
     const sourceTeam=sourceIds.length>0&&inSourceTeam(p,sourceIds);
-    if ((!relevant&&!sourceTeam) || !withinRange||p.status==='left') return;
+    if ((!relevant&&!sourceTeam&&!req.projectExperience) || !withinRange||p.status==='left') return;
     const prof = getProfile(p.id);
     if (!prof) return;
     const experienceProjects=req.projectExperience?prof.projectHistory.filter(h=>h.engagementName.toLowerCase().includes(req.projectExperience?.toLowerCase()??'')||h.skillsUsed.includes(req.projectExperience??'')):[];

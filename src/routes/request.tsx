@@ -114,6 +114,7 @@ function RequestPage() {
       ...(prefill.end !== undefined ? { endWeek: Math.max(clamp(prefill.start ?? 0), clamp(prefill.end)) } : {}),
     };
   });
+  const [requestTab,setRequestTab]=useState("structured");
   const [text, setText] = useState(EXAMPLE);
   const [parsed, setParsed] = useState<{ draft: RequestDraft; notes: string[] } | null>(null);
   const [reading, setReading] = useState(false);
@@ -139,7 +140,7 @@ function RequestPage() {
   );
 
   function set<K extends keyof RequestDraft>(key: K, value: RequestDraft[K]) {
-    setDraft((d) => ({ ...d, [key]: value }));
+    setDraft((d) => {if(key==="client"){const e=engagements.find(e=>e.client===value&&e.country==="Singapore");const {changeRequestId,newCr,...rest}=d;return {...rest,client:String(value),...(e?{engagementId:e.id}:{})};}if(key==="grade"){return {...d,grade:value as Grade,...(d.gradeMax&&GRADES.indexOf(d.gradeMax)<GRADES.indexOf(value as Grade)?{gradeMax:value as Grade}:{})};}return {...d,[key]:value};});
   }
 
   function toggleSkill(skill: string) {
@@ -168,7 +169,7 @@ function RequestPage() {
       title="Request Resources"
       description="Raise a staffing request as a structured brief, or describe it in plain English and let Atlas convert it."
     >
-      <Tabs defaultValue="structured">
+      <Tabs value={requestTab} onValueChange={setRequestTab}>
         <TabsList>
           <TabsTrigger value="structured">Structured</TabsTrigger>
           <TabsTrigger value="plain" data-tour="plain-english-tab">
@@ -435,7 +436,7 @@ function RequestPage() {
                     variant="outline"
                     onClick={() => {
                       setDraft(parsed.draft);
-                      setParsed(null);
+                      setParsed(null);setRequestTab("structured");
                     }}
                   >
                     Edit in the structured form

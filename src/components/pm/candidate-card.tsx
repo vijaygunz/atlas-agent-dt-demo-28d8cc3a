@@ -96,7 +96,7 @@ export function CandidateCard({
           steps={[
             {
               label: "Built the eligible pool",
-              detail: `${evaluatedCount} Singapore practitioners had a relevant capability or skill and were within one grade of the request.`,
+              detail: `${evaluatedCount} Singapore practitioners matched the requested level eligibility and capability, skills or source-team criteria.`,
             },
             {
               label: "Applied hard eligibility checks",
