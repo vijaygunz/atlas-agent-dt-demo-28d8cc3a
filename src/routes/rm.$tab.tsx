@@ -4,7 +4,7 @@ import { PartnerReport,SummaryReport,LocationLevelReport,WeeklyTrendReport } fro
 import { AppShell } from '@/components/layout/app-shell';
 import { AvailabilityRoster } from '@/components/rm/availability-roster';
 import { WorkforceTabs } from '@/components/rm/workforce-tabs';
-import { EmployeePrivacyNote,RM_REPORT_TABS } from '@/components/rm/report-navigation';
+import { RM_REPORT_TABS } from '@/components/rm/report-navigation';
 import { PersonLink } from '@/components/people/person-link';
 import { Button } from '@/components/ui/button';
 import { useRmViewing } from '@/data/rm-viewing';
@@ -19,9 +19,8 @@ export const Route=createFileRoute('/rm/$tab')({
 function RmReport(){
  const {tab}=Route.useParams(),{title}=Route.useLoaderData(),v=useRmViewing();
  const [longest,setLongest]=useState(true);
- const employee=['availability','streaks','leavers','checks','refresh','location-level'].includes(tab);
  const streaks=tab==='streaks'?getBenchRows(v.people).sort((a,b)=>longest?b.ageWeeks-a.ageWeeks||a.practitioner.name.localeCompare(b.practitioner.name):a.practitioner.name.localeCompare(b.practitioner.name)):[];
- return <AppShell title={title} description="Resource Manager reports"><div className="min-w-0">{employee&&<EmployeePrivacyNote/>}
+ return <AppShell title={title} description="Resource Manager reports"><div className="min-w-0">
  {tab==='partner'&&<PartnerReport people={v.people}/>}
  {tab==='summary'&&<SummaryReport/>}
  {tab==='location-level'&&<LocationLevelReport key={v.scopeKey} people={v.people}/>}
