@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AgentActivityRouteImport } from './routes/agent-activity'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as ApprovalsRouteImport } from './routes/approvals'
@@ -59,12 +60,19 @@ import { Route as ShortlistsRouteImport } from './routes/shortlists'
 import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
 import { Route as TalentSearchRouteImport } from './routes/talent-search'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminPageRouteImport } from './routes/admin.$page'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
 import { Route as RmTabRouteImport } from './routes/rm.$tab'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentActivityRoute = AgentActivityRouteImport.update({
@@ -312,6 +320,16 @@ const TalentSearchRoute = TalentSearchRouteImport.update({
   path: '/talent-search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPageRoute = AdminPageRouteImport.update({
+  id: '/$page',
+  path: '/$page',
+  getParentRoute: () => AdminRoute,
+} as any)
 const PeopleIdRoute = PeopleIdRouteImport.update({
   id: '/people/$id',
   path: '/people/$id',
@@ -325,6 +343,7 @@ const RmTabRoute = RmTabRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/agent-activity': typeof AgentActivityRoute
   '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
@@ -374,8 +393,10 @@ export interface FileRoutesByFullPath {
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
+  '/admin/$page': typeof AdminPageRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -428,12 +449,15 @@ export interface FileRoutesByTo {
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
+  '/admin/$page': typeof AdminPageRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/agent-activity': typeof AgentActivityRoute
   '/alerts': typeof AlertsRoute
   '/approvals': typeof ApprovalsRoute
@@ -483,13 +507,16 @@ export interface FileRoutesById {
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
   '/talent-search': typeof TalentSearchRoute
+  '/admin/$page': typeof AdminPageRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/agent-activity'
     | '/alerts'
     | '/approvals'
@@ -539,8 +566,10 @@ export interface FileRouteTypes {
     | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
+    | '/admin/$page'
     | '/people/$id'
     | '/rm/$tab'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -593,11 +622,14 @@ export interface FileRouteTypes {
     | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
+    | '/admin/$page'
     | '/people/$id'
     | '/rm/$tab'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/agent-activity'
     | '/alerts'
     | '/approvals'
@@ -647,12 +679,15 @@ export interface FileRouteTypes {
     | '/skill-groupings'
     | '/staffing-risks'
     | '/talent-search'
+    | '/admin/$page'
     | '/people/$id'
     | '/rm/$tab'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AgentActivityRoute: typeof AgentActivityRoute
   AlertsRoute: typeof AlertsRoute
   ApprovalsRoute: typeof ApprovalsRoute
@@ -713,6 +748,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agent-activity': {
@@ -1058,6 +1100,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TalentSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$page': {
+      id: '/admin/$page'
+      path: '/$page'
+      fullPath: '/admin/$page'
+      preLoaderRoute: typeof AdminPageRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/people/$id': {
       id: '/people/$id'
       path: '/people/$id'
@@ -1075,8 +1131,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminPageRoute: typeof AdminPageRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminPageRoute: AdminPageRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AgentActivityRoute: AgentActivityRoute,
   AlertsRoute: AlertsRoute,
   ApprovalsRoute: ApprovalsRoute,
