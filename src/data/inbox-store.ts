@@ -7,6 +7,7 @@ import { registerEmitter } from "./remote/bus";
 import { saveDemoRecord } from "./remote/demo-records";
 import { displayInboxType } from "./role-labels";
 import type { ApprovalStatus } from "./types";
+import { schedulingInboxItems, decideSchedulingEdit } from './scheduling-edits';
 
 export type InboxDecision = "approve" | "approve-with-change" | "reject" | "escalate";
 
@@ -67,7 +68,7 @@ export function getInboxDecision(itemId: string): InboxDecisionRecord | undefine
 
 /** Items with the session's decisions applied over the seeded state. */
 export function getInboxItems(): InboxItem[] {
-  return inboxItems.map((item) => {
+  return [...inboxItems, ...schedulingInboxItems()].map((item) => {
     const d = decisions[item.id];
     if (!d) return item;
     return { ...item, status: STATUS_FOR[d.decision], chain: d.chain };
@@ -113,6 +114,12 @@ export function decideInboxItem(input: {
   decidedBy: string;
 }): InboxDecisionRecord {
   const { item, decision, rationale, decidedBy } = input;
+  if (item.id.startsWith('schedule-')) {
+    const updated = decideSchedulingEdit(item.id, decision, rationale);
+    const record: InboxDecisionRecord = { itemId: item.id, decision, rationale, decidedBy, decidedAt: new Date().toISOString(), chain: updated.chain };
+    // Scheduling keeps the item pending until every required step is approved.
+    return record;
+  }
   const now = new Date().toISOString();
   postStatus(objKey("approval", item.id), item.title, `${INBOX_DECISION_LABEL[decision]} by ${decidedBy}: "${rationale}"`, { to: ["project-manager", "practice-manager"], kind: "update" });
 

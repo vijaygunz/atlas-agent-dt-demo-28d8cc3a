@@ -92,7 +92,7 @@ function apply(e: SavedBookingEdit) {
  withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
  if (e.after) setBookingDates(e.after.bar.id, e.after.bar.start, e.after.bar.end); else if (id) clearBookingDates(id);
 }
-export function restoreSavedBookings() { savedBookingEdits.all().filter(e => e.state === 'applied').forEach(apply); }
+export function restoreSavedBookings() { savedBookingEdits.all().forEach(e => { if (e.state === 'applied') apply(e); else if (e.state === 'reverted') { const id = e.after?.bar.id ?? e.before?.bar.id; withoutSync(() => { const i = allocations.findIndex(a => a.id === id); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); }); if (id) { clearBookingDates(id); if (e.priorDates) setBookingDates(id,e.priorDates.start,e.priorDates.end); } } }); }
 registerEmitter(restoreSavedBookings);
 function audit(e: SavedBookingEdit, action: string) {
  const s = e.after ?? e.before;
