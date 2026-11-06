@@ -8,6 +8,8 @@ import { persistUpdate } from "./remote/sync";
 import type { Engagement, Grade, Practitioner } from "./types";
 import { homeOfferingLead, isCrossBorder } from "./cross-border";
 import { assertRmAction } from './rm-viewing';
+import { getApWorkforce } from './ap-workforce';
+import { crBudgetCheck, crCommitments } from './change-requests';
 
 /** A soft-booked lasts up to 5 business days and can be placed without approval. */
 export const HOLD_BUSINESS_DAYS = 5;
@@ -215,10 +217,10 @@ function buildView(input: {
 
 export function getHoldViews(): HoldView[] {
   const session = getAllHolds().flatMap((h) => {
-    const practitioner = practitioners.find((p) => p.id === h.practitionerId);
+    const practitioner = practitioners.find((p) => p.id === h.practitionerId)??getApWorkforce().find(p=>p.id===h.practitionerId);
     if (!practitioner) return [];
     const request = getRequest(h.requestId);
-    const engagement = engagements.find((e) => e.client === request?.client);
+    const engagement = engagements.find((e) => request?.engagementId?e.id===request.engagementId:e.client === request?.client);
     return [
       buildView({
         id: h.id,
@@ -249,8 +251,12 @@ export function getHoldViews(): HoldView[] {
 export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefined {
   assertRmAction(hold.practitioner.id);
   if (!hold.independenceGreen) return undefined;
+  const request=getAllHolds().find(h=>h.id===hold.id);const budget=crBudgetCheck(request?getRequest(request.requestId):undefined,hold.practitioner,hold.allocationId);
+  if(!budget.passed)return undefined;
+  const recorded=confirmations.get(hold.id);if(recorded)return recorded;
   const now = Date.now();
   const steps: ConfirmationStep[] = [
+    ...(budget.cr?[{label:'Change request budget check',actor:hold.engagement?.partner??'Client Partner',role:'CR budget',status:'done' as const,detail:`${budget.cr.code} client-approved; SGD ${Math.round(budget.required)} within SGD ${Math.round(budget.remaining)} available.`,at:now}]:[]),
     {
       label: "First approach via Career Coach",
       actor: hold.practitioner.careerCoach,
@@ -319,6 +325,10 @@ export function requestConfirmation(hold: HoldView): ConfirmationRecord | undefi
 export function approveConfirmationStep(holdId: string, role: string) {
   const record = confirmations.get(holdId);
   if (!record) return;
+  const liveHold=getHoldViews().find(h=>h.id===holdId);if(!liveHold)return;
+  const requestHold=getAllHolds().find(h=>h.id===holdId);const budget=crBudgetCheck(requestHold?getRequest(requestHold.requestId):undefined,liveHold.practitioner,liveHold.allocationId);
+  if(!budget.passed){const step=record.steps.find(s=>s.role==='CR budget');if(step){step.status='blocked';step.detail=budget.reason;}emit();return;}
+  const budgetStep=record.steps.find(s=>s.role==='CR budget');if(budgetStep)budgetStep.status='done';
   const step = record.steps.find((s) => s.role === role && s.status === "pending");
   if (!step) return;
   step.status = "done";
@@ -330,6 +340,7 @@ export function approveConfirmationStep(holdId: string, role: string) {
     if (hold) {
       const alloc = allocations.find((a) => a.id === hold.allocationId);
       if (alloc) {
+        if(budget.cr)crCommitments.set([{id:alloc.id,allocationId:alloc.id,crId:budget.cr.id,cost:budget.required},...crCommitments.all().filter(c=>c.id!==alloc.id)]);
         alloc.status = "confirmed";
         alloc.holdExpiresAt = undefined;
         persistUpdate(allocations, alloc);

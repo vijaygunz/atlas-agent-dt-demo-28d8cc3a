@@ -1,7 +1,11 @@
 import { objKey, postStatus } from "./collab";
 import { useSyncExternalStore } from "react";
 
-import { allocations, approvals, auditEvents, engagements } from "./seed";
+import { allocations, approvals, auditEvents, engagements, independenceFlags, practitioners } from "./seed";
+import { getApWorkforce } from './ap-workforce';
+import { GRADES } from './types';
+import { getChangeRequest } from './change-requests';
+import { notify } from './collab';
 import { registerEmitter } from "./remote/bus";
 import { deleteDemoRecord, saveDemoRecord } from "./remote/demo-records";
 import type { RequestDraft, ResourceRequest } from "./request";
@@ -83,6 +87,8 @@ export function getRequest(id: string): ResourceRequest | undefined {
 
 export function submitRequest(draft: RequestDraft): ResourceRequest {
   assertRmAction();
+  if(draft.gradeMax&&GRADES.indexOf(draft.gradeMax)<GRADES.indexOf(draft.grade))throw Error('The upper level must not be below the lower level.');
+  if(draft.changeRequestId){const cr=getChangeRequest(draft.changeRequestId);if(!cr||cr.engagementId!==draft.engagementId)throw Error('Choose a change request on the selected engagement.');}
   const now = Date.now();
   const request: ResourceRequest = { ...draft, id: `req-${now}`, createdAt: now };
   requests = [request, ...requests];
@@ -117,10 +123,14 @@ export function placeSoftHold(input: {
   practitionerName: string;
 }): SoftHoldRecord {
   assertRmAction(input.practitionerId);
+  const person=practitioners.find(p=>p.id===input.practitionerId)??getApWorkforce().find(p=>p.id===input.practitionerId);
+  if(!person)throw Error('Practitioner not found.');
+  if(independenceFlags.some(f=>f.practitionerId===person.id&&f.client===input.request.client&&f.status==='red'))throw Error('Independence conflict; soft-booking blocked.');
+  const existing=getHold(input.request.id,input.practitionerId);if(existing)return existing;
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const id = `hold-${input.request.id}-${input.practitionerId}`;
-  const engagement = engagements.find((e) => e.client === input.request.client);
+  const engagement = engagements.find((e) => input.request.engagementId?e.id===input.request.engagementId:e.client === input.request.client);
   const expiresAt = addBusinessDays(now, HOLD_BUSINESS_DAYS);
 
   const allocationId = `alloc-${id}`;
@@ -172,6 +182,7 @@ export function placeSoftHold(input: {
   saveDemoRecord("soft-hold", record.id, record);
   postStatus(objKey("request", input.request.id), input.request.title, `Soft-booked ${input.practitionerName}`);
   postStatus(objKey("hold", id), `${input.practitionerName} → ${input.request.title}`, `Soft-booked placed; pending Offering Lead confirmation`, { to: ["practice-manager"], kind: "action", approvable: true });
+  notify(['resource-manager'],{kind:'action',objKey:objKey('hold',id),objLabel:input.request.title,title:`Soft-booked ${person.name} · ${person.resourceManager}`,body:`Source RM: ${person.resourceManager} · ${person.subOffering} · ${input.request.changeRequestId??'Original scope'}`,recipientRmName:person.resourceManager});
   emit();
   return record;
 }

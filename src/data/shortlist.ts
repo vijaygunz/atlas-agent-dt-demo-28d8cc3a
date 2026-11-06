@@ -3,6 +3,9 @@ import { allocations, engagements, independenceFlags, practitioners } from "./se
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import type { ResourceRequest } from "./request";
 import { GRADES, type Clearance, type Grade, type Practitioner } from "./types";
+import { getApWorkforce } from './ap-workforce';
+import { requestCost } from './change-requests';
+import { standardRate } from './commercial';
 
 const CLEARANCE_RANK: Record<Clearance, number> = { None: 0, Baseline: 1, Secret: 2 };
 
@@ -24,6 +27,8 @@ export interface FitFactor {
 }
 
 export interface ShortlistCandidate {
+  sourceTeam?: boolean;
+  pastProjects?: string[];
   practitioner: Practitioner;
   rank: number;
   factors: FitFactor[];
@@ -43,6 +48,8 @@ export interface FilteredOut {
 }
 
 export interface ShortlistResult {
+  outsideTeamCount?: number;
+  sourceTeamCount?: number;
   request: ResourceRequest;
   candidates: ShortlistCandidate[];
   filteredOut: FilteredOut[];
@@ -70,16 +77,18 @@ function priorWork(p: Practitioner, client: string): boolean {
   });
 }
 
-export function buildShortlist(req: ResourceRequest, options?: { roster: readonly Practitioner[]; load?: (p: Practitioner, week: number) => number }): ShortlistResult {
+export function inSourceTeam(p:Practitioner,ids:readonly string[]){return ids.some(id=>[p.offeringPortfolioId,p.offeringId,p.subOfferingId].includes(id));}
+export function buildShortlist(req: ResourceRequest, options?: { roster?: readonly Practitioner[]; load?: (p: Practitioner, week: number) => number; includeOtherTeams?:boolean }): ShortlistResult {
   const wks = windowWeeks(req);
   const candidates: ShortlistCandidate[] = [];
   const filteredOut: FilteredOut[] = [];
-  const clientEngagement = engagements.find((e) => e.client === req.client);
+  const clientEngagement = engagements.find((e) => req.engagementId?e.id===req.engagementId:e.client === req.client);
   let evaluatedCount = 0;
 
   const scored: Array<{ c: ShortlistCandidate; score: number }> = [];
 
-  (options?.roster ?? practitioners.filter((p) => p.country === "Singapore")).forEach((p) => {
+  const sourceIds=req.sourceTeamIds??[];
+  (options?.roster ?? (sourceIds.length?getApWorkforce().filter(p=>p.country===(clientEngagement?.country??'Singapore')):practitioners.filter((p) => p.country === "Singapore"))).forEach((p) => {
     const gradeGap = GRADES.indexOf(p.grade) - GRADES.indexOf(req.grade);
     const matchedSkills = req.skills.filter((s) => p.skills.includes(s));
     const missingSkills = req.skills.filter((s) => !p.skills.includes(s));
@@ -87,7 +96,13 @@ export function buildShortlist(req: ResourceRequest, options?: { roster: readonl
     // Only consider a sensible pool: right-ish grade and some relevance.
     const relevant =
       p.capability === req.capability || matchedSkills.length > 0;
-    if (!relevant || gradeGap < -1 || gradeGap > 1) return;
+    const withinRange=req.gradeMax?GRADES.indexOf(p.grade)>=GRADES.indexOf(req.grade)&&GRADES.indexOf(p.grade)<=GRADES.indexOf(req.gradeMax):gradeGap>=-1&&gradeGap<=1;
+    const sourceTeam=sourceIds.length>0&&inSourceTeam(p,sourceIds);
+    if ((!relevant&&!sourceTeam) || !withinRange||p.status==='left') return;
+    const prof = getProfile(p.id);
+    if (!prof) return;
+    const experienceProjects=req.projectExperience?prof.projectHistory.filter(h=>h.engagementName.toLowerCase().includes(req.projectExperience?.toLowerCase()??'')||h.skillsUsed.includes(req.projectExperience??'')):[];
+    if(req.projectExperience&&!experienceProjects.length)return;
     evaluatedCount += 1;
 
     const block = independenceBlock(p, req.client);
@@ -147,17 +162,15 @@ export function buildShortlist(req: ResourceRequest, options?: { roster: readonl
       Math.min(100, (weeksFree / wks.length) * 70 + (freeCapacity / 100) * 30),
     );
 
-    const rate = DAY_RATE[p.grade];
-    const requestRate = DAY_RATE[req.grade];
+    const rate = req.gradeMax||sourceIds.length?standardRate(p).costRate*8:DAY_RATE[p.grade];
+    const requestRate = req.gradeMax||sourceIds.length?standardRate({...p,levelBand:req.grade}).costRate*8:DAY_RATE[req.grade];
     const days = wks.length * 5 * (req.effortPct / 100);
-    const costToProject = Math.round(rate * days);
+    const costToProject = req.gradeMax||sourceIds.length?Math.round(requestCost(req,p).cost):Math.round(rate * days);
     const costPct = Math.round(
       Math.max(10, Math.min(100, 100 - ((rate - requestRate) / requestRate) * 120)),
     );
 
     // Project experience: past projects in the client's industry or using requested skills.
-    const prof = getProfile(p.id);
-    if (!prof) return;
     const targetIndustry = clientEngagement?.industry ?? p.industry;
     const relevantProjects = prof.projectHistory.filter(
       (h) => h.industry === targetIndustry || h.skillsUsed.some((x) => req.skills.includes(x)),
@@ -194,11 +207,14 @@ export function buildShortlist(req: ResourceRequest, options?: { roster: readonl
         gradeGap === 0 ? ", in line with the grade requested" : gradeGap > 0 ? ", above the grade requested" : ", below the grade requested"
       }.`,
       leaveWeeks ? `${first} is on leave for ${leaveWeeks} week(s) inside the window.` : "",
+      req.projectExperience?`${req.projectExperience} project experience: ${experienceProjects.map(h=>h.engagementName).join('; ')}.`:'',
     ]
       .filter(Boolean)
       .join(" ");
 
     const candidate: ShortlistCandidate = {
+      sourceTeam,
+      pastProjects:experienceProjects.map(h=>`${h.engagementName} · ${h.client} · ${h.start} – ${h.end}`),
       practitioner: p,
       rank: 0,
       matchedSkills,
@@ -257,8 +273,11 @@ export function buildShortlist(req: ResourceRequest, options?: { roster: readonl
     scored.push({ c: candidate, score });
   });
 
+  const sourceTeamCount=scored.filter(s=>s.c.sourceTeam).length;
+  const outsideTeamCount=sourceIds.length?scored.length-sourceTeamCount:0;
   scored
-    .sort((a, b) => b.score - a.score)
+    .filter(s=>!sourceIds.length||options?.includeOtherTeams||s.c.sourceTeam)
+    .sort((a, b) => Number(b.c.sourceTeam)-Number(a.c.sourceTeam)||b.score - a.score)
     .slice(0, 5)
     .forEach((s, i) => {
       s.c.rank = i + 1;
@@ -271,5 +290,5 @@ export function buildShortlist(req: ResourceRequest, options?: { roster: readonl
     ...filteredOut.filter((f) => f.category !== "Independence"),
   ].slice(0, 6);
 
-  return { request: req, candidates, filteredOut: ordered, evaluatedCount, rankedCount: scored.length };
+  return { request: req, candidates, filteredOut: ordered, evaluatedCount, rankedCount: scored.length,sourceTeamCount,outsideTeamCount };
 }
