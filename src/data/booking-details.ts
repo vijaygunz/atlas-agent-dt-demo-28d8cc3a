@@ -20,12 +20,12 @@ export function expiryCountdown(expiresAt: number | null, now: number) {
   const seconds = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   return { expired: seconds === 0, days: Math.floor(seconds / 86400), hours: Math.floor(seconds % 86400 / 3600), minutes: Math.floor(seconds % 3600 / 60), seconds: seconds % 60 };
 }
-export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly TimelineBar[]) {
+export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly TimelineBar[], linked?: { engagementId: string; roleId?: string | undefined }) {
   const allocation = allocations.find(a => a.id === bar.id && a.practitionerId === p.id);
-  const engagement = engagements.find(e => e.id === allocation?.engagementId);
+  const engagement = engagements.find(e => e.id === (linked?.engagementId ?? allocation?.engagementId));
   const hold = getAllHolds().find(h => h.allocationId === allocation?.id);
   const request = hold ? getRequest(hold.requestId) : undefined;
-  const roleId = allocation?.demandRoleId;
+  const roleId = linked?.roleId ?? allocation?.demandRoleId;
   const openRole = engagement && roleId ? getOpenRoles(engagement).find(r => r.id === roleId) : undefined;
   const opportunityRole = roleId ? opportunities.flatMap(o => o.requiredRoles.map((r, index) => ({ id: `${o.id}-${index}`, r }))).find(r => r.id === roleId)?.r : undefined;
   const requirement = request ? { grade: request.grade, skills: request.skills, code: request.id } : openRole ? { grade: openRole.grade, skills: [openRole.skill], code: openRole.id } : opportunityRole ? { grade: opportunityRole.grade, skills: opportunityRole.skills, code: roleId } : null;

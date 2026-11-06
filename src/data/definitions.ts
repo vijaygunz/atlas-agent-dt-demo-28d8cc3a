@@ -1,6 +1,7 @@
 import { startOfWeek } from './calendar';
 import { createLocalList } from './local-store';
 import type { Allocation, Practitioner, WorkingDay } from './types';
+import { getBookingDates } from './booking-dates';
 
 export const DEFINITIONS = {
  freeDays: {label:'Free days',definition:'Own working days minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
@@ -25,8 +26,9 @@ export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly 
  const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
  const workingDays=(p.workingDays??[]).filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;
- const bookedPct=Math.min(100,Math.max(0,bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week).reduce((s,a)=>s+a.percent,0)));
- const bookedDays=workingDays*bookedPct/100;
+ const own=bookings.filter(a=>a.practitionerId===p.id&&a.startWeek<=week&&a.endWeek>=week);
+ const precise=own.map(a=>({a,dates:getBookingDates(a.id)}));
+ const bookedDays=precise.some(a=>a.dates)?(p.workingDays??[]).reduce((sum,day)=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);if(date<p.startDate||(p.leavingDate&&date>p.leavingDate)||(p.contractEndDate&&date>p.contractEndDate)||(p.status==='left'&&!p.leavingDate))return sum;return sum+Math.min(100,Math.max(0,precise.filter(({dates})=>!dates||(dates.start<=date&&dates.end>=date)).reduce((s,{a})=>s+a.percent,0)))/100;},0):workingDays*Math.min(100,Math.max(0,own.reduce((s,a)=>s+a.percent,0)))/100;
  const leaveDays=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?workingDays:0;
  const freeDays=Math.max(0,workingDays-bookedDays-leaveDays);
  const state=availabilityState(workingDays,freeDays,leaveDays);

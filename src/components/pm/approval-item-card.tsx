@@ -77,6 +77,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
   const record = getInboxDecision(item.id);
   const [rationale, setRationale] = useState("");
   const [attempted, setAttempted] = useState(false);
+  const [error, setError] = useState('');
   const decided = item.status !== "pending" && item.status !== "escalated";
   const failing = item.guardrails.filter((g) => !g.passed);
 
@@ -85,12 +86,13 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
       setAttempted(true);
       return;
     }
-    decideInboxItem({
+    try { decideInboxItem({
       item,
       decision,
       rationale: rationale.trim(),
       decidedBy: session ? `${session.name} (${session.role})` : "Demo reviewer",
-    });
+    }); } catch (error) { setError(error instanceof Error ? error.message : 'Decision failed.'); return; }
+    setError('');
     setRationale("");
     setAttempted(false);
   }
@@ -210,6 +212,7 @@ export function ApprovalItemCard({ item }: { item: InboxItem }) {
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2 pt-1">
+              {error && <p role="alert" className="w-full text-xs text-destructive">{error}</p>}
               {DECISIONS.map((d) => (
                 <Button
                   key={d.key}

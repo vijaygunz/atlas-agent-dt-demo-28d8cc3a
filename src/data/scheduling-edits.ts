@@ -1,0 +1,145 @@
+import { createLocalList } from './local-store';
+import { allocations, approvals, auditEvents, engagements, independenceFlags } from './seed';
+import { getApWorkforce } from './ap-workforce';
+import { bookingDetails, type BookingCheck } from './booking-details';
+import { dateAfter, daysBetween, isWorkingDate, stackBars, type TimelineBar } from './scheduling-timeline';
+import { startOfWeek, weekAt } from './calendar';
+import { assertRmAction, rmActor } from './rm-viewing';
+import { bookingDates, getBookingDates, setBookingDates, clearBookingDates } from './booking-dates';
+import { registerEmitter, bumpAll } from './remote/bus';
+import { withoutSync } from './remote/sync';
+import { GRADE_RANK, type ChainStep, type InboxItem } from './approvals';
+import { homeOfferingLead, isCrossBorder } from './cross-border';
+import { getPersona } from './session';
+import type { Allocation, Practitioner } from './types';
+
+export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined }
+export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string }
+export interface SavedBookingEdit extends BookingEdit { savedAt: number; actor: string; state: 'applied'|'pending'|'rejected'|'reverted'; chain: ChainStep[]; original?: Allocation | undefined; result?: Allocation | undefined; priorDates?: { start: string; end: string } | undefined; }
+export const savedBookingEdits = createLocalList<SavedBookingEdit>('atlas-scheduling-edits');
+export const REVERSAL_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const newEditId = () => `schedule-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+export function snapshot(personId: string, bar: TimelineBar): BookingSnapshot {
+ const a = allocations.find(a => a.id === bar.id);
+ return { personId, bar: { ...bar }, engagementId: a?.engagementId ?? '', roleId: a?.demandRoleId };
+}
+export function needsApproval(edit: BookingEdit) { return edit.before?.bar.kind === 'confirmed' || edit.after?.bar.kind === 'confirmed'; }
+export function shiftSnapshot(s: BookingSnapshot, days: number, personId = s.personId): BookingSnapshot { return { ...s, personId, bar: { ...s.bar, start: dateAfter(s.bar.start, days), end: dateAfter(s.bar.end, days) } }; }
+export function stageEdit(list: BookingEdit[], edit: BookingEdit) {
+ const id = edit.before?.bar.id ?? edit.after?.bar.id;
+ const previous = list.find(e => (e.before?.bar.id ?? e.after?.bar.id) === id);
+ const merged = previous ? { ...edit, id: previous.id, before: previous.before } : edit;
+ return [...list.filter(e => e !== previous), merged].filter(e => e.before || e.after);
+}
+export function projectBars(personId: string, bars: TimelineBar[], edits: readonly BookingEdit[]) {
+ let result = [...bars];
+ for (const e of edits) {
+  const id = e.before?.bar.id ?? e.after?.bar.id;
+  result = result.filter(b => b.id !== id);
+  if (e.after?.personId === personId) result.push({ ...e.after.bar, draft: true });
+ }
+ for (const e of savedBookingEdits.all().filter(e => e.state === 'pending')) {
+  if (e.before?.personId === personId) result = result.map(b => b.id === e.before?.bar.id ? { ...b, pendingApproval: true } : b);
+  if (e.after?.personId === personId) result.push({ ...e.after.bar, id: `pending-${e.id}`, kind: 'proposed', pendingApproval: true });
+ }
+ return stackBars(result);
+}
+export function validateEdit(edit: BookingEdit, p: Practitioner, bars: TimelineBar[]): BookingCheck[] {
+ const s = edit.after ?? edit.before;
+ if (!s) return [];
+ const b = s.bar;
+ const base = bookingDetails(p, b, bars, s);
+ const engagement = engagements.find(e => e.id === s.engagementId);
+ const red = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status === 'red');
+ const review = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status !== 'green');
+ // New bookings and reassignments must check the actual destination client, not the old allocation.
+ const checks = base.checks;
+ const over = base.checks.filter(c => c.label === 'Over-allocation' || c.label === 'Leave clash');
+ let working = 0;
+ if (Number.isFinite(Date.parse(b.start)) && Number.isFinite(Date.parse(b.end)) && daysBetween(b.start, b.end) <= 731) for (let d = b.start; d <= b.end; d = dateAfter(d, 1)) if (isWorkingDate(p, d)) working++;
+ const patternFits = !s.pattern || s.pattern.every(day => (p.workingDays as string[]).includes(day));
+ return [...over, { label: 'Independence', passed: engagement ? !red && !review : null, reason: red ? `Blocked: ${red.reason}` : review ? `Risk review: ${review.reason}` : engagement ? 'No red conflict recorded for this client.' : 'Choose a linked engagement.' }, ...checks.filter(c => c.label === 'Margin floor' || c.label === 'Client constraints'), { label: 'Part-time working days', passed: working > 0 && patternFits, reason: working > 0 && patternFits ? `${working} own working days; off-days carry no booked hours.` : 'No eligible working days, or pattern includes non-working days.' }];
+}
+export function blockingReason(edit: BookingEdit): string | null {
+ const s = edit.after;
+ if (!s) return null; // A release can resolve an existing conflict.
+ const p = getApWorkforce().find(p => p.id === s.personId);
+ const e = engagements.find(e => e.id === s.engagementId);
+ if (!p || !e) return 'A valid practitioner and engagement are required.';
+ const red = independenceFlags.find(f => f.practitionerId === p.id && f.client === e.client && f.status === 'red');
+ if (red) return `Independence blocks saving: ${red.reason}`;
+ const b = s.bar;
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(b.start) || !/^\d{4}-\d{2}-\d{2}$/.test(b.end) || !Number.isFinite(Date.parse(b.start)) || !Number.isFinite(Date.parse(b.end)) || b.start > b.end || daysBetween(b.start, b.end) > 731) return 'Choose valid ordered dates within two years.';
+ if (b.percent === null || !Number.isFinite(b.percent) || b.percent <= 0 || b.percent > 100) return 'Allocation must be greater than 0% and at most 100%.';
+ if (!['soft','confirmed'].includes(b.kind)) return 'Only staffing bookings can be saved.';
+ if (s.roleId && !s.roleId.trim()) return 'Choose a role.';
+ if (s.pattern && (s.pattern.length!==p.workingDays.length || !s.pattern.every(day=>(p.workingDays as string[]).includes(day)))) return 'The recurring pattern must match this person’s contracted working days.';
+ return null;
+}
+function chainFor(s: BookingSnapshot): ChainStep[] {
+ const p = getApWorkforce().find(p => p.id === s.personId);
+ const e = engagements.find(e => e.id === s.engagementId);
+ if (!p || !e) return [];
+ return [{ role: 'Career Coach', name: p.careerCoach, status: 'not required', note: 'First approach stays through the Career Coach.' }, { role: 'Practice Manager', name: p.practiceManager, status: 'pending', note: 'Offering Lead approval required.' }, ...(isCrossBorder(p, e.country) ? [{ role: 'Home-country Offering Lead', name: homeOfferingLead(p.homeCountry), status: 'pending' as const, note: 'Home member-firm release required.' }] : []), { role: 'Engagement Partner', name: e.partner, status: GRADE_RANK[p.grade] >= GRADE_RANK.Manager ? 'pending' : 'not required', note: 'Client Partner sign-off at Manager grade and above.' }];
+}
+function toAllocation(s: BookingSnapshot, now: number): Allocation {
+ const monday = startOfWeek(new Date()).toISOString().slice(0,10);
+ return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, ...(s.roleId ? {demandRoleId:s.roleId}:{}), startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
+}
+function apply(e: SavedBookingEdit) {
+ const id = e.before?.bar.id ?? e.after?.bar.id;
+ const index = allocations.findIndex(a => a.id === id);
+ withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
+ if (e.after) setBookingDates(e.after.bar.id, e.after.bar.start, e.after.bar.end); else if (id) clearBookingDates(id);
+}
+export function restoreSavedBookings() { savedBookingEdits.all().forEach(e => { if (e.state === 'applied') apply(e); else if (e.state === 'reverted') { const id = e.after?.bar.id ?? e.before?.bar.id; withoutSync(() => { const i = allocations.findIndex(a => a.id === id); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); }); if (id) { clearBookingDates(id); if (e.priorDates) setBookingDates(id,e.priorDates.start,e.priorDates.end); } } }); }
+registerEmitter(restoreSavedBookings);
+function audit(e: SavedBookingEdit, action: string) {
+ const s = e.after ?? e.before;
+ if (!s) return;
+ auditEvents.push({ id: `aud-${newEditId()}`, timestamp: new Date().toISOString(), agent: rmActor(s.personId), action, dataAccessed: [`practitioner:${s.personId}`, `engagement:${s.engagementId}`, 'allocation.record', 'independence.register', `Before: ${describeSnapshot(e.before)}`, `After: ${describeSnapshot(e.after)}`], outcome: `${e.actor}: ${e.reason || 'Scheduling edit'} · ${e.state}`, humanOverride: true });
+}
+export function describeSnapshot(s: BookingSnapshot | null) { return s ? `${s.personId} · ${s.bar.start} – ${s.bar.end} · ${s.bar.percent}% · ${s.bar.kind}` : 'No booking'; }
+export function saveBookingEdits(edits: BookingEdit[]) {
+ if (!edits.length) return [];
+ for (const e of edits) {
+  if (e.before) assertRmAction(e.before.personId);
+  if (e.after) assertRmAction(e.after.personId);
+  const reason = blockingReason(e); if (reason) throw Error(reason);
+  const id = e.before?.bar.id ?? e.after?.bar.id;
+  if (savedBookingEdits.all().some(r => r.state === 'pending' && (r.before?.bar.id ?? r.after?.bar.id) === id)) throw Error('This booking already has an approval pending.');
+  if (e.before) { const current = allocations.find(a => a.id === e.before?.bar.id); if (!current || current.practitionerId !== e.before.personId || current.status !== (e.before.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold')) throw Error('This booking changed. Cancel edits and refresh before saving.'); }
+ }
+ const now = Date.now();
+ const records = edits.map(e => { const s = e.after ?? e.before; if (!s) throw Error('Empty edit'); const original = e.before ? allocations.find(a => a.id === e.before?.bar.id) : undefined; return { ...e, savedAt: now, actor: rmActor(s.personId), state: needsApproval(e) ? 'pending' as const : 'applied' as const, chain: needsApproval(e) ? chainFor(s) : [], original: original ? { ...original } : undefined, priorDates: getBookingDates(s.bar.id), result: e.after ? toAllocation(e.after, now) : undefined }; });
+ savedBookingEdits.set([...savedBookingEdits.all(), ...records]);
+ records.forEach(e => { if (e.state === 'applied') apply(e); else approvals.push({ id: e.id, type: 'Allocation', subject: `Scheduling: ${e.after?.bar.title ?? e.before?.bar.title}`, proposedBy: e.actor, rationale: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, status: 'pending', createdAt: new Date(now).toISOString() }); audit(e, e.state === 'pending' ? 'Scheduling change requested — pending approval' : 'Scheduling soft-booking saved'); });
+ bumpAll(); return records;
+}
+export function canRevert(e: SavedBookingEdit, now = Date.now()) { const all=savedBookingEdits.all(); const index=all.findIndex(r=>r.id===e.id); return e.state === 'applied' && !needsApproval(e) && now - e.savedAt < REVERSAL_WINDOW_MS && !all.some((later,i) => (later.savedAt > e.savedAt || (later.savedAt===e.savedAt&&index>=0&&i>index)) && later.state !== 'reverted' && (later.before?.bar.id ?? later.after?.bar.id) === (e.before?.bar.id ?? e.after?.bar.id)); }
+export function revertBookingEdit(id: string, now = Date.now()) {
+ const e = savedBookingEdits.all().find(e => e.id === id); if (!e || !canRevert(e, now)) throw Error('The 24-hour reversal window has ended or a later edit exists.');
+ if (e.before) assertRmAction(e.before.personId); if (e.after) assertRmAction(e.after.personId);
+ const bid = e.after?.bar.id ?? e.before?.bar.id;
+ withoutSync(() => { const i = allocations.findIndex(a => a.id === bid); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); });
+ if (bid) { clearBookingDates(bid); if (e.priorDates) setBookingDates(bid, e.priorDates.start, e.priorDates.end); }
+ // Store restoration as a terminal overlay so reload/poll cannot resurrect the edit.
+ savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? { ...r, state: 'reverted' } : r));
+ audit({ ...e, state: 'reverted' }, 'Scheduling soft-booking reversed within 24 hours'); bumpAll();
+}
+export function schedulingInboxItems(): InboxItem[] {
+ return savedBookingEdits.all().filter(e => e.chain.length).flatMap(e => {
+ const s = e.after ?? e.before; const p = getApWorkforce().find(p => p.id === s?.personId); const eng = engagements.find(x => x.id === s?.engagementId); if (!s || !p || !eng) return [];
+ return [{ id: e.id, type: 'Allocation confirmation', title: `Scheduling · ${eng.client}`, proposal: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, practitionerId: p.id, practitionerName: p.name, grade: p.grade, client: eng.client, engagementName: eng.name, proposedBy: e.actor, rationale: e.reason || 'Scheduling change', guardrails: [], chain: e.chain, dataAccessed: [`practitioner:${p.id}`, `engagement:${eng.id}`], status: e.state === 'pending' ? 'pending' : e.state === 'rejected' ? 'rejected' : 'approved', createdAt: new Date(e.savedAt).toISOString() } satisfies InboxItem]; });
+}
+export function decideSchedulingEdit(id: string, decision: string, rationale: string) {
+ const e = savedBookingEdits.all().find(e => e.id === id); if (!e || e.state !== 'pending') throw Error('No pending scheduling change.');
+ const viewer = getPersona(); if (!viewer || !['practice-manager','project-manager','regional-managing-partner'].includes(viewer.id)) throw Error('An Offering Lead or Client Partner must decide this request.');
+ if (rationale.trim().length < 10) throw Error('Provide a decision rationale.');
+ if (decision === 'approve-with-change') throw Error('Amended dates must return to Scheduling for validation.');
+ if (decision === 'escalate') { audit(e,`Scheduling approval escalated by ${viewer.name}: ${rationale}`); bumpAll();return e; }
+ let state: SavedBookingEdit['state'] = e.state; let chain = e.chain;
+ if (decision === 'reject') { state = 'rejected'; chain = chain.map(s => s.status === 'pending' ? { ...s, status: 'blocked' } : s); }
+ else { const role = viewer.id === 'practice-manager' ? ['Practice Manager','Home-country Offering Lead'] : ['Engagement Partner']; const next = chain.find(s => s.status === 'pending'); if (!next || !role.includes(next.role)) throw Error('The next named approval step must be completed first.'); chain = chain.map(s => s === next ? { ...s, status: 'approved', note: `${viewer.name}: ${rationale}` } : s); if (chain.every(s => s.status === 'approved' || s.status === 'not required')) { const blocked = blockingReason(e); if (blocked) throw Error(blocked); state = 'applied'; } }
+ const updated = { ...e, chain, state }; savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? updated : r)); if (state === 'applied') apply(updated); const a = approvals.find(a => a.id === id); if (a) a.status = state === 'applied' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending'; audit(updated, `Scheduling approval ${decision} by ${viewer.name}`); bumpAll(); return updated;
+}
