@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add shared Shift dates dialog, scope/exceptions, before/after checks and partial/swap/release resolutions
+- [x] Route shifts through pending tray, grouped owning-RM then Partner approvals, 24h soft reversals and targeted notification/client drafts
+- [x] Verify three-week shift with unticked exception, full grouped approval, Client tray cancellation, desktop/mobile previews, 28 regression tests and locale coverage; workflow remains browser-local and new non-English labels use English fallback
+
 - [x] Add James's Partner persona, Offering-scoped home, pods, bench, pursuits and reports
 - [x] Add date-aware bid-help selection and shortage alternatives, named-RM approvals and purple capacity-consuming support bookings
 - [x] Verify Partner → owning RM → Scheduling → updated bench flow (two-week weekly-average bench 9 → 8), reload, mobile pages/shortage options and 50 regression tests; requests remain browser-local, and new copy uses English fallback pending translation review

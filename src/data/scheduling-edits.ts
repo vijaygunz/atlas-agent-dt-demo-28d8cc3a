@@ -14,9 +14,12 @@ import { homeOfferingLead, isCrossBorder } from './cross-border';
 import { getPersona } from './session';
 import type { Allocation, Practitioner } from './types';
 import {bookingCommercial,type BookingCommercial} from './commercial';
+import { notify, postStatus } from './collab';
+import { getRmView } from './rm-viewing';
 
 export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined; commercial?: Partial<BookingCommercial> | undefined }
-export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string }
+export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string; groupId?:string; letterRequiresCr?:boolean }
+export const shiftNotificationDrafts=createLocalList<{id:string;engagementId:string;text:string;status:'draft'}>('atlas-shift-client-drafts');
 export interface SavedBookingEdit extends BookingEdit { savedAt: number; actor: string; state: 'applied'|'pending'|'rejected'|'reverted'; chain: ChainStep[]; original?: Allocation | undefined; result?: Allocation | undefined; priorDates?: { start: string; end: string } | undefined; }
 export const savedBookingEdits = createLocalList<SavedBookingEdit>('atlas-scheduling-edits');
 export const REVERSAL_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -114,9 +117,11 @@ export function saveBookingEdits(edits: BookingEdit[]) {
   if (e.before) { const current = allocations.find(a => a.id === e.before?.bar.id); if (!current || current.practitionerId !== e.before.personId || current.status !== (e.before.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold')) throw Error('This booking changed. Cancel edits and refresh before saving.'); }
  }
  const now = Date.now();
- const records = edits.map(e => { const s = e.after ?? e.before; if (!s) throw Error('Empty edit'); const original = e.before ? allocations.find(a => a.id === e.before?.bar.id) : undefined; return { ...e, savedAt: now, actor: rmActor(s.personId), state: needsApproval(e) ? 'pending' as const : 'applied' as const, chain: needsApproval(e) ? chainFor(s) : [], original: original ? { ...original } : undefined, priorDates: getBookingDates(s.bar.id), result: e.after ? toAllocation(e.after, now) : undefined }; });
- savedBookingEdits.set([...savedBookingEdits.all(), ...records]);
- records.forEach(e => { if (e.state === 'applied') apply(e); else approvals.push({ id: e.id, type: 'Allocation', subject: `Scheduling: ${e.after?.bar.title ?? e.before?.bar.title}`, proposedBy: e.actor, rationale: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, status: 'pending', createdAt: new Date(now).toISOString() }); audit(e, e.state === 'pending' ? 'Scheduling change requested — pending approval' : 'Scheduling soft-booking saved'); });
+ const records = edits.map(e => { const s = e.after ?? e.before; if (!s) throw Error('Empty edit'); const original = e.before ? allocations.find(a => a.id === e.before?.bar.id) : undefined; return { ...e, savedAt: now, actor: getPersona()?.id==='resource-manager'?rmActor(s.personId):getPersona()?.name??'Atlas', state: needsApproval(e) ? 'pending' as const : 'applied' as const, chain: needsApproval(e) ? chainFor(s) : [], original: original ? { ...original } : undefined, priorDates: getBookingDates(s.bar.id), result: e.after ? toAllocation(e.after, now) : undefined }; });
+ records.filter(e=>e.groupId&&e.state==='pending').forEach(e=>{const s=e.after??e.before;const p=getApWorkforce().find(p=>p.id===s?.personId);const eng=engagements.find(x=>x.id===s?.engagementId);e.chain=[{role:'Resource Manager',name:p?.resourceManager??'Unassigned',status:'pending',note:'Client delay — owning RM review'},{role:'Engagement Partner',name:eng?.partner??'Unassigned',status:'pending',note:'Client delay — Partner approval'}];});
+ savedBookingEdits.set([...savedBookingEdits.all(),...records]);
+ records.forEach(e => { if (e.state === 'applied') apply(e); else if(!e.groupId)approvals.push({ id: e.id, type: 'Allocation', subject: `Scheduling: ${e.after?.bar.title ?? e.before?.bar.title}`, proposedBy: e.actor, rationale: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, status: 'pending', createdAt: new Date(now).toISOString() }); audit(e, e.state === 'pending' ? 'Scheduling change requested — pending approval' : 'Scheduling soft-booking saved'); if(e.groupId)notifyShift(e); });
+ for(const groupId of new Set(records.flatMap(e=>e.groupId?[e.groupId]:[]))){const group=records.filter(e=>e.groupId===groupId);const engId=(group[0]?.after??group[0]?.before)?.engagementId;const eng=engagements.find(e=>e.id===engId);if(group.some(e=>e.state==='pending'))approvals.push({id:groupId,type:'Allocation',subject:`Client delay · ${eng?.name}`,proposedBy:group[0]?.actor??'',rationale:`${group.length} booking changes; grouped RM and Partner approval`,status:'pending',createdAt:new Date(now).toISOString()});if(group.some(e=>e.letterRequiresCr)&&engId&&!shiftNotificationDrafts.all().some(d=>d.id===groupId))shiftNotificationDrafts.set([...shiftNotificationDrafts.all(),{id:groupId,engagementId:engId,text:`Client delay: ${group.map(e=>describeSnapshot(e.after)).join('; ')}. Request client acknowledgement under engagement letter.`,status:'draft'}]);}
  bumpAll(); return records;
 }
 export function canRevert(e: SavedBookingEdit, now = Date.now()) { const all=savedBookingEdits.all(); const index=all.findIndex(r=>r.id===e.id); return e.state === 'applied' && !needsApproval(e) && now - e.savedAt < REVERSAL_WINDOW_MS && !all.some((later,i) => (later.savedAt > e.savedAt || (later.savedAt===e.savedAt&&index>=0&&i>index)) && later.state !== 'reverted' && (later.before?.bar.id ?? later.after?.bar.id) === (e.before?.bar.id ?? e.after?.bar.id)); }
@@ -131,12 +136,13 @@ export function revertBookingEdit(id: string, now = Date.now()) {
  audit({ ...e, state: 'reverted' }, 'Scheduling soft-booking reversed within 24 hours'); bumpAll();
 }
 export function schedulingInboxItems(): InboxItem[] {
- return savedBookingEdits.all().filter(e => e.chain.length).flatMap(e => {
+ return savedBookingEdits.all().filter(e => e.chain.length&&!e.groupId).flatMap(e => {
  const s = e.after ?? e.before; const p = getApWorkforce().find(p => p.id === s?.personId); const eng = engagements.find(x => x.id === s?.engagementId); if (!s || !p || !eng) return [];
  return [{ id: e.id, type: 'Allocation confirmation', title: `Scheduling · ${eng.client}`, proposal: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, practitionerId: p.id, practitionerName: p.name, grade: p.grade, client: eng.client, engagementName: eng.name, proposedBy: e.actor, rationale: e.reason || 'Scheduling change', guardrails: [], chain: e.chain, dataAccessed: [`practitioner:${p.id}`, `engagement:${eng.id}`], status: e.state === 'pending' ? 'pending' : e.state === 'rejected' ? 'rejected' : 'approved', createdAt: new Date(e.savedAt).toISOString() } satisfies InboxItem]; });
 }
 export function decideSchedulingEdit(id: string, decision: string, rationale: string) {
  const e = savedBookingEdits.all().find(e => e.id === id); if (!e || e.state !== 'pending') throw Error('No pending scheduling change.');
+ if(e.groupId)throw Error('Use the grouped engagement shift approval.');
  if(currentRole()&&!hasPermission(currentRole(),'approve'))throw Error('Your role cannot approve.');
  const viewer = getPersona(); if (!viewer || !['practice-manager','project-manager','regional-managing-partner'].includes(viewer.id)) throw Error('An Offering Lead or Client Partner must decide this request.');
  if (rationale.trim().length < 10) throw Error('Provide a decision rationale.');
@@ -146,4 +152,16 @@ export function decideSchedulingEdit(id: string, decision: string, rationale: st
  if (decision === 'reject') { state = 'rejected'; chain = chain.map(s => s.status === 'pending' ? { ...s, status: 'blocked' } : s); }
  else { const role = viewer.id === 'practice-manager' ? ['Practice Manager','Home-country Offering Lead'] : ['Engagement Partner']; const next = chain.find(s => s.status === 'pending'); if (!next || !role.includes(next.role)) throw Error('The next named approval step must be completed first.'); chain = chain.map(s => s === next ? { ...s, status: 'approved', note: `${viewer.name}: ${rationale}` } : s); if (chain.every(s => s.status === 'approved' || s.status === 'not required')) { const blocked = blockingReason(e); if (blocked) throw Error(blocked); state = 'applied'; } }
  const updated = { ...e, chain, state }; savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? updated : r)); if (state === 'applied') apply(updated); const a = approvals.find(a => a.id === id); if (a) a.status = state === 'applied' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending'; audit(updated, `Scheduling approval ${decision} by ${viewer.name}`); bumpAll(); return updated;
+}
+
+function notifyShift(e:SavedBookingEdit){const s=e.after??e.before;if(!s)return;const affected=[...new Set([e.before?.personId,e.after?.personId].filter((id):id is string=>!!id))];for(const id of affected){const p=getApWorkforce().find(p=>p.id===id);const body=`Client delay · ${p?.name} · ${e.after?`${e.after.bar.start} – ${e.after.bar.end}`:'Released'} · ${e.state==='pending'?'Proposed, pending approval':'Approved dates'}`;notify(['resource-manager'],{kind:e.state==='pending'?'action':'update',objKey:`approval:${e.groupId??e.id}`,objLabel:s.bar.title,title:'Engagement dates changed',body,recipientRmName:p?.resourceManager??''});notify(['practitioner'],{kind:'update',objKey:`approval:${e.groupId??e.id}`,objLabel:s.bar.title,title:'Client delay — date update',body,recipientPractitionerId:id});notify(['project-manager'],{kind:'update',objKey:`approval:${e.groupId??e.id}`,objLabel:s.bar.title,title:'Client delay — date update',body});postStatus(`approval:${e.groupId??e.id}`,s.bar.title,body);}}
+export function decideShiftGroup(groupId:string,rationale:string){
+ const list=savedBookingEdits.all().filter(e=>e.groupId===groupId&&e.state==='pending');if(!list.length)throw Error('No pending engagement shift.');if(rationale.trim().length<10)throw Error('Provide a decision rationale.');
+ const viewer=getPersona();const rm=getRmView().user;const isRm=viewer?.id==='resource-manager';const partner=viewer&&['project-manager','partner','regional-managing-partner'].includes(viewer.id);
+ if(!isRm&&!partner)throw Error('Owning RM or Partner approval required.');if(partner&&list.some(e=>e.chain[0]?.status!=='approved'))throw Error('All owning RMs must approve first.');
+ const eligible=list.filter(e=>isRm?e.chain[0]?.name===rm?.name&&e.chain[0]?.status==='pending':true);if(!eligible.length)throw Error('No approval step assigned to you.');
+ if(isRm&&!hasPermission(currentRole(),'edit bookings')||partner&&!hasPermission(currentRole(),'approve'))throw Error('Your role cannot approve this shift.');
+ if(partner)for(const e of list){const blocked=blockingReason(e);if(blocked)throw Error(blocked);}
+ const updates=new Map(eligible.map(e=>{const chain=e.chain.map((s,i)=>i===(isRm?0:1)?{...s,status:'approved' as const,note:rationale}:s);return [e.id,{...e,chain,state:partner?'applied' as const:'pending' as const}];}));
+ savedBookingEdits.set(savedBookingEdits.all().map(e=>updates.get(e.id)??e));for(const e of updates.values()){if(e.state==='applied'){apply(e);notifyShift(e);}audit(e,`Client delay grouped approval by ${isRm?rm?.name:viewer?.name}`);}const a=approvals.find(a=>a.id===groupId);if(a&&partner)a.status='approved';bumpAll();
 }

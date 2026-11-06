@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PersonLink } from "@/components/people/person-link";
 import { PricingImportDialog } from '@/components/pricing-import-dialog';
+import { ShiftDatesAction } from '@/components/rm/shift-engagement';
+import { savedBookingEdits } from '@/data/scheduling-edits';
 import { ChangeRequestManager } from '@/components/pm/change-request-manager';
 import { useMemo, useState } from "react";
 import {
@@ -99,13 +101,14 @@ const singaporeEngagements = engagements.filter((engagement) => engagement.count
 
 function MyEngagementPage() {
   const session = useSession();
+  const bookingVersion=savedBookingEdits.useVersion();
   const { e: requested, tab: requestedTab } = Route.useSearch();
   const [tab, setTab] = useState<"financials" | "operate">(requestedTab ?? "financials");
   // Engagement Managers see their own portfolio; other personas keep the Singapore list.
   const options = session?.id === "engagement-manager" ? getEmEngagements() : singaporeEngagements;
   const initial = options.find((x) => x.id === requested)?.id ?? options[0]!.id;
   const [engagementId, setEngagementId] = useState(initial);
-  const fin = useMemo(() => getEngagementFinancials(engagementId)!, [engagementId]);
+  const fin = useMemo(() => getEngagementFinancials(engagementId)!, [engagementId,bookingVersion]);
 
   const burnTrend = fin.burn.map((b) => (Number.isNaN(b.actual) ? b.planned : b.actual));
   const marginDelta = Math.round((fin.projectedMarginPct - fin.soldMarginPct) * 10) / 10;
@@ -116,7 +119,7 @@ function MyEngagementPage() {
       description="The financial picture for the engagement you run: chargeability, margin, burn and team cost."
     >
       <div className="mb-6 max-w-sm">
-        <div className="mb-3 flex flex-wrap gap-2"><PricingImportDialog key={engagementId} targetId={engagementId}/><ChangeRequestManager key={`cr-${engagementId}`} engagementId={engagementId}/></div>
+        <div className="mb-3 flex flex-wrap gap-2"><ShiftDatesAction key={`shift-${engagementId}`} engagementId={engagementId}/><PricingImportDialog key={engagementId} targetId={engagementId}/><ChangeRequestManager key={`cr-${engagementId}`} engagementId={engagementId}/></div>
         <Label className="mb-1.5 block text-xs text-muted-foreground">Engagement</Label>
         <Select value={engagementId} onValueChange={setEngagementId}>
           <SelectTrigger>

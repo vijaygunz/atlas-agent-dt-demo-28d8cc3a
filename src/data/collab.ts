@@ -20,6 +20,7 @@ export interface ThreadComment {
 }
 export type NotificationKind = "action" | "mention" | "update";
 export interface AppNotification {
+  recipientPractitionerId?: string;
   recipientRmName?: string;
   id: string; to: PersonaId; kind: NotificationKind; objKey: string; objLabel: string;
   title: string; body: string; createdAt: string; read: boolean; approvable?: boolean;

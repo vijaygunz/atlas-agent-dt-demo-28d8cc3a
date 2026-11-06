@@ -1,0 +1,26 @@
+import { allocations, engagements, independenceFlags } from './seed';
+import { getApWorkforce } from './ap-workforce';
+import { timelineBars,dateAfter,daysBetween,isWorkingDate,bookedPercentOnDate } from './scheduling-timeline';
+import { snapshot,shiftSnapshot,newEditId,projectBars,validateEdit,type BookingEdit,type BookingSnapshot } from './scheduling-edits';
+import { bookingCommercial } from './commercial';
+import { isPublicHoliday } from './admin-calendar';
+import { getEngagementFinancials } from './engagement-financials';
+import type { Practitioner } from './types';
+
+export function shiftBookings(engagementId:string,allowedIds?:Set<string>,drafts:BookingEdit[]=[]){return allocations.filter(a=>a.engagementId===engagementId&&(!allowedIds||allowedIds.has(a.practitionerId))).flatMap(a=>{const p=getApWorkforce().find(p=>p.id===a.practitionerId);if(!p)return [];const bar=timelineBars(p,[a],new Date()).find(b=>b.id===a.id);if(!bar||!['soft','confirmed'].includes(bar.kind))return [];const s=drafts.find(e=>e.after?.bar.id===bar.id)?.after??snapshot(p.id,bar);return [{p,s}];});}
+export function shiftEdit(before:BookingSnapshot,days:number,keepEnd:boolean,groupId:string):BookingEdit {const after=shiftSnapshot(before,days);if(keepEnd)after.bar.end=before.bar.end;return {id:newEditId(),before,after,reason:'Client delay',groupId};}
+export function shiftChecks(edit:BookingEdit,all:BookingEdit[]){const s=edit.after??edit.before;const p=getApWorkforce().find(p=>p.id===s?.personId),eng=engagements.find(e=>e.id===s?.engagementId);if(!s||!p||!eng)return [];if(s.bar.start>s.bar.end||!Number.isFinite(Date.parse(s.bar.start))||!Number.isFinite(Date.parse(s.bar.end))||daysBetween(s.bar.start,s.bar.end)>731)return [{label:'Dates',passed:false,reason:'Choose valid ordered dates within two years.'}];
+ const bars=projectBars(p.id,timelineBars(p,allocations.filter(a=>a.practitionerId===p.id),new Date()),all);
+ const checks=validateEdit(edit,p,bars);if(!edit.after)return [{label:'Release',passed:true,reason:'Booking is released after required approval.'}];
+ const b=edit.after.bar;let holiday=false;for(let d=b.start;d<=b.end;d=dateAfter(d,1))if(isPublicHoliday(p,d))holiday=true;
+ const old=edit.before?bookingCommercial(getApWorkforce().find(p=>p.id===edit.before?.personId)??p,eng,edit.before.bar.start,edit.before.bar.end,edit.before.bar.percent??0,edit.before.commercial):{cost:0,revenue:0,margin:0};
+ const money=bookingCommercial(p,eng,b.start,b.end,b.percent??0,edit.after.commercial);const fin=getEngagementFinancials(eng.id);
+ return [...checks,{label:'Public holiday',passed:!holiday,reason:holiday?'Public holidays remove booked working hours.':'No home-country holiday in new dates.'},{label:'Employment end',passed:(!p.leavingDate||b.end<=p.leavingDate)&&(!p.contractEndDate||b.end<=p.contractEndDate)&&b.start>=p.startDate,reason:'Capacity excludes dates outside employment/contract; exact departure fields remain restricted.'},{label:'Budget effect',passed:fin?money.cost-old.cost<=Math.max(0,fin.budgetSgd-fin.spentSgd):null,reason:`Cost delta SGD ${Math.round(money.cost-old.cost)}; revenue delta SGD ${Math.round(money.revenue-old.revenue)}.`},{label:'Margin effect',passed:money.revenue?money.marginPct!==null&&money.marginPct>=eng.marginFloorPct:null,reason:`Booking margin delta SGD ${Math.round(money.margin-old.margin)}; floor ${eng.marginFloorPct}%.`}];}
+export function swapSuggestions(edit:BookingEdit,all:BookingEdit[]){const s=edit.after;if(!s)return [];const original=getApWorkforce().find(p=>p.id===s.personId);if(!original)return [];
+ const eng=engagements.find(e=>e.id===s.engagementId);
+ return getApWorkforce().filter(p=>p.id!==original.id&&p.country===original.country&&p.grade===original.grade&&p.capability===original.capability&&p.startDate<=s.bar.start&&(!p.leavingDate||p.leavingDate>=s.bar.end)&&(!p.contractEndDate||p.contractEndDate>=s.bar.end)&&!independenceFlags.some(f=>f.practitionerId===p.id&&f.client===eng?.client&&f.status!=='green')).filter(p=>{const own=projectBars(p.id,timelineBars(p,allocations.filter(a=>a.practitionerId===p.id),new Date()),all);let days=0;for(let d=s.bar.start;d<=s.bar.end;d=dateAfter(d,1)){if(!isWorkingDate(p,d))continue;days++;if(bookedPercentOnDate(p,own,d)+(s.bar.percent??0)>100||own.some(b=>b.kind==='leave'&&b.start<=d&&b.end>=d))return false;}return days>0;}).sort((a,b)=>b.skills.filter(s=>original.skills.includes(s)).length-a.skills.filter(s=>original.skills.includes(s)).length).slice(0,2);
+}
+export function partialShift(edit:BookingEdit,all:BookingEdit[]){if(!edit.after)return edit;const s=edit.after,p=getApWorkforce().find(p=>p.id===s.personId);if(!p)return edit;const own=projectBars(p.id,timelineBars(p,allocations.filter(a=>a.practitionerId===p.id&&a.id!==s.bar.id),new Date()),all.filter(e=>e.id!==edit.id));let bestStart='',bestEnd='',start='';
+ for(let d=s.bar.start;d<=dateAfter(s.bar.end,1);d=dateAfter(d,1)){const ok=d<=s.bar.end&&(!isWorkingDate(p,d)||bookedPercentOnDate(p,own,d)+(s.bar.percent??0)<=100&&!own.some(b=>b.kind==='leave'&&b.start<=d&&b.end>=d));if(ok){if(!start)start=d;}else if(start){const end=dateAfter(d,-1);if(!bestStart||daysBetween(start,end)>daysBetween(bestStart,bestEnd)){bestStart=start;bestEnd=end;}start='';}}
+ return bestStart?{...edit,after:{...s,bar:{...s.bar,start:bestStart,end:bestEnd}}}:edit;
+}

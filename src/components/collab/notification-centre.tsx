@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notifications, openAsksFor, useCollabVersion, type AppNotification } from "@/data/collab";
 import type { PersonaId } from "@/data/session";
+import { DEMO_PRACTITIONER_ID } from '@/data/session';
 import { getRmView } from '@/data/rm-viewing';
 
 type Item = { id: string; kind: AppNotification["kind"]; title: string; body: string; objKey: string; objLabel: string; createdAt: string; read: boolean; approvable?: boolean; isAsk?: boolean };
@@ -18,7 +19,7 @@ type Item = { id: string; kind: AppNotification["kind"]; title: string; body: st
 export function NotificationCentre({ personaId, pendingApprovals }: { personaId: PersonaId; pendingApprovals: number }) {
   useCollabVersion();
   const [teams, setTeams] = useState<Item | null>(null);
-  const mine = notifications.all().filter((n) => n.to === personaId&&(!n.recipientRmName||n.recipientRmName===getRmView().user?.name));
+  const mine = notifications.all().filter((n) => n.to === personaId&&(!n.recipientRmName||n.recipientRmName===getRmView().user?.name)&&(!n.recipientPractitionerId||n.recipientPractitionerId===DEMO_PRACTITIONER_ID));
   const askItems: Item[] = openAsksFor(personaId).map((a) => ({ id: a.id, kind: "action", title: `${a.fromName} asks: ${a.question}`, body: `Due ${a.due}`, objKey: a.objKey, objLabel: a.objLabel, createdAt: a.createdAt, read: false, isAsk: true }));
   const items: Item[] = [...askItems, ...mine];
   const by = (k: AppNotification["kind"]) => items.filter((i) => i.kind === k);
