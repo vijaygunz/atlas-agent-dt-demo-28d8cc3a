@@ -21,6 +21,7 @@ import { INBOX_TYPES, type InboxItemType } from "@/data/approvals";
 import { getInboxDecision, getInboxItems, useInboxVersion } from "@/data/inbox-store";
 import { Badge } from "@/components/ui/badge";
 import { displayInboxType } from "@/data/role-labels";
+import { ShiftGroupApprovals } from '@/components/rm/shift-engagement';
 import { PursuitSupportApprovals } from '@/components/partner/partner-views';
 
 export const Route = createFileRoute("/approvals")({
@@ -54,7 +55,7 @@ type TabKey = "pending" | "decided" | "escalated";
 
 function ApprovalsPage() {
   const session = useSession();
-  if(session?.id==='partner')return <AppShell title="Approvals" description="Pursuit support · owning RM decisions"><PursuitSupportApprovals/></AppShell>;
+  if(session?.id==='partner')return <AppShell title="Approvals" description="Pursuit support · owning RM decisions"><ShiftGroupApprovals/><PursuitSupportApprovals/></AppShell>;
   if (session?.id === "engagement-manager") {
     return (
       <AppShell title="Approvals" description="Decisions inside your engagements. Every decision needs a written rationale and lands in the audit log.">
@@ -103,7 +104,7 @@ function InboxApprovalsPage() {
       description="One inbox for both personas. Every decision needs a written rationale and lands in the audit log."
     >
       <DrilldownRequestsPanel />
-      <PursuitSupportApprovals />
+      <ShiftGroupApprovals/><PursuitSupportApprovals />
       <PackValidationPanel />
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         <Card className="shadow-card"><CardHeader><CardDescription>Pending</CardDescription><CardTitle className="text-2xl">{pendingAll.length}</CardTitle></CardHeader></Card>
