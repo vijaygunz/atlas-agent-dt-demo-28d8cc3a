@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Compact overlay filters and shared sticky RM header with tab overflow
+- [ ] Per-user density, collapsible dashboard sections and viewport-sized tables/timeline rows
+- [ ] Verify compact/comfortable, themes and longer-text mode at laptop/desktop sizes
+
 - [x] Add grouped Client view, engagement coverage summaries and shared booking edits
 - [x] Verify scoped shortlist, candidate drag-to-role, cross-view drafts, soft save/reload/reversal, collapsible groups, details and tablet layout; 40 tests passed
 
