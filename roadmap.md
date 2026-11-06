@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Build the read-only RM scheduling timeline with shared scope, grouped rows and two-axis virtualisation
+- [x] Verify timeline dates, stacking and part-time utilisation (26 tests); booking selection, zoom/grouping, saved filters, 765-person scrolling and desktop/tablet/mobile layouts passed with no page errors
+
 - [x] Run the full existing regression suite and translation checks (225 passed on sequential rerun)
 - [x] Execute the eight-persona functionality pass; partial business-action coverage, not full sign-off
 - [x] Record verified outcomes, reproduced translation issues and unverified workflows in the functionality report

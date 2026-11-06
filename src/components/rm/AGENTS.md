@@ -1,0 +1,1 @@
+- RM Scheduling uses a read-only CSS-grid timeline with DndContext and two-axis TanStack virtualisation; the date adapter keeps the original record week anchor and shared own-working-day capacity so changing the viewed dates never rebases or mutates bookings.
