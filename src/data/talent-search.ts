@@ -180,9 +180,10 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
     if (f.interestIndustry && !(i?.preferredIndustries.includes(f.interestIndustry))) continue;
     if (f.openToSecondment && !(i ? i.mobility === "open to secondment" : p.willingToTravel)) continue;
 
-    const forecast = getAvailabilityForecast(p.id);
     const from = f.availableFromWeek ?? 0;
-    const win = forecast.slice(from, from + Math.max(1, f.forWeeks));
+    if(from<0 || from+f.forWeeks>52)continue;
+    const forecast = getAvailabilityForecast(p.id,from,Math.max(1,f.forWeeks));
+    const win = forecast;
     const okWeeks = win.filter((w) => w.availablePct >= f.atPercent).length;
     const availabilityGroup = f.availableFromWeek !== null ? classifyRfpWindow(p.id, from, f.forWeeks, f.atPercent, forecast) : 'Free';
     if (!availabilityGroup) continue;

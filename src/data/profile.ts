@@ -174,14 +174,15 @@ export function getProfile(id: string, viewerName?: string): Profile | undefined
 export const FORECAST_WEEKS = 52;
 
 /** Forecasts retain actual confirmed bookings; otherwise long-range estimates are low confidence. */
-export function getAvailabilityForecast(id: string): AvailabilityWeek[] {
+export function getAvailabilityForecast(id: string, start = 0, count = FORECAST_WEEKS): AvailabilityWeek[] {
   const p = practitioners.find((x) => x.id === id) ?? getApWorkforce().find(x => x.id === id);
   if (!p) return [];
   const mine = allocations.filter((a) => a.practitionerId === id);
   const country = p.country;
   // Pursuit soft-holds are not bookings: they only surface as pipeline.
   const holds = pursuitHoldsFor(id);
-  return Array.from({ length: FORECAST_WEEKS }, (_, w) => {
+  return Array.from({ length: Math.max(0,Math.min(count,FORECAST_WEEKS-start)) }, (_, offset) => {
+    const w = start + offset;
     const onLeave = p.onLeave.some((l) => w >= l.startWeek && w <= l.endWeek);
     const live = mine.filter((a) => w >= a.startWeek && w <= a.endWeek);
     const allocatedPct = Math.min(100, live.reduce((s, a) => s + a.percent, 0));

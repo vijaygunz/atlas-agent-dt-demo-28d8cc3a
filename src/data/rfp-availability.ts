@@ -6,7 +6,7 @@ import { weeks } from './calendar';
 export const RFP_GROUPS = ['Free', 'Rolling off before the window', 'Possible'] as const;
 export type RfpGroup = typeof RFP_GROUPS[number];
 export function classifyRfpWindow(id: string, from: number, duration: number, percent: number, forecast: AvailabilityWeek[] = getAvailabilityForecast(id)): RfpGroup | null {
-  const win = forecast.slice(from, from + duration);
+  const win = forecast[0]?.week === from && forecast.length === duration ? forecast : forecast.slice(from, from + duration);
   if (from < 0 || from + duration > 52 || win.length !== duration || !win.every(w => w.availability.workingDays > 0 && !w.onLeave)) return null;
   // Confirmed capacity and leave must satisfy the requested effort every week.
   const person = getProfile(id)?.practitioner;

@@ -102,7 +102,7 @@ function PersonPage() {
     );
   }
   const p = profile.practitioner;
-  if(!canViewRfpName(p.capability,session?.id??null))return <AppShell title="Practitioner Profile"><p className="text-sm text-muted-foreground">Name drill-down approval is required for this Offering.</p></AppShell>;
+  if(!canViewRfpName(p.capability,session?.id??null))return <AppShell title="Practitioner Profile" description="Approved name access"><p className="text-sm text-muted-foreground">Name drill-down approval is required for this Offering.</p></AppShell>;
   const forecast = getAvailabilityForecast(id);
   const availableFrom = getAvailableFrom(id);
   const current = allocations.find((a) => a.practitionerId === id && a.startWeek <= 0 && a.endWeek >= 0);

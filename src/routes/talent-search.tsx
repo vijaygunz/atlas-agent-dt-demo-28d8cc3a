@@ -44,7 +44,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button as FilterButton } from '@/components/ui/button';
 
 export const Route = createFileRoute("/talent-search")({
-  validateSearch: (s: Record<string, unknown>): { saved?: string; q?: string } => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined, q: typeof s['q'] === 'string' ? s['q'] : undefined }),
+  validateSearch: (s: Record<string, unknown>): { saved?: string; q?: string } => ({ ...(typeof s['saved']==='string'?{saved:s['saved']}:{}) , ...(typeof s['q']==='string'?{q:s['q']}:{}) }),
   component: TalentSearchPage,
   head: () => ({
     meta: [
