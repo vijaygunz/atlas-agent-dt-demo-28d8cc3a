@@ -96,5 +96,5 @@ export function decideBidHelp(id:string,approve:boolean,from=new Date()){
 }
 export function partnerMetrics(from=new Date()){
  restoreSupport();const people=partnerPeople(),bench=getBenchRows(people,from);
- return {people:people.length,benchNow:bench.length,benchNext:people.filter(p=>[1,2].some(w=>{const a=weeklyAvailability(p,w,allocations,from);return a.counted&&a.workingDays>0;})).length,openRoles:getDefinedDemand(people).filter(r=>!r.opportunity.id.endsWith('-SUPPORT')).reduce((s,r)=>s+r.count,0),pending:supportRequests.all().filter(r=>r.status==='pending').length};
+ return {people:people.length,benchNow:bench.length,benchNext:[1,2].reduce((sum,w)=>sum+people.filter(p=>{const a=weeklyAvailability(p,w,allocations,from);return p.employmentType!=='contractor'&&a.counted&&a.workingDays>0;}).length,0)/2,openRoles:getDefinedDemand(people).filter(r=>!r.opportunity.id.endsWith('-SUPPORT')).reduce((s,r)=>s+r.count,0),pending:supportRequests.all().filter(r=>r.status==='pending').length};
 }

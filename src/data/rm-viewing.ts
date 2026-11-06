@@ -44,7 +44,7 @@ function legacyBook(): BookAccess {
   return { book: { id: 'book-lisa', name: 'Lisa’s cross-practice book', scopeRules: {}, manualIncludes: practitioners.filter(p => p.resourceManager === DEMO_RESOURCE_MANAGER).map(p => p.id), manualExcludes: [] }, access: 'act', sources: ['assignment'], assignments: [], covers: [] };
 }
 export function visibleBooks(userId: string, date: string): BookAccess[] {
-  const rm=rmUsers.find(u=>u.id===userId);const hc=getApWorkforce().filter(p=>p.country==='Singapore'&&p.resourceManager===rm?.name);const hcBook:BookAccess={book:{id:`book-hc-${userId}`,name:'Cross-practice ownership book',scopeRules:{},manualIncludes:hc.map(p=>p.id),manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
+  const rm=rmUsers.find(u=>u.id===userId);const hc=getApWorkforce().filter(p=>p.country==='Singapore'&&(p.subOfferingId==='sub-hc-owt'||p.offeringId==='off-finance')&&p.resourceManager===rm?.name);const hcBook:BookAccess={book:{id:`book-hc-${userId}`,name:'Cross-practice ownership book',scopeRules:{},manualIncludes:hc.map(p=>p.id),manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
   if (userId === 'rm-lisa') return [legacyBook(),...(hc.length?[hcBook]:[])];
   if(['rm-rajesh','rm-hannah'].includes(userId))return [hcBook];
   if (userId === POD_LEADER.id) return [{book:{id:'book-pods',name:'GenAI + Databricks pods',scopeRules:{},manualIncludes:podPeople().map(p=>p.id),manualExcludes:[]},access:'view',sources:['assignment'],assignments:[],covers:[]}];
