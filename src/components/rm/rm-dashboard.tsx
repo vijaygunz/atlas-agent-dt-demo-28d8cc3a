@@ -23,6 +23,7 @@ import { RmNeedsAction } from './needs-action';
 import { DashboardTiles } from './dashboard-tiles';
 import { LeadershipDashboard } from './leadership-dashboard';
 import { dashboardMetrics, floatingMetrics } from '@/data/rm-dashboard-metrics';
+import { CollapsibleDashboardSection } from '@/components/layout/presentation-settings';
 
 const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Open scheduling", to: "/scheduling", icon: CalendarRange },
@@ -84,17 +85,17 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
 
   return (
     <div className="space-y-6">
-      <HeroHeader
+      <CollapsibleDashboardSection id="rm-overview" title="Overview"><HeroHeader
         greeting={greeting()}
         name={viewing.user?.name ?? name}
         dateLabel={dateLabel}
         headline={viewing.user?.role === 'floating-rm' ? 'Which book are you helping with today?' : `You are viewing ${data.myCount} people. ${data.myBench.length} are on the bench and ${sold.length} sold roles in this view still need names.`}
         role={role==='pod-leader'?'Partner · Pod leader':role==='floating-rm'?'Floating Resource Manager':'Resource Manager'}
-      />
+      /></CollapsibleDashboardSection>
 
       <DashboardTiles userId={viewing.userId} role={role} metrics={metrics} readOnly={viewing.readOnly} />
 
-      <Reveal delay={120}>
+      <CollapsibleDashboardSection id="rm-resources" title="My resources"><Reveal delay={120}>
         <Card>
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -137,15 +138,14 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
             </div>
           </CardContent>
         </Card>
-      </Reveal>
+      </Reveal></CollapsibleDashboardSection>
 
-      {!viewing.readOnly && <QuickActions actions={RM_QUICK_ACTIONS} />}
-      {!viewing.readOnly && <RmNeedsAction />}
+      {!viewing.readOnly && <CollapsibleDashboardSection id="rm-actions" title="Actions"><QuickActions actions={RM_QUICK_ACTIONS} /><RmNeedsAction /></CollapsibleDashboardSection>}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+      <CollapsibleDashboardSection id="rm-priorities" title="Priorities and activity"><div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <PrioritiesPanel items={priorities} />
         <ActivityStrip lines={activity} />
-      </div>
+      </div></CollapsibleDashboardSection>
     </div>
   );
 }

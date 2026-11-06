@@ -61,6 +61,7 @@ import { WorkforceControls } from '@/components/rm/workforce-controls';
 import { workforceSettings } from '@/data/workforce-settings';
 import { RmReportNavigation,EmployeePrivacyNote } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
+import { DensitySettings, usePresentationPreference } from './presentation-settings';
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -218,10 +219,11 @@ export function AppShell({
   const inboxVersion = useInboxVersion();
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [density, setDensity] = usePresentationPreference<'compact' | 'comfortable'>('density', 'compact');
 
   useEffect(() => {
     const saved = window.localStorage.getItem(COLLAPSE_KEY);
-    if (saved === "1") setCollapsed(true);
+    setCollapsed(saved === null ? window.innerWidth < 1440 : saved === '1');
   }, []);
 
   useEffect(() => {
@@ -274,7 +276,7 @@ export function AppShell({
 
   return (
     <TooltipProvider delayDuration={200}>
-    <div className="min-h-screen bg-background">
+    <div className="app-layout min-h-screen bg-background" data-density={density}>
       <div className="flex">
         {/* Docked sidebar ≥900px */}
         <aside
@@ -327,7 +329,7 @@ export function AppShell({
 
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur print:hidden">
-            <div className="flex min-h-14 flex-wrap items-center gap-3 px-4 py-2 sm:px-6">
+            <div className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-1 sm:flex sm:px-4">
               <Button
                 variant="ghost"
                 size="icon"
@@ -337,7 +339,7 @@ export function AppShell({
               >
                 <Menu className="size-4" />
               </Button>
-              <span className="min-w-0 truncate min-[900px]:hidden">{brand}</span>
+              <span className="hidden min-w-0 truncate sm:block min-[900px]:hidden">{brand}</span>
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
@@ -411,6 +413,7 @@ export function AppShell({
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <LanguageSettings userId={session?.id ?? 'first-run'} />
+                    <DensitySettings value={density} onChange={setDensity} />
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                       Switch demo persona
@@ -444,16 +447,16 @@ export function AppShell({
             </div>
           </header>
 
-          <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6">
-            <div className="mb-6">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          <main className="app-main mx-auto max-w-[1800px] px-3 py-3 sm:px-4">
+            <div className={cn('page-header mb-3 min-w-0', session?.id === 'resource-manager' && 'sticky top-12 z-20 border-b border-border bg-background/95 pb-1 backdrop-blur')}>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <div className="min-w-0"><h1 className="text-xl font-semibold">{title}</h1><p className="page-purpose text-xs text-muted-foreground">{description}</p></div>
+                {session?.id === 'resource-manager' && <ViewingSwitcher compact />}
+              </div>
+              {session?.id === 'resource-manager' && <GlobalFilterBar />}
+              {session?.id === 'resource-manager' && <RmReportNavigation />}
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
-            {session?.id === 'resource-manager' && <ViewingSwitcher />}
-            {session?.id === 'resource-manager' && <GlobalFilterBar />}
-            {session?.id === 'resource-manager' && <RmReportNavigation />}
-            {session?.id === 'resource-manager' && !pathname.startsWith('/rm/') && <EmployeePrivacyNote />}
             <DataBoundary>{children}</DataBoundary>
           </main>
         </div>
