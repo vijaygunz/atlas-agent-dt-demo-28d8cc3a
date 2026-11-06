@@ -167,7 +167,7 @@ const ROUTES = [scenario, capability, availability, utilisation, talent];
 export function routeQuestion(question: string, persona: PersonaId): RoutedAnswer | null {
   if(persona==='partner'){
     if(!/bench|available|offering|people|bid|pursuit|approval/i.test(question))return null;
-    const m=partnerMetrics();return {intent:'availability',text:`${PARTNER.offering}: ${m.people} people, ${m.benchNow} on bench now, ${m.benchNext} available in at least one of the next two weeks. ${m.pending} pursuit-support requests await owning RM approval.`,numbers:[{label:'Bench now',value:String(m.benchNow)},{label:'Next 2 weeks',value:String(m.benchNext)}],link:{to:'/dashboard',label:'Open My Pods'},provenance:prov('practice.bench','Offering bench',['Practitioner','Allocation'],['Singapore','Finance Transformation'],'Shared weeklyAvailability and bench selectors; only approved pursuit support consumes capacity.')};
+    const m=partnerMetrics();return {intent:'availability',text:`${PARTNER.offering}: ${m.people} people, ${m.benchNow} on bench now, ${m.benchNext} average weekly bench people over the next two weeks. ${m.pending} pursuit-support requests await owning RM approval.`,numbers:[{label:'Bench now',value:String(m.benchNow)},{label:'Next 2 weeks',value:String(m.benchNext)}],link:{to:'/dashboard',label:'Open My Pods'},provenance:prov('practice.bench','Offering bench',['Practitioner','Allocation'],['Singapore','Finance Transformation'],'Shared weeklyAvailability and bench selectors; only approved pursuit support consumes capacity.')};
   }
   for (const r of ROUTES) {
     const a = r(question, persona);
