@@ -8,6 +8,7 @@ import { getGlobalFilters } from './rm-global-filters';
 import { getSkillGroups } from './skill-taxonomy';
 import type { OpenDemandRow } from './resource-manager';
 import type { Opportunity, Practitioner, RequiredRole } from './types';
+import { importedTargets, importedRoles, pricingProbability } from './pricing-demand';
 
 export type DemandScope='offering'|'portfolio'|'any';
 export const DEMAND_SCOPES:Record<DemandScope,string>={offering:'My offering',portfolio:'My portfolio',any:'Open to any offering'};
@@ -24,6 +25,7 @@ export function getDefinedDemand(people:readonly Practitioner[],scope:DemandScop
  const offeringIds=new Set(people.map(p=>p.offeringId));const portfolioIds=new Set(people.map(p=>p.offeringPortfolioId));const countries=new Set(people.map(p=>p.country));
  const sources: {o:Opportunity;r:RequiredRole;index:number;id?:string;engagementName?:string}[]=opportunities.flatMap(o=>o.requiredRoles.map((r,index)=>({o,r,index})));
  engagements.forEach(e=>getOpenRoles(e).forEach((r,index)=>{const o:Opportunity={id:e.id,name:e.name,client:e.client,industry:e.industry,capability:e.capability,country:e.country,probabilityPct:100,expectedStartWeek:r.startWeek,durationWeeks:r.endWeek-r.startWeek+1,estimatedValueSgd:0,partner:e.partner,pipelineStage:'Sold',requiredRoles:[]};sources.push({o,r:{grade:r.grade,skillSet:'Integration Developer',product:'Platform-agnostic',skills:[r.skill],clearance:'None',count:1,percent:r.percent,openToAnyOffering:['MuleSoft','Kafka','ServiceNow'].includes(r.skill)},index,id:r.id,engagementName:e.name});}));
+ importedTargets().forEach(e=>importedRoles(e.id).forEach((role,index)=>role.weekly.filter(w=>w.hours>0).forEach(w=>{const probability=pricingProbability(e.id);const o:Opportunity={id:e.id,name:e.name,client:e.client,industry:e.industry,capability:e.capability,country:e.country,probabilityPct:probability,expectedStartWeek:w.week,durationWeeks:1,estimatedValueSgd:0,partner:e.partner,pipelineStage:probability===100?'Sold':'Proposed',requiredRoles:[]};sources.push({o,r:{grade:role.grade,skillSet:'Integration Developer',product:'Platform-agnostic',skills:role.skills,clearance:'None',count:w.hours/40,percent:100,openToAnyOffering:true},index,id:role.id,engagementName:e.name});})));
  return sources.flatMap(({o,r,index,id,engagementName})=>{
   const path=workforceOrgPath({capability:o.capability});const offeringId=r.offeringId??path.offeringId;const any=roleOpenToAny(o,r,index);
   if(!countries.has(o.country)||(scope==='offering'&&!offeringIds.has(offeringId))||(scope==='portfolio'&&!portfolioIds.has(path.offeringPortfolioId))||(scope==='any'&&!any))return [];

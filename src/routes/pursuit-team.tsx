@@ -1,4 +1,5 @@
 import { ObjectThread } from "@/components/collab/object-thread";
+import { PricingImportDialog } from '@/components/pricing-import-dialog';
 import { OfflineChecklist } from "@/components/collab/offline-checklist";
 import { pursuitSteps } from "@/data/collab-steps";
 import { useCollabVersion } from "@/data/collab";
@@ -58,6 +59,7 @@ function PursuitTeamPage() {
   return (
     <AppShell title="Pursuit Team" description="Pursuit soft-holds are not bookings. They show as pipeline, weighted by the pursuit stage.">
       <div className="mb-4 flex flex-wrap items-center gap-3">
+        <PricingImportDialog key={pid} targetId={pid} kind="pursuit"/>
         <Select value={pid} onValueChange={setPid}>
           <SelectTrigger className="w-full sm:w-80"><SelectValue /></SelectTrigger>
           <SelectContent>{pursuits.map((x) => <SelectItem key={x.id} value={x.id}>{x.id} · {x.name} ({stageOf(x)})</SelectItem>)}</SelectContent>

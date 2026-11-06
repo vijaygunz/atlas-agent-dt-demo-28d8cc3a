@@ -18,15 +18,17 @@ import { formatNumber, t } from '@/locales/i18n';
 import {bookingCommercial,bookedMoney,rateCardStore} from '@/data/commercial';
 import {canSeeField,usePolicyVersion} from '@/data/admin-policy';
 import { getHolidays, holidayCountry, holidayStore } from '@/data/admin-calendar';
+import { pricingVersions } from '@/data/pricing-import';
 
 interface Props { targetEngagement?:string|undefined;people:{p:Practitioner;bars:TimelineBar[]}[];drafts:BookingEdit[];start:string;end:string;anchor:Date;dayWidth:number;zoom:string;editMode:boolean;actIds:Set<string>;selected:Set<string>;onSelect:(b:ClientBooking,shift:boolean)=>void;onContext:(b:ClientBooking,action:'split'|'copy'|'release')=>void;onKeyboard:(b:ClientBooking,days:number)=>void;onCandidate:(role:ClientRole,gap:StaffingGap,p:Practitioner)=>void }
 export function ClientScheduling(props:Props){
  holidayStore.useVersion();rateCardStore.useVersion();usePolicyVersion();
+ const pricingVersion=pricingVersions.useVersion();
  const {people,drafts,start,end,anchor,dayWidth,editMode,actIds}=props;
  const [collapsed,setCollapsed]=useState<Set<string>>(new Set());
  const [target,setTarget]=useState<{role:ClientRole;gap:StaffingGap}|null>(null);
  const scroll=useRef<HTMLDivElement>(null);
- const grouped=useMemo(()=>clientSchedule(people,drafts,start,end,anchor),[people,drafts,start,end,anchor]);
+ const grouped=useMemo(()=>clientSchedule(people,drafts,start,end,anchor),[people,drafts,start,end,anchor,pricingVersion]);
  type Row={id:string;kind:'client'|'engagement'|'role'|'footer';label:string;roles:ClientRole[];role?:ClientRole;height:number};
  const rows:Row[]=[];const clients=[...new Set(grouped.map(g=>g.engagement.client))];
  for(const client of clients){const groups=grouped.filter(g=>g.engagement.client===client);const id=`client-${client}`;rows.push({id,kind:'client',label:client,roles:groups.flatMap(g=>g.roles),height:38});if(collapsed.has(id))continue;for(const g of groups){const eid=`eng-${g.engagement.id}`;rows.push({id:eid,kind:'engagement',label:`${g.engagement.engagementCode??g.engagement.id} · ${g.engagement.name}`,roles:g.roles,height:52});if(collapsed.has(eid))continue;g.roles.forEach(r=>rows.push({id:`role-${r.id}`,kind:'role',label:`${r.grade} · ${r.skills.join(', ')||t('client_unlinked',{defaultValue:'Role not recorded'})}`,roles:[r],role:r,height:Math.max(72,32+r.bookings.length*26)}));rows.push({id:`footer-${g.engagement.id}`,kind:'footer',label:g.engagement.engagementCode??g.engagement.id,roles:g.roles,height:54});}}
