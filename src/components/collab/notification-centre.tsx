@@ -34,7 +34,7 @@ export function NotificationCentre({ personaId, pendingApprovals }: { personaId:
         <div key={n.id} className={`rounded-md border border-border p-2 text-sm ${n.read ? "opacity-70" : ""}`}>
           <ObjectLink objKey={n.objKey} onClick={() => markRead(n.id)} className="block hover:underline">
             <p className="font-medium leading-snug">{n.title}</p>
-            <p className="truncate text-xs text-muted-foreground">{n.objLabel}{n.body && n.body !== n.objLabel ? ` · ${n.body}` : ""}</p>
+            <p className={n.id.startsWith('rfp-digest-')?'whitespace-normal text-xs text-muted-foreground':'truncate text-xs text-muted-foreground'}>{n.objLabel}{n.body && n.body !== n.objLabel ? ` · ${n.body}` : ""}</p>
           </ObjectLink>
           <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
             <span>{new Date(n.createdAt).toLocaleString()}</span>
