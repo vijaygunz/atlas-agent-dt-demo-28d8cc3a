@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Pin, PinOff, Save, Search, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { PersonLink } from "@/components/people/person-link";
@@ -134,8 +134,9 @@ function TalentSearchPage() {
     if (s) { setFilters(s.filters); setText(s.filters.text); }
   }, [saved]);
 
-  const result = useMemo(() => runTalentSearch(filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.scopeKey]);
-  const visibleResults = result.results.filter(r => canViewRfpName(r.practitioner.capability,session?.id??null) && (group==='All'||r.availabilityGroup===group));
+  const result = useMemo(() => runTalentSearch(filters, session?.name,5000), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.scopeKey]);
+  const permittedResults = result.results.filter(r => canViewRfpName(r.practitioner.capability,session?.id??null));
+  const visibleResults = group==='All' && filters.availableFromWeek!==null ? RFP_GROUPS.flatMap(g=>permittedResults.filter(r=>r.availabilityGroup===g).slice(0,20)) : permittedResults.filter(r=>group==='All'||r.availabilityGroup===group).slice(0,60);
   const blockedCapabilities = Object.keys(result.summary.byCapability).filter(c=>!canViewRfpName(c,session?.id??null));
   useEffect(()=>{if(session?.id==='pursuit-lead'&&visibleResults.length)auditRfpNames(visibleResults.map(r=>r.practitioner.id));},[result,approvalVersion,session?.id,group]);
   useEffect(()=>setSelected([]),[filters]);
@@ -175,13 +176,13 @@ function TalentSearchPage() {
             {notes.length > 0 && <p className="text-xs text-muted-foreground">{notes.join(" ")}</p>}
             <div className="flex flex-wrap gap-2">
               <RfpDateChip filters={filters} onChange={setFilters}/>
-              {chips.length === 0 ? <span className="text-xs text-muted-foreground">No filters yet — showing everyone.</span> : chips.map((c) => (
+              {chips.length === 0 ? (filters.availableFromWeek===null?<span className="text-xs text-muted-foreground">No filters yet — showing everyone.</span>:null) : chips.map((c) => (
                 <Badge key={c.key} variant="secondary" className="gap-1 pr-1">
                   {c.label}
                   <button type="button" aria-label={`Remove ${c.label}`} onClick={() => setFilters((f) => c.clear(f))} className="rounded-full p-0.5 hover:bg-background"><X className="size-3" /></button>
                 </Badge>
               ))}
-              {chips.length > 0 && <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setFilters(EMPTY_FILTERS); setText(""); }}>Clear all</Button>}
+              {(chips.length > 0||filters.availableFromWeek!==null) && <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setFilters(EMPTY_FILTERS); setText(""); }}>Clear all</Button>}
             </div>
 
             <details className="rounded-md border p-3">
@@ -232,7 +233,7 @@ function TalentSearchPage() {
         {session?.id==='pursuit-lead'&&<section className="space-y-2"><p className="text-sm font-medium">Counts by level and Offering</p><div className="flex flex-wrap gap-2">{Object.entries(result.summary.byGrade).map(([k,n])=><Badge key={k} variant="secondary">{k}: {n}</Badge>)}{Object.entries(result.summary.byCapability).map(([k,n])=><Badge key={k} variant="outline">{k}: {n}</Badge>)}</div><div className="flex flex-wrap gap-2">{blockedCapabilities.map(c=><Button key={c} size="sm" variant="outline" disabled={drilldowns.all().some(d=>d.capability===c&&d.status==='pending')} onClick={()=>requestDrilldown(c,'RFP-search','RFP availability candidate name drill-down')}>Request names · {c}</Button>)}</div></section>}
         <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{total}</span> people match{total > result.results.length ? ` · showing top ${result.results.length}` : ""}</p>
+            <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{total}</span> people match{session?.id==='pursuit-lead'?` · ${visibleResults.length} approved names shown`:total > visibleResults.length ? ` · showing ${visibleResults.length}` : ""}</p>
             <TabsList>
               <TabsTrigger value="cards">Cards</TabsTrigger>
               <TabsTrigger value="table">Table</TabsTrigger>
@@ -241,7 +242,9 @@ function TalentSearchPage() {
           </div>
 
           <TabsContent value="cards" className="mt-4 grid gap-4 lg:grid-cols-2">
-            {visibleResults.map((r) => (
+            {visibleResults.map((r,index) => (
+              <Fragment key={r.practitioner.id}>
+              {filters.availableFromWeek!==null&&(index===0||visibleResults[index-1]?.availabilityGroup!==r.availabilityGroup)&&<h2 className="col-span-full border-b pb-2 text-sm font-semibold">{r.availabilityGroup} · {result.summary.byGroup[r.availabilityGroup]}</h2>}
               <Card key={r.practitioner.id} className="shadow-card">
                 <CardContent className="space-y-3 pt-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -261,6 +264,7 @@ function TalentSearchPage() {
                   <Bars factors={r.factors} />
                 </CardContent>
               </Card>
+              </Fragment>
             ))}
             {result.results.length === 0 && <p className="text-sm text-muted-foreground">No one matches these filters. Try removing a chip.</p>}
           </TabsContent>

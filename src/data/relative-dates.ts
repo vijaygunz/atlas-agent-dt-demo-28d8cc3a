@@ -13,7 +13,7 @@ export function parseRelativeWindow(text: string, now = new Date()): SearchWindo
   let source = '';
   const relative = t.match(/\bin\s+(?:about\s+)?(\d+)\s+(months?|weeks?|days?)\b/);
   const quarter = t.match(/\bq([1-4])\s+(next|this)\s+fy\b/);
-  const explicit = t.match(/\b(?:from|starting|start)\s+(\d{4}-\d{2}-\d{2})\b/);
+  const explicit = [...t.matchAll(/\b(?:from|starting|start)\s+(\d{4}-\d{2}-\d{2})\b/g)].at(-1);
   const month = t.match(new RegExp(`\\b(?:from|starting|available(?: from)?)\\s+(${MONTHS.join('|')})(?:\\s+(20\\d{2}))?\\b`));
   if (explicit) {
     date = new Date(`${explicit[1]}T00:00:00Z`); source = explicit[0];

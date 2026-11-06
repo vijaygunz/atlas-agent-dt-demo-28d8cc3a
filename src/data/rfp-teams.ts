@@ -23,7 +23,7 @@ export function auditRfpNames(ids: string[]) {
   auditEvents.push({ id: `aud-rfp-names-${Date.now()}`, timestamp: new Date().toISOString(), agent: getPersona()?.name ?? 'Atlas', action: 'Viewed approved RFP candidate names', dataAccessed: ids.map(id => `practitioner:${id}`), outcome: 'Per-capability name drill-down approval checked', humanOverride: false });
 }
 export function saveRfpTeam(name: string, client: string, ids: string[], f: TalentFilters): Pursuit {
-  const valid = new Set(runTalentSearch(f, getPersona()?.name, 5000).results.map(r => r.practitioner.id));
+  const valid = new Set(runTalentSearch({...f,client}, getPersona()?.name, 5000).results.map(r => r.practitioner.id));
   const people = [...new Set(ids)].map(id => practitioners.find(p => p.id === id)).filter(p => !!p && valid.has(p.id));
   if (!name.trim() || !client.trim() || !people.length || f.availableFromWeek === null || f.availableFromWeek < 0 || f.availableFromWeek + f.forWeeks > 52) throw new Error('Choose a valid forecast window, client and matching people.');
   if (people.some(p => p && !canViewRfpName(p.capability))) throw new Error('Name drill-down approval is required before selecting people.');
