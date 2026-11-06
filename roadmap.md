@@ -1,8 +1,9 @@
 # Roadmap
 
-- [ ] Add browser pricing upload, saved mapping, row diagnostics and sample template
-- [ ] Preview weekly demand/money, confirm version diffs and audit imported demand
-- [ ] Connect imported roles to Client Scheduling and weighted Open Demand; test end to end
+- [x] Add browser pricing upload, saved template mapping, worksheet selection, row diagnostics and downloadable summary/weekly template
+- [x] Preview weekly hours/FTE and policy-masked money, confirm role/version diffs and audit filename/uploader/time; imports remain browser-local planning data
+- [x] Verify engagement CSV create/reupload (160 → 80 hours), pursuit Client rows, four 40%-weighted Open Demand weeks, XLSX summary/grid, allowed and restricted money, mobile layout, 28 pricing-related and 62 shared regression tests
+- [ ] Translate new pricing labels beyond English fallback; existing nine catalogues still need language review
 
 - [x] Add deterministic commercial codes, WBS workstreams, booking hours/money and editable Admin rate card
 - [x] Connect code search/filters to Client Scheduling and restricted details/visible-range footers
