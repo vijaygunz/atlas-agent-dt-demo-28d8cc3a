@@ -36,9 +36,15 @@ import { cn } from "@/lib/utils";
 import { useRmViewing } from '@/data/rm-viewing';
 import { ViewingCount } from '@/components/rm/viewing-switcher';
 import { displayWeek } from '@/data/calendar';
+import { RfpDateChip, SaveRfpTeam } from '@/components/rfp-search-controls';
+import { RFP_GROUPS } from '@/data/rfp-availability';
+import { canViewRfpName, auditRfpNames } from '@/data/rfp-teams';
+import { drilldowns, requestDrilldown } from '@/data/capability-query';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button as FilterButton } from '@/components/ui/button';
 
 export const Route = createFileRoute("/talent-search")({
-  validateSearch: (s: Record<string, unknown>) => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ saved: typeof s["saved"] === "string" ? (s["saved"] as string) : undefined, q: typeof s['q'] === 'string' ? s['q'] : undefined }),
   component: TalentSearchPage,
   head: () => ({
     meta: [
@@ -112,7 +118,11 @@ function Pick<T extends string>({ label, value, options, onChange, render }: { l
 function TalentSearchPage() {
   const viewing = useRmViewing();
   const session = useSession();
-  const { saved } = Route.useSearch();
+  const { saved, q } = Route.useSearch();
+  const approvalVersion = drilldowns.useVersion();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [group, setGroup] = useState<string>('All');
+  useEffect(()=>{if(q){const parsed=parseTalentQuery(q);setText(q);setFilters(parsed.filters);setNotes(parsed.notes);}},[q]);
   const savedVersion = savedSearchStore.useVersion();
   const [text, setText] = useState("");
   const [filters, setFilters] = useState<TalentFilters>(EMPTY_FILTERS);
@@ -125,7 +135,13 @@ function TalentSearchPage() {
     if (s) { setFilters(s.filters); setText(s.filters.text); }
   }, [saved]);
 
-  const result = useMemo(() => runTalentSearch(viewing.isRm ? EMPTY_FILTERS : filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.scopeKey]);
+  const result = useMemo(() => runTalentSearch(filters, session?.name), [filters, session?.name, viewing.userId, viewing.viewing, viewing.date, viewing.scopeKey]);
+  const visibleResults = result.results.filter(r => canViewRfpName(r.practitioner.capability,session?.id??null) && (group==='All'||r.availabilityGroup===group));
+  const blockedCapabilities = Object.keys(result.summary.byCapability).filter(c=>!canViewRfpName(c,session?.id??null));
+  useEffect(()=>{if(session?.id==='pursuit-lead'&&visibleResults.length)auditRfpNames(visibleResults.map(r=>r.practitioner.id));},[result,approvalVersion,session?.id,group]);
+  useEffect(()=>setSelected([]),[filters]);
+  const selectedIds=selected.filter(id=>result.results.some(r=>r.practitioner.id===id&&canViewRfpName(r.practitioner.capability,session?.id??null)));
+  const selectPerson=(id:string)=>setSelected(ids=>ids.includes(id)?ids.filter(x=>x!==id):[...ids,id]);
   const total = TOTAL_MATCHES(result);
   const chips = chipsFor(filters);
   const mine = (void savedVersion, savedSearchStore.all().filter((s) => s.persona === session?.id));
@@ -147,7 +163,7 @@ function TalentSearchPage() {
   return (
     <AppShell title="Talent Search" description="Find people across the firm in plain English. Edit the chips to refine.">
       <div className="space-y-6">
-        {!viewing.isRm && <Card className="shadow-card">
+        {<Card className="shadow-card">
           <CardContent className="space-y-3 pt-6">
             <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); parse(); }}>
               <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={EXAMPLE} className="flex-1" aria-label="Search in plain English" />
@@ -159,6 +175,7 @@ function TalentSearchPage() {
             </form>
             {notes.length > 0 && <p className="text-xs text-muted-foreground">{notes.join(" ")}</p>}
             <div className="flex flex-wrap gap-2">
+              <RfpDateChip filters={filters} onChange={setFilters}/>
               {chips.length === 0 ? <span className="text-xs text-muted-foreground">No filters yet — showing everyone.</span> : chips.map((c) => (
                 <Badge key={c.key} variant="secondary" className="gap-1 pr-1">
                   {c.label}
@@ -179,8 +196,8 @@ function TalentSearchPage() {
                 <Pick label="Past client type" value={filters.clientType} options={CLIENT_TYPES} onChange={(v) => set({ clientType: v })} />
                 <Pick label="Home country" value={filters.homeCountries.length === 1 ? filters.homeCountries[0]! : null} options={COUNTRIES} onChange={(v) => set({ homeCountries: v ? [v] : [] })} />
                 <Pick label="Grade" value={filters.grades[0] ?? null} options={GRADES} onChange={(v) => set({ grades: v ? [v as Grade] : [] })} />
-                <div className="space-y-1"><Label className="text-xs">Available from week (1–26)</Label><Input className="h-8" type="number" min={1} max={26} value={filters.availableFromWeek === null ? "" : filters.availableFromWeek + 1} onChange={(e) => set({ availableFromWeek: e.target.value ? Math.max(0, Math.min(25, Number(e.target.value) - 1)) : null })} /></div>
-                <div className="space-y-1"><Label className="text-xs">For N weeks</Label><Input className="h-8" type="number" min={1} max={26} value={filters.forWeeks} onChange={(e) => set({ forWeeks: Math.max(1, Math.min(26, Number(e.target.value) || 1)) })} /></div>
+                <div className="space-y-1"><Label className="text-xs">Available from week (1–52)</Label><Input className="h-8" type="number" min={1} max={52} value={filters.availableFromWeek === null ? "" : filters.availableFromWeek + 1} onChange={(e) => set({ availableFromWeek: e.target.value ? Math.max(0, Math.min(51, Number(e.target.value) - 1)) : null })} /></div>
+                <div className="space-y-1"><Label className="text-xs">For N weeks</Label><Input className="h-8" type="number" min={1} max={52} value={filters.forWeeks} onChange={(e) => set({ forWeeks: Math.max(1, Math.min(52, Number(e.target.value) || 1)) })} /></div>
                 <div className="space-y-1"><Label className="text-xs">At % free</Label><Input className="h-8" type="number" min={10} max={100} step={10} value={filters.atPercent} onChange={(e) => set({ atPercent: Math.max(10, Math.min(100, Number(e.target.value) || 50)) })} /></div>
                 <Pick label="Interested in role" value={filters.interestRole} options={["Solution architect", "Delivery lead", "Project manager"]} onChange={(v) => set({ interestRole: v })} />
                 <Pick label="Interested in industry" value={filters.interestIndustry} options={INDUSTRIES} onChange={(v) => set({ interestIndustry: v as Industry | null })} />
@@ -208,6 +225,12 @@ function TalentSearchPage() {
           </Card>
         )}
 
+        {filters.availableFromWeek!==null&&<section className="space-y-3">
+          <p className="text-xs text-muted-foreground">Beyond confirmed bookings: Low confidence — pipeline and expected roll-offs only; no staffing commitment.</p>
+          <div className="flex flex-wrap gap-2"><FilterButton variant={group==='All'?'default':'outline'} size="sm" onClick={()=>setGroup('All')}>All ({total})</FilterButton>{RFP_GROUPS.map(g=><FilterButton key={g} size="sm" variant={group===g?'default':'outline'} onClick={()=>setGroup(g)}>{g} ({result.summary.byGroup[g]})</FilterButton>)}</div>
+          <SaveRfpTeam ids={selectedIds} filters={filters}/>
+        </section>}
+        {session?.id==='pursuit-lead'&&<section className="space-y-2"><p className="text-sm font-medium">Counts by level and Offering</p><div className="flex flex-wrap gap-2">{Object.entries(result.summary.byGrade).map(([k,n])=><Badge key={k} variant="secondary">{k}: {n}</Badge>)}{Object.entries(result.summary.byCapability).map(([k,n])=><Badge key={k} variant="outline">{k}: {n}</Badge>)}</div><div className="flex flex-wrap gap-2">{blockedCapabilities.map(c=><Button key={c} size="sm" variant="outline" disabled={drilldowns.all().some(d=>d.capability===c&&d.status==='pending')} onClick={()=>requestDrilldown(c,'RFP-search','RFP availability candidate name drill-down')}>Request names · {c}</Button>)}</div></section>}
         <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{total}</span> people match{total > result.results.length ? ` · showing top ${result.results.length}` : ""}</p>
@@ -219,11 +242,12 @@ function TalentSearchPage() {
           </div>
 
           <TabsContent value="cards" className="mt-4 grid gap-4 lg:grid-cols-2">
-            {result.results.map((r) => (
+            {visibleResults.map((r) => (
               <Card key={r.practitioner.id} className="shadow-card">
                 <CardContent className="space-y-3 pt-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
+                      {filters.availableFromWeek!==null&&<label className="mb-1 flex items-center gap-2 text-xs"><Checkbox checked={selectedIds.includes(r.practitioner.id)} onCheckedChange={()=>selectPerson(r.practitioner.id)} aria-label={`Select ${r.practitioner.name} for RFP team`}/>RFP team · {r.availabilityGroup}</label>}
                       <PersonLink id={r.practitioner.id} from="talent" className="text-base font-semibold">{r.practitioner.name}</PersonLink>
                       <p className="text-xs text-muted-foreground">{r.practitioner.grade} · {r.practitioner.capability} · {r.practitioner.city}, {r.practitioner.homeCountry}</p>
                     </div>
@@ -234,6 +258,7 @@ function TalentSearchPage() {
                   </div>
                   {r.matchedProjects.length > 0 && <ul className="text-xs text-muted-foreground">{r.matchedProjects.map((m) => <li key={m}>• {m}</li>)}</ul>}
                   <p className="text-sm"><span className="font-medium">Why this person: </span>{r.why}</p>
+                  <p className="text-xs text-muted-foreground">{r.confidenceReason}</p>
                   <Bars factors={r.factors} />
                 </CardContent>
               </Card>
@@ -246,9 +271,9 @@ function TalentSearchPage() {
               <Table>
                 <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Grade</TableHead><TableHead>Country</TableHead><TableHead>Capability</TableHead><TableHead>Matched skills</TableHead><TableHead>Free from</TableHead><TableHead>Confidence</TableHead></TableRow></TableHeader>
                 <TableBody>
-                  {result.results.map((r) => (
+                  {visibleResults.map((r) => (
                     <TableRow key={r.practitioner.id}>
-                      <TableCell className="font-medium"><PersonLink id={r.practitioner.id} from="talent">{r.practitioner.name}</PersonLink></TableCell>
+                      <TableCell className="font-medium"><div className="flex items-center gap-2">{filters.availableFromWeek!==null&&<Checkbox checked={selectedIds.includes(r.practitioner.id)} onCheckedChange={()=>selectPerson(r.practitioner.id)} aria-label={`Select ${r.practitioner.name} for RFP team`}/>}<PersonLink id={r.practitioner.id} from="talent">{r.practitioner.name}</PersonLink></div><span className="text-xs text-muted-foreground">{r.availabilityGroup}</span></TableCell>
                       <TableCell>{r.practitioner.grade}</TableCell>
                       <TableCell>{r.practitioner.homeCountry}</TableCell>
                       <TableCell>{r.practitioner.capability}</TableCell>
@@ -289,7 +314,7 @@ function TalentSearchPage() {
             <CardHeader><CardTitle className="text-base">Filtered out</CardTitle><CardDescription>Excluded for {filters.client} because of independence.</CardDescription></CardHeader>
             <CardContent>
               <ul className="space-y-2 text-sm">
-                {result.filteredOut.map((f) => (
+                {result.filteredOut.filter(f=>canViewRfpName(f.practitioner.capability,session?.id??null)).map((f) => (
                   <li key={f.practitioner.id}><PersonLink id={f.practitioner.id} from="talent">{f.practitioner.name}</PersonLink> <span className="text-muted-foreground">— {f.reason}</span></li>
                 ))}
               </ul>
