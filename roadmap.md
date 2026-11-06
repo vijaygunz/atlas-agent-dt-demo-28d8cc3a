@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add engagement CR links, level ranges, source-team selection and HC OWT fictional cohort
+- [ ] Connect plain-English parsing, source-first shortlists, project evidence and RM notifications
+- [ ] Gate confirmation by CR budget, support budget-raise requests and verify complete uplift flow
+
 - [x] Add browser pricing upload, saved template mapping, worksheet selection, row diagnostics and downloadable summary/weekly template
 - [x] Preview weekly hours/FTE and policy-masked money, confirm role/version diffs and audit filename/uploader/time; imports remain browser-local planning data
 - [x] Verify engagement CSV create/reupload (160 → 80 hours), pursuit Client rows, four 40%-weighted Open Demand weeks, XLSX summary/grid, allowed and restricted money, mobile layout, 28 pricing-related and 62 shared regression tests
