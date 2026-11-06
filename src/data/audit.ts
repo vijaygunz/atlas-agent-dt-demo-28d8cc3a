@@ -1,3 +1,4 @@
+import { canSeeFieldLabel, roleForId } from './admin-policy';
 import { meetsClearance } from "./clearance";
 import { auditEvents, engagements, practitioners } from "./seed";
 import type { Country } from "./types";
@@ -20,7 +21,12 @@ export type SensitiveField = (typeof SENSITIVE_FIELDS)[number];
 
 /** Offering and regional leadership personas are cleared for restricted people data. */
 export function canSeeSensitive(persona: AuditPersona): boolean {
-  return persona === "Practice Manager" || persona === "Regional Managing Partner";
+  const role = persona === "Practice Manager" ? roleForId("practice-manager") : persona === "Regional Managing Partner" ? roleForId("regional-managing-partner") : roleForId("project-manager");
+  return SENSITIVE_FIELDS.some(label => canSeeFieldLabel(label, role));
+}
+export function canSeeSensitiveField(label: string, persona: AuditPersona): boolean {
+  const role = persona === "Practice Manager" ? roleForId("practice-manager") : persona === "Regional Managing Partner" ? roleForId("regional-managing-partner") : roleForId("project-manager");
+  return canSeeFieldLabel(label, role);
 }
 
 export const ACTION_TYPES = [
