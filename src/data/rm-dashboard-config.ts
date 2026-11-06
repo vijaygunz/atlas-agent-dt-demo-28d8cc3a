@@ -1,6 +1,6 @@
 import { createLocalList } from './local-store';
 import { DEFINITIONS } from './definitions';
-export type DashboardRole = 'rm' | 'floating-rm' | 'rm-lead-director' | 'pod-leader';
+export type DashboardRole = 'rm' | 'floating-rm' | 'rm-lead-director' | 'pod-leader' | 'national-rm-admin';
 export const TILE_DEFINITIONS = {
  resources: ['My resources', 'All people in the selected view.'], bench: ['Bench', DEFINITIONS.bench.definition], demand: ['Open demand', DEFINITIONS.openDemand.definition], actions: ['Needs action', 'Soft-bookings and sold role lines awaiting staffing.'], leave: ['On leave this week', 'Active people with leave in the current calendar week.'], active: ['Active people', 'People who have started and have not departed.'], available: ['People with availability', DEFINITIONS.availability.definition], availabilityFte: ['Availability FTE', DEFINITIONS.availabilityFte.definition], availabilityPct: ['Availability % of active', 'Free FTE as a share of active contracted FTE.'], soldSoon: ['Sold assignments starting in 6 weeks', 'Sold role lines starting within the next six weeks.'], noWork: ['No work in sight (heads and FTE)', DEFINITIONS.benchSegments.definition], limited: ['Limited capacity', DEFINITIONS.availability.definition], freeDays: ['Average free days per person next 4 weeks', DEFINITIONS.freeDays4.definition], ageing: ['Bench ageing', 'Average consecutive available weeks, including this week.'], starting: ['Starting soon', 'People whose employment starts within six weeks.'], leaving: ['Leaving soon', 'People departing within six weeks; individual dates stay restricted.'], portfolioActions: ['Needs action across the portfolio', 'Soft-bookings and sold role lines across Technology & Transformation.'], help: ['Books needing help', 'Books with a rising bench estimate or unmatched open demand.'], unfilled: ['Open demand unfilled', DEFINITIONS.openDemand.definition], podPeople: ["My pods’ people", 'People in the pod leader’s assigned pods.'], podAvailability: ['Pod availability', DEFINITIONS.availabilityFte.definition], podRoles: ['Roles to staff', 'Open role lines matching the pod members’ countries and capabilities.'],
 } as const;
@@ -9,7 +9,7 @@ export const ALL_TILE_IDS = Object.keys(TILE_DEFINITIONS) as TileId[];
 export function roleDefaults(role: DashboardRole): TileId[] {
  if (role === 'floating-rm') return ['portfolioActions', 'help', 'unfilled'];
  if (role === 'pod-leader') return ['podPeople', 'podAvailability', 'podRoles'];
- if (role === 'rm-lead-director') return ['resources','bench','availabilityFte','actions'];
+ if (role === 'rm-lead-director' || role === 'national-rm-admin') return ['resources','bench','availabilityFte','actions'];
  return ['resources','bench','demand','actions'];
 }
 const layouts = createLocalList<{ id: string; tiles: TileId[] }>('atlas-dashboard-tiles');

@@ -429,3 +429,6 @@ html[lang="th"] :is(p, h1, h2, h3, h4, label, button, [role="tab"], [data-slot="
 }
 .driver-popover.atlas-tour .atlas-tour-skip:hover { color: var(--foreground); }
 .driver-popover.atlas-tour .driver-popover-close-btn { color: var(--muted-foreground); }
+
+/* Public holiday overlays retain underlying booking and availability colours. */
+.holiday-pattern { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklch, var(--muted-foreground) 16%, transparent) 5px 7px); }

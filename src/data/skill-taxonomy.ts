@@ -1,3 +1,4 @@
+import { assertAdmin } from './admin-policy';
 import { createLocalList } from './local-store';
 import { getApWorkforce } from './ap-workforce';
 export interface SkillGroup { id:string; name:string; skills:string[] }
@@ -19,6 +20,7 @@ export function getSkillGroups():SkillGroup[] {
  return [...saved,...[...groups].map(([name,skills])=>({id:`generated-${name}`,name,skills}))];
 }
 export function saveSkillGroups(groups:SkillGroup[],isLead:boolean) {
+ assertAdmin();
  if(!isLead)throw Error('Only the RM Lead can edit skill groupings.');
  const known=new Set(getApWorkforce().flatMap(p=>p.skills));
  if(groups.some(g=>!g.name.trim()||g.skills.some(s=>!known.has(s))))throw Error('Use a group name and skills from the roster.');

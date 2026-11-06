@@ -1,3 +1,4 @@
+import {canAccessAdmin} from '@/data/admin-policy';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArrowRightLeft, BookOpen } from 'lucide-react';
@@ -51,7 +52,7 @@ export function ViewingSwitcher({ compact = false }: { compact?: boolean }) {
         </Select>
       </div>
       <Button variant="outline" size="sm" disabled={!own.length} onClick={() => { setBook(own[0]?.book.id ?? ''); setTarget(rmUsers.find(u => u.id !== v.userId && u.role !== 'rm-lead-director')?.id ?? ''); setError(''); setOpen(true); }}><ArrowRightLeft className="size-4" />Set up cover</Button>
-      <Button asChild variant="ghost" size="sm"><Link to="/book-admin"><BookOpen className="size-4" />Book Admin</Link></Button>
+      {canAccessAdmin()&&<Button asChild variant="ghost" size="sm"><Link to="/admin/$page" params={{page:'books'}}><BookOpen className="size-4" />Book Admin</Link></Button>}
     </div>
     <div className="flex flex-wrap gap-2">
       {v.books.some(b => b.sources.includes('assignment')) && <Badge variant="secondary">My books</Badge>}

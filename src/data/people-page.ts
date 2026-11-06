@@ -1,3 +1,4 @@
+import {canSeeField,roleForPersona} from './admin-policy';
 import { demoCoacheeMove } from "./demo-path";
 /**
  * Practitioner Profile page support: persona clearance, view logging and
@@ -20,7 +21,7 @@ export function auditPersonaFor(persona: DemoPersona | null): AuditPersona {
 
 /** Restricted fields follow the existing audit-trail clearance rule. */
 export function canSeeRestricted(persona: DemoPersona | null): boolean {
-  return persona ? canSeeSensitive(auditPersonaFor(persona)) : false;
+  return canSeeField('leaving date',roleForPersona(persona));
 }
 
 export const VIEW_REASONS: Record<string, string> = {

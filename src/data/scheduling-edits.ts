@@ -1,3 +1,4 @@
+import {currentRole,hasPermission} from './admin-policy';
 import { createLocalList } from './local-store';
 import { allocations, approvals, auditEvents, engagements, independenceFlags } from './seed';
 import { getApWorkforce } from './ap-workforce';
@@ -134,6 +135,7 @@ export function schedulingInboxItems(): InboxItem[] {
 }
 export function decideSchedulingEdit(id: string, decision: string, rationale: string) {
  const e = savedBookingEdits.all().find(e => e.id === id); if (!e || e.state !== 'pending') throw Error('No pending scheduling change.');
+ if(currentRole()&&!hasPermission(currentRole(),'approve'))throw Error('Your role cannot approve.');
  const viewer = getPersona(); if (!viewer || !['practice-manager','project-manager','regional-managing-partner'].includes(viewer.id)) throw Error('An Offering Lead or Client Partner must decide this request.');
  if (rationale.trim().length < 10) throw Error('Provide a decision rationale.');
  if (decision === 'approve-with-change') throw Error('Amended dates must return to Scheduling for validation.');

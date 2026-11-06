@@ -13,13 +13,16 @@ import { registerRmAuditContext } from './rm-audit-context';
 import { POD_LEADER, podPeople } from './rm-dashboard-metrics';
 import { filterPeople,getGlobalFilters,useGlobalFilterVersion } from './rm-global-filters';
 import { useTaxonomyVersion } from './skill-taxonomy';
+import { registerPolicyIdentity, assertAdmin, canSeeField, hasPermission, currentRole } from './admin-policy';
+import { holidayStore, calendarSettings } from './admin-calendar';
 import { workforceSettings } from './workforce-settings';
 
 export type Viewing = 'today' | 'all' | string;
 interface Selection { id: string; userId: string; viewing: Viewing; drilldown?: { rmId: string; bookId: string } }
 const selections = createLocalList<Selection>('atlas-rm-viewing');
 export const claims = createLocalList<{ id: string; userId: string; at: string }>('atlas-rm-claims');
-export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, ...ownershipUsers, POD_LEADER];
+export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-rm'|'rm-lead-director'|'pod-leader'|'national-rm-admin';portfolioIds:string[]}[] = [{ id: 'rm-lisa', name: 'Lisa', country: 'Singapore', role: 'rm', portfolioIds: [] }, ...ownershipUsers, POD_LEADER, {id:'rm-national-admin',name:'National RM Admin',country:'Australia',role:'national-rm-admin',portfolioIds:[]}];
+registerPolicyIdentity(()=>{const u=rmUsers.find(u=>u.id===getViewingSelection().userId);return {role:u?.role??'rm',name:u?.name??'Lisa'};});
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export function getViewingSelection(): Selection {
   return selections.all()[0] ?? { id: 'current', userId: 'rm-lisa', viewing: 'today' };
@@ -74,7 +77,7 @@ export function getRmView() {
 }
 function resolveSelection(s: Selection,date: string) {
  const v=resolveViewing(s.drilldown?.rmId ?? s.userId,s.drilldown?.bookId ?? s.viewing,date);
- const filtered=filterPeople(v.people,getGlobalFilters(),date);
+ const filtered=filterPeople(v.people,getGlobalFilters(),date,canSeeField('perf util %'));
  const ids=new Set(filtered.people.map(p=>p.id));
  return {...v,basePeople:v.people,people:filtered.people,ids,removedBy:filtered.removedBy,scopeKey:[...ids].join(','),readOnly:!!s.drilldown,leaderId:s.drilldown?s.userId:undefined,actIds:s.drilldown?new Set<string>():new Set([...v.actIds].filter(id=>ids.has(id))),canAct:s.drilldown?false:[...v.actIds].some(id=>ids.has(id))};
 }
@@ -86,7 +89,7 @@ export function opportunityInView(o: { country: string; capability: string }) {
   return getRmView().people.some(p => p.country === o.country && p.capability === o.capability);
 }
 export function useRmViewing() {
-  workforceSettings.useVersion();
+  workforceSettings.useVersion(); holidayStore.useVersion(); calendarSettings.useVersion();
   const session = useSession();
   useGlobalFilterVersion();useTaxonomyVersion();
   selections.useVersion(); addedCovers.useVersion(); editedBooks.useVersion(); bookChanges.useVersion(); claims.useVersion();
@@ -111,6 +114,7 @@ registerRmAuditContext(event => {
 });
 export function assertRmAction(practitionerId?: string) {
   if (getPersonaId() !== 'resource-manager') return;
+  if(!hasPermission(currentRole(),'edit bookings'))throw Error('Your role cannot edit bookings.');
   const v = getRmView();
   if (practitionerId ? !v.actIds.has(practitionerId) : !v.canAct) throw new Error('This book is view-only. Ask its owner for act cover.');
 }
@@ -134,11 +138,12 @@ export function getUnassignedPeople(): Practitioner[] {
   return roster.filter(p => !assigned.has(p.id));
 }
 export function saveBookOverrides(bookId: string, manualIncludes: string[], manualExcludes: string[], why: string) {
+  assertAdmin();
   const v = getRmView();
   if(v.readOnly) throw new Error('Leadership drill-down is read-only.');
   const book = getOwnershipBooks().find(b => b.id === bookId);
   if (!book || !why.trim()) throw new Error('A reason is required.');
-  if (!bookAssignments.some(a => a.bookId === bookId && a.rmId === v.userId) && v.user?.role !== 'rm-lead-director') throw new Error('Only an assigned RM or RM Lead can change this book.');
+  if (v.user?.role !== 'national-rm-admin' && v.user?.role !== 'rm-lead-director') throw new Error('Only an assigned RM or RM Lead can change this book.');
   const ids = new Set(getApWorkforce().map(p => p.id));
   if ([...manualIncludes, ...manualExcludes].some(id => !ids.has(id))) throw new Error('One or more practitioner IDs were not found.');
   editedBooks.set([{ ...book, manualIncludes: [...new Set(manualIncludes)], manualExcludes: [...new Set(manualExcludes)] }, ...editedBooks.all().filter(b => b.id !== bookId)]);

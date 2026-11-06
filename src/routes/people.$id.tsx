@@ -1,3 +1,4 @@
+import {canSeeFieldLabel,roleForPersona,usePolicyVersion,hasPermission} from '@/data/admin-policy';
 import { AVAILABILITY_STYLES, DEFINITIONS } from "@/data/definitions";
 import { MetricInfo } from "@/components/rm/dashboard-tiles";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -82,7 +83,7 @@ function ConfidenceChip({ c }: { c: Confidence }) {
 function PersonPage() {
   const { id } = Route.useParams();
   const { from } = Route.useSearch();
-  const session = useSession();
+  const session = useSession();usePolicyVersion();
   const exists = practitioners.some((p) => p.id === id) || getApWorkforce().some(p => p.id === id);
 
   useEffect(() => {
@@ -302,7 +303,7 @@ function PersonPage() {
             <CardContent>
               <dl className="grid gap-2 text-sm sm:grid-cols-2">
                 {sensitiveFieldsFor(p).map((f) => (
-                  <div key={f.label}><dt className="text-xs text-muted-foreground">{f.label}</dt><dd className={cn(!cleared && "text-muted-foreground")}>{cleared ? f.value : "•••••• restricted"}</dd></div>
+                  <div key={f.label}><dt className="text-xs text-muted-foreground">{f.label}</dt><dd className={cn(!canSeeFieldLabel(f.label,roleForPersona(session)) && "text-muted-foreground")}>{canSeeFieldLabel(f.label,roleForPersona(session)) ? f.value : "•••••• restricted"}</dd></div>
                 ))}
               </dl>
             </CardContent>

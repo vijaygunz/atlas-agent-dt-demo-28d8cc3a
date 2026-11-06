@@ -1,0 +1,6 @@
+import { createFileRoute,Outlet,Link,redirect } from '@tanstack/react-router';
+import { AppShell } from '@/components/layout/app-shell';
+import { canAccessAdmin,usePolicyVersion } from '@/data/admin-policy';
+import { useRmViewing } from '@/data/rm-viewing';
+export const Route=createFileRoute('/admin')({ssr:false,beforeLoad:()=>{if(!canAccessAdmin())throw redirect({to:'/dashboard',replace:true});},component:AdminLayout});
+function AdminLayout(){usePolicyVersion();useRmViewing();return <AppShell title="Admin" description="Organisation calendars, ownership and access settings">{canAccessAdmin()?<div className="min-w-0 space-y-5"><nav aria-label="Admin pages" className="flex gap-4 overflow-x-auto border-b border-border text-sm">{([['books','Book Admin'],['skill-groupings','Skill Groupings'],['holidays','Public holidays'],['permissions','Roles and permissions'],['restricted-fields','Restricted fields'],['settings','Settings']] as const).map(([page,label])=><Link key={page} to="/admin/$page" params={{page}} className="shrink-0 border-b-2 border-transparent py-2 text-muted-foreground" activeProps={{className:'border-primary text-foreground'}}>{label}</Link>)}</nav><Outlet/></div>:<p role="alert" className="text-sm text-muted-foreground">Admin is restricted to RM Lead and National RM Admin.</p>}</AppShell>;}

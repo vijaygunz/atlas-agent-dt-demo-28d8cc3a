@@ -1,0 +1,37 @@
+import {beforeEach,describe,it,expect} from 'vitest';
+import {signIn} from '../session';
+import {setRmUser} from '../rm-viewing';
+import {hasPermission,canAccessAdmin,permissionStore,fieldPolicyStore,canSeeField,ADMIN_ROLES} from '../admin-policy';
+import {holidayStore,calendarSettings,getHolidays,parseHolidayCsv,isPublicHoliday,HOLIDAY_COUNTRIES} from '../admin-calendar';
+import {changePermission,changeFieldRoles,saveHolidays,saveAdminSettings,adminChanges} from '../admin-changes';
+import {weeklyAvailability,availabilityStreak,ragSettings,getRagThresholds} from '../definitions';
+import {workforceSettings,getWorkforceSettings,saveWorkforceSettings} from '../workforce-settings';
+import {financialWeekNumber} from '../calendar';
+import {isWorkingDate} from '../scheduling-timeline';
+import {dailyRoster} from '../workforce-review';
+import {availabilityRoster} from '../availability-roster';
+import {practitioners,auditEvents} from '../seed';
+const seed=practitioners[0];if(!seed)throw Error('Missing fixture');
+const {leavingDate,contractEndDate,...base}=seed;
+const p={...base,id:'holiday-test',country:'Australia' as const,homeCountry:'Singapore' as const,startDate:'2020-01-01',status:'active' as const,workingDays:['Mon','Tue','Wed'] as ('Mon'|'Tue'|'Wed')[],contractedFte:0.6 as const,onLeave:[]};
+beforeEach(()=>{permissionStore.set([]);fieldPolicyStore.set([]);holidayStore.set([]);calendarSettings.set([]);workforceSettings.set([]);ragSettings.set([]);adminChanges.set([]);signIn('resource-manager');setRmUser('rm-helen');});
+describe('Admin prototype rules',()=>{
+ it('only RM Lead and National RM Admin may access Admin',()=>{for(const role of ADMIN_ROLES)expect(hasPermission(role,'access Admin')).toBe(['RM Lead','National RM Admin'].includes(role));});
+ it('Lisa cannot access Admin, while Helen and National RM Admin can',()=>{setRmUser('rm-lisa');expect(canAccessAdmin()).toBe(false);setRmUser('rm-helen');expect(canAccessAdmin()).toBe(true);setRmUser('rm-national-admin');expect(canAccessAdmin()).toBe(true);signIn('coach');expect(canAccessAdmin()).toBe(false);});
+ it('permission edits apply immediately and create an AuditEvent',()=>{const n=auditEvents.length;changePermission('RM','edit bookings',false);expect(hasPermission('RM','edit bookings')).toBe(false);expect(auditEvents.length).toBe(n+1);expect(adminChanges.all()[0]?.page).toBe('permissions');});
+ it('other roles cannot be granted Admin via the matrix',()=>{expect(()=>changePermission('Practitioner','access Admin',true)).toThrow('Only');expect(hasPermission('Practitioner','access Admin')).toBe(false);});
+ it('restricted fields follow each field list and role permission',()=>{changeFieldRoles('leaving date',['Coach']);expect(canSeeField('leaving date','Partner')).toBe(false);expect(canSeeField('leaving date','Coach')).toBe(false);changePermission('Coach','see restricted fields',true);expect(canSeeField('leaving date','Coach')).toBe(true);expect(canSeeField('notice period','Coach')).toBe(false);});
+ it('non-admin changes are blocked',()=>{setRmUser('rm-lisa');expect(()=>saveHolidays([{id:'h',country:'SG',date:'2026-11-03',name:'Test'}])).toThrow('restricted');});
+});
+describe('Country holiday capacity',()=>{
+ it('Admin week-label changes replace a previously saved display setting',()=>{saveWorkforceSettings({weekDisplay:'date',benchContractors:true});saveAdminSettings({id:'default',fyStart:'06-01',weekDisplay:'fy',opportunityCodeLabel:'Opportunity code'},3,6);expect(getWorkforceSettings().weekDisplay).toBe('fy');expect(getWorkforceSettings().benchContractors).toBe(true);});
+ it('holiday-only weeks break a bench streak even without booking boundaries',()=>{holidayStore.set(['02','03','04'].map(day=>({id:day,country:'SG' as const,date:`2026-11-${day}`,name:'Planning closure'})));expect(availabilityStreak(p,[],new Date('2026-11-09')).ageWeeks).toBe(1);});
+ it('seeds all 13 countries in 2026 and 2027',()=>{expect(Object.keys(HOLIDAY_COUNTRIES)).toHaveLength(13);for(const country of Object.keys(HOLIDAY_COUNTRIES))for(const year of ['2026','2027'])expect(getHolidays().some(h=>h.country===country&&h.date.startsWith(year))).toBe(true);});
+ it('homeCountry determines holidays, not host country',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);expect(isPublicHoliday(p,'2026-11-03')).toBe(true);expect(isPublicHoliday({...p,homeCountry:'Australia'},'2026-11-03')).toBe(false);});
+ it('holiday reduces a 3-day working pattern to 2 days and 0.4 availability FTE',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);const a=weeklyAvailability(p,0,[],new Date('2026-11-02'));expect(a.workingDays).toBe(2);expect(a.freeDays).toBe(2);expect(a.availabilityFte).toBe(0.4);expect(a.leaveDays).toBe(0);});
+ it('100% booking stays 100% after removing a holiday, with no holiday effort',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);const booking={id:'a',practitionerId:p.id,engagementId:'E-001',startWeek:0,endWeek:0,percent:100,status:'confirmed' as const};const a=weeklyAvailability(p,0,[booking],new Date('2026-11-02'));expect(a.bookedDays).toBe(2);expect(a.freeDays).toBe(0);expect(availabilityRoster([p],[booking],new Date('2026-11-02'))[0]?.cells[0]?.pct).toBe(100);});
+ it('timeline and day roster show a holiday as non-working',()=>{holidayStore.set([{id:'h',country:'SG',date:'2026-11-03',name:'Planning holiday'}]);expect(isWorkingDate(p,'2026-11-03')).toBe(false);expect(dailyRoster(p,0,new Date('2026-11-02'))[1]?.holiday).toBe(true);expect(dailyRoster(p,0,new Date('2026-11-02'))[1]?.working).toBe(false);});
+ it('CSV import supports quoted names and rejects invalid dates atomically',()=>{expect(parseHolidayCsv('country,date,name\nSG,2026-11-03,"Holiday, planning"')[0]?.name).toBe('Holiday, planning');expect(()=>parseHolidayCsv('country,date,name\nSG,2026-02-30,Bad')).toThrow('row 2');});
+ it('add/edit/import is audited and updates calendar immediately',()=>{const n=auditEvents.length;saveHolidays(parseHolidayCsv('country,date,name\nSG,2026-11-03,Prototype day'));expect(isPublicHoliday(p,'2026-11-03')).toBe(true);expect(auditEvents.length).toBe(n+1);});
+ it('FY start and availability thresholds are configurable and audited',()=>{saveAdminSettings({id:'default',fyStart:'04-01',weekDisplay:'fy',opportunityCodeLabel:'Pursuit ID'},4,8);expect(financialWeekNumber(new Date('2027-04-01'))).toBe(1);expect(getRagThresholds().amber).toBe(8);expect(calendarSettings.all()[0]?.opportunityCodeLabel).toBe('Pursuit ID');expect(adminChanges.all()[0]?.page).toBe('settings');});
+});

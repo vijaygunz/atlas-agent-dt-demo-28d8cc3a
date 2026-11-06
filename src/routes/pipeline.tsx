@@ -1,3 +1,5 @@
+import {canSeeField,usePolicyVersion} from '@/data/admin-policy';
+import {getCalendarSettings,calendarSettings} from '@/data/admin-calendar';
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -34,11 +36,11 @@ export const Route = createFileRoute("/pipeline")({
   }),
 });
 
-const sgd = (n: number) => `S$${Math.round(n).toLocaleString("en-SG")}`;
+const sgd = (n: number) => canSeeField('rates')||canSeeField('revenue')?`S$${Math.round(n).toLocaleString("en-SG")}`:'Restricted';
 const wk = displayWeek;
 
 function PipelinePage() {
-  const viewing = useRmViewing();
+  usePolicyVersion();calendarSettings.useVersion();const viewing = useRmViewing();
   usePipelineNotesVersion();
   const session = useSession();
   const rows = getPipeline().filter(r => !viewing.isRm || opportunityInView(r.opportunity));
@@ -80,14 +82,14 @@ function PipelinePage() {
                   >
                     <td className="py-2 pr-3">
                       <div className="font-medium">{r.opportunity.name}</div>
-                      <div className="text-xs text-muted-foreground">{r.opportunity.client}</div>
+                      <div className="text-xs text-muted-foreground">{r.opportunity.client}</div><div className="text-xs text-muted-foreground">{getCalendarSettings().opportunityCodeLabel}: {r.opportunity.id}</div>
                     </td>
                     <td className="py-2 pr-3">{wk(r.opportunity.expectedStartWeek)}</td>
                     <td className="py-2 pr-3">{weeks[r.endWeek] ? wk(r.endWeek) : `${r.opportunity.durationWeeks} wks`}</td>
                     <td className="py-2 pr-3">{r.opportunity.probabilityPct}%</td>
                     <td className="py-2 pr-3"><Badge variant="outline" className="font-normal">{r.opportunity.pipelineStage}</Badge></td>
                     <td className="py-2 pr-3">{r.fte}</td>
-                    <td className="py-2 pr-3 text-right">{sgd(r.opportunity.estimatedValueSgd)}</td>
+                    <td className="py-2 pr-3 text-right">{canSeeField('revenue')?sgd(r.opportunity.estimatedValueSgd):'Restricted'}</td>
                     <td className={cn("py-2 text-right font-medium", r.marginPct < DEFAULT_TARGET_MARGIN ? "text-destructive" : "text-success")}>
                       {r.marginPct}%
                     </td>
@@ -122,8 +124,8 @@ function PipelinePage() {
               </CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <div className="grid grid-cols-3 gap-2">
-                  <Stat label="Est. fee" value={sgd(row.opportunity.estimatedValueSgd)} />
-                  <Stat label="Delivery cost" value={sgd(row.costSgd)} />
+                  <Stat label="Est. fee" value={canSeeField('revenue')?sgd(row.opportunity.estimatedValueSgd):'Restricted'} />
+                  <Stat label="Delivery cost" value={canSeeField('rates')?sgd(row.costSgd):'Restricted'} />
                   <Stat label="Margin" value={`${row.marginPct}%`} tone={row.marginPct < DEFAULT_TARGET_MARGIN ? "bad" : "good"} />
                 </div>
                 {gradeMix(row.opportunity).map((g) => (

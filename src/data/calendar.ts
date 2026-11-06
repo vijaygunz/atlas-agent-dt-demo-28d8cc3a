@@ -1,3 +1,4 @@
+import { getCalendarSettings } from './admin-calendar';
 import type { Week } from "./types";
 import { getWorkforceSettings } from './workforce-settings';
 import { formatDate,formatNumber,t } from '@/locales/i18n';
@@ -31,8 +32,9 @@ export function isoWeekNumber(date: Date): number {
 export function financialWeekNumber(date: Date): number {
   const monday = startOfWeek(date);
   let year = monday.getUTCFullYear();
-  let first = startOfWeek(new Date(Date.UTC(year, 5, 1)));
-  if (monday < first) first = startOfWeek(new Date(Date.UTC(--year, 5, 1)));
+  const [month=6,day=1]=getCalendarSettings().fyStart.split('-').map(Number);
+  let first = startOfWeek(new Date(Date.UTC(year, month-1, day)));
+  if (monday < first) first = startOfWeek(new Date(Date.UTC(--year, month-1, day)));
   return Math.floor((monday.getTime() - first.getTime()) / (7 * 86400000)) + 1;
 }
 
@@ -48,7 +50,8 @@ export function weekAt(index: number, from: Date = new Date()): Week {
   d.setUTCDate(d.getUTCDate() + index * 7);
   const metadata = weekMetadata(d);
   return { index, startDate: metadata.weekCommencing, ...metadata,
-    get label(){return getWorkforceSettings().weekDisplay==='fy'?t('calendar_fy',{week:formatNumber(metadata.fyWeek)}):commencingLabel(metadata.weekCommencing);} };
+    get fyWeek(){return financialWeekNumber(d);},
+    get label(){return getWorkforceSettings().weekDisplay==='fy'?t('calendar_fy',{week:formatNumber(financialWeekNumber(d))}):commencingLabel(metadata.weekCommencing);} };
 }
 
 /** Rolling window; the default length remains unchanged for existing stories. */
