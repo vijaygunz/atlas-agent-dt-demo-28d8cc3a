@@ -2351,5 +2351,11 @@
   "copy_53e74503775fc9a3": "{{value0}}: {{value1}}{{value2}}",
   "copy_4d3682096b7abd1e": "{{value0}} · {{value1}} – {{value2}}{{value3}}",
   "copy_a4fe65264ef7dbb3": "Language",
-  "copy_7ecfec960d825f0e": "{{value0}} leave"
+  "copy_7ecfec960d825f0e": "{{value0}} leave",
+  "timeline_kind_confirmed": "Confirmed",
+  "timeline_kind_soft": "Soft-booked",
+  "timeline_kind_proposed": "Proposed by agent",
+  "timeline_kind_pursuit": "Pursuit hold",
+  "timeline_kind_leave": "Leave",
+  "timeline_kind_internal": "Training / internal"
 }
