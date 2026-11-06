@@ -66,8 +66,6 @@ const ALL = "all";
 const BENCH_STATES: BenchState[] = ["On bench", "Partly free", "Fully booked"];
 
 function Tag({ children }: { children: string }) {
-  if (viewing.isRm) return <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell>;
-
   return (
     <Badge variant="secondary" className="whitespace-nowrap px-1.5 py-0 text-[10px] font-normal">
       {children}
@@ -255,6 +253,8 @@ function SchedulingPage() {
       </Select>
     );
   };
+
+  if (viewing.isRm) return <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell>;
 
   return (
     <AppShell
