@@ -2765,5 +2765,8 @@
   "copy_a3858f411313a521": "Owning RM or Partner approval required.",
   "copy_527e81e6fa7cd83f": "All owning RMs must approve first.",
   "copy_9f40281f37ebd344": "No approval step assigned to you.",
-  "copy_2b6be4e6170c5d27": "Your role cannot approve this shift."
+  "copy_2b6be4e6170c5d27": "Your role cannot approve this shift.",
+  "copy_78963905f399ce6f": "Dates",
+  "copy_a838b4982fab4622": "Choose valid ordered dates within two years.",
+  "copy_e1c4e790979eb179": "Use the grouped engagement shift approval."
 }
