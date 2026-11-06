@@ -3,7 +3,7 @@ import { getAllHolds, getRequest } from './request-store';
 import { getPendingChange } from './gantt';
 import { getRecordedConfirmation } from './holds';
 import { getEngagementEconomics } from './economics';
-import { DAY_RATE } from './shortlist';
+import { bookingCommercial,commercialEngagement,type BookingCommercial } from './commercial';
 import { getOpenRoles } from './em';
 import { meetsClearance } from './clearance';
 import { dateAfter, daysBetween, isWorkingDate, bookedPercentOnDate, type TimelineBar } from './scheduling-timeline';
@@ -20,7 +20,7 @@ export function expiryCountdown(expiresAt: number | null, now: number) {
   const seconds = Math.max(0, Math.ceil((expiresAt - now) / 1000));
   return { expired: seconds === 0, days: Math.floor(seconds / 86400), hours: Math.floor(seconds % 86400 / 3600), minutes: Math.floor(seconds % 3600 / 60), seconds: seconds % 60 };
 }
-export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly TimelineBar[], linked?: { engagementId: string; roleId?: string | undefined }) {
+export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly TimelineBar[], linked?: { engagementId: string; roleId?: string | undefined;commercial?:Partial<BookingCommercial>|undefined }) {
   const allocation = allocations.find(a => a.id === bar.id && a.practitionerId === p.id);
   const engagement = engagements.find(e => e.id === (linked?.engagementId ?? allocation?.engagementId));
   const hold = getAllHolds().find(h => h.allocationId === allocation?.id);
@@ -57,5 +57,7 @@ export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly
     const onsiteCapacity = p.workingDays.length >= c.onsiteDays;
     checks.push({ label: 'Client constraints', passed: !clearance || !local || !onsiteCapacity ? false : c.onsiteDays > 0 || c.namedTeam ? null : true, reason: !clearance ? 'Does not meet clearance requirement; official verification required.' : !local ? 'Offshore delivery conflicts with the client data restriction.' : !onsiteCapacity ? 'Required on-site days exceed the working-day pattern.' : c.namedTeam ? 'Named-team approval and actual attendance are not recorded.' : c.onsiteDays > 0 ? 'On-site capacity fits; actual attendance is not recorded.' : 'Clearance signal and local delivery constraints pass; verify officially.' });
   } else checks.push({ label: 'Client constraints', passed: null, reason: 'No linked client requirements to check.' });
-  return { allocation, engagement, hold, requirement, confirmation, approval, pending, expiresAt, days, economics, checks, cost: days.effort === null || !allocation ? null : Math.round(days.effort * DAY_RATE[p.grade]), duration: daysBetween(bar.start, bar.end) + 1, threadKey: allocation ? `hold:${hold?.id ?? `hold-seed-${allocation.id}`}` : `booking:${p.id}:${bar.id}` };
+  const commercial=engagement?bookingCommercial(p,engagement,bar.start,bar.end,bar.percent??0,linked?.commercial??allocation??{}):null;
+  const codes=engagement?commercialEngagement(engagement):null;
+  return { commercial,codes,allocation, engagement, hold, requirement, confirmation, approval, pending, expiresAt, days, economics, checks, cost: days.effort === null || !allocation ? null : commercial?.cost??null, duration: daysBetween(bar.start, bar.end) + 1, threadKey: allocation ? `hold:${hold?.id ?? `hold-seed-${allocation.id}`}` : `booking:${p.id}:${bar.id}` };
 }
