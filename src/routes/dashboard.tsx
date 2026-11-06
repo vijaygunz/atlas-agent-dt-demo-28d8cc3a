@@ -48,9 +48,9 @@ function DashboardPage() {
 
   return (
     <AppShell
-      title="Dashboard"
+      title={session?.id==='partner'?'My Pods':'Dashboard'}
       description={
-        isPursuit
+        session?.id==='partner' ? 'Finance Transformation · Singapore' : isPursuit
           ? "Live bids, their submission dates and the capability questions still to answer."
           : isCoach
           ? "Your coachees: where they are working, how loaded they are, and what needs a conversation."

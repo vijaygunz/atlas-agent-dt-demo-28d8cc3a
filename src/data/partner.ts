@@ -59,8 +59,13 @@ export function bidCandidates(d:BidDraft,people:readonly Practitioner[]=getApWor
   return {practitioner:p,...a,ageWeeks:age,skillFit,ownOffering:p.offeringId===d.offeringId};
  });
  const sort=(a:typeof rows[number],b:typeof rows[number])=>b.ageWeeks-a.ageWeeks||b.skillFit-a.skillFit||a.practitioner.name.localeCompare(b.practitioner.name);
- const exact=rows.filter(r=>r.ownOffering&&r.eligible).sort(sort);
- const alternatives=rows.filter(r=>!r.ownOffering&&r.eligible||r.ownOffering&&!r.eligible&&r.freeDays>0).sort((a,b)=>Number(b.eligible)-Number(a.eligible)||sort(a,b));
+ const benchNow=(p:Practitioner)=>{const a=weeklyAvailability(p,0,bookings,from);return a.counted&&a.workingDays>0;};
+ const exact=rows.filter(r=>r.ownOffering&&r.eligible&&benchNow(r.practitioner)).sort(sort);
+ const alternatives=rows.filter(r=>!r.ownOffering&&r.eligible||r.ownOffering&&(!r.eligible||!benchNow(r.practitioner))&&r.freeDays>0).map(r=>{
+  let availableFrom:string|null=null;
+  for(let date=d.start;date<=d.end;date=addDays(date,1)){if(bidAvailability(r.practitioner,{...d,start:date},bookings,from).eligible){availableFrom=date;break;}}
+  return {...r,availableFrom};
+ }).sort((a,b)=>Number(b.eligible)-Number(a.eligible)||sort(a,b));
  return {exact,alternatives,unavailable:rows.filter(r=>r.ownOffering&&!r.eligible),shortfall:Math.max(0,d.count-exact.length)};
 }
 function audit(action:string,r:SupportRequest){auditEvents.push({id:`aud-${r.id}-${r.status}`,timestamp:new Date().toISOString(),agent:getPersonaId()==='partner'?PARTNER.name:r.rmName,action,dataAccessed:[`practitioner:${r.practitionerId}`,`pursuit:${r.draft.pursuitId}`,'availability','independence'],outcome:r.status,humanOverride:true});}
@@ -91,5 +96,5 @@ export function decideBidHelp(id:string,approve:boolean,from=new Date()){
 }
 export function partnerMetrics(from=new Date()){
  restoreSupport();const people=partnerPeople(),bench=getBenchRows(people,from);
- return {people:people.length,benchNow:bench.length,benchNext:people.filter(p=>[1,2].some(w=>{const a=weeklyAvailability(p,w,allocations,from);return a.counted&&a.workingDays>0;})).length,openRoles:getDefinedDemand(people).reduce((s,r)=>s+r.count,0),pending:supportRequests.all().filter(r=>r.status==='pending').length};
+ return {people:people.length,benchNow:bench.length,benchNext:people.filter(p=>[1,2].some(w=>{const a=weeklyAvailability(p,w,allocations,from);return a.counted&&a.workingDays>0;})).length,openRoles:getDefinedDemand(people).filter(r=>!r.opportunity.id.endsWith('-SUPPORT')).reduce((s,r)=>s+r.count,0),pending:supportRequests.all().filter(r=>r.status==='pending').length};
 }

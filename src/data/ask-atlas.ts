@@ -1,4 +1,5 @@
 import { getPortfolioSummary } from "./portfolio";
+import { partnerMetrics, partnerPursuits, PARTNER } from './partner';
 /**
  * Ask Atlas — builds the compact data context for the chat drawer and calls
  * the model through the server function.
@@ -317,6 +318,7 @@ function practitionerExtras(base: Ctx): Ctx {
 }
 
 export function buildAskContext(persona: PersonaId): Ctx {
+  if(persona==='partner')return {scope:PARTNER.offering,country:PARTNER.country,metrics:partnerMetrics(),pursuits:partnerPursuits};
   if (persona === "resource-manager") return resourceManagerExtras(resourceManagerContext());
   if (persona === "project-manager") return engagementPartnerExtras(engagementPartnerContext());
   if (persona === "regional-managing-partner") return regionalContext();
