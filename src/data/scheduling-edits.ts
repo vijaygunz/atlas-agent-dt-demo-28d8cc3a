@@ -48,13 +48,12 @@ export function validateEdit(edit: BookingEdit, p: Practitioner, bars: TimelineB
  const s = edit.after ?? edit.before;
  if (!s) return [];
  const b = s.bar;
- const base = bookingDetails(p, b, bars);
+ const base = bookingDetails(p, b, bars, s);
  const engagement = engagements.find(e => e.id === s.engagementId);
  const red = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status === 'red');
  const review = independenceFlags.find(f => f.practitionerId === p.id && f.client === engagement?.client && f.status !== 'green');
  // New bookings and reassignments must check the actual destination client, not the old allocation.
- const linked = { ...b, id: allocations.find(a => a.engagementId === s.engagementId)?.id ?? b.id };
- const checks = bookingDetails(p, linked, bars).checks;
+ const checks = base.checks;
  const over = base.checks.filter(c => c.label === 'Over-allocation' || c.label === 'Leave clash');
  let working = 0;
  if (Number.isFinite(Date.parse(b.start)) && Number.isFinite(Date.parse(b.end)) && daysBetween(b.start, b.end) <= 731) for (let d = b.start; d <= b.end; d = dateAfter(d, 1)) if (isWorkingDate(p, d)) working++;
@@ -74,6 +73,7 @@ export function blockingReason(edit: BookingEdit): string | null {
  if (b.percent === null || !Number.isFinite(b.percent) || b.percent <= 0 || b.percent > 100) return 'Allocation must be greater than 0% and at most 100%.';
  if (!['soft','confirmed'].includes(b.kind)) return 'Only staffing bookings can be saved.';
  if (s.roleId && !s.roleId.trim()) return 'Choose a role.';
+ if (s.pattern && (s.pattern.length!==p.workingDays.length || !s.pattern.every(day=>(p.workingDays as string[]).includes(day)))) return 'The recurring pattern must match this person’s contracted working days.';
  return null;
 }
 function chainFor(s: BookingSnapshot): ChainStep[] {
@@ -116,7 +116,7 @@ export function saveBookingEdits(edits: BookingEdit[]) {
  records.forEach(e => { if (e.state === 'applied') apply(e); else approvals.push({ id: e.id, type: 'Allocation', subject: `Scheduling: ${e.after?.bar.title ?? e.before?.bar.title}`, proposedBy: e.actor, rationale: `${describeSnapshot(e.before)} → ${describeSnapshot(e.after)}`, status: 'pending', createdAt: new Date(now).toISOString() }); audit(e, e.state === 'pending' ? 'Scheduling change requested — pending approval' : 'Scheduling soft-booking saved'); });
  bumpAll(); return records;
 }
-export function canRevert(e: SavedBookingEdit, now = Date.now()) { return e.state === 'applied' && !needsApproval(e) && now - e.savedAt < REVERSAL_WINDOW_MS && !savedBookingEdits.all().some(later => later.savedAt > e.savedAt && later.state !== 'reverted' && (later.before?.bar.id ?? later.after?.bar.id) === (e.before?.bar.id ?? e.after?.bar.id)); }
+export function canRevert(e: SavedBookingEdit, now = Date.now()) { const all=savedBookingEdits.all(); const index=all.findIndex(r=>r.id===e.id); return e.state === 'applied' && !needsApproval(e) && now - e.savedAt < REVERSAL_WINDOW_MS && !all.some((later,i) => (later.savedAt > e.savedAt || (later.savedAt===e.savedAt&&index>=0&&i>index)) && later.state !== 'reverted' && (later.before?.bar.id ?? later.after?.bar.id) === (e.before?.bar.id ?? e.after?.bar.id)); }
 export function revertBookingEdit(id: string, now = Date.now()) {
  const e = savedBookingEdits.all().find(e => e.id === id); if (!e || !canRevert(e, now)) throw Error('The 24-hour reversal window has ended or a later edit exists.');
  if (e.before) assertRmAction(e.before.personId); if (e.after) assertRmAction(e.after.personId);
@@ -137,7 +137,7 @@ export function decideSchedulingEdit(id: string, decision: string, rationale: st
  const viewer = getPersona(); if (!viewer || !['practice-manager','project-manager','regional-managing-partner'].includes(viewer.id)) throw Error('An Offering Lead or Client Partner must decide this request.');
  if (rationale.trim().length < 10) throw Error('Provide a decision rationale.');
  if (decision === 'approve-with-change') throw Error('Amended dates must return to Scheduling for validation.');
- if (decision === 'escalate') return e;
+ if (decision === 'escalate') { audit(e,`Scheduling approval escalated by ${viewer.name}: ${rationale}`); bumpAll();return e; }
  let state: SavedBookingEdit['state'] = e.state; let chain = e.chain;
  if (decision === 'reject') { state = 'rejected'; chain = chain.map(s => s.status === 'pending' ? { ...s, status: 'blocked' } : s); }
  else { const role = viewer.id === 'practice-manager' ? ['Practice Manager','Home-country Offering Lead'] : ['Engagement Partner']; const next = chain.find(s => s.status === 'pending'); if (!next || !role.includes(next.role)) throw Error('The next named approval step must be completed first.'); chain = chain.map(s => s === next ? { ...s, status: 'approved', note: `${viewer.name}: ${rationale}` } : s); if (chain.every(s => s.status === 'approved' || s.status === 'not required')) { const blocked = blockingReason(e); if (blocked) throw Error(blocked); state = 'applied'; } }

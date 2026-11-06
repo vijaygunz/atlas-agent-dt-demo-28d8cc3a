@@ -18,7 +18,7 @@ import { useRmViewing } from '@/data/rm-viewing';
 import { formatDate, formatNumber, t } from '@/locales/i18n';
 import type { Practitioner } from '@/data/types';
 import type { ReactNode } from 'react';
-import { newEditId, snapshot, type BookingEdit } from '@/data/scheduling-edits';
+import { newEditId, snapshot, savedBookingEdits, type BookingEdit } from '@/data/scheduling-edits';
 
 export interface BookingSelection { person: Practitioner; bar: TimelineBar; bars: TimelineBar[] }
 const ACTIONS = [
@@ -32,12 +32,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) { 
 export function BookingDetailsPanel({ selection, onClose, onStage }: { selection: BookingSelection | null; onClose: () => void; onStage: (edit: BookingEdit) => void }) {
   const now = useNow();
   useHoldsVersion();
+  savedBookingEdits.useVersion();
   const viewing = useRmViewing();
   const [action, setAction] = useState<Action | null>(null);
   useEffect(() => { setAction(null); }, [selection?.bar.id]);
   if (!selection) return null;
   const { person: p, bar, bars } = selection;
-  const d = bookingDetails(p, bar, bars);
+  const saved = savedBookingEdits.all().find(e=>e.state==='pending'&&(e.before?.bar.id===bar.id || `pending-${e.id}`===bar.id));
+  const linked = saved?.after ?? saved?.before;
+  const raw = bookingDetails(p, bar, bars, linked??undefined);
+  const d = {...raw, confirmation:saved?{steps:saved.chain.map(s=>({role:s.role,actor:s.name,status:s.status,detail:s.note})),complete:false}:raw.confirmation};
   const countdown = expiryCountdown(d.expiresAt, now);
   const date = (value: string) => formatDate(value, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const recordedPending = bar.pendingApproval || !!d.pending || d.approval?.status === 'pending' || (!!d.confirmation && !d.confirmation.complete);
