@@ -44,7 +44,7 @@ function legacyBook(): BookAccess {
   return { book: { id: 'book-lisa', name: 'Lisa’s cross-practice book', scopeRules: {}, manualIncludes: practitioners.filter(p => p.resourceManager === DEMO_RESOURCE_MANAGER).map(p => p.id), manualExcludes: [] }, access: 'act', sources: ['assignment'], assignments: [], covers: [] };
 }
 export function visibleBooks(userId: string, date: string): BookAccess[] {
-  const rm=rmUsers.find(u=>u.id===userId);const hc=getApWorkforce().filter(p=>p.subOfferingId==='sub-hc-owt'&&p.resourceManager===rm?.name);const hcBook:BookAccess={book:{id:`book-hc-${userId}`,name:'HC OWT cross-practice book',scopeRules:{},manualIncludes:hc.map(p=>p.id),manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
+  const rm=rmUsers.find(u=>u.id===userId);const hc=getApWorkforce().filter(p=>p.country==='Singapore'&&(p.subOfferingId==='sub-hc-owt'||p.offeringId==='off-finance')&&p.resourceManager===rm?.name);const hcBook:BookAccess={book:{id:`book-hc-${userId}`,name:'Cross-practice ownership book',scopeRules:{},manualIncludes:hc.map(p=>p.id),manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
   if (userId === 'rm-lisa') return [legacyBook(),...(hc.length?[hcBook]:[])];
   if(['rm-rajesh','rm-hannah'].includes(userId))return [hcBook];
   if (userId === POD_LEADER.id) return [{book:{id:'book-pods',name:'GenAI + Databricks pods',scopeRules:{},manualIncludes:podPeople().map(p=>p.id),manualExcludes:[]},access:'view',sources:['assignment'],assignments:[],covers:[]}];
@@ -66,7 +66,7 @@ export function resolveViewing(userId: string, viewing: Viewing, date: string) {
   if(['rm-lisa','rm-rajesh','rm-hannah'].includes(userId))dailyIds.add(`book-hc-${userId}`);
   if (userId === POD_LEADER.id) dailyIds.add('book-pods');
   const books = available.filter(b => viewing === 'today' ? dailyIds.has(b.book.id) : viewing === 'all' ? b.sources.length > 0 : b.book.id === viewing);
-  const roster = userId === 'rm-lisa' ? [...practitioners,...getApWorkforce().filter(p=>p.subOfferingId==='sub-hc-owt')] : getApWorkforce();
+  const roster = getApWorkforce();
   const membersOf = (b: BookAccess) => (['book-lisa','book-pods'].includes(b.book.id)||b.book.id.startsWith('book-hc-')) ? roster.filter(p => b.book.manualIncludes.includes(p.id)) : getBookMembers(b.book, roster);
   const ids = new Set(books.flatMap(b => membersOf(b).map(p => p.id)));
   const actIds = new Set(books.filter(b => b.access === 'act').flatMap(b => membersOf(b).map(p => p.id)));

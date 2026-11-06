@@ -4,4 +4,5 @@
 - Commercial fields are additive prototype enrichment, not new hosted columns; restricted money is masked by admin-policy at presentation boundaries, not production authorization.
 - Pricing imports parse files in browser event handlers and persist versioned browser-local unfilled demand, separate from allocations; shared adapters feed Client Scheduling and weekly probability-weighted Open Demand.
 - CR uplift requests use browser-local change requests and cost commitments; confirmation checks client approval and available budget at entry and every approval step, never treating a budget increase request as approved funding.
+- Partner support is a browser-local overlay restored after hydration; named owning RMs approve before non-chargeable allocations consume shared capacity and render purple, separate from tentative pursuit holds.
 - HC OWT occupies a deterministic 60-person slice of the existing AP generator, preserving legacy story arrays and total headcount; matching source IDs and evidenced project histories are shared with the standard shortlist.

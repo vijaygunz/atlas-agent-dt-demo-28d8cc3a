@@ -17,7 +17,7 @@ export function roleForPersona(persona:DemoPersona|null):AdminRole|null {
 }
 export function roleForId(id:string|null):AdminRole|null {
  if(id==='resource-manager'){const role=rmIdentity().role;return role==='rm-lead-director'?'RM Lead':role==='national-rm-admin'?'National RM Admin':role==='floating-rm'?'Floating RM':role==='pod-leader'?'Partner':'RM';}
- return id==='practitioner'?'Practitioner':id==='practice-manager'?'PM':id==='project-manager'?'PM':id==='regional-managing-partner'?'Partner':id==='engagement-manager'?'EM':id==='coach'?'Coach':id==='pursuit-lead'?'Pursuit Lead':null;
+ return id==='partner'?'Partner':id==='practitioner'?'Practitioner':id==='practice-manager'?'PM':id==='project-manager'?'PM':id==='regional-managing-partner'?'Partner':id==='engagement-manager'?'EM':id==='coach'?'Coach':id==='pursuit-lead'?'Pursuit Lead':null;
 }
 export const currentRole=()=>roleForId(getPersonaId());
 export function defaultPermission(role:AdminRole,permission:Permission):boolean {

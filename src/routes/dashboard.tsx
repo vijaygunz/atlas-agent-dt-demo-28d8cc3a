@@ -11,6 +11,7 @@ import { PursuitsDashboard } from "@/components/pursuit/pursuits-dashboard";
 import { CoachDashboard } from "@/components/coach/coach-dashboard";
 import { EngagementManagerDashboard } from "@/components/dashboard/engagement-manager-dashboard";
 import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
+import { PartnerHome } from '@/components/partner/partner-views';
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -47,9 +48,9 @@ function DashboardPage() {
 
   return (
     <AppShell
-      title="Dashboard"
+      title={session?.id==='partner'?'My Pods':'Dashboard'}
       description={
-        isPursuit
+        session?.id==='partner' ? 'Finance Transformation · Singapore' : isPursuit
           ? "Live bids, their submission dates and the capability questions still to answer."
           : isCoach
           ? "Your coachees: where they are working, how loaded they are, and what needs a conversation."
@@ -67,7 +68,7 @@ function DashboardPage() {
       }
     >
       <PinnedSearches />
-      {isPursuit ? (
+      {session?.id==='partner' ? <PartnerHome/> : isPursuit ? (
         <PursuitsDashboard />
       ) : isCoach ? (
         <CoachDashboard />
