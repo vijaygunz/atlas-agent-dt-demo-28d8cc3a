@@ -38,14 +38,14 @@ export function generateApWorkforce(source: readonly Practitioner[] = practition
   const existing = source.filter(p => (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
   const generated: Practitioner[] = [];
   // No new AI & Data records: preserve the entire established practice, not just its SG subset.
-  const subs = subOfferings.filter(s => s.capability !== 'AI & Data');
+  const subs = subOfferings.filter(s => s.capability !== 'AI & Data'&&s.id!=='sub-hc-owt');
   for (const country of AP_WORKFORCE_COUNTRIES) {
     const m = markets[country];
     const count = Math.max(0, m.target - existing.filter(p => p.country === country).length);
     for (let i = 0; i < count; i++) {
       const id = `P-AP-${m.code}-${String(i + 1).padStart(4, '0')}`;
       const h = workforceHash(id);
-      const sub = subs[i % subs.length];
+      const sub = country==='Singapore'&&i<60?subOfferings.find(s=>s.id==='sub-hc-owt'):subs[i % subs.length];
       const grade = GRADES[h % GRADES.length];
       const industry = INDUSTRIES[h % INDUSTRIES.length];
       const skillSet = SKILL_SETS[h % SKILL_SETS.length];
@@ -66,6 +66,7 @@ export function generateApWorkforce(source: readonly Practitioner[] = practition
         baseFTE: fte === 0.4 ? 1 : fte, contractedFte: fte,
         performanceRating: 'Meets', homeCountry: country, city: m.city, timezone: m.timezone, willingToTravel: true,
       };
+      if(sub.id==='sub-hc-owt'){input.grade=i%2===0?'Senior Consultant':'Manager';input.levelBand=input.grade;input.status='active';input.startDate='2020-01-01';if(i%3===0)input.skills.push('M&A');}
       generated.push(enrichPractitioner(input));
     }
   }

@@ -131,6 +131,13 @@ function applyAiFields(base: ParseResult, ai: AiParseFields, text: string): Pars
   draft.source = "Plain English";
   draft.originalText = text;
 
+  // Explicit uplift fields stay deterministic even when AI returns one grade.
+  if(base.draft.gradeMax){draft.grade=base.draft.grade;draft.gradeMax=base.draft.gradeMax;}
+  if(base.draft.sourceTeamIds){draft.sourceTeamIds=base.draft.sourceTeamIds;draft.capability=base.draft.capability;}
+  if(base.draft.projectExperience)draft.projectExperience=base.draft.projectExperience;
+  if(base.draft.changeRequestId)draft.changeRequestId=base.draft.changeRequestId;
+  if(base.draft.engagementId)draft.engagementId=base.draft.engagementId;
+
   ai.notes.slice(0, 6).forEach((n) => notes.push(n));
   notes.push(`Start week beginning ${dateFromWeekIndex(draft.startWeek)}, ${duration} week(s).`);
   notes.push(

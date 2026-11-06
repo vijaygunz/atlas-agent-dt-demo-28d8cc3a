@@ -21,6 +21,7 @@ export const workforceOfferings: WorkforceOffering[] = [
 ].map(([id, name, offeringPortfolioId]) => ({ id: `off-${id}`, name: name ?? '', offeringPortfolioId: offeringPortfolioId ?? '' }));
 
 export const subOfferings: SubOffering[] = [
+  { id:'sub-hc-owt',name:'Organisation & Workforce Transformation (HC OWT)',offeringId:'off-workforce',capability:'Strategy',skills:['Organisation Design','Workforce Planning','Change Management'] },
   { id: 'sub-sap', name: 'SAP S/4HANA', offeringId: 'off-sap', capability: 'ERP', skills: ['SAP S/4HANA', 'SAP BTP', 'ERP Migration'] },
   { id: 'sub-finance', name: 'Finance Operations', offeringId: 'off-finance', capability: 'Finance Transformation', skills: ['Oracle Fusion', 'IFRS 17', 'Financial Modelling'] },
   { id: 'sub-supply', name: 'Supply Chain Planning', offeringId: 'off-supply', capability: 'ERP', skills: ['SAP IBP', 'Supply Chain Planning', 'SAP S/4HANA'] },

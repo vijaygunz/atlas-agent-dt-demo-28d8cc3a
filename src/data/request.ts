@@ -7,6 +7,11 @@ export type EffortProfile = "Steady" | "Front-loaded" | "Ramp-up" | "Tapered";
 export const EFFORT_PROFILES: EffortProfile[] = ["Steady", "Front-loaded", "Ramp-up", "Tapered"];
 
 export interface ResourceRequest {
+  engagementId?: string;
+  changeRequestId?: string;
+  gradeMax?: Grade;
+  sourceTeamIds?: string[];
+  projectExperience?: string;
   id: string;
   title: string;
   client: string;
@@ -49,6 +54,7 @@ export function dateFromWeekIndex(index: number): string {
 export function defaultDraft(): RequestDraft {
   const singaporeEngagement = engagements.find((engagement) => engagement.country === "Singapore");
   return {
+    ...(singaporeEngagement ? {engagementId:singaporeEngagement.id} : {}),
     title: "New resource request",
     client: singaporeEngagement?.client ?? engagements[0]!.client,
     capability: "AI & Data",
@@ -237,6 +243,13 @@ export function parsePlainEnglish(text: string): ParseResult {
   }
 
   draft.title = `${draft.grade}${draft.skills[0] ? ` · ${draft.skills[0]}` : ""} for ${draft.client}`;
+  const range=t.match(/\b(sc|senior consultant|consultant|analyst|manager|m|sm|senior manager|director)\s+(?:to|through|-)\s+(sc|senior consultant|consultant|analyst|manager|m|sm|senior manager|director)\b/);
+  const levels:Record<string,Grade>={sc:'Senior Consultant',m:'Manager',sm:'Senior Manager','senior consultant':'Senior Consultant',consultant:'Consultant',analyst:'Analyst',manager:'Manager','senior manager':'Senior Manager',director:'Director'};
+  if(range){const lower=levels[range[1]??''],upper=levels[range[2]??''];if(lower&&upper&&GRADES.indexOf(lower)<=GRADES.indexOf(upper)){draft.grade=lower;draft.gradeMax=upper;notes.push(`Level range ${lower} to ${upper}.`);}}
+  if(/\bm\s*&\s*a\b|merger|acquisition/.test(t)){draft.projectExperience='M&A';notes.push('M&A project experience required.');}
+  if(/hc\s*owt|organisation\s*(?:&|and)\s*workforce transformation/.test(t)){draft.sourceTeamIds=['sub-hc-owt'];draft.capability='Strategy';notes.push('Source team: Human Capital > Organisation & Workforce Transformation (HC OWT).');}
+  const target=engagements.find(e=>e.client===draft.client&&e.country==='Singapore');if(target)draft.engagementId=target.id;
+  const cr=t.match(/\bcr[- ]?(\d+)\b/);if(cr&&draft.engagementId){draft.changeRequestId=`${draft.engagementId}:CR-${String(Number(cr[1])).padStart(2,'0')}`;notes.push(`Uplift linked to CR-${String(Number(cr[1])).padStart(2,'0')}; confirm engagement and change request.`);}
   return { draft, notes };
 }
 
