@@ -11,6 +11,7 @@ import { PursuitsDashboard } from "@/components/pursuit/pursuits-dashboard";
 import { CoachDashboard } from "@/components/coach/coach-dashboard";
 import { EngagementManagerDashboard } from "@/components/dashboard/engagement-manager-dashboard";
 import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
+import { PartnerHome } from '@/components/partner/partner-views';
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -67,7 +68,7 @@ function DashboardPage() {
       }
     >
       <PinnedSearches />
-      {isPursuit ? (
+      {session?.id==='partner' ? <PartnerHome/> : isPursuit ? (
         <PursuitsDashboard />
       ) : isCoach ? (
         <CoachDashboard />

@@ -17,7 +17,7 @@ export function staffingGaps(role: ClientRole, start=role.start, end=role.end): 
  const gaps:StaffingGap[]=[];let current:StaffingGap|undefined;
  for(let day=start>role.start?start:role.start;day<=end&&day<=role.end;day=dateAfter(day,1)){
   if(role.weekly&&!role.weekly.some(w=>w.hours>0&&w.date<=day&&dateAfter(w.date,6)>=day)){current=undefined;continue;}
-  const staffed=role.bookings.some(b=>b.bar.start<=day&&b.bar.end>=day&&['soft','confirmed'].includes(b.bar.kind));
+  const staffed=role.bookings.some(b=>b.bar.start<=day&&b.bar.end>=day&&(b.bar.consumesCapacity||['soft','confirmed'].includes(b.bar.kind)));
   if(!staffed){if(current)current.end=day;else{current={start:day,end:day};gaps.push(current);}}else current=undefined;
  }
  return gaps;
@@ -27,7 +27,7 @@ export function clientSchedule(people:readonly {p:Practitioner;bars:TimelineBar[
  if(!people.length)return [];
  const countries=new Set(people.map(r=>r.p.country));const capabilities=new Set(people.map(r=>r.p.capability));
  const filters=getGlobalFilters();
- const bookings=people.flatMap(r=>r.bars.filter(b=>['confirmed','soft'].includes(b.kind)||b.pendingApproval).flatMap(bar=>{
+ const bookings=people.flatMap(r=>r.bars.filter(b=>b.consumesCapacity||['confirmed','soft'].includes(b.kind)||b.pendingApproval).flatMap(bar=>{
   const pending=savedBookingEdits.all().find(e=>`pending-${e.id}`===bar.id);
   const s=edits.find(e=>e.after?.bar.id===bar.id)?.after??pending?.after??snapshot(r.p.id,bar);
   return s?.engagementId?[{person:r.p,bar,snapshot:s}]:[];

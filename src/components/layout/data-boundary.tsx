@@ -5,6 +5,7 @@ import { retryDataLayer, startDataLayer } from "@/data/remote/db";
 import { useDataStatus } from "@/data/remote/status";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { restoreSupport } from '@/data/partner';
 
 function LoadingShell() {
   return (
@@ -32,6 +33,7 @@ export function DataBoundary({ children }: { children: ReactNode }) {
   useEffect(() => {
     startDataLayer();
   }, []);
+  useEffect(()=>{if(state==='ready')restoreSupport();},[state]);
 
   if (state === "error") {
     return (
