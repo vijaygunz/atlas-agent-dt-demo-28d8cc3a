@@ -201,6 +201,22 @@
 
 .roster-grid { display: grid; grid-template-columns: 300px repeat(13, 104px); }
 
+.timeline-scroll { --timeline-left: 340px; }
+.timeline-header, .timeline-row { grid-template-columns: var(--timeline-left) 1fr; }
+.timeline-left { grid-template-columns: minmax(0, 1fr) 66px 46px; }
+.timeline-swatch { width: 24px; height: 12px; border: 1px solid var(--border); border-radius: 2px; }
+:root { --timeline-pursuit: oklch(0.87 0.06 310); --timeline-pursuit-ink: oklch(0.35 0.13 310); --timeline-internal: oklch(0.85 0.07 240); --timeline-internal-ink: oklch(0.3 0.08 240); }
+.dark { --timeline-pursuit: oklch(0.35 0.08 310); --timeline-pursuit-ink: oklch(0.9 0.04 310); --timeline-internal: oklch(0.35 0.06 240); --timeline-internal-ink: oklch(0.9 0.04 240); }
+.timeline-confirmed { background: var(--success); color: var(--success-foreground); border: 1px solid var(--success); }
+.timeline-soft { background: var(--warning); color: var(--warning-foreground); border: 1px solid var(--warning); }
+.timeline-proposed { background: var(--background); color: var(--foreground); border: 1px dashed var(--muted-foreground); }
+.timeline-pursuit { background: var(--timeline-pursuit); color: var(--timeline-pursuit-ink); border: 1px solid var(--timeline-pursuit-ink); }
+.timeline-leave { background: repeating-linear-gradient(135deg, var(--muted) 0 4px, var(--border) 4px 6px); color: var(--foreground); border: 1px solid var(--border); }
+.timeline-internal { background: var(--timeline-internal); color: var(--timeline-internal-ink); border: 1px solid var(--timeline-internal-ink); }
+.timeline-booking, html[data-pseudo] .timeline-booking, html[lang] .timeline-booking { height: 22px; min-height: 22px; white-space: nowrap; line-height: 1; }
+.timeline-booking:hover { filter: brightness(0.96); }
+@media (max-width: 640px) { .timeline-scroll { --timeline-left: 230px; } .timeline-left { grid-template-columns: minmax(0, 1fr) 52px 36px; } }
+
 html:is([data-pseudo="true"], [lang="ja"], [lang="ko"], [lang="zh-CN"], [lang="zh-TW"]) :is(button, [role="tab"], [data-slot="card-title"], [data-slot="badge"]) {
   white-space: normal;
   height: auto;

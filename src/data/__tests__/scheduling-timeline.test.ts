@@ -3,7 +3,11 @@ import { practitioners } from '../seed';
 import { bookedPercentOnDate, rangeUtilisation, stackBars, timelineBars, type TimelineBar } from '../scheduling-timeline';
 import type { Allocation } from '../types';
 
-const p = { ...practitioners[0], id: 'timeline-person', contractedFte: 0.6 as const, workingDays: ['Mon', 'Tue', 'Wed'] as ('Mon'|'Tue'|'Wed')[], startDate: '2020-01-01', status: 'active' as const, leavingDate: undefined, contractEndDate: undefined, onLeave: [] };
+const seedPerson = practitioners[0];
+if (!seedPerson) throw Error('Missing fixture');
+const p = { ...seedPerson, id: 'timeline-person', contractedFte: 0.6 as const, workingDays: ['Mon', 'Tue', 'Wed'] as ('Mon'|'Tue'|'Wed')[], startDate: '2020-01-01', status: 'active' as const, onLeave: [] };
+delete p.leavingDate;
+delete p.contractEndDate;
 const from = new Date('2026-11-06T00:00:00Z');
 const own: Allocation[] = [{ id: 'booking', practitionerId: p.id, engagementId: 'example', startWeek: 0, endWeek: 0, percent: 100, status: 'confirmed' }];
 describe('read-only scheduling timeline', () => {

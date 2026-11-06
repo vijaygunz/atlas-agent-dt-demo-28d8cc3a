@@ -1,7 +1,7 @@
 import { DndContext } from '@dnd-kit/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronDown, ChevronRight, LocateFixed, Search } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,7 +11,7 @@ import { commencingLabel, startOfWeek, weekTooltip } from '@/data/calendar';
 import { useRmViewing } from '@/data/rm-viewing';
 import { useRequestVersion } from '@/data/request-store';
 import { useGanttVersion } from '@/data/gantt';
-import { pursuitHolds } from '@/data/pursuit-holds';
+import { teamStore, stageOverrides } from '@/data/pursuit-holds';
 import { allocationIndex, bookedPercentOnDate, dateAfter, daysBetween, isWorkingDate, rangeUtilisation, timelineBars, type TimelineKind } from '@/data/scheduling-timeline';
 import { formatDate, formatNumber } from '@/locales/i18n';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,8 @@ export function SchedulingTimeline() {
   const viewing = useRmViewing();
   const version = useRequestVersion();
   const ganttVersion = useGanttVersion();
-  pursuitHolds.useVersion();
+  const teamVersion = teamStore.useVersion();
+  const stageVersion = stageOverrides.useVersion();
   const today = viewing.date;
   const anchor = useMemo(() => new Date(`${today}T00:00:00Z`), [today]);
   const monday = startOfWeek(anchor).toISOString().slice(0, 10);
@@ -35,6 +36,7 @@ export function SchedulingTimeline() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [jumpId, setJumpId] = useState<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const valid = start <= end && daysBetween(start, end) < 732;
   const count = valid ? daysBetween(start, end) + 1 : 0;
@@ -47,7 +49,7 @@ export function SchedulingTimeline() {
       const bars = timelineBars(p, bookings, anchor, i).filter(b => b.end >= start && b.start <= end);
       return { p, bars, util: valid ? rangeUtilisation(p, bookings, start, end, anchor) : 0, height: Math.max(76, 28 + (Math.max(-1, ...bars.map(b => b.lane)) + 1) * 26) };
     });
-  }, [viewing.scopeKey, version, ganttVersion, anchor, start, end, valid]);
+  }, [viewing.scopeKey, version, ganttVersion, teamVersion, stageVersion, anchor, start, end, valid]);
   const rows = useMemo(() => {
     const groups = new Map<string, typeof people>();
     people.forEach(person => { const key = groupBy === 'offering' ? person.p.offering : person.p.levelBand; const group = groups.get(key) ?? []; group.push(person); groups.set(key, group); });
@@ -58,6 +60,9 @@ export function SchedulingTimeline() {
   }, [people, groupBy, collapsed]);
   const vertical = useVirtualizer({ count: rows.length, getScrollElement: () => scroll.current, estimateSize: i => rows[i]?.height ?? 76, getItemKey: i => rows[i]?.key ?? i, overscan: 5, scrollMargin: 64 });
   const horizontal = useVirtualizer({ horizontal: true, count, getScrollElement: () => scroll.current, estimateSize: () => dayWidth, overscan: 8, getItemKey: i => `${zoom}-${i}` });
+  useEffect(() => { horizontal.measure(); }, [zoom, horizontal]);
+  useEffect(() => { vertical.measure(); }, [rows, vertical]);
+  useEffect(() => { if (!jumpId) return; const index = rows.findIndex(r => r.key === jumpId); if (index >= 0) { vertical.scrollToIndex(index, { align: 'center' }); setJumpId(null); } }, [jumpId, rows, vertical]);
   const visibleDays = horizontal.getVirtualItems();
   const width = count * dayWidth;
   const headers = useMemo(() => {
@@ -81,7 +86,7 @@ export function SchedulingTimeline() {
     if (!person || !query.trim()) return;
     const group = groupBy === 'offering' ? person.p.offering : person.p.levelBand;
     setCollapsed(current => { const next = new Set(current); next.delete(group); return next; });
-    requestAnimationFrame(() => requestAnimationFrame(() => { const index = vertical.options.count ? rows.findIndex(r => r.key === person.p.id) : -1; if (index >= 0) vertical.scrollToIndex(index, { align: 'center' }); else { const groupedIndex = people.filter(r => (groupBy === 'offering' ? r.p.offering : r.p.levelBand) < group).length; vertical.scrollToIndex(groupedIndex + 1, { align: 'start' }); } }));
+    setJumpId(person.p.id);
   }
   const todayOffset = daysBetween(start, today);
   return <section className="min-w-0 space-y-4" aria-label="Scheduling timeline">

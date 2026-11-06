@@ -37,6 +37,7 @@ import { PractitionerNotesPanel } from "@/components/rm/practitioner-notes-panel
 import { useRmViewing } from '@/data/rm-viewing';
 import { ViewingCount } from '@/components/rm/viewing-switcher';
 import { AP_WORKFORCE_COUNTRIES } from '@/data/ap-workforce';
+import { SchedulingTimeline } from '@/components/rm/scheduling-timeline';
 
 type Scope = "mine" | OrgLevel | "ap";
 
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/scheduling")({
       {
         name: "description",
         content:
-          "Rolling 13-week master view of bookings, capacity, skills, bench and availability across Core AP for Resource Managers.",
+          "Resource Manager scheduling timeline with 26-week bookings, working patterns and shared ownership filters across Asia Pacific.",
       },
       { property: "og:title", content: "Scheduling · Atlas Resourcing" },
       {
@@ -65,6 +66,8 @@ const ALL = "all";
 const BENCH_STATES: BenchState[] = ["On bench", "Partly free", "Fully booked"];
 
 function Tag({ children }: { children: string }) {
+  if (viewing.isRm) return <AppShell title="Scheduling" description=""><SchedulingTimeline /></AppShell>;
+
   return (
     <Badge variant="secondary" className="whitespace-nowrap px-1.5 py-0 text-[10px] font-normal">
       {children}
