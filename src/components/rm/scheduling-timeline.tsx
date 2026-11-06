@@ -13,10 +13,11 @@ import { useRequestVersion } from '@/data/request-store';
 import { useGanttVersion } from '@/data/gantt';
 import { teamStore, stageOverrides } from '@/data/pursuit-holds';
 import { allocationIndex, bookedPercentOnDate, dateAfter, daysBetween, isWorkingDate, rangeUtilisation, timelineBars, type TimelineKind } from '@/data/scheduling-timeline';
-import { formatDate, formatNumber } from '@/locales/i18n';
+import { formatDate, formatNumber, t } from '@/locales/i18n';
 import { cn } from '@/lib/utils';
 
 const KIND_LABELS: Record<TimelineKind, string> = { confirmed: 'Confirmed', soft: 'Soft-booked', proposed: 'Proposed by agent', pursuit: 'Pursuit hold', leave: 'Leave', internal: 'Training / internal' };
+const kindLabel = (kind: TimelineKind) => t(`timeline_kind_${kind}`, { defaultValue: KIND_LABELS[kind] });
 const KINDS = Object.keys(KIND_LABELS) as TimelineKind[];
 type Zoom = 'day' | 'week' | 'month';
 
@@ -90,7 +91,7 @@ export function SchedulingTimeline() {
   }
   const todayOffset = daysBetween(start, today);
   return <section className="min-w-0 space-y-4" aria-label="Scheduling timeline">
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs" aria-label="Booking legend">{KINDS.map(kind => <span key={kind} className="flex items-center gap-2"><span className={`timeline-swatch timeline-${kind}`} />{KIND_LABELS[kind]}</span>)}<span className="flex items-center gap-2"><span className="h-1 w-5 bg-destructive" />Over 100%</span></div>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs" aria-label="Booking legend">{KINDS.map(kind => <span key={kind} className="flex items-center gap-2"><span className={`timeline-swatch timeline-${kind}`} />{kindLabel(kind)}</span>)}<span className="flex items-center gap-2"><span className="h-1 w-5 bg-destructive" />Over 100%</span></div>
     <div className="flex flex-wrap items-end gap-3">
       <div className="space-y-1"><span className="text-xs text-muted-foreground">Zoom</span><ToggleGroup type="single" variant="outline" value={zoom} onValueChange={v => { if (v) { setZoom(v as Zoom); scroll.current?.scrollTo({ left: 0 }); } }} aria-label="Timeline zoom"><ToggleGroupItem value="day">Day</ToggleGroupItem><ToggleGroupItem value="week">Week</ToggleGroupItem><ToggleGroupItem value="month">Month</ToggleGroupItem></ToggleGroup></div>
       <label className="space-y-1 text-xs text-muted-foreground">From<Input aria-label="Timeline start date" type="date" value={start} onChange={e => e.target.value && setStart(e.target.value)} className="w-40 text-foreground" /></label>
