@@ -1,8 +1,9 @@
 # Roadmap
 
-- [ ] Compact overlay filters and shared sticky RM header with tab overflow
-- [ ] Per-user density, collapsible dashboard sections and viewport-sized tables/timeline rows
-- [ ] Verify compact/comfortable, themes and longer-text mode at laptop/desktop sizes
+- [x] Compact overlay filters and shared sticky RM header with tab overflow
+- [x] Per-user density, collapsible RM dashboard sections and viewport-sized tables/timeline rows
+- [x] Verify compact/comfortable light/dark roster at both sizes; longer-text RM pages at both sizes; 40 regression tests and locale coverage pass
+- [ ] Remaining density scope: all-persona dashboard collapsibility, 25 visible rows plus KPI row on one screen, and full Comfortable longer-text/theme matrix were not completed in this pass
 
 - [x] Add grouped Client view, engagement coverage summaries and shared booking edits
 - [x] Verify scoped shortlist, candidate drag-to-role, cross-view drafts, soft save/reload/reversal, collapsible groups, details and tablet layout; 40 tests passed
