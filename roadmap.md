@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Consolidate guarded Admin area with Book Admin and Skill Groupings
+- [ ] Add country public holidays and shared holiday-aware capacity/display
+- [ ] Add audited permissions, restricted-field policy and organisation settings
+- [ ] Verify Admin route access, calendar changes, masking and regression tests
+
 - [x] Compact overlay filters and shared sticky RM header with tab overflow
 - [x] Per-user density, collapsible RM dashboard sections and viewport-sized tables/timeline rows
 - [x] Verify compact/comfortable light/dark roster at both sizes; longer-text RM pages at both sizes; 40 regression tests and locale coverage pass
