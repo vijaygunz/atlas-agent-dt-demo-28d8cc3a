@@ -1,6 +1,7 @@
 import { startOfWeek, weekAt } from './calendar';
 import { weeklyAvailability } from './definitions';
 import { getWorkAhead } from './bench';
+import { getBenchProposal } from './matching';
 import { allocations, engagements } from './seed';
 import type { Allocation, Practitioner } from './types';
 
@@ -28,17 +29,24 @@ export function timelineBars(p: Practitioner, own: readonly Allocation[], from: 
   const bars: TimelineBar[] = own.filter(a => !a.holdExpiresAt || Date.parse(a.holdExpiresAt) > from.getTime()).map(a => ({ id: a.id, kind: a.status === 'confirmed' ? 'confirmed' : 'soft', title: engagements.find(e => e.id === a.engagementId)?.name ?? a.engagementId, ...interval(a.startWeek, a.endWeek), percent: a.percent, lane: 0 }));
   p.onLeave.forEach((l, i) => bars.push({ id: `leave-${p.id}-${i}`, kind: 'leave', title: `${l.type} leave`, ...interval(l.startWeek, l.endWeek), percent: null, lane: 0 }));
   const a = weeklyAvailability(p, 0, own, from);
-  getWorkAhead({ practitioner: p, unallocatedDays: a.freeDays, averageAllocationPct: a.workingDays ? a.bookedDays / a.workingDays * 100 : 0, nextAllocationWeek: null }, index, from).filter(w => w.kind === 'Pursuit hold' || (w.kind === 'Bench proposal' && a.counted)).forEach(w => bars.push({ id: `${p.id}-${w.id}`, kind: w.kind === 'Pursuit hold' ? 'pursuit' : /learning|training|internal/i.test(w.title) ? 'internal' : 'proposed', title: w.title, ...interval(w.startWeek, w.endWeek), percent: null, lane: 0 }));
+  const entry = { practitioner: p, unallocatedDays: a.freeDays, averageAllocationPct: a.workingDays ? a.bookedDays / a.workingDays * 100 : 0, nextAllocationWeek: null };
+  const options = a.counted && p.country === 'Singapore' ? getBenchProposal(entry, index).options : [];
+  getWorkAhead(entry, index, from).filter(w => w.kind === 'Pursuit hold' || (w.kind === 'Bench proposal' && a.counted)).forEach(w => {
+    const option = options.find(o => o.id === w.id);
+    bars.push({ id: `${p.id}-${w.id}`, kind: w.kind === 'Pursuit hold' ? 'pursuit' : option?.kind === 'Learning' ? 'internal' : 'proposed', title: w.title, ...interval(w.startWeek, w.endWeek), percent: option?.percent ?? null, lane: 0 });
+  });
   return stackBars(bars);
 }
 /** Reuse shared own-working-day capacity; clip partial boundary weeks without rebasing record indices. */
 export function rangeUtilisation(p: Practitioner, own: readonly Allocation[], start: string, end: string, from: Date) {
   const anchor = startOfWeek(from).toISOString().slice(0, 10);
   let capacity = 0, booked = 0;
+  const cache = new Map<number, ReturnType<typeof weeklyAvailability>>();
   for (let date = start; date <= end; date = dateAfter(date, 1)) {
     if (!isWorkingDate(p, date)) continue;
     const week = Math.floor(daysBetween(anchor, date) / 7);
-    const a = weeklyAvailability(p, week, own, from);
+    let a = cache.get(week);
+    if (!a) { a = weeklyAvailability(p, week, own, from); cache.set(week, a); }
     capacity++;
     booked += a.workingDays ? a.bookedDays / a.workingDays : 0;
   }
