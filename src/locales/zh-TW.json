@@ -2478,5 +2478,17 @@
   "client_no_candidates": "No eligible candidates in the current Viewing selection and filters.",
   "client_needs": "Needs staffing",
   "client_find": "Find candidates",
-  "client_soft_book": "Add soft booking"
+  "client_soft_book": "Add soft booking",
+  "copy_77a283d69258c2ae": "Density",
+  "copy_99452646e34b6970": "Compact",
+  "copy_459a23a5980fd5c6": "Comfortable",
+  "copy_226ba18bbcdb7518": " more",
+  "copy_81184cb517eda985": "Saved views",
+  "copy_0af7016f2a6045ab": "No saved views.",
+  "copy_d80ab19b7edb8272": "Apply filters",
+  "copy_1b0b5acaf03e019f": "Not refreshed",
+  "copy_c52b326ef3526260": "Report scope and privacy",
+  "copy_ff8059dc6752afdd": "Actions",
+  "copy_28638a60aa45fa4a": "Priorities and activity",
+  "copy_ec2cd4aa5ca95311": "Viewing · "
 }
