@@ -28,7 +28,7 @@ export function stackBars(bars: readonly TimelineBar[]) {
 }
 export function timelineBars(p: Practitioner, own: readonly Allocation[], from: Date, index = 0): TimelineBar[] {
   const interval = (start: number, end: number) => ({ start: weekAt(start, from).startDate, end: dateAfter(weekAt(end, from).startDate, 6) });
-  const bars: TimelineBar[] = own.filter(a => !a.holdExpiresAt || Date.parse(a.holdExpiresAt) > from.getTime()).map(a => { const dates = getBookingDates(a.id); return { id: a.id, kind: a.purpose==='pursuit-support'?'pursuit':a.status === 'confirmed' ? 'confirmed' : 'soft', consumesCapacity:true,title: a.pursuitName??engagements.find(e => e.id === a.engagementId)?.name ?? a.engagementId, ...(dates ? { start: dates.start, end: dates.end } : interval(a.startWeek, a.endWeek)), percent: a.percent, lane: 0 }; });
+  const bars: TimelineBar[] = own.filter(a => !a.holdExpiresAt || Date.parse(a.holdExpiresAt) > from.getTime()).map(a => { const dates = getBookingDates(a.id); return { id: a.id, kind: a.purpose==='pursuit-support'?'pursuit':a.status === 'confirmed' ? 'confirmed' : 'soft', consumesCapacity:a.purpose==='pursuit-support',title: a.pursuitName??engagements.find(e => e.id === a.engagementId)?.name ?? a.engagementId, ...(dates ? { start: dates.start, end: dates.end } : interval(a.startWeek, a.endWeek)), percent: a.percent, lane: 0 }; });
   p.onLeave.forEach((l, i) => bars.push({ id: `leave-${p.id}-${i}`, kind: 'leave', title: `${l.type} leave`, ...interval(l.startWeek, l.endWeek), percent: null, lane: 0 }));
   const a = weeklyAvailability(p, 0, own, from);
   const entry = { practitioner: p, unallocatedDays: a.freeDays, averageAllocationPct: a.workingDays ? a.bookedDays / a.workingDays * 100 : 0, nextAllocationWeek: null };
