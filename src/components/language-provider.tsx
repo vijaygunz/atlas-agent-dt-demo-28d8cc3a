@@ -13,7 +13,7 @@ export function LanguageProvider({children}:{children:ReactNode}) {
   useEffect(()=>{
     loadLanguageProfiles();
     void applyUserLanguage(session?.id??'first-run');
-  },[session?.id]);
+  },[]);
   useEffect(()=>{void applyUserLanguage(session?.id??'first-run');},[session?.id,profile.language,profile.pseudo]);
   useEffect(()=>{
     const refresh=()=>setVersion(v=>v+1);
