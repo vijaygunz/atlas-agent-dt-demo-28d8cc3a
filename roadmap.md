@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add grouped Client view, engagement coverage summaries and shared booking edits
+- [x] Verify scoped shortlist, candidate drag-to-role, cross-view drafts, soft save/reload/reversal, collapsible groups, details and tablet layout; 40 tests passed
+
 - [ ] Add Scheduling edit interactions and shared pending draft tray with undo/redo
 - [ ] Validate and save reversible soft bookings or confirmed approval requests with cover audit attribution
 - [ ] Connect details actions and verify edits, blocked saves, cancellation and approval flows

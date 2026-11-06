@@ -18,9 +18,9 @@ import { useRmViewing } from '@/data/rm-viewing';
 import { formatDate, formatNumber, t } from '@/locales/i18n';
 import type { Practitioner } from '@/data/types';
 import type { ReactNode } from 'react';
-import { newEditId, snapshot, savedBookingEdits, type BookingEdit } from '@/data/scheduling-edits';
+import { newEditId, snapshot, savedBookingEdits, type BookingEdit, type BookingSnapshot } from '@/data/scheduling-edits';
 
-export interface BookingSelection { person: Practitioner; bar: TimelineBar; bars: TimelineBar[] }
+export interface BookingSelection { person: Practitioner; bar: TimelineBar; bars: TimelineBar[]; bookingSnapshot?: BookingSnapshot }
 const ACTIONS = [
   { name: 'Edit', icon: Pencil }, { name: 'Extend', icon: CalendarPlus }, { name: 'Shorten', icon: CalendarMinus },
   { name: 'Reassign', icon: UserRound }, { name: 'Release', icon: Unlink }, { name: 'Request confirmation', icon: CheckCheck },
@@ -39,7 +39,7 @@ export function BookingDetailsPanel({ selection, onClose, onStage }: { selection
   if (!selection) return null;
   const { person: p, bar, bars } = selection;
   const saved = savedBookingEdits.all().find(e=>e.state==='pending'&&(e.before?.bar.id===bar.id || `pending-${e.id}`===bar.id));
-  const linked = saved?.after ?? saved?.before;
+  const linked = selection.bookingSnapshot ?? saved?.after ?? saved?.before;
   const raw = bookingDetails(p, bar, bars, linked??undefined);
   const d = {...raw, confirmation:saved?{steps:saved.chain.map(s=>({role:s.role,actor:s.name,status:s.status,detail:s.note})),complete:false}:raw.confirmation};
   const countdown = expiryCountdown(d.expiresAt, now);
@@ -72,7 +72,7 @@ function BookingActionForm({ action, selection, people, onClose, onStage }: { ac
   const [reason, setReason] = useState('');
   const [pattern,setPattern] = useState(person.workingDays.join(', '));
   const [releaseFrom,setReleaseFrom] = useState(bar.start);
-  function submit(){ const before=snapshot(person.id,bar); const release=action==='Release'; const after=release&&releaseFrom===bar.start?null:{...before,personId:action==='Reassign'?replacement:person.id,pattern:action==='Edit'?pattern.split(',').map(s=>s.trim()):undefined,bar:{...bar,start,end:release?dateAfter(releaseFrom,-1):end,percent:Number(pct),kind:action==='Request confirmation'?'confirmed' as const:bar.kind}};onStage({id:newEditId(),before,after,reason:reason||action}); }
+  function submit(){ const before=selection.bookingSnapshot??snapshot(person.id,bar); const release=action==='Release'; const after=release&&releaseFrom===bar.start?null:{...before,personId:action==='Reassign'?replacement:person.id,pattern:action==='Edit'?pattern.split(',').map(s=>s.trim()):undefined,bar:{...bar,start,end:release?dateAfter(releaseFrom,-1):end,percent:Number(pct),kind:action==='Request confirmation'?'confirmed' as const:bar.kind}};onStage({id:newEditId(),before,after,reason:reason||action}); }
   return <form className="space-y-4" onSubmit={e => {e.preventDefault();submit();}}>
     {action === 'Edit' && <div><Label htmlFor="draft-start">Start date</Label><Input id="draft-start" type="date" value={start} onChange={e => setStart(e.target.value)} /></div>}
     {['Edit', 'Extend', 'Shorten'].includes(action) && <div><Label htmlFor="draft-end">{action === 'Extend' ? 'New end date' : action === 'Shorten' ? 'Earlier end date' : 'End date'}</Label><Input id="draft-end" type="date" min={action === 'Extend' ? dateAfter(bar.end, 1) : bar.start} max={action === 'Shorten' ? bar.end : undefined} value={end} onChange={e => setEnd(e.target.value)} /></div>}

@@ -1,2 +1,3 @@
 - RM Scheduling uses CSS grid, DndContext and two-axis virtualisation; gestures and details actions share unsaved draft history, validation and one commit path so no gesture directly changes staffing records.
 - Booking details compose record-linked checks and existing economics; unknown evidence stays explicit, and confirmed requests render as pending ghosts without consuming confirmed capacity until the named approval chain completes.
+- Client scheduling derives role/gap rows from projected resource bars and existing role plans; both boards keep draft history in SchedulingTimeline, and shortlist candidate drops stage soft bookings through its shared validator.
