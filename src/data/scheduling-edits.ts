@@ -13,8 +13,9 @@ import { GRADE_RANK, type ChainStep, type InboxItem } from './approvals';
 import { homeOfferingLead, isCrossBorder } from './cross-border';
 import { getPersona } from './session';
 import type { Allocation, Practitioner } from './types';
+import {bookingCommercial,type BookingCommercial} from './commercial';
 
-export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined }
+export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined; commercial?: Partial<BookingCommercial> | undefined }
 export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string }
 export interface SavedBookingEdit extends BookingEdit { savedAt: number; actor: string; state: 'applied'|'pending'|'rejected'|'reverted'; chain: ChainStep[]; original?: Allocation | undefined; result?: Allocation | undefined; priorDates?: { start: string; end: string } | undefined; }
 export const savedBookingEdits = createLocalList<SavedBookingEdit>('atlas-scheduling-edits');
@@ -22,7 +23,7 @@ export const REVERSAL_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const newEditId = () => `schedule-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 export function snapshot(personId: string, bar: TimelineBar): BookingSnapshot {
  const a = allocations.find(a => a.id === bar.id);
- return { personId, bar: { ...bar }, engagementId: a?.engagementId ?? '', roleId: a?.demandRoleId };
+ return { personId, bar: { ...bar }, engagementId: a?.engagementId ?? '', roleId: a?.demandRoleId,commercial:a?{...(a.workstreamCode?{workstreamCode:a.workstreamCode}:{}),...(a.billRate!==undefined?{billRate:a.billRate}:{}),...(a.costRate!==undefined?{costRate:a.costRate}:{})}:undefined };
 }
 export function needsApproval(edit: BookingEdit) { return edit.before?.bar.kind === 'confirmed' || edit.after?.bar.kind === 'confirmed'; }
 export function shiftSnapshot(s: BookingSnapshot, days: number, personId = s.personId): BookingSnapshot { return { ...s, personId, bar: { ...s.bar, start: dateAfter(s.bar.start, days), end: dateAfter(s.bar.end, days) } }; }
@@ -85,7 +86,8 @@ function chainFor(s: BookingSnapshot): ChainStep[] {
 }
 function toAllocation(s: BookingSnapshot, now: number): Allocation {
  const monday = startOfWeek(new Date()).toISOString().slice(0,10);
- return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, ...(s.roleId ? {demandRoleId:s.roleId}:{}), startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
+ const p=getApWorkforce().find(p=>p.id===s.personId),e=engagements.find(e=>e.id===s.engagementId);const money=p&&e?bookingCommercial(p,e,s.bar.start,s.bar.end,s.bar.percent??100,s.commercial):undefined;
+ return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, ...(money?{workstreamCode:money.workstreamCode,billRate:money.billRate,costRate:money.costRate,hours:money.hours}:{}),...(s.roleId ? {demandRoleId:s.roleId}:{}), startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
 }
 function apply(e: SavedBookingEdit) {
  const id = e.before?.bar.id ?? e.after?.bar.id;
