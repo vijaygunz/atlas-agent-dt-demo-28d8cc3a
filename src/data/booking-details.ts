@@ -29,7 +29,7 @@ export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly
   const openRole = engagement && roleId ? getOpenRoles(engagement).find(r => r.id === roleId) : undefined;
   const opportunityRole = roleId ? opportunities.flatMap(o => o.requiredRoles.map((r, index) => ({ id: `${o.id}-${index}`, r }))).find(r => r.id === roleId)?.r : undefined;
   const requirement = request ? { grade: request.grade, skills: request.skills, code: request.id } : openRole ? { grade: openRole.grade, skills: [openRole.skill], code: openRole.id } : opportunityRole ? { grade: opportunityRole.grade, skills: opportunityRole.skills, code: roleId } : null;
-  const confirmation = getRecordedConfirmation(hold?.id ?? allocation?.id ?? bar.id);
+  const confirmation = getRecordedConfirmation(hold?.id ?? `hold-seed-${allocation?.id ?? bar.id}`) ?? getRecordedConfirmation(allocation?.id ?? bar.id);
   const pending = allocation ? getPendingChange(allocation.id) : undefined;
   const approval = hold ? approvals.find(a => a.id === hold.approvalId) : undefined;
   const expiresAt = hold?.expiresAt ?? (allocation?.holdExpiresAt ? Date.parse(allocation.holdExpiresAt) : null);
@@ -57,5 +57,5 @@ export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly
     const onsiteCapacity = p.workingDays.length >= c.onsiteDays;
     checks.push({ label: 'Client constraints', passed: !clearance || !local || !onsiteCapacity ? false : c.onsiteDays > 0 || c.namedTeam ? null : true, reason: !clearance ? 'Does not meet clearance requirement; official verification required.' : !local ? 'Offshore delivery conflicts with the client data restriction.' : !onsiteCapacity ? 'Required on-site days exceed the working-day pattern.' : c.namedTeam ? 'Named-team approval and actual attendance are not recorded.' : c.onsiteDays > 0 ? 'On-site capacity fits; actual attendance is not recorded.' : 'Clearance signal and local delivery constraints pass; verify officially.' });
   } else checks.push({ label: 'Client constraints', passed: null, reason: 'No linked client requirements to check.' });
-  return { allocation, engagement, hold, requirement, confirmation, approval, pending, expiresAt, days, economics, checks, cost: days.effort === null || !allocation ? null : Math.round(days.effort * DAY_RATE[p.grade]), duration: daysBetween(bar.start, bar.end) + 1, threadKey: allocation ? `hold:${hold?.id ?? allocation.id}` : `booking:${p.id}:${bar.id}` };
+  return { allocation, engagement, hold, requirement, confirmation, approval, pending, expiresAt, days, economics, checks, cost: days.effort === null || !allocation ? null : Math.round(days.effort * DAY_RATE[p.grade]), duration: daysBetween(bar.start, bar.end) + 1, threadKey: allocation ? `hold:${hold?.id ?? `hold-seed-${allocation.id}`}` : `booking:${p.id}:${bar.id}` };
 }
