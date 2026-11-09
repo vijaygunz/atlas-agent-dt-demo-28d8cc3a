@@ -186,6 +186,8 @@ export interface Allocation {
   billRate?: number;
   costRate?: number;
   hours?: number;
+  /** Explicit weekly hourly demand, separate from total booked hours. */
+  hoursPerWeek?: number;
   id: string;
   practitionerId: string;
   engagementId: string;

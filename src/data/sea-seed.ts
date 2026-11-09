@@ -42,13 +42,13 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
     const bench=i%8===0,age=1+Math.floor(i/8)%10;
     const periods=bench?[{start:-26,end:-age} ,{start:2+i%5,end:11}]:[{start:-26,end:11}];
     periods.forEach(({start,end},period)=>{
-      for(let w=start;w<=end;w++){
+      {
         const weeklyHours=i%149===0?44:i%43===0?2:i%5===0?24:p.contractedFte*40;
         const projectCount=i%7===0?3:i%5===0?2:1;
         for(let j=0;j<projectCount;j++){
           const e=projects[(i+j*3)%projects.length];if(!e)continue;
           const hours=weeklyHours/projectCount;
-          allocations.push({id:`SEA-BK-${p.id}-${period}-${w}-${j}`,region:'SEA',practitionerId:p.id,engagementId:e.id,startWeek:w,endWeek:w,percent:hours/(p.contractedFte*40)*100,status:w>0&&i%19===0?'soft-hold':'confirmed',hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code,crossBorder:false,chips:[]});
+          allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*40)*100,status:start>0&&i%19===0?'soft-hold':'confirmed',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code,crossBorder:false,chips:[]});
         }
       }
     });

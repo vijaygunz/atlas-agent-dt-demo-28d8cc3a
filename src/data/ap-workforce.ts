@@ -4,6 +4,8 @@ import { practitioners } from './seed';
 import { subOfferings, workforceOfferings, offeringPortfolios } from './workforce-org';
 import { CONTRACTED_FTES, workforceHash } from './workforce-fields';
 import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Practitioner, type PractitionerInput } from './types';
+import { getActiveRegion } from '@/config/regions';
+import { getSeaData } from './sea-seed';
 
 export const AP_WORKFORCE_TARGET = 3500;
 export const AP_WORKFORCE_COUNTRIES = ['Australia', 'New Zealand', 'Singapore', 'Malaysia', 'Indonesia', 'Thailand', 'Vietnam', 'Philippines', 'Japan', 'China', 'Hong Kong', 'Taiwan', 'Korea'] as const;
@@ -75,6 +77,7 @@ export function generateApWorkforce(source: readonly Practitioner[] = practition
 
 /** Full AP data API for subsequent screens; existing selectors keep using their story roster. */
 export function getApWorkforce(): Practitioner[] {
+  if(getActiveRegion()==='SEA')return getSeaData().practitioners;
   const source = practitioners.filter(p => (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
   if (!cached || cached.source.length !== source.length || cached.source.some((p, i) => p !== source[i])) {
     const full = generateApWorkforce(source);

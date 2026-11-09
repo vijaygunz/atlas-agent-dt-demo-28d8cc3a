@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { getActiveRegion, setActiveRegion, type Region } from '@/config/regions';
+import { SEA_PERSONAS } from './sea-seed';
 
 export type PersonaId =
   | "partner"
@@ -12,6 +14,7 @@ export type PersonaId =
   | "pursuit-lead";
 
 export type DemoPersona = {
+  profileId?: string;
   id: PersonaId;
   name: string;
   initials: string;
@@ -97,6 +100,7 @@ export const DEMO_PRACTITIONER_ID = "P-061";
 const STORAGE_KEY = "atlas-session";
 
 let current: PersonaId | null = null;
+let currentProfile: string | null = null;
 let hydrated = false;
 const listeners = new Set<() => void>();
 
@@ -107,7 +111,11 @@ function emit() {
 function hydrate() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
+  const region=window.localStorage.getItem('atlas-region');
+  setActiveRegion(region==='SEA'?'SEA':'AP');
   const saved = window.localStorage.getItem(STORAGE_KEY);
+  const sea=SEA_PERSONAS.find(p=>p.profileId===saved);
+  if(sea&&getActiveRegion()==='SEA'){current=sea.id;currentProfile=sea.profileId;emit();return;}
   if (
     saved === "partner" ||
     saved === "practice-manager" ||
@@ -119,20 +127,31 @@ function hydrate() {
     saved === "coach" ||
     saved === "pursuit-lead"
   ) {
+    if(getActiveRegion()!=='AP')return;
     current = saved;
     emit();
   }
 }
 
-export function signIn(id: PersonaId) {
-  current = id;
+export function getVisiblePersonas(region:Region=getActiveRegion()):DemoPersona[]{return region==='SEA'?[...SEA_PERSONAS]:DEMO_PERSONAS;}
+export function switchRegion(region:Region){
+  setActiveRegion(region);current=null;currentProfile=null;hydrated=true;
+  if(typeof window!=='undefined'){window.localStorage.setItem('atlas-region',region);window.localStorage.removeItem(STORAGE_KEY);}
+  emit();
+}
+export function signIn(id: PersonaId | string) {
+  const profile=getVisiblePersonas().find(p=>(p.profileId??p.id)===id);
+  if(!profile)return;
+  current = profile.id;
+  currentProfile=profile.profileId??null;
   hydrated = true;
-  if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, id);
+  if (typeof window !== "undefined") {window.localStorage.setItem(STORAGE_KEY, id);window.localStorage.setItem('atlas-region',getActiveRegion());}
   emit();
 }
 
 export function signOut() {
   current = null;
+  currentProfile=null;
   if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
   emit();
 }
@@ -143,7 +162,7 @@ export function getPersonaId(): PersonaId | null {
 }
 
 export function getPersona(): DemoPersona | null {
-  return DEMO_PERSONAS.find((p) => p.id === current) ?? null;
+  hydrate();return getVisiblePersonas().find((p) => currentProfile?p.profileId===currentProfile:p.id === current) ?? null;
 }
 
 function subscribe(cb: () => void) {
@@ -154,10 +173,10 @@ function subscribe(cb: () => void) {
 
 /** null while signed out (and during SSR / first paint). */
 export function useSession(): DemoPersona | null {
-  const id = useSyncExternalStore(
+  useSyncExternalStore(
     subscribe,
-    () => current,
+    () => currentProfile??current,
     () => null,
   );
-  return DEMO_PERSONAS.find((p) => p.id === id) ?? null;
+  return getPersona();
 }

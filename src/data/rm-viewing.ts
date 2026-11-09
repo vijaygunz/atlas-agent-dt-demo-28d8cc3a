@@ -6,7 +6,9 @@ import { bookAssignments, getActiveCover, getBookMembers, getBooksForUser, getOw
 import { getApWorkforce } from './ap-workforce';
 import { DEMO_RESOURCE_MANAGER } from './rm-fields';
 import { auditEvents, practitioners } from './seed';
-import { getPersonaId, useSession } from './session';
+import { getPersonaId, getPersona, useSession } from './session';
+import { getActiveRegion } from '@/config/regions';
+import { SEA_PERSONAS, getSeaData } from './sea-seed';
 import type { Practitioner } from './types';
 import type { PractitionerFilter } from './selectors';
 import { registerRmAuditContext } from './rm-audit-context';
@@ -25,6 +27,7 @@ export const rmUsers: {id:string;name:string;country:string;role:'rm'|'floating-
 registerPolicyIdentity(()=>{const u=rmUsers.find(u=>u.id===getViewingSelection().userId);return {role:u?.role??'rm',name:u?.name??'Lisa'};});
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 export function getViewingSelection(): Selection {
+  if(getActiveRegion()==='SEA')return {id:'sea-current',userId:getPersona()?.profileId??'sea-scheduler',viewing:'all'};
   return selections.all()[0] ?? { id: 'current', userId: 'rm-lisa', viewing: 'today' };
 }
 export function setRmUser(userId: string) {
@@ -59,6 +62,13 @@ export function visibleBooks(userId: string, date: string): BookAccess[] {
   return today;
 }
 export function resolveViewing(userId: string, viewing: Viewing, date: string) {
+  if(getActiveRegion()==='SEA'){
+    const profile=SEA_PERSONAS.find(p=>p.profileId===userId)??SEA_PERSONAS[0];
+    const people=getSeaData().practitioners,ids=new Set(people.map(p=>p.id));
+    const user={id:profile.profileId,name:profile.name,country:'Singapore',role:profile.profileId==='sea-rm-lead'?'rm-lead-director' as const:profile.profileId==='sea-admin'?'national-rm-admin' as const:'rm' as const,portfolioIds:[]};
+    const book:BookAccess={book:{id:'sea-central',name:'SEA central scheduling',scopeRules:{},manualIncludes:[...ids],manualExcludes:[]},access:'act',sources:['assignment'],assignments:[],covers:[]};
+    return {user,available:[book],books:[book],people,ids,actIds:ids,date,viewing,userId,covers:[],canAct:true};
+  }
   const user = rmUsers.find(u => u.id === userId) ?? rmUsers[0];
   const available = visibleBooks(userId, date);
   const dailyIds = new Set(getBooksForUser(userId, date).map(b => b.book.id));
@@ -102,6 +112,7 @@ export function useRmViewing() {
   return { ...resolveSelection(s,date), isRm: session?.id === 'resource-manager' };
 }
 export function rmActor(practitionerId?: string): string {
+  if(getActiveRegion()==='SEA')return getPersona()?.name??'SEA Scheduler';
   const v = getRmView();
   const directlyOwned = v.books.some(b => b.access === 'act' && b.sources.includes('assignment') && (!practitionerId || getBookMembers(b.book).some(p => p.id === practitionerId)));
   if (directlyOwned) return v.user?.name ?? 'Resource Manager';

@@ -49,6 +49,8 @@ import { enrichEngagement } from "../firm-pool";
 import { hydrateLanguageProfiles } from '@/locales/preferences';
 import { isScenarioSandbox } from '../scenario-mode';
 import { seedScenarioFixtures } from '../scenario-fixtures';
+import { getActiveRegion } from '@/config/regions';
+import { getSeaData } from '../sea-seed';
 
 const LIVE_POLL_MS = 5000;
 
@@ -108,10 +110,12 @@ async function fetchWithRetry() {
 }
 
 export async function loadAll(): Promise<void> {
+  if(getActiveRegion()==='SEA'){getSeaData();setStatus({state:'ready',error:null,writeError:null});bumpAll();return;}
   setStatus({ state: "loading", error: null });
   if(isScenarioSandbox()) { seedScenarioFixtures(); setStatus({state:'ready',error:null,writeError:null}); bumpAll(); return; }
   try {
     const data = await fetchWithRetry();
+    if(getActiveRegion()!=='AP')return;
 
     // An empty table means the one-time seed has not run yet — in that case we
     // keep the locally generated dataset so the demo never shows blank charts.
@@ -190,10 +194,12 @@ function startLivePolling() {
 }
 
 async function refreshLive() {
+  if(getActiveRegion()!=='AP')return;
   if(isScenarioSandbox())return;
   if (typeof document !== "undefined" && document.hidden) return;
   try {
     const live = await loadAtlasLive();
+    if(getActiveRegion()!=='AP')return;
     const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
     withoutSync(() => {
       replaceContents(approvals, live.approvals.map(rowToApproval));
