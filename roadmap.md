@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Replace visible HTML entity codes throughout the app and language catalogues; verify affected pages and extraction checks
+
 - [ ] Add nine help-launched interactive scenario tours with persona/page switching and verified result/audit steps
 - [ ] Seed/reset an isolated scenario starting state; add missing Phase 2, return-to-work, weekly planning and leave controls
 - [ ] Verify all nine scenario paths, reset/reload, shared capacity/approval rules and help on desktop/mobile

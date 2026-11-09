@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { createHash } from 'node:crypto';
+import { decodeHTML } from 'entities';
 
 const attributes=new Set(['title','description','placeholder','aria-label','alt','label','name','headline','greeting','actionLabel']);
 const fields=new Set(['label','title','description','definition','method','tooltip','placeholder','message','action','summary','headline','reason','detail','emptyMessage','errorMessage','outcome']);
@@ -13,7 +14,8 @@ export function localizeSource(source,filename,catalogue={}) {
   let formatting=false,reactive=false;
   function add(node,text,values,jsx=false){
     if(!/[a-zA-Z]/.test(text)||/^([\w-]+\/|https?:|atlas-|\/)/.test(text))return;
-    const key=translationKey(text);catalogue[key]=text;
+    // Keep existing keys stable, but store the characters React should display.
+    const key=translationKey(text);catalogue[key]=decodeHTML(text);
     const call=`atlasT(${JSON.stringify(key)}${values?`, {${values}}`:''})`;
     edits.push({start:node.getStart(file),end:node.end,text:jsx?`{${call}}`:call});
   }
