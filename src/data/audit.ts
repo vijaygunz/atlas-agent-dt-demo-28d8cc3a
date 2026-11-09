@@ -173,14 +173,22 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
     toolCalls,
     dataFields,
     outcome: displayBookingLabel(event.outcome),
-    humanOverride: event.humanOverride,
+    humanOverride: isRealOverride(event),
   };
-  if (event.humanOverride) {
-    entry.overrideBy = OVERRIDERS[(h + index) % OVERRIDERS.length]!;
+  if (entry.humanOverride) {
+    const seeded = (ACTION_TYPES as readonly string[]).includes(event.action);
+    entry.overrideBy = seeded ? OVERRIDERS[(h + index) % OVERRIDERS.length]! : event.agent;
     entry.overrideRationale =
       "Human reviewer changed the proposal to protect a client commitment and recorded the reason on the approval.";
   }
   return entry;
+}
+
+/** A person overriding an agent proposal or a guardrail — not every human action. */
+export function isRealOverride(event: { action: string; outcome: string; humanOverride: boolean }): boolean {
+  if (!event.humanOverride) return false;
+  if ((ACTION_TYPES as readonly string[]).includes(event.action)) return true;
+  return /overrid|guardrail|reject|declin|modif|counter-?propos|exception|instead of (the )?(agent|atlas) proposal/i.test(`${event.action} ${event.outcome}`);
 }
 
 export function getAuditEntries(country?: Country): AuditEntry[] {

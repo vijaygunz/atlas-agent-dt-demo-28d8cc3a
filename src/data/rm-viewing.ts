@@ -113,6 +113,8 @@ export function useRmViewing() {
 }
 export function rmActor(practitionerId?: string): string {
   if(getActiveRegion()==='SEA')return getPersona()?.name??'SEA Scheduler';
+  // The actor is whoever took the action; only Resource Managers act through books and covers.
+  if(getPersona()&&getPersona()?.id!=='resource-manager')return getPersona()!.name;
   const v = getRmView();
   const directlyOwned = v.books.some(b => b.access === 'act' && b.sources.includes('assignment') && (!practitionerId || getBookMembers(b.book).some(p => p.id === practitionerId)));
   if (directlyOwned) return v.user?.name ?? 'Resource Manager';
