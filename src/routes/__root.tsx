@@ -129,7 +129,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const viewer=useSession(),navigate=useNavigate();
+  const session=useSession(),viewer=typeof window==='undefined'?session:getPersona(),navigate=useNavigate();
   const pathname=useRouterState({select:s=>s.location.pathname});
   const blocked=!!viewer?.profileId?.startsWith('sea-')&&pathname!=='/'&&!pathname.startsWith('/sea/');
   useEffect(()=>{if(blocked&&viewer?.profileId)void navigate({to:landingForProfile(viewer.profileId),replace:true});},[blocked,viewer?.profileId,navigate]);
