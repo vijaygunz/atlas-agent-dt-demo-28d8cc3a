@@ -70,7 +70,9 @@ function person(id: string) {
 }
 
 export function getEmEngagements(): Engagement[] {
-  return getPortfolio(EM_ID).filter(e=>countryInRegion(e.country));
+  // Planner-only scenario fixtures (ENG-SCENARIO-1…5) duplicate client names and stay out of the portfolio.
+  return getPortfolio(EM_ID).filter(e=>countryInRegion(e.country)&&!/^ENG-SCENARIO-\d+$/.test(e.id))
+    .sort((a,b)=>a.client.localeCompare(b.client)||a.name.localeCompare(b.name));
 }
 
 export function isEmEngagement(id: string): boolean {
