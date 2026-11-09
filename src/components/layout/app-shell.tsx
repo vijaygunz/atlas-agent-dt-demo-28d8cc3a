@@ -279,7 +279,7 @@ export function AppShell({
   const items=seaPath?SEA_PAGES.filter(p=>!('role' in p)||p.role===session?.profileId).map(p=>({to:`/sea/${p.slug}`,label:p.label,icon:seaIcons[SEA_PAGES.indexOf(p)]??LayoutDashboard})):(canAccessAdmin()?[...baseItems,{to:"/admin",label:"Admin",icon:Settings2}]:baseItems);
   const pending = (() => {
     void inboxVersion;
-    return getInboxItems().filter((i) => i.status === "pending").length;
+    return seaPath?0:getInboxItems().filter((i) => i.status === "pending").length;
   })();
 
   function toggleCollapsed() {
