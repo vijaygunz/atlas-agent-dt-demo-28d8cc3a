@@ -12,7 +12,7 @@ export const SEA_PERSONAS = [
   { profileId:'sea-rm-lead', id:'resource-manager', name:'Wei Ting Lim', initials:'WT', role:'SEA RM Lead', context:'SEA scheduling leadership', email:'wei.ting@atlas-demo.sg' },
   { profileId:'sea-admin', id:'resource-manager', name:'Jun Hao Chen', initials:'JH', role:'SEA Admin', context:'SEA administration', email:'jun.hao@atlas-demo.sg' },
 ] as const;
-export interface SeaPractitioner extends Practitioner {employeeId:string;entity:string;office:string;seaRemarks:SeaPractitionerRemarks}
+export interface SeaPractitioner extends Practitioner {employeeId:string;entity:string;office:string;seaLeaveByDay?:Record<string,number>;seaRemarks:SeaPractitionerRemarks}
 export interface SeaDataset { practitioners:SeaPractitioner[]; engagements:Engagement[]; allocations:SeaBooking[]; opportunities:SeaOpportunity[] }
 const targets=[650,550,600,400,350,450];
 const cities=['Singapore','Kuala Lumpur','Jakarta','Bangkok','Ho Chi Minh City','Manila'];
@@ -33,7 +33,8 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
       const workingDays:WorkingDay[]=fte===0.6?['Mon','Wed','Fri']:fte===0.8?['Mon','Tue','Wed','Thu']:['Mon','Tue','Wed','Thu','Fri'];
       const levelBand=i%12===0?'Graduate':grade;
       const identity={employeeId:id,entity:`SEA ${country}`,office:cities[c]??country};
-      practitioners.push({id,...identity,name:`${names[c]?.[i%4]} ${families[c]?.[Math.floor(i/4)%4]} ${Math.floor(i/16)+1}`,region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:['Graduate','Analyst'].includes(levelBand)?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
+      const partialLeave=i%211===7?{seaLeaveByDay:{[weekAt(1,asOf).startDate]:4}}:{};
+      practitioners.push({id,...identity,...partialLeave,name:`${names[c]?.[i%4]} ${families[c]?.[Math.floor(i/4)%4]} ${Math.floor(i/16)+1}`,region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:['Graduate','Analyst'].includes(levelBand)?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
     }
   });
   for(let i=0;i<250;i++){
@@ -66,6 +67,25 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
       }
     });
   });
+  // Keep the established roster examples intact; a handful of explicit planning exceptions
+  // supply overdue demand, longer bench horizons and >40 Billable hours, rather than synthetic alerts.
+  for(const i of [9,33,57]){
+    const role=opportunities[i]?.roles[0];if(role){role.start=weekAt(-1-i%3,asOf).startDate;role.end=weekAt(4,asOf).startDate;}
+  }
+  for(const i of [5,17,29]){
+    const role=opportunities[i]?.roles[0];if(role){role.start=weekAt(2,asOf).startDate;role.end=weekAt(7,asOf).startDate;}
+  }
+  for(const i of [24,104,184]){
+    const p=practitioners[i];if(!p)continue;
+    for(const b of allocations.filter(b=>b.practitionerId===p.id&&b.startWeek>0)){
+      b.startWeek=8;for(const [date] of Object.entries(b.hoursByWeek))if(date<weekAt(8,asOf).startDate)delete b.hoursByWeek[date];
+      b.hours=(b.hoursPerWeek??0)*(b.endWeek-b.startWeek+1);
+    }
+  }
+  for(const i of [149,298,447]){
+    const p=practitioners[i];if(!p)continue;
+    for(const b of allocations.filter(b=>b.practitionerId===p.id))b.activityType='Billable';
+  }
   return {practitioners,engagements,allocations,opportunities};
 }
 let cached:SeaDataset|undefined;

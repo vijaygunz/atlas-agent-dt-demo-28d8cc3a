@@ -1,4 +1,5 @@
-import { getRegionProfile, countryInRegion } from '@/config/regions';
+import { getRegionProfile, countryInRegion, getActiveRegion } from '@/config/regions';
+import { getSeaAlerts } from './sea-alerts';
 /**
  * Resource Manager alerts, computed from allocations, leave and pipeline:
  * roll-offs, over-allocation, soft-bookings during leave and sold work
@@ -17,7 +18,7 @@ export type Severity = "High" | "Medium" | "Low";
 export interface Alert {
   id: string;
   severity: Severity;
-  kind: "Roll-off" | "Over-allocated" | "Leave clash" | "Unstaffed start";
+  kind: string;
   text: string;
   week: number;
   action: string;
@@ -27,6 +28,7 @@ const free = (p: Practitioner, w: number) => weeklyAvailability(p,w,allocations)
 const wk = displayWeek;
 
 export function getAlerts(filter: (p: Practitioner) => boolean = () => true): Alert[] {
+  if(getActiveRegion()==='SEA')return getSeaAlerts(filter);
   const out: Alert[] = [];
   for (const p of practitioners.filter(p=>countryInRegion(p.homeCountry||p.country)&&filter(p))) {
     for (let w = 1; w < getRegionProfile().forecastWeeks; w += 1) {

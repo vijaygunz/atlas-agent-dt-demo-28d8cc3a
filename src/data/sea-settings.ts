@@ -5,10 +5,12 @@ import { auditEvents } from './seed';
 import { seedHolidays, validHoliday, registerSeaCalendar, type PublicHoliday } from './admin-calendar';
 import {canUndoBatch} from '@/components/sea/standard-rules';
 import { SEA_ACTIVITIES } from './sea-bookings';
+import { seedSeaAlertRules, validSeaAlertRule, DEFAULT_SEA_ALERT_THRESHOLDS, type SeaAlertRule } from './sea-alert-rules';
 
 export const SEA_ROLES = ['Scheduler', 'SEA RM Lead', 'SEA Admin'] as const;
 export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue', 'Practitioner remarks'] as const;
 export interface SeaSettings {
+  alertRules?:SeaAlertRule[];
   id: string; profile: RegionProfile; activityTypes: string[]; fyStart: string;
   restrictedFields: Record<string, string[]>; holidays: PublicHoliday[];
 }
@@ -41,6 +43,7 @@ registerSeaCalendar(()=>getSeaSettings());
 export function canAccessSeaAdmin() { return getPersona()?.profileId === 'sea-admin'; }
 export function saveSeaSettings(next:SeaSettings) {
   if (!canAccessSeaAdmin()) throw Error('SEA Admin only.');
+  if(next.alertRules&&(next.alertRules.some(r=>!validSeaAlertRule(r))||new Set(next.alertRules.map(r=>r.id)).size!==next.alertRules.length))throw Error('Check alert names, descriptions, severities and non-negative thresholds; week limits are at most 52.');
   const numbers = ['forecastWeeks','standardWeekHours','overallocationHours','benchAlertWeeks','upcomingBenchWeeks','partialAvailabilityPct','highWinStartWeeks','fullDayLeaveHours'] as const;
   if(numbers.some(k=>!Number.isFinite(next.profile[k])||next.profile[k]<=0))throw Error('Settings must be positive numbers.');
   if(!Number.isInteger(next.profile.forecastWeeks)||next.profile.forecastWeeks>52)throw Error('Forecast must be 1–52 weeks.');
@@ -60,4 +63,29 @@ export function saveSeaSettings(next:SeaSettings) {
   seaSettingsStore.set([structuredClone(next)]);
   seaChanges.set([{id,who,when,detail},...seaChanges.all()]);
   auditEvents.push({id:`aud-sea-admin-${id}`,timestamp:when,agent:who,action:'SEA Admin settings',dataAccessed:changed.map(k=>`sea.${k}`),outcome:detail,humanOverride:true});
+}
+
+/** Admin data API only: settings save/undo and audit remain the single configuration path. */
+export function getSeaAlertRules():SeaAlertRule[]{
+  const settings=getSeaSettings(),saved=new Map(settings.alertRules?.map(r=>[r.id,r]));
+  return seedSeaAlertRules(settings.profile).map(rule=>{const override=saved.get(rule.id);return override?{...rule,name:override.name,description:override.description,severity:override.severity,enabled:override.enabled}:rule;});
+}
+export function saveSeaAlertRule(next:SeaAlertRule){
+  if(!canAccessSeaAdmin())throw Error('SEA Admin only.');
+  if(!validSeaAlertRule(next))throw Error('Choose a valid rule and non-negative threshold.');
+  const settings=structuredClone(getSeaSettings()),profile=settings.profile;
+  profile.seaAlertThresholds={...DEFAULT_SEA_ALERT_THRESHOLDS,...profile.seaAlertThresholds};
+  switch(next.id){
+    case 'overallocated':profile.overallocationHours=next.threshold;break;
+    case 'bench-no-firm':profile.upcomingBenchWeeks=next.threshold;break;
+    case 'extended-bench':profile.benchAlertWeeks=next.threshold;break;
+    case 'high-win-start':profile.highWinStartWeeks=next.threshold;break;
+    case 'overdue-demand':profile.seaAlertThresholds.overdueDays=next.threshold;break;
+    case 'sold-gap':profile.seaAlertThresholds.soldGapRoles=next.threshold;break;
+    case 'multiple-soft':profile.seaAlertThresholds.multipleSoftBookings=next.threshold;break;
+    case 'overlap':profile.seaAlertThresholds.overlapToleranceHours=next.threshold;break;
+    case 'leave-holiday':profile.seaAlertThresholds.clashToleranceHours=next.threshold;break;
+  }
+  settings.alertRules=getSeaAlertRules().map(r=>r.id===next.id?structuredClone(next):r);
+  saveSeaSettings(settings);
 }
