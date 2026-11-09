@@ -17,6 +17,9 @@ export interface SeaBooking extends Allocation {
 /** Optional effective daily-hour profiles support half days without changing AP working patterns. */
 type SeaDay=WorkingDay|'Sat'|'Sun';
 export interface SeaHoursProfile {id:string;practitionerId:string;start:string;end:string;hours:Partial<Record<SeaDay,number>>}
+export interface SeaDayLeave {id:string;employeeId:string;date:string;hours:number}
+export const seaDayLeave=createLocalList<SeaDayLeave>('atlas-sea-day-leave');
+type SeaDatedLeave=Practitioner&{seaLeaveByDay?:Record<string,number>};
 export const seaHoursProfiles=createLocalList<SeaHoursProfile>('atlas-sea-hours-profiles');
 const DAYS:SeaDay[]=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const round=(n:number)=>Math.round(n*1e8)/1e8;
@@ -37,8 +40,9 @@ export function seaWeeklyCapacity(p:Practitioner,week:number,bookings:readonly (
     const holiday=isPublicHoliday(p,date),employed=date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);
     const patternHours=effective?effective.hours[day]??0:day!=='Sat'&&day!=='Sun'&&workingDaysOn(p,date).includes(day)?dailyHours:0;
     const capacityHours=employed&&!holiday?patternHours:0;
-    const leaveHours=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?capacityHours:0;
-    return {date,day,holiday,capacityHours,leaveHours};
+    const dayLeave=seaDayLeave.all().filter(l=>l.employeeId===p.id&&l.date===date).reduce((s,l)=>s+l.hours,0)+((p as SeaDatedLeave).seaLeaveByDay?.[date]??0);
+    const leaveHours=p.onLeave.some(l=>l.startWeek<=week&&l.endWeek>=week)?capacityHours:Math.min(capacityHours,Math.max(0,dayLeave));
+    return {date,day,holiday,capacityHours,leaveHours,patternHours,availableHours:Math.max(0,capacityHours-leaveHours)};
   });
   const lines=bookings.filter(a=>a.practitionerId===p.id).map(a=>({booking:a as SeaBooking,hours:seaBookingWeekHours(a,week,from)})).filter(l=>l.hours>0);
   const capacityHours=round(days.reduce((s,d)=>s+d.capacityHours,0)),leaveHours=round(days.reduce((s,d)=>s+d.leaveHours,0));
@@ -46,6 +50,16 @@ export function seaWeeklyCapacity(p:Practitioner,week:number,bookings:readonly (
   const breakdown=Object.entries(lines.reduce<Record<string,number>>((acc,{booking,hours})=>{const type=(booking as Partial<SeaBooking>).activityType??'Billable';acc[type]=(acc[type]??0)+hours;return acc;},{})).map(([activityType,hours])=>({activityType,hours:round(hours)}));
   const status=SEA_BOOKING_STATUSES.find(s=>lines.some(l=>(l.booking as Partial<SeaBooking>).bookingStatus===s))??(lines.length?'Sold':'No booking');
   return {days,lines,capacityHours,bookedHours,leaveHours,remainingHours,overallocatedHours:round(Math.max(0,bookedHours+leaveHours-capacityHours)),utilisationPct:capacityHours?bookedHours/capacityHours*100:0,bookedDays:bookedHours/dailyHours,freeDays:remainingHours/dailyHours,availabilityFte:remainingHours/profile.standardWeekHours,bookingStatus:status,breakdown};
+}
+
+/** Explicit daily entries win. Weekly-only hours distribute over contracted days before leave/holidays,
+ * so a holiday clash is not hidden by allocating those hours only to the remaining days. */
+export function seaBookingDailyHours(b:SeaBooking,week:number,p:Practitioner,from=new Date()){
+  const days=seaWeeklyCapacity(p,week,[],from).days;
+  if(week<b.startWeek||week>b.endWeek)return days.map(d=>({...d,bookedHours:0,estimated:false}));
+  const explicit=days.some(d=>Object.prototype.hasOwnProperty.call(b.hoursByDay??{},d.date));
+  const patternTotal=days.reduce((s,d)=>s+d.patternHours,0),weekly=seaBookingWeekHours(b,week,from);
+  return days.map(d=>({...d,bookedHours:explicit?b.hoursByDay?.[d.date]??0:patternTotal?weekly*d.patternHours/patternTotal:0,estimated:!explicit}));
 }
 export function validateSeaBooking(b:SeaBooking,activities:readonly string[]=SEA_ACTIVITIES) {
   if(!b.engagementCode.trim()||!b.role.trim())throw Error('Booking needs an engagement code and role.');
