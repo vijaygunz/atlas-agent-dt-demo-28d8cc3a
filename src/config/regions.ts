@@ -20,7 +20,7 @@ export const REGION_PROFILES: Record<Region, RegionProfile> = {
   AP: { forecastWeeks:13, standardWeekHours:40, overallocationHours:40, benchAlertWeeks:4, upcomingBenchWeeks:6, partialAvailabilityPct:80, highWinStartWeeks:2, fullDayLeaveHours:8,
     winBands:{Sold:100,'High Win':75,'Medium Win':50,'Low Win':25}, menu:[...modules], personas:[...personas], features:{demandVsSupply:true,practitionerRequest:true,recruitmentFields:true} },
   SEA: { forecastWeeks:12, standardWeekHours:40, overallocationHours:40, benchAlertWeeks:4, upcomingBenchWeeks:6, partialAvailabilityPct:80, highWinStartWeeks:2, fullDayLeaveHours:8,
-    winBands:{Sold:100,'High Win':75,'Medium Win':50,'Low Win':25}, menu:modules.filter(m=>m!=='demand-vs-supply'), personas:[...personas], features:{demandVsSupply:false,practitionerRequest:false,recruitmentFields:false} },
+    winBands:{Sold:100,'High Win':75,'Medium Win':50,'Low Win':25}, menu:modules.filter(m=>m!=='demand-vs-supply'), personas:['sea-scheduler','sea-rm-lead','sea-admin'], features:{demandVsSupply:false,practitionerRequest:false,recruitmentFields:false} },
 };
 // Explicit context, not inferred from Singapore: legacy stories remain AP by default.
 let activeRegion: Region = 'AP';

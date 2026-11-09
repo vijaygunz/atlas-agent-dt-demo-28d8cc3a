@@ -11,6 +11,7 @@ import { deleteAtlasRow, upsertAtlasRows } from "@/lib/atlas-data.functions";
 
 import { reportWriteError } from "./status";
 import { isScenarioSandbox } from '../scenario-mode';
+import { getActiveRegion } from '@/config/regions';
 
 export interface SyncConfig<T> {
   table: string;
@@ -30,7 +31,7 @@ export function enablePersistence(): void {
 }
 
 export function isPersistenceEnabled(): boolean {
-  return persistEnabled && !isScenarioSandbox();
+  return persistEnabled && !isScenarioSandbox() && getActiveRegion()==='AP';
 }
 
 /** Runs a mutation without mirroring it to the database (used by hydration). */

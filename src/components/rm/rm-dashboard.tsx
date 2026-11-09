@@ -24,6 +24,7 @@ import { DashboardTiles } from './dashboard-tiles';
 import { LeadershipDashboard } from './leadership-dashboard';
 import { dashboardMetrics, floatingMetrics } from '@/data/rm-dashboard-metrics';
 import { CollapsibleDashboardSection } from '@/components/layout/presentation-settings';
+import { getActiveRegion } from '@/config/regions';
 
 const RM_QUICK_ACTIONS: QuickAction[] = [
   { label: "Open scheduling", to: "/scheduling", icon: CalendarRange },
@@ -80,7 +81,7 @@ export function ResourceManagerDashboard({ name }: { name: string }) {
 
   const slice = [...data.rows].sort((a, b) => a.currentPct - b.currentPct).slice(0, 10);
   const role = viewing.user?.role ?? 'rm';
-  if(role==='rm-lead-director' && !viewing.readOnly) return <LeadershipDashboard />;
+  if(role==='rm-lead-director' && !viewing.readOnly && getActiveRegion()==='AP') return <LeadershipDashboard />;
   const metrics=role==='floating-rm'?floatingMetrics(viewing.date):dashboardMetrics(viewing.people,viewing.date);
 
   return (

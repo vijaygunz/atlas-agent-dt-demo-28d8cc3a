@@ -2877,5 +2877,13 @@
   "copy_15cdf82b8c2748fc": "Person unavailable",
   "copy_6234de1c44506197": "Hours exceed the {{value0}}h working-week capacity.",
   "copy_79f867180cb62dd7": "Week planner: balance client hours",
-  "copy_50615e3bdb9b0856": "Step {{value0}} of {{value1}}: {{value2}}"
+  "copy_50615e3bdb9b0856": "Step {{value0}} of {{value1}}: {{value2}}",
+  "copy_d3a008ef1335692d": "Region",
+  "copy_84810bfea2375dab": "AP",
+  "copy_08dd9890141cdccd": "SEA",
+  "copy_5b234389e0764b92": "SEA central scheduling",
+  "copy_91b20e752c2607d9": "SEA catalogue incomplete",
+  "copy_c3aa8d3c2fe6a845": "SEA engagement catalogue incomplete",
+  "copy_c491438593648557": "SEA · Singapore, Malaysia, Indonesia, Thailand, Vietnam, Philippines",
+  "copy_6777744dafe263c1": "Engagements"
 }

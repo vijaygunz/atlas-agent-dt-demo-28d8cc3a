@@ -53,7 +53,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
-import { DEMO_PERSONAS, signIn, signOut, useSession, type PersonaId } from "@/data/session";
+import { getVisiblePersonas, signIn, signOut, switchRegion, useSession } from "@/data/session";
+import { getActiveRegion } from '@/config/regions';
 import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
 import { ViewingSwitcher } from '@/components/rm/viewing-switcher';
@@ -277,7 +278,7 @@ export function AppShell({
     });
   }
 
-  function switchPersona(id: PersonaId) {
+  function switchPersona(id: string) {
     signIn(id);
     void navigate({ to: "/dashboard" });
   }
@@ -358,8 +359,9 @@ export function AppShell({
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <CommercialSearch />
+                <Select value={getActiveRegion()} onValueChange={value=>{switchRegion(value==='SEA'?'SEA':'AP');window.location.assign('/');}}><SelectTrigger className="h-9 w-20" aria-label="Region"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="AP">AP</SelectItem><SelectItem value="SEA">SEA</SelectItem></SelectContent></Select>
                 <HelpMenu />
-                <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
+                <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger
                     data-tour="persona-switcher"
                     className="hidden h-9 w-[190px] text-xs min-[900px]:flex"
@@ -369,15 +371,15 @@ export function AppShell({
                   </SelectTrigger>
 
                   <SelectContent align="end">
-                    {DEMO_PERSONAS.map((p) => (
-                      <SelectItem key={p.id} value={p.id} className="text-xs">
+                    {getVisiblePersonas().map((p) => (
+                      <SelectItem key={p.profileId??p.id} value={p.profileId??p.id} className="text-xs">
                         {p.role} · {p.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
 
-                <Button
+                {getActiveRegion()==='AP'&&<Button
                   size="sm"
                   onClick={() => startDemoTour((opts) => navigate({ to: opts.to }))}
                   className="shrink-0 rounded-full px-2.5 text-xs font-semibold sm:px-4"
@@ -385,7 +387,7 @@ export function AppShell({
                 >
                   <Play className="size-3.5" />
                   <span className="hidden min-[900px]:inline">Start Demo Tour</span>
-                </Button>
+                </Button>}
 
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -403,7 +405,7 @@ export function AppShell({
                   <TooltipContent side="bottom"><div className="space-y-2"><p>Definitions</p><Link to="/how-atlas-works" className="underline">How Atlas works</Link></div></TooltipContent>
                 </Tooltip>
 
-                {session && <DemoMode />}
+                {session && getActiveRegion()==='AP' && <DemoMode />}
 
                 {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 
@@ -429,14 +431,14 @@ export function AppShell({
                       </span>
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    <LanguageSettings userId={session?.id ?? 'first-run'} />
+                    <LanguageSettings userId={session?.profileId??session?.id ?? 'first-run'} />
                     <DensitySettings value={density} onChange={setDensity} />
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                       Switch demo persona
                     </DropdownMenuLabel>
-                    {DEMO_PERSONAS.map((p) => (
-                      <DropdownMenuItem key={p.id} onSelect={() => switchPersona(p.id)}>
+                    {getVisiblePersonas().map((p) => (
+                      <DropdownMenuItem key={p.profileId??p.id} onSelect={() => switchPersona(p.profileId??p.id)}>
                         <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
                           {p.initials}
                         </span>
