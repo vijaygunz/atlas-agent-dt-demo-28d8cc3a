@@ -1,0 +1,24 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { generateSeaData } from '../sea-seed';
+import { seaWeeklyCapacity, seaBookingWeekHours, validateSeaBooking, type SeaBooking } from '../sea-bookings';
+import { weeklyAvailability } from '../definitions';
+import { setActiveRegion } from '@/config/regions';
+import { seaScope } from '../sea-workspace';
+const from=new Date('2026-11-09T12:00:00Z');
+const data=generateSeaData(from),person=data.practitioners[2],first=data.allocations.find(a=>a.practitionerId===person?.id);
+if(!person||!first)throw Error('Missing SEA example');
+const p=person,b=first;
+afterEach(()=>setActiveRegion('AP'));
+describe('SEA hourly bookings',()=>{
+ it('24h Billable plus 8h Training books 32h and leaves 8h in a 40h week',()=>{setActiveRegion('SEA');const h=seaWeeklyCapacity(p,0,data.allocations,from);expect(h.capacityHours).toBe(40);expect(h.bookedHours).toBe(32);expect(h.remainingHours).toBe(8);expect(h.breakdown).toEqual([{activityType:'Billable',hours:24},{activityType:'Training',hours:8}]);expect(h.utilisationPct).toBe(80);expect(h.freeDays).toBe(1);expect(h.availabilityFte).toBe(0.2);});
+ it('allows positive hours below four per week',()=>{const small={...b,hoursByWeek:{'2026-11-09':0.5}};expect(()=>validateSeaBooking(small)).not.toThrow();expect(seaBookingWeekHours(small,0,from)).toBe(0.5);});
+ it('supports weekly hours changing without changing a compatibility percentage',()=>{const changed={...b,hoursByWeek:{'2026-11-09':24,'2026-11-16':2}};expect(seaBookingWeekHours(changed,0,from)).toBe(24);expect(seaBookingWeekHours(changed,1,from)).toBe(2);});
+ it('daily hours replace weekly hours without double counting',()=>{const daily={...b,hoursByWeek:{'2026-11-09':40},hoursByDay:{'2026-11-09':2,'2026-11-11':1.5}};expect(seaBookingWeekHours(daily,0,from)).toBe(3.5);});
+ it('derives strongest positive-hour status, or No booking',()=>{const lines:SeaBooking[]=[{...b,bookingStatus:'Low Win'},{...b,id:'high',bookingStatus:'High Win',hoursByWeek:{'2026-11-09':8}},{...b,id:'sold',bookingStatus:'Sold',hoursByWeek:{'2026-11-09':0}}];const h=seaWeeklyCapacity(p,0,lines,from);expect(h.bookingStatus).toBe('High Win');expect(h.bookedHours).toBe(32);expect(seaWeeklyCapacity(p,0,[],from).bookingStatus).toBe('No booking');});
+ it('keeps stored 40h during five weeks then derives capacity from a 3.5-day profile',()=>{const profile={id:'part',practitionerId:p.id,start:'2026-12-14',end:'2027-06-14',hours:{Mon:8,Tue:8,Wed:8,Thu:4}};const h=seaWeeklyCapacity(p,4,[],from,[profile]),later=seaWeeklyCapacity(p,5,[{...b,hoursByWeek:{'2026-12-14':40}}],from,[profile]);expect(h.capacityHours).toBe(40);expect(later.capacityHours).toBe(28);expect(later.bookedHours).toBe(40);expect(later.overallocatedHours).toBe(12);});
+ it('public holidays reduce capacity, not stored hourly demand',()=>{setActiveRegion('SEA');const h=seaWeeklyCapacity(p,0,[{...b,hoursByWeek:{'2026-12-21':24}}],new Date('2026-12-21'));expect(h.capacityHours).toBe(32);expect(h.bookedHours).toBe(24);expect(h.remainingHours).toBe(8);});
+ it('shared SEA availability uses hours rather than compatibility percent',()=>{expect(weeklyAvailability(p,0,[{...b,percent:100,hoursByWeek:{'2026-11-09':8}}],from).freeDays).toBe(4);});
+ it('AP retains its percentage and free-day calculation',()=>{const ap={...p,region:'AP' as const};expect(weeklyAvailability(ap,0,[{...b,percent:50,hoursByWeek:{'2026-11-09':1}}],from).freeDays).toBe(2.5);});
+ it('activity/status filters use stored SEA fields',()=>{setActiveRegion('SEA');const scope=seaScope({activityType:['Training'],bookingStatus:['Medium Win']});expect(scope.bookings.length).toBeGreaterThan(0);expect(scope.bookings.every(b=>b.activityType==='Training'&&b.bookingStatus==='Medium Win')).toBe(true);});
+ it('rejects negative booking hours',()=>expect(()=>validateSeaBooking({...b,hoursByWeek:{'2026-11-09':-1}})).toThrow('non-negative'));
+});
