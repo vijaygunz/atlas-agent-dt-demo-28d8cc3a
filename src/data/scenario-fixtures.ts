@@ -21,7 +21,7 @@ export function seedScenarioFixtures() {
  const template=practitioners.find(p=>p.country==='Singapore'); if(!template)throw Error('Scenario roster unavailable');
  const monday=weekAt(0).startDate;
  const defs=[['pm','Alex Chen · PM','Manager'],['team','Nadia Lim','Senior Consultant'],['returner','Priya Das','Senior Consultant'],['planner','Daniel Lee · six clients','Manager'],['leave','Mei Wong','Consultant']] as const;
- const people=defs.map(([key,name,grade])=>({...structuredClone(template),id:SCENARIO_PEOPLE[key],name,grade,levelBand:grade,resourceManager:'Lisa',practiceManager:'Kevin',careerCoach:'Aisha Rahman',country:'Singapore',homeCountry:'Singapore',city:'Singapore',capability:'AI & Data',offeringId:'off-ai-data',status:'active',startDate:'2020-01-01',leavingDate:undefined,contractEndDate:undefined,employmentType:'permanent',baseFTE:1,contractedFte:1,workingDays:['Mon','Tue','Wed','Thu','Fri'],onLeave:[],skills:['Python','Databricks'],clearance:'None'}) as Practitioner);
+ const people=defs.map(([key,name,grade])=>{const p:Practitioner={...structuredClone(template),id:SCENARIO_PEOPLE[key],name,grade,levelBand:grade,resourceManager:'Lisa',practiceManager:'Kevin',careerCoach:'Aisha Rahman',country:'Singapore',homeCountry:'Singapore',city:'Singapore',capability:'AI & Data',offeringId:'off-ai-data',status:'active',startDate:'2020-01-01',employmentType:'permanent',baseFTE:1,contractedFte:1,workingDays:['Mon','Tue','Wed','Thu','Fri'],onLeave:[],skills:['Python','Databricks'],clearance:'None'};delete p.leavingDate;delete p.contractEndDate;return p;});
  const base={industry:'Banking' as const,capability:'AI & Data' as const,country:'Singapore',startDate:monday,endDate:weekAt(12).startDate,soldMarginPct:40,marginFloorPct:20,partner:'Susan',projectManager:'Marcus Tan',engagementManagerId:MARCUS_TAN_ID,deliveryModel:'project' as const,clientConstraints:{clearance:'None' as const,onsiteDays:0,namedTeam:false,noOffshoreData:false}};
  const works=SCENARIO_CLIENTS.map((client,i)=>({...base,id:i===0?SCENARIO_BANK:`ENG-SCENARIO-${i}`,name:i===0?'Bank A · delivery programme':`${client} · advisory`,client,engagementCode:`ENG-SCENARIO-${i+1}`,opportunityCode:`OPP-SCENARIO-${i+1}`,letterRequiresChangeNotification:i===0}));
  withoutSync(()=>{
@@ -35,6 +35,6 @@ export function seedScenarioFixtures() {
  // Clear two owned Finance people for the bid and evidenced HC OWT candidates for uplift.
  const pool=getApWorkforce(); const finance=pool.filter(p=>p.country==='Singapore'&&p.offeringId==='off-finance'&&p.resourceManager==='Lisa').slice(0,3);
  const hc=pool.filter(p=>p.subOfferingId==='sub-hc-owt'&&p.skills.some(s=>/M&A/i.test(s))&&['Senior Consultant','Manager'].includes(p.grade)).slice(0,3);
- [...finance,...hc].forEach(p=>{p.onLeave=[];p.status='active';p.startDate='2020-01-01';p.leavingDate=undefined;p.contractEndDate=undefined;p.employmentType='permanent';});
+ [...finance,...hc].forEach(p=>{p.onLeave=[];p.status='active';p.startDate='2020-01-01';delete p.leavingDate;delete p.contractEndDate;p.employmentType='permanent';});
  const ids=new Set([...finance,...hc].map(p=>p.id));replaceContents(allocations,allocations.filter(a=>!ids.has(a.practitionerId)));
 }

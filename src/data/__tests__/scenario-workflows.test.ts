@@ -1,0 +1,24 @@
+import {beforeEach,describe,it,expect} from 'vitest';
+import {seedScenarioFixtures,SCENARIO_BANK,SCENARIO_PEOPLE,januaryWindow} from '../scenario-fixtures';
+import {datedPatterns,workingDaysOn} from '../workforce-patterns';
+import {saveWorkingPattern,fixPatternBooking,planWeek,saveLeave,releaseLeaveClashes,addedLeave,phaseTwoEdits,fitPhaseTwo,phaseTwoCost} from '../scenario-workflows';
+import {allocations,auditEvents} from '../seed';
+import {getApWorkforce} from '../ap-workforce';
+import {saveBookingEdits,savedBookingEdits} from '../scheduling-edits';
+import {weeklyAvailability} from '../definitions';
+import {weekAt} from '../calendar';
+import {dateAfter} from '../scheduling-timeline';
+import {signIn} from '../session';
+import {setRmUser} from '../rm-viewing';
+import {GUIDED_SCENARIOS} from '../scenario-tours';
+import {bookingDates} from '../booking-dates';
+beforeEach(()=>{const storage=new Map([['atlas-scenario-sandbox','1']]);Object.assign(globalThis,{window:{localStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}}});datedPatterns.set([]);addedLeave.set([]);savedBookingEdits.set([]);bookingDates.set([]);seedScenarioFixtures();signIn('resource-manager');setRmUser('rm-lisa');});
+describe('Nine guided scenario rules',()=>{
+ it('includes nine persona-scoped scenarios, each ending in result then audit',()=>{expect(GUIDED_SCENARIOS).toHaveLength(9);for(const s of GUIDED_SCENARIOS){expect(s.steps.at(-1)?.route).toBe('/audit');expect(s.steps.at(-2)?.route).toMatch(/scheduling|approvals/);}});
+ it('uses Mon/Wed/Fri for six months and restores the normal pattern after the end',()=>{const p=getApWorkforce().find(p=>p.id===SCENARIO_PEOPLE.returner);if(!p)throw Error('No returner');saveWorkingPattern({id:p.id,start:'2026-11-16',end:'2027-05-15',days:['Mon','Wed','Fri']});expect(workingDaysOn(p,'2026-11-17')).toEqual(['Mon','Wed','Fri']);expect(workingDaysOn(p,'2027-05-16')).toHaveLength(5);expect(weeklyAvailability(p,0,[],new Date('2026-11-16')).workingDays).toBe(3);});
+ it('moves the flagged Tuesday booking to Wednesday through a reversible soft edit',()=>{const id=SCENARIO_PEOPLE.returner;saveWorkingPattern({id,start:weekAt(1).startDate,end:dateAfter(weekAt(1).startDate,180),days:['Mon','Wed','Fri']});const edits=fixPatternBooking(id);expect(edits).toHaveLength(1);expect(edits[0]?.after?.bar.start).toBe(dateAfter(weekAt(1).startDate,2));saveBookingEdits(edits);expect(savedBookingEdits.all()[0]?.state).toBe('applied');});
+ it('plans six clients within 40 hours and rejects 48 hours',()=>{const hours=Object.fromEntries(Array.from({length:6},(_,i)=>[`scenario-six-${i}`,i<4?7:6]));expect(Object.values(hours).reduce((a,b)=>a+b,0)).toBe(40);const edits=planWeek(SCENARIO_PEOPLE.planner,weekAt(1).startDate,hours);expect(edits).toHaveLength(6);expect(edits.reduce((s,e)=>s+(e.after?.bar.percent??0),0)).toBe(100);expect(()=>planWeek(SCENARIO_PEOPLE.planner,weekAt(1).startDate,Object.fromEntries(Object.keys(hours).map(k=>[k,8])))).toThrow('40h');});
+ it('adds 28 January days and resolves overlapping soft bookings only through the tray',()=>{const j=januaryWindow(new Date('2026-11-09'));expect(j.start).toBe('2027-01-04');expect(j.last).toBe('2027-01-31');saveLeave(SCENARIO_PEOPLE.leave,j.start,j.last);const edits=releaseLeaveClashes(SCENARIO_PEOPLE.leave);expect(edits).toHaveLength(1);expect(allocations.some(a=>a.id==='scenario-january')).toBe(true);saveBookingEdits(edits);expect(allocations.some(a=>a.id==='scenario-january')).toBe(false);expect(auditEvents.some(e=>e.action==='Leave added')).toBe(true);});
+ it('fits Phase 2 below the entered budget and leaves confirmed allocations pending',()=>{signIn('project-manager');const fit=fitPhaseTwo(SCENARIO_BANK,4,15000);expect(fit).toBeGreaterThan(0);expect(fit).toBeLessThan(100);const edits=phaseTwoEdits(SCENARIO_BANK,4,fit);expect(phaseTwoCost(edits)).toBeLessThanOrEqual(15000);const before=allocations.length;saveBookingEdits(edits);expect(allocations).toHaveLength(before);expect(savedBookingEdits.all().every(e=>e.state==='pending')).toBe(true);});
+ it('reseeding restores the Tuesday and January starting bookings without duplicates',()=>{allocations.splice(allocations.findIndex(a=>a.id==='scenario-tuesday'),1);seedScenarioFixtures();seedScenarioFixtures();expect(allocations.filter(a=>a.id==='scenario-tuesday')).toHaveLength(1);expect(allocations.filter(a=>a.practitionerId===SCENARIO_PEOPLE.planner)).toHaveLength(6);});
+});
