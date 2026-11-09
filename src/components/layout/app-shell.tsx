@@ -481,14 +481,14 @@ export function AppShell({
           </header>
 
           <main className="app-main mx-auto max-w-[1800px] px-3 py-3 sm:px-4">
-            <div className={cn('page-header mb-3 min-w-0', session?.id === 'resource-manager' && 'sticky top-12 z-20 border-b border-border bg-background/95 pb-1 backdrop-blur')}>
+            {!seaPath&&<div className={cn('page-header mb-3 min-w-0', session?.id === 'resource-manager' && 'sticky top-12 z-20 border-b border-border bg-background/95 pb-1 backdrop-blur')}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <div className="min-w-0"><h1 className="text-xl font-semibold">{title}</h1><p className="page-purpose text-xs text-muted-foreground">{description}</p></div>
                 {!seaPath&&session?.id === 'resource-manager' && <ViewingSwitcher compact />}
               </div>
               {!seaPath&&session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <GlobalFilterBar />}
               {!seaPath&&session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
-            </div>
+            </div>}
             {pathname === "/dashboard" && <OpenAsks />}
             {seaPath?children:<DataBoundary><ScenarioResult/>{children}</DataBoundary>}
           </main>

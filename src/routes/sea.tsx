@@ -3,11 +3,16 @@ import { useEffect } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
 import { SEA_PAGES, parseSeaFilters, type SeaFilters } from '@/data/sea-workspace';
 import { getPersona, landingForProfile, useSession } from '@/data/session';
+import { PageHeader, ExportMenu, ShortcutSheet, LoadingState, ErrorPanel } from '@/components/sea/standards';
+import { seaScope, seaOffering } from '@/data/sea-workspace';
+import { seaSettingsStore } from '@/data/sea-settings';
 export const Route=createFileRoute('/sea')({
  ssr:false,
  validateSearch:(search:Record<string,unknown>):{seaFilters?:SeaFilters}=>search['seaFilters']===undefined?{}:{seaFilters:parseSeaFilters(search['seaFilters'])},
  search:{middlewares:[retainSearchParams(['seaFilters'])]},
  beforeLoad:({location})=>{const viewer=getPersona();if(!viewer?.profileId?.startsWith('sea-'))throw redirect({to:viewer?'/dashboard':'/',replace:true});if(!location.pathname.startsWith('/sea/'))throw redirect({to:landingForProfile(viewer.profileId),replace:true});},
  component:SeaLayout,
+ pendingComponent:LoadingState,
+ errorComponent:({reset})=><ErrorPanel what="This SEA page could not load." where="The current workspace view is unavailable." fix="Try loading the view again. Your saved filters and settings are unchanged." onRetry={reset}/>,
 });
-function SeaLayout(){const {seaFilters={}}=Route.useSearch(),session=useSession();useEffect(()=>{try{sessionStorage.setItem('atlas-sea-active-filters',JSON.stringify(seaFilters));}catch{/* URL still works. */}},[JSON.stringify(seaFilters)]);const path=useRouterState({select:s=>s.location.pathname.split('/')[2]});const label=SEA_PAGES.find(p=>p.slug===path)?.label??'SEA workspace';return <AppShell title={label} description={session?.context??'SEA central scheduling team'}><Outlet/></AppShell>;}
+function SeaLayout(){const {seaFilters={}}=Route.useSearch(),session=useSession();seaSettingsStore.useVersion();useEffect(()=>{try{sessionStorage.setItem('atlas-sea-active-filters',JSON.stringify(seaFilters));}catch{/* URL still works. */}},[JSON.stringify(seaFilters)]);const path=useRouterState({select:s=>s.location.pathname.split('/')[2]});const label=SEA_PAGES.find(p=>p.slug===path)?.label??'SEA workspace';const scope=seaScope(seaFilters);const refreshed=useState(()=>new Date().toISOString())[0];return <AppShell title={label} description={session?.context??'SEA central scheduling team'}><PageHeader title={label} purpose={session?.context??'SEA central scheduling team'} lastRefreshed={refreshed} actions={<><ExportMenu rows={scope.people} filename={`atlas-sea-${path}`} columns={[{label:'Employee ID',value:p=>p.id},{label:'Name',value:p=>p.name},{label:'Country',value:p=>p.homeCountry},{label:'Level',value:p=>p.levelBand},{label:'Offering',value:p=>seaOffering(p.offeringId)},{label:'Contracted FTE',value:p=>p.contractedFte}]}/><ShortcutSheet/></>}/><div className="space-y-6"><Outlet/></div></AppShell>;}
