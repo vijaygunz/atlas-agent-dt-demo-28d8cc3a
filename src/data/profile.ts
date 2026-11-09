@@ -1,3 +1,4 @@
+import { getRegionProfile } from '@/config/regions';
 import { weeklyAvailability } from "./definitions";
 import { ensureDemoEngagement } from "./demo-path";
 import { pursuitHoldsFor } from "./pursuit-holds";
@@ -6,7 +7,7 @@ import { pursuitHoldsFor } from "./pursuit-holds";
  * graded skills, certifications, project history, interests and a 52-week
  * availability forecast. The simple `skills: string[]` stays the matching key.
  */
-import { weeks, WINDOW_WEEKS, weekAt } from "./calendar";
+import { weeks, weekAt } from "./calendar";
 import { MARCUS_TAN_ID } from "./firm-pool";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import type { Capability, Engagement, Industry, Practitioner } from "./types";
@@ -193,9 +194,9 @@ export function getAvailabilityForecast(id: string, start = 0, count = FORECAST_
     ).map(o => o.probabilityPct).concat(holds.filter(h => w >= h.start && w <= h.end).map(h => h.probability));
     const strongPipeline = pipelineProbabilities.some(probability => probability >= 60);
     const confirmed = live.some(a => a.status === 'confirmed');
-    const confidence: Confidence = w >= WINDOW_WEEKS && !confirmed ? 'low' : onLeave || (live.length && !hasSoft)
+    const confidence: Confidence = w >= getRegionProfile().forecastWeeks && !confirmed ? 'low' : onLeave || (live.length && !hasSoft)
       ? "high"
-      : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < WINDOW_WEEKS && !live.length ? "high" : "low";
+      : hasSoft || strongPipeline || holds.some((h) => w >= h.start && w <= h.end) ? "medium" : w < getRegionProfile().forecastWeeks && !live.length ? "high" : "low";
     const pursuitHold = holds.some((h) => w >= h.start && w <= h.end);
     const availability=weeklyAvailability(p,w,mine,TODAY);
     const status: WeekStatus = onLeave ? "leave" : live.length ? (hasSoft ? "soft-hold" : "confirmed") : pipelineProbabilities.length || pursuitHold ? "pipeline" : "free";

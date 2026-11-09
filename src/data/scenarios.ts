@@ -1,4 +1,5 @@
-import { weeks, WINDOW_WEEKS } from "./calendar";
+import { getRegionProfile } from '@/config/regions';
+import { weeks } from "./calendar";
 import { independenceFlags, opportunities, practitioners } from "./seed";
 import { getAllocatedPercent, isOnLeave } from "./selectors";
 import { GRADES, type Clearance, type Grade, type Opportunity, type RequiredRole } from "./types";
@@ -79,8 +80,8 @@ export function defaultAssumptions(opp: Opportunity): ScenarioAssumptions {
   );
   return {
     opportunityId: opp.id,
-    winWeek: Math.max(0, Math.min(WINDOW_WEEKS - 1, opp.expectedStartWeek)),
-    durationWeeks: Math.max(1, Math.min(WINDOW_WEEKS, opp.durationWeeks)),
+    winWeek: Math.max(0, Math.min(getRegionProfile().forecastWeeks - 1, opp.expectedStartWeek)),
+    durationWeeks: Math.max(1, Math.min(getRegionProfile().forecastWeeks, opp.durationWeeks)),
     ramp: "4-week ramp",
     grades,
     effortPct: 80,
@@ -130,7 +131,7 @@ function roleAvailability(opp: Opportunity, role: RequiredRole, assumptions: Sce
   let availableAtGap = byClearance.length;
   for (let i = 0; i < assumptions.durationWeeks; i += 1) {
     const w = assumptions.winWeek + i;
-    if (w >= WINDOW_WEEKS) break;
+    if (w >= getRegionProfile().forecastWeeks) break;
     const free = byClearance.filter(
       (p) => !isOnLeave(p, w) && spareCapacityPct(p.id, w) >= role.percent * 0.6,
     ).length;
