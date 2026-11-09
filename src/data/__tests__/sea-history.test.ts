@@ -4,6 +4,8 @@ import { generateSeaHistory, getSeaActuals, getSeaForecastSnapshots, getSeaHisto
 import { seaBookingEdits, seaChangeHistory, seaTransfers } from '../sea-history-store';
 import { saveSeaRole, undoSeaRole, getSeaOpportunities, seaRoleBatches, seaRoleEdits } from '../sea-opportunities';
 import { seaActualEdits, seaForecastSnapshots } from '../sea-history';
+import { saveSeaActuals } from '../sea-history';
+import { startOfWeek } from '../calendar';
 import { switchRegion, signIn } from '../session';
 const asOf=new Date('2026-11-09T12:00:00Z');
 beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaChangeHistory.set([]);seaBookingEdits.set([]);seaTransfers.set([]);seaRoleEdits.set([]);seaRoleBatches.set([]);seaActualEdits.set([]);seaForecastSnapshots.set([]);});
@@ -54,5 +56,13 @@ describe('SEA actuals and continuity',()=>{
     expect(getSeaUtilisation('year to date').partialCoverage).toBe(true);
     const result=getSeaUtilisation('next 12 weeks');const total=result.rows.reduce((s,r)=>s+r.hours,0);
     expect(total).toBeGreaterThan(0);expect(getSeaActuals().length).toBeGreaterThan(78000);
+  },30000);
+  it('uses actual hours rather than forecast in week-to-date utilisation',()=>{
+    getSeaHistory();const p=getSeaData().practitioners[2],e=getSeaData().engagements.find(e=>e.country==='Singapore');if(!p||!e?.engagementCode)throw Error('Missing actual example');
+    const now=new Date(),week=startOfWeek(now).toISOString().slice(0,10),group=getSeaUtilisation('week to date',now).rows.find(r=>r.country===p.homeCountry&&r.level===p.levelBand);if(!group)throw Error('Missing group');
+    const before=getSeaActuals().filter(r=>r.employeeId===p.employeeId&&r.week===week),old=before.reduce((s,r)=>s+r.actualHours,0);
+    saveSeaActuals([...before.map(r=>({...r,actualHours:0})),{employeeId:p.employeeId,engagementCode:e.engagementCode,week,actualHours:8}]);
+    const updated=getSeaUtilisation('week to date',now).rows.find(r=>r.country===p.homeCountry&&r.level===p.levelBand);
+    expect(updated?.hours).toBeCloseTo(group.hours-old+8,1);expect(updated?.capacityHours).toBe(group.capacityHours);
   },30000);
 });
