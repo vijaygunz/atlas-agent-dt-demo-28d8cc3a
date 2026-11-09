@@ -161,7 +161,7 @@ function RoutedDetail({ r, onNavigate }: { r: RoutedAnswer; onNavigate: () => vo
           </div>
         ))}
       </dl>
-      {r.link.to === '/talent-search' ? <Link to="/talent-search" search={query?{q:query}:{}} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">{r.link.label} →</Link> : r.link.to === "/people/$id" && r.link.params ? (
+      {r.link.to === '/talent-search' ? <Link data-scenario="ask-results" to="/talent-search" search={query?{q:query}:{}} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">{r.link.label} →</Link> : r.link.to === "/people/$id" && r.link.params ? (
         <Link to="/people/$id" params={r.link.params} search={{ from: "direct" }} onClick={onNavigate} className="block text-xs font-medium text-primary underline-offset-2 hover:underline">
           {r.link.label} →
         </Link>
