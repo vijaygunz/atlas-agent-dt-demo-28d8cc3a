@@ -75,7 +75,7 @@ const EXAMPLE =
 function DraftSummary({ draft }: { draft: RequestDraft }) {
   const rows: Array<[string, string]> = [
     ["Client", draft.client],
-    ["Capability", draft.capability],
+    ["Capability", draft.sourceTeamIds?.includes('sub-hc-owt') ? 'Human Capital > Organisation & Workforce Transformation' : draft.capability],
     ["Grade", draft.grade],
     ['Upper level',draft.gradeMax??draft.grade],
     ['Linked to',draft.changeRequestId?getChangeRequest(draft.changeRequestId)?.code??draft.changeRequestId:'Original scope'],
@@ -123,7 +123,7 @@ function RequestPage() {
   async function convert() {
     setReading(true);
     setFallbackNote(null);
-    const outcome = await parseRequestSmart(text);
+    const outcome = await parseRequestSmart(text, { client: draft.client, ...(draft.engagementId ? { engagementId: draft.engagementId } : {}) });
     setParsed(outcome.value);
     setFallbackNote(outcome.fallbackNote ?? null);
     setReading(false);

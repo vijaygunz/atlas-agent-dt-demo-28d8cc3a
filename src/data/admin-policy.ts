@@ -27,7 +27,7 @@ export function defaultPermission(role:AdminRole,permission:Permission):boolean 
  if(permission==='view people')return true;
  if(permission==='edit bookings')return ['RM','Floating RM','RM Lead','National RM Admin'].includes(role);
  if(permission==='approve')return ['RM Lead','National RM Admin','PM','Partner'].includes(role);
- if(permission==='see rates'||permission==='see revenue')return ['RM Lead','National RM Admin','PM','Partner'].includes(role);
+ if(permission==='see rates'||permission==='see revenue')return ['RM Lead','National RM Admin','EM','PM','Partner'].includes(role);
  return ['RM Lead','National RM Admin','PM','Partner'].includes(role);
 }
 export function hasPermission(role:AdminRole|null,permission:Permission):boolean {
@@ -38,7 +38,7 @@ export function hasPermission(role:AdminRole|null,permission:Permission):boolean
 }
 export const canAccessAdmin=()=>hasPermission(currentRole(),'access Admin');
 export function assertAdmin(){if(!canAccessAdmin())throw Error('Admin is restricted to RM Lead and National RM Admin.');}
-export function fieldRoles(field:RestrictedField):AdminRole[]{const roles=fieldPolicyStore.all().find(r=>r.field===field)?.roles??['RM Lead','National RM Admin','PM','Partner'];return roles.filter(role=>ADMIN_ROLES.includes(role));}
+export function fieldRoles(field:RestrictedField):AdminRole[]{const roles=fieldPolicyStore.all().find(r=>r.field===field)?.roles??(field==='rates'||field==='revenue'?['RM Lead','National RM Admin','EM','PM','Partner']:['RM Lead','National RM Admin','PM','Partner']);return roles.filter(role=>ADMIN_ROLES.includes(role));}
 export function canSeeField(field:RestrictedField,role:AdminRole|null=currentRole()):boolean {
  return !!role&&fieldRoles(field).includes(role)&&hasPermission(role,field==='rates'?'see rates':field==='revenue'?'see revenue':'see restricted fields');
 }

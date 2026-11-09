@@ -4,7 +4,8 @@ import { setLanguage } from './i18n';
 import { saveDemoRecord, type DemoRecordRow } from '@/data/remote/demo-records';
 
 export type LanguageProfile = { language:LanguageCode; pseudo:boolean; languageChosen:boolean };
-const KEY = 'atlas-user-profiles';
+// v2 key: earlier shared rows seeded non-English persona defaults; every persona now starts in English.
+const KEY = 'atlas-language-choices';
 const defaults:LanguageProfile = {language:'en',pseudo:false,languageChosen:false};
 let profiles:Record<string,LanguageProfile> = {};
 let revision=0;
@@ -44,7 +45,8 @@ export function hydrateLanguageProfiles(rows:DemoRecordRow[]) {
     const payload=row.payload as Record<string,unknown>;
     const userId=payload['userId'];if(typeof userId!=='string')continue;
     // Shared persona rows must not override this browser's explicit preference.
-    if(profiles[userId])continue;
+    // Persona languages change only when this user picks one in the language menu.
+    if(profiles[userId]||true)continue;
     const next={language:validLanguage(payload['language']),pseudo:false,languageChosen:payload['languageChosen']===true};
     if(JSON.stringify(profiles[userId])!==JSON.stringify(next)){profiles[userId]=next;changed=true;}
   }

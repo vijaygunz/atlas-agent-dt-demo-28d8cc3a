@@ -21,7 +21,7 @@ export function scenarioElement(selector:string):HTMLElement|null{
 }
 export function resetScenarios(startId?:string){
  endScenarioTour();endDemoTour();
- Object.keys(localStorage).filter(k=>k.startsWith('atlas-')&&!['atlas-session','atlas-user-profiles'].includes(k)).forEach(k=>localStorage.removeItem(k));
+ Object.keys(localStorage).filter(k=>k.startsWith('atlas-')&&!['atlas-session','atlas-language-choices'].includes(k)).forEach(k=>localStorage.removeItem(k));
  localStorage.setItem(SCENARIO_MODE_KEY,'1');
  if(startId)localStorage.setItem('atlas-scenario-launch',startId);
  window.location.assign('/dashboard');
