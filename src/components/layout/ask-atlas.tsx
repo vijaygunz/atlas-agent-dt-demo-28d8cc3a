@@ -128,11 +128,12 @@ export function AskAtlas() {
               }}
             >
               <Input
+                data-scenario="ask-input"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Ask about capacity, bench, margin…"
               />
-              <Button type="submit" size="icon" aria-label="Send" disabled={thinking}>
+              <Button data-scenario="ask-send" type="submit" size="icon" aria-label="Send" disabled={thinking}>
                 <Send className="size-4" />
               </Button>
             </form>
