@@ -1,3 +1,4 @@
+import { importedRoles, pricingRoleLabel } from './pricing-demand';
 import { allocations, engagements, independenceFlags, opportunities, approvals } from './seed';
 import { getAllHolds, getRequest } from './request-store';
 import { getPendingChange } from './gantt';
@@ -28,7 +29,8 @@ export function bookingDetails(p: Practitioner, bar: TimelineBar, bars: readonly
   const roleId = linked?.roleId ?? allocation?.demandRoleId;
   const openRole = engagement && roleId ? getOpenRoles(engagement).find(r => r.id === roleId) : undefined;
   const opportunityRole = roleId ? opportunities.flatMap(o => o.requiredRoles.map((r, index) => ({ id: `${o.id}-${index}`, r }))).find(r => r.id === roleId)?.r : undefined;
-  const requirement = request ? { grade: request.grade, skills: request.skills, code: request.id } : openRole ? { grade: openRole.grade, skills: [openRole.skill], code: openRole.id } : opportunityRole ? { grade: opportunityRole.grade, skills: opportunityRole.skills, code: roleId } : null;
+  const imported = engagement && roleId ? importedRoles(engagement.id).find(r => r.id === roleId) : undefined;
+  const requirement = imported ? { grade: imported.grade, skills: imported.skills, code: pricingRoleLabel(imported.role, imported.workstream) } : request ? { grade: request.grade, skills: request.skills, code: request.id } : openRole ? { grade: openRole.grade, skills: [openRole.skill], code: openRole.id } : opportunityRole ? { grade: opportunityRole.grade, skills: opportunityRole.skills, code: roleId } : null;
   const confirmation = getRecordedConfirmation(hold?.id ?? `hold-seed-${allocation?.id ?? bar.id}`) ?? getRecordedConfirmation(allocation?.id ?? bar.id);
   const pending = allocation ? getPendingChange(allocation.id) : undefined;
   const approval = hold ? approvals.find(a => a.id === hold.approvalId) : undefined;
