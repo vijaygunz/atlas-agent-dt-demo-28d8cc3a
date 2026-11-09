@@ -12,6 +12,8 @@ import { CoachDashboard } from "@/components/coach/coach-dashboard";
 import { EngagementManagerDashboard } from "@/components/dashboard/engagement-manager-dashboard";
 import { PractitionerDashboard } from "@/components/practitioner/practitioner-dashboard";
 import { PartnerHome } from '@/components/partner/partner-views';
+import { SeaDashboard } from '@/components/rm/sea-dashboard';
+import { getActiveRegion } from '@/config/regions';
 
 export const Route = createFileRoute("/dashboard")({
   component: DashboardPage,
@@ -67,8 +69,8 @@ function DashboardPage() {
           : "Everything Atlas thinks matters across the practice right now."
       }
     >
-      <PinnedSearches />
-      {session?.id==='partner' ? <PartnerHome/> : isPursuit ? (
+      {getActiveRegion()==='AP'&&<PinnedSearches />}
+      {getActiveRegion()==='SEA'?<SeaDashboard/>:session?.id==='partner' ? <PartnerHome/> : isPursuit ? (
         <PursuitsDashboard />
       ) : isCoach ? (
         <CoachDashboard />
