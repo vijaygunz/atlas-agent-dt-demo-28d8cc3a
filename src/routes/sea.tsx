@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect, retainSearchParams, useRouterState } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect,useState } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
 import { SEA_PAGES, parseSeaFilters, type SeaFilters } from '@/data/sea-workspace';
 import { getPersona, landingForProfile, useSession } from '@/data/session';
