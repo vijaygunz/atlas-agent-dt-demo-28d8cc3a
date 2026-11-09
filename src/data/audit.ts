@@ -139,7 +139,7 @@ function enrich(event: (typeof auditEvents)[number], index: number, country?: Co
 
   const dataFields: DataField[] = [
     ...(idFrom(event.dataAccessed, 'Language: ') ? [{ label: 'Language', value: idFrom(event.dataAccessed, 'Language: ') ?? 'en', sensitive: false }] : []),
-    { label: "Practitioner", value: `${p.name} (${p.id})`, sensitive: false },
+    { label: "Practitioner", value: /^P-\d+$/.test(p.id) ? `${p.name} (${p.id})` : p.name, sensitive: false },
     { label: "Grade", value: p.grade, sensitive: false },
     { label: "Capability", value: p.capability, sensitive: false },
     { label: "Skills", value: p.skills.join(", "), sensitive: false },
