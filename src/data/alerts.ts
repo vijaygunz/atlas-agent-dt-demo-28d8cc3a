@@ -1,9 +1,10 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /**
  * Resource Manager alerts, computed from allocations, leave and pipeline:
  * roll-offs, over-allocation, soft-bookings during leave and sold work
  * starting soon with nothing placed. Read-only — no actions are taken.
  */
-import { WINDOW_WEEKS, weeks,displayWeek } from "./calendar";
+import { weeks,displayWeek } from "./calendar";
 import { weeklyAvailability } from './definitions';
 import { getOpenDemand } from "./resource-manager";
 import { getDecision } from "./role-fill";
@@ -27,8 +28,8 @@ const wk = displayWeek;
 
 export function getAlerts(filter: (p: Practitioner) => boolean = () => true): Alert[] {
   const out: Alert[] = [];
-  for (const p of practitioners.filter(filter)) {
-    for (let w = 1; w < WINDOW_WEEKS; w += 1) {
+  for (const p of practitioners.filter(p=>countryInRegion(p.homeCountry||p.country)&&filter(p))) {
+    for (let w = 1; w < getRegionProfile().forecastWeeks; w += 1) {
       const jump = free(p, w) - free(p, w - 1);
       const bookedLater = allocations.some((a) => a.practitionerId === p.id && a.startWeek >= w);
       if (jump >= 3 && !bookedLater) {
@@ -43,9 +44,9 @@ export function getAlerts(filter: (p: Practitioner) => boolean = () => true): Al
         break;
       }
     }
-    for (let w = 0; w < WINDOW_WEEKS; w += 1) {
-      const pct = getAllocatedPercent(p.id, w);
-      if (pct > 100) {
+    for (let w = 0; w < getRegionProfile().forecastWeeks; w += 1) {
+      const pct = allocations.filter(a=>a.practitionerId===p.id&&a.startWeek<=w&&a.endWeek>=w).reduce((s,a)=>s+a.percent,0);
+      if (pct/100*p.contractedFte*getRegionProfile().standardWeekHours > getRegionProfile().overallocationHours) {
         out.push({ id: `over-${p.id}-${w}`, severity: "High", kind: "Over-allocated", text: `${p.name} is booked at ${pct}% in ${wk(w)}.`, week: w, action: "Rebalance" });
         break;
       }
@@ -58,7 +59,7 @@ export function getAlerts(filter: (p: Practitioner) => boolean = () => true): Al
     }
   }
   for (const d of getOpenDemand()) {
-    if (d.opportunity.pipelineStage === "Sold" && d.startWeek <= 2 && !getDecision(d.id)) {
+    if (d.opportunity.pipelineStage === "Sold" && d.startWeek <= getRegionProfile().highWinStartWeeks && !getDecision(d.id)) {
       out.push({
         id: `unstaffed-${d.id}`,
         severity: d.startWeek <= 1 ? "High" : "Medium",

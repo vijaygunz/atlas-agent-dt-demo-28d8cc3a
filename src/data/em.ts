@@ -1,3 +1,4 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /**
  * Engagement Manager (Marcus Tan) portfolio views.
  * Composes allocations, economics and a small hand-authored open-role plan;
@@ -61,7 +62,7 @@ const COVERAGE_KEYS: Record<string, string[]> = {
 const SCARCE = new Set(["MuleSoft", "Databricks", "SAP PI", "Oracle Fusion", "Kafka"]);
 
 export const EM_ID = MARCUS_TAN_ID;
-export const HORIZON = Math.min(WINDOW_WEEKS, 13);
+export const HORIZON = getRegionProfile('AP').forecastWeeks;
 const pById = new Map<string, Practitioner>();
 function person(id: string) {
   if (!pById.size) practitioners.forEach((p) => pById.set(p.id, p));
@@ -69,7 +70,7 @@ function person(id: string) {
 }
 
 export function getEmEngagements(): Engagement[] {
-  return getPortfolio(EM_ID);
+  return getPortfolio(EM_ID).filter(e=>countryInRegion(e.country));
 }
 
 export function isEmEngagement(id: string): boolean {
@@ -105,7 +106,7 @@ export interface RollOff {
 export function getRollOffs(e: Engagement): RollOff[] {
   const byWeek = new Map<number, Practitioner[]>();
   for (const a of teamAllocs(e)) {
-    if (a.endWeek < 0 || a.endWeek >= HORIZON - 1) continue;
+    if (a.endWeek < 0 || a.endWeek >= getRegionProfile().forecastWeeks - 1) continue;
     const p = person(a.practitionerId);
     if (!p) continue;
     const list = byWeek.get(a.endWeek) ?? [];
@@ -145,7 +146,7 @@ export function getDemandSeries(mode: "engagement" | "grade"): { rows: DemandWee
   const engs = getEmEngagements();
   const keys = new Set<string>();
   const rows: DemandWeek[] = [];
-  for (let w = 0; w < HORIZON; w += 1) {
+  for (let w = 0; w < getRegionProfile().forecastWeeks; w += 1) {
     const row: DemandWeek = { ...weekAt(w), week: w, label: weekLabel(w) };
     for (const e of engs) {
       for (const a of liveAt(e, w)) {
@@ -181,7 +182,7 @@ export function getSkillCollisions(): SkillCollision[] {
     for (const r of getOpenRoles(e)) {
       if (!SCARCE.has(r.skill)) continue;
       const m = bySkill.get(r.skill) ?? new Map<number, Set<string>>();
-      for (let w = r.startWeek; w <= r.endWeek && w < HORIZON; w += 1) {
+      for (let w = r.startWeek; w <= r.endWeek && w < getRegionProfile().forecastWeeks; w += 1) {
         const s = m.get(w) ?? new Set<string>();
         s.add(e.id);
         m.set(w, s);
@@ -398,7 +399,7 @@ function hash(s: string) {
 export function getHealth(): HealthScore[] {
   return getEmEngagements().map((e) => {
     const eco = getEngagementEconomics(e.id)!;
-    const trend = Array.from({ length: HORIZON }, (_, w) => {
+    const trend = Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => {
       const conf = liveAt(e, w).reduce((s, a) => s + a.percent / 100, 0);
       const open = getOpenRoles(e).filter((r) => r.startWeek <= w && r.endWeek >= w).reduce((s, r) => s + r.percent / 100, 0);
       return { label: weekLabel(w), coverage: conf + open ? Math.round((conf / (conf + open)) * 100) : 100, fte: Math.round(conf * 10) / 10 };
