@@ -63,13 +63,14 @@ export function validateUploadSheet(sheet:UploadSheet,mapping:UploadMapping,asOf
    if(!Number.isFinite(hours)||hours<0||hours>80){if(!checked.has(cell.index))add('Error',r,cell.index,raw,'Enter a number from 0 to 80 hours; use 0 to remove.');checked.add(cell.index);continue;}
    if(!p||!cell.date||hours===0)continue;
    const w=Math.round((Date.parse(cell.date)-startOfWeek(asOf).getTime())/604800000),days=seaCapacityDays(p,w,asOf),available=days.reduce((s,d)=>s+d.availableHours,0);
-   if(p.leavingDate&&cell.date>p.leavingDate)add('Warning',r,cell.index,raw,'Move these hours before the person’s leaving date.');
+   if(p.leavingDate&&days.some(d=>d.date>p.leavingDate&&d.patternHours>0))add('Warning',r,cell.index,raw,'Move these hours before the person’s leaving date.');
    if(days.some(d=>(d.holidayHours>0||d.approvedLeaveHours>0)&&d.patternHours>0))add('Warning',r,cell.index,raw,'Review the leave or public holiday clash; full days will remove scheduled hours.');
    if(p.contractedFte<1&&hours>available)add('Warning',r,cell.index,raw,`Reduce hours to the part-time pattern (${available}h available).`);
    const key=`${employee}:${cell.date}`,total=totals.get(key)??{billable:0,hours:0,r,c:cell.index,p,date:cell.date};total.hours+=hours;if(value('Activity Type')==='Billable')total.billable+=hours;totals.set(key,total);
   }
  });
  for(const total of totals.values())if(total.billable>40)add('Warning',total.r,total.c,String(total.billable),'Reduce total Billable hours to 40 or review the overallocation.');
+ for(const total of totals.values())if(total.p.contractedFte<1){const w=Math.round((Date.parse(total.date)-startOfWeek(asOf).getTime())/604800000),available=seaCapacityDays(total.p,w,asOf).reduce((s,d)=>s+d.availableHours,0);if(total.hours>available&&!issues.some(i=>i.rowIndex===total.r&&i.columnIndex===total.c&&i.fix.includes('part-time')))add('Warning',total.r,total.c,String(total.hours),`Reduce combined hours to the part-time pattern (${available}h available).`);}
  return issues;
 }
 export function uploadErrorCsv(issues:UploadIssue[]){const quote=(v:unknown)=>`"${String(v).replaceAll('"','""')}"`;return [['Severity','Sheet','Row','Column','Value','Fix'],...issues.map(i=>[i.severity,i.sheet,i.row,i.column,i.value,i.fix])].map(r=>r.map(quote).join(',')).join('\r\n');}
