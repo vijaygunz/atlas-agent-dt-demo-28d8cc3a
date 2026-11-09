@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add nine SEA-only configurable alert rules, realistic seed hits and threshold/disabled/severity tests; preserve AP alert output and all screens
+
 - [x] Add SEA employee-keyed actuals, anchored immutable weekly forecasts, booking/role change history with source and dated office/entity transfers; 54 data/scheduling tests pass, including one-profile/full-history transfer continuity and unchanged AP outputs. Browser-local data only; weekly capture is explicit, not a hosted job. YTD partial coverage and weekly boundary proration are flagged; no new report screens were requested.
 
 - [x] Extend SEA opportunities/role lifecycle, dynamic win probabilities, retained history and gated recruitment/remarks selectors; AP remains unchanged

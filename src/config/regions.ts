@@ -1,5 +1,7 @@
 export type Region = 'AP' | 'SEA';
 export interface RegionProfile {
+  /** SEA-only rule thresholds; legacy AP profiles and alerts ignore these. */
+  seaAlertThresholds?:import('@/data/sea-alert-rules').SeaAlertThresholds;
   forecastWeeks: number;
   standardWeekHours: number;
   overallocationHours: number;
@@ -20,6 +22,7 @@ export const REGION_PROFILES: Record<Region, RegionProfile> = {
   AP: { forecastWeeks:13, standardWeekHours:40, overallocationHours:40, benchAlertWeeks:4, upcomingBenchWeeks:6, partialAvailabilityPct:80, highWinStartWeeks:2, fullDayLeaveHours:8,
     winBands:{Sold:100,'High Win':75,'Medium Win':50,'Low Win':25}, menu:[...modules], personas:[...personas], features:{demandVsSupply:true,practitionerRequest:true,recruitmentFields:true} },
   SEA: { forecastWeeks:12, standardWeekHours:40, overallocationHours:40, benchAlertWeeks:4, upcomingBenchWeeks:6, partialAvailabilityPct:80, highWinStartWeeks:2, fullDayLeaveHours:8,
+    seaAlertThresholds:{overdueDays:0,soldGapRoles:0,multipleSoftBookings:1,overlapToleranceHours:0,clashToleranceHours:0},
     winBands:{Sold:100,'High Win':75,'Medium Win':50,'Low Win':25}, menu:modules.filter(m=>m!=='demand-vs-supply'), personas:['sea-scheduler','sea-rm-lead','sea-admin'], features:{demandVsSupply:false,practitionerRequest:false,recruitmentFields:false} },
 };
 // Explicit context, not inferred from Singapore: legacy stories remain AP by default.
