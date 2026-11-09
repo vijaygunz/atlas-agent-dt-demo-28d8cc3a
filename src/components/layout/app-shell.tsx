@@ -64,6 +64,8 @@ import { RmReportNavigation } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
 import { CommercialSearch } from './commercial-search';
+import {HelpMenu} from './help-menu';
+import {ScenarioResult} from './scenario-result';
 
 import {canAccessAdmin,usePolicyVersion} from '@/data/admin-policy';
 import {useRmViewing} from '@/data/rm-viewing';
@@ -356,6 +358,7 @@ export function AppShell({
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <CommercialSearch />
+                <HelpMenu />
                 <Select value={session?.id ?? "practice-manager"} onValueChange={(v) => switchPersona(v as PersonaId)}>
                   <SelectTrigger
                     data-tour="persona-switcher"
@@ -471,7 +474,7 @@ export function AppShell({
               {session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
-            <DataBoundary>{children}</DataBoundary>
+            <DataBoundary><ScenarioResult/>{children}</DataBoundary>
           </main>
         </div>
       </div>

@@ -10,6 +10,7 @@
 import { deleteAtlasRow, upsertAtlasRows } from "@/lib/atlas-data.functions";
 
 import { reportWriteError } from "./status";
+import { isScenarioSandbox } from '../scenario-mode';
 
 export interface SyncConfig<T> {
   table: string;
@@ -29,7 +30,7 @@ export function enablePersistence(): void {
 }
 
 export function isPersistenceEnabled(): boolean {
-  return persistEnabled;
+  return persistEnabled && !isScenarioSandbox();
 }
 
 /** Runs a mutation without mirroring it to the database (used by hydration). */
@@ -72,7 +73,7 @@ class SyncedArray<T> extends Array<T> {
 
   override push(...items: T[]): number {
     const length = super.push(...items);
-    if (persistEnabled && !quiet && items.length > 0) {
+    if (isPersistenceEnabled() && !quiet && items.length > 0) {
       void insertRows(this.config.table, items.map(this.config.toRow));
     }
     return length;
@@ -83,7 +84,7 @@ class SyncedArray<T> extends Array<T> {
       deleteCount === undefined
         ? super.splice(start)
         : super.splice(start, deleteCount, ...items);
-    if (persistEnabled && !quiet) {
+    if (isPersistenceEnabled() && !quiet) {
       const key = this.config.key ?? "id";
       const keyOf = this.config.keyOf ?? ((item: T) => (item as { id: string }).id);
       removed.forEach((item) => void deleteRow(this.config.table, key, keyOf(item)));
@@ -115,6 +116,6 @@ export function replaceContents<T>(arr: T[], items: T[]): void {
 /** Applies an in-place edit to an existing row and mirrors it to the database. */
 export function persistUpdate<T>(arr: T[], item: T): void {
   const config = configOf(arr);
-  if (!config || !persistEnabled || quiet) return;
+  if (!config || !isPersistenceEnabled() || quiet) return;
   void insertRows(config.table, [config.toRow(item)]);
 }

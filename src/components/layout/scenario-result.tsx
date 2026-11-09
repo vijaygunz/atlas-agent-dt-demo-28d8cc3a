@@ -1,0 +1,7 @@
+import {useRouterState,Link} from '@tanstack/react-router';
+import {isScenarioSandbox} from '@/data/scenario-mode';
+import {auditEvents} from '@/data/seed';
+import {useRequestVersion} from '@/data/request-store';
+import {rfpPursuits} from '@/data/rfp-teams';
+import {savedBookingEdits} from '@/data/scheduling-edits';
+export function ScenarioResult(){const path=useRouterState({select:s=>s.location.pathname});useRequestVersion();rfpPursuits.useVersion();savedBookingEdits.useVersion();if(!isScenarioSandbox()||!['/scheduling','/approvals','/audit'].includes(path))return null;const events=[...auditEvents].filter(e=>!['Viewed practitioner profile'].includes(e.action)).sort((a,b)=>b.timestamp.localeCompare(a.timestamp)).slice(0,4);return <section className="mb-3 space-y-2 border-l-2 border-primary bg-secondary/40 p-3" data-scenario={path==='/audit'?'audit':'result'}><h2 className="text-sm font-semibold">Scenario result and audit</h2>{rfpPursuits.all().slice(0,1).map(p=><p className="text-xs" key={p.id}>{p.name} · indicative team · no bookings or holds</p>)}{events.map(e=><p key={e.id} className="text-xs"><span className="font-medium">{e.action}</span> · {e.outcome} · {e.agent}</p>)}<Link to="/audit" className="text-xs underline">Audit log</Link></section>;}

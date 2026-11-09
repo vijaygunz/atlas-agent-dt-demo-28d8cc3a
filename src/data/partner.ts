@@ -16,6 +16,7 @@ import { currentRole, hasPermission } from './admin-policy';
 import { bumpAll, registerEmitter } from './remote/bus';
 import { withoutSync } from './remote/sync';
 import type { Allocation, Practitioner } from './types';
+import {workingDaysOn} from './workforce-patterns';
 
 export const PARTNER = {name:'James Okafor',offeringId:'off-finance',offering:'Finance Transformation',country:'Singapore'};
 export const partnerPursuits = [
@@ -39,7 +40,7 @@ export function bidAvailability(p:Practitioner,d:BidDraft,bookings:readonly Allo
  const anchor=startOfWeek(from).getTime();let working=0,free=0,minFree=100;const reasons=new Set<string>();
  for(let date=d.start;date<=d.end;date=addDays(date,1)){
   const day=(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as const)[new Date(date).getUTCDay()];
-  if(!day||!p.workingDays.some(w=>w===day))continue;
+  if(!day||!workingDaysOn(p,date).some(w=>w===day))continue;
   if(isPublicHoliday(p,date)){reasons.add('Public holiday');continue;}
   if(date<p.startDate||(p.leavingDate&&date>p.leavingDate)||(p.contractEndDate&&date>p.contractEndDate)||p.status==='left'){reasons.add('Outside employment dates');continue;}
   working++;const week=Math.floor((Date.parse(date)-anchor)/(7*86400000));

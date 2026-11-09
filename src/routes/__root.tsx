@@ -111,6 +111,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        {import.meta.env.DEV && <script dangerouslySetInnerHTML={{__html:'window.$RefreshReg$ ||= function(){}; window.$RefreshSig$ ||= function(){return function(type){return type}};'}} />}
         <HeadContent />
       </head>
       <body>

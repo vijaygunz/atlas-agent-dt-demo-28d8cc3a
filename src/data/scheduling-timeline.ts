@@ -6,6 +6,7 @@ import { getBenchProposal } from './matching';
 import { allocations, engagements } from './seed';
 import { getBookingDates } from './booking-dates';
 import type { Allocation, Practitioner } from './types';
+import { workingDaysOn } from './workforce-patterns';
 
 export type TimelineKind = 'confirmed' | 'soft' | 'proposed' | 'pursuit' | 'leave' | 'internal';
 export interface TimelineBar { id: string; kind: TimelineKind; title: string; start: string; end: string; percent: number | null; lane: number; draft?: boolean; pendingApproval?: boolean; consumesCapacity?: boolean }
@@ -15,7 +16,7 @@ export const daysBetween = (start: string, end: string) => Math.round((dayStamp(
 export function isWorkingDate(p: Practitioner, date: string) {
   const day = new Date(dayStamp(date)).getUTCDay();
   const name = (['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const)[day];
-  return !isPublicHoliday(p,date) && (p.workingDays as readonly string[]).includes(name ?? '') && date >= p.startDate && (!p.leavingDate || date <= p.leavingDate) && (!p.contractEndDate || date <= p.contractEndDate) && (p.status !== 'left' || !!p.leavingDate);
+  return !isPublicHoliday(p,date) && (workingDaysOn(p,date) as readonly string[]).includes(name ?? '') && date >= p.startDate && (!p.leavingDate || date <= p.leavingDate) && (!p.contractEndDate || date <= p.contractEndDate) && (p.status !== 'left' || !!p.leavingDate);
 }
 export function stackBars(bars: readonly TimelineBar[]) {
   const ends: string[] = [];

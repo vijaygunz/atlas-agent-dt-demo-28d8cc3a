@@ -4,6 +4,7 @@ import { PricingImportDialog } from '@/components/pricing-import-dialog';
 import { ShiftDatesAction } from '@/components/rm/shift-engagement';
 import { savedBookingEdits } from '@/data/scheduling-edits';
 import { ChangeRequestManager } from '@/components/pm/change-request-manager';
+import { PhaseTwoAction } from '@/components/pm/phase-two';
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -119,7 +120,7 @@ function MyEngagementPage() {
       description="The financial picture for the engagement you run: chargeability, margin, burn and team cost."
     >
       <div className="mb-6 max-w-sm">
-        <div className="mb-3 flex flex-wrap gap-2"><ShiftDatesAction key={`shift-${engagementId}`} engagementId={engagementId}/><PricingImportDialog key={engagementId} targetId={engagementId}/><ChangeRequestManager key={`cr-${engagementId}`} engagementId={engagementId}/></div>
+        <div className="mb-3 flex flex-wrap gap-2"><ShiftDatesAction key={`shift-${engagementId}`} engagementId={engagementId}/><PricingImportDialog key={engagementId} targetId={engagementId}/><ChangeRequestManager key={`cr-${engagementId}`} engagementId={engagementId}/><PhaseTwoAction key={`phase-${engagementId}`} engagementId={engagementId}/></div>
         <Label className="mb-1.5 block text-xs text-muted-foreground">Engagement</Label>
         <Select value={engagementId} onValueChange={setEngagementId}>
           <SelectTrigger>

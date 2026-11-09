@@ -31,6 +31,9 @@ import { WorkforceChips } from '@/components/people/workforce-chips';
 import { weekTooltip } from '@/data/calendar';
 import { canViewRfpName } from '@/data/rfp-teams';
 import { drilldowns } from '@/data/capability-query';
+import {WorkforceEditor} from '@/components/people/workforce-editor';
+import {datedPatterns} from '@/data/workforce-patterns';
+import {addedLeave} from '@/data/scenario-workflows';
 
 export const Route = createFileRoute("/people/$id")({
   validateSearch: (s: Record<string, unknown>) => ({ from: typeof s["from"] === "string" ? (s["from"] as string) : "direct" }),
@@ -87,6 +90,7 @@ function PersonPage() {
   const { from } = Route.useSearch();
   const session = useSession();usePolicyVersion();
   drilldowns.useVersion();
+  datedPatterns.useVersion();addedLeave.useVersion();
   const exists = practitioners.some((p) => p.id === id) || getApWorkforce().some(p => p.id === id);
 
   useEffect(() => {
@@ -151,6 +155,7 @@ function PersonPage() {
           </CardContent>
         </Card>
 
+        <WorkforceEditor person={p}/>
         {/* Availability */}
         <Card className="shadow-card">
           <CardHeader>

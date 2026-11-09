@@ -9,3 +9,5 @@
 - HC OWT occupies a deterministic 60-person slice of the existing AP generator, preserving legacy story arrays and total headcount; matching source IDs and evidenced project histories are shared with the standard shortlist.
 - RFP planning shares relative-dates and rfp-availability across Talent Search and Ask Atlas; forecasts extend profiles without widening legacy story calendars, and indicative pursuits never reserve capacity.
 - RFP teams and weekly digests use browser-local overlays restored after hydration; digest checks run while the app is open, not as a hosted background scheduler.
+- Guided scenarios use an isolated browser seed with hosted mirroring/polling disabled; presenter actions and saved-state gates precede result/audit review.
+- Dated workforce patterns feed shared day capacity and money; weekly planning and profile corrections use the existing BookingEdit tray and approval rules.
