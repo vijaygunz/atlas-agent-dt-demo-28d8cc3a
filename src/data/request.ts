@@ -252,7 +252,7 @@ export function parsePlainEnglish(text: string, context: { client?: string; enga
   if(range){const lower=levels[range[1]??''],upper=levels[range[2]??''];if(lower&&upper&&GRADES.indexOf(lower)<=GRADES.indexOf(upper)){draft.grade=lower;draft.gradeMax=upper;notes.push(`Level range ${lower} to ${upper}.`);}}
   if(/\bm\s*&\s*a\b|merger|acquisition/.test(t)){draft.projectExperience='M&A';notes.push('M&A project experience required.');}
   if(/hc\s*owt|organisation\s*(?:&|and)\s*workforce transformation/.test(t)){draft.sourceTeamIds=['sub-hc-owt'];draft.capability='Strategy';notes.push('Source team: Human Capital > Organisation & Workforce Transformation (HC OWT).');}
-  const target=(context.engagementId&&!client?engagements.find(e=>e.id===context.engagementId):undefined)??engagements.find(e=>e.client===draft.client&&e.country==='Singapore');if(target)draft.engagementId=target.id;
+  const target=(context.engagementId?engagements.find(e=>e.id===context.engagementId&&e.client===draft.client):undefined)??engagements.find(e=>e.client===draft.client&&e.country==='Singapore');if(target)draft.engagementId=target.id;
   const cr=t.match(/\bcr[- ]?(\d+)\b/);if(cr&&draft.engagementId){draft.changeRequestId=`${draft.engagementId}:CR-${String(Number(cr[1])).padStart(2,'0')}`;notes.push(`Uplift linked to CR-${String(Number(cr[1])).padStart(2,'0')}; confirm engagement and change request.`);}
   return { draft, notes };
 }
