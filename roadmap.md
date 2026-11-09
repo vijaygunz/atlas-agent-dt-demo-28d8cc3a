@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Add AP/SEA regional profiles and additive country-derived record/booking metadata without changing AP stories
-- [ ] Route forecast horizons and specified operational thresholds through the active profile; verify SEA config changes and unchanged AP outputs
+- [x] Add AP/SEA regional profiles and additive country-derived record/booking metadata without changing AP stories
+- [x] Connect shared calendar/chart forecasts, demand, roster, trends and operational threshold helpers to profiles; SEA horizon mutation and unchanged AP capacity outputs pass tests
 
 - [x] Decode extracted HTML entities without changing translation keys; clean all ten catalogues and reject encoded catalogue values. Dashboard, Pipeline, Weekly Trend and Definitions browser checks, catalogue validation and four extraction tests pass.
 
