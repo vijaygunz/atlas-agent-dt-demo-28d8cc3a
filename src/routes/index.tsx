@@ -5,7 +5,9 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DEMO_PERSONAS, signIn, type PersonaId } from "@/data/session";
+import { getVisiblePersonas, signIn, switchRegion } from "@/data/session";
+import { getActiveRegion, type Region } from '@/config/regions';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LanguageSettings } from '@/components/language-settings';
 import { prepareSignInLanguage, applyUserLanguage } from '@/locales/preferences';
 
@@ -34,13 +36,16 @@ function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [pending, setPending] = useState<PersonaId | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const [region,setRegion]=useState<Region>('AP');
+  const profiles=getVisiblePersonas(region);
 
-  function enter(id: PersonaId) {
+  function enter(id: string) {
     if (pending) return;
     setPending(id);
     window.setTimeout(() => {
       prepareSignInLanguage(id);
+      if(getActiveRegion()!==region)switchRegion(region);
       signIn(id);
       void applyUserLanguage(id);
       void navigate({ to: "/dashboard" });
@@ -53,10 +58,10 @@ function LoginPage() {
     // land on that persona, otherwise default to the Offering Lead.
     const typed = email.trim().toLowerCase();
     const local = typed.split("@")[0] ?? "";
-    const match = DEMO_PERSONAS.find(
+    const match = profiles.find(
       (p) => p.email.toLowerCase() === typed || (local.length > 2 && p.email.toLowerCase().startsWith(`${local}@`)),
     );
-    enter(match?.id ?? "practice-manager");
+    enter(match?.profileId ?? match?.id ?? (region==='SEA'?'sea-scheduler':'practice-manager'));
   }
 
 
@@ -91,7 +96,7 @@ function LoginPage() {
             Use your practice credentials or pick a demo profile.
           </p>
 
-          <div className="mt-5"><LanguageSettings /></div>
+          <div className="mt-5 space-y-3"><Select value={region} onValueChange={value=>{const next=value==='SEA'?'SEA':'AP';setRegion(next);switchRegion(next);}}><SelectTrigger aria-label="Region"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="AP">AP</SelectItem><SelectItem value="SEA">SEA</SelectItem></SelectContent></Select><LanguageSettings /></div>
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Work email</Label>
@@ -134,14 +139,15 @@ function LoginPage() {
           </div>
 
           <div className="space-y-3" data-tour="persona-cards">
-            {DEMO_PERSONAS.map((p) => (
-              <button
-                key={p.id}
+            {profiles.map((p) => (
+              <Button
+                variant="outline"
+                key={p.profileId??p.id}
                 type="button"
                 {...(p.id === "regional-managing-partner" ? { "data-tour": "regional-persona-card" } : {})}
-                onClick={() => enter(p.id)}
+                onClick={() => enter(p.profileId??p.id)}
                 disabled={pending !== null}
-                className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] transition-colors hover:border-primary/60 hover:bg-secondary/50 disabled:opacity-60"
+                className="flex h-auto w-full items-center justify-start gap-3 rounded-lg border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] transition-colors hover:border-primary/60 hover:bg-secondary/50 disabled:opacity-60"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
                   {p.initials}
@@ -152,10 +158,10 @@ function LoginPage() {
                     {p.role}{p.context ? `, ${p.context}` : ""}
                   </span>
                 </span>
-                {pending === p.id ? (
+                {pending === (p.profileId??p.id) ? (
                   <Loader2 className="ml-auto size-4 animate-spin text-muted-foreground" />
                 ) : null}
-              </button>
+              </Button>
             ))}
           </div>
 

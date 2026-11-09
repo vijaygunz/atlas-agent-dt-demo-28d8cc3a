@@ -173,10 +173,10 @@ function subscribe(cb: () => void) {
 
 /** null while signed out (and during SSR / first paint). */
 export function useSession(): DemoPersona | null {
-  useSyncExternalStore(
+  const snapshot=useSyncExternalStore(
     subscribe,
     () => currentProfile??current,
     () => null,
   );
-  return getPersona();
+  return snapshot?getVisiblePersonas().find(p=>currentProfile?p.profileId===snapshot:p.id===snapshot)??null:null;
 }

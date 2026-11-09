@@ -1,4 +1,5 @@
 import {canAccessAdmin} from '@/data/admin-policy';
+import { getActiveRegion } from '@/config/regions';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ArrowRightLeft, BookOpen } from 'lucide-react';
@@ -30,6 +31,7 @@ export function ViewingSwitcher({ compact = false }: { compact?: boolean }) {
   const [success, setSuccess] = useState('');
   if (compact) return <Popover><PopoverTrigger asChild><Button variant="outline" size="sm" className="max-w-[220px]" aria-label="Viewing books"><BookOpen className="size-3.5 shrink-0" /><span className="min-w-0 truncate">Viewing · {v.viewing === 'today' ? 'Today’s books' : v.viewing === 'all' ? 'All my books' : v.available.find(b => b.book.id === v.viewing)?.book.name ?? v.viewing}</span></Button></PopoverTrigger><PopoverContent align="end" className="max-h-[75dvh] w-[min(560px,calc(100vw-24px))] overflow-auto"><ViewingSwitcher /></PopoverContent></Popover>;
   if (!v.isRm) return null;
+  if(getActiveRegion()==='SEA')return <section className="mb-3 flex flex-wrap items-center gap-3 border-y border-border py-3"><Badge variant="outline">SEA central scheduling</Badge><span className="text-sm">{v.user?.name}</span>{canAccessAdmin()&&<Button asChild variant="ghost" size="sm"><Link to="/admin">Admin</Link></Button>}</section>;
   if (v.readOnly) return <LeadershipReadOnlyBanner />;
   const own = v.available.filter(b => bookAssignments.some(a => a.rmId === v.userId && a.bookId === b.book.id));
   return <section className="mb-6 space-y-3 border-y border-border py-4" aria-label="Viewing books">
