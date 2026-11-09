@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Apply SEA approved 8h leave/full holidays to scheduled daily hours; Admin leave entry/CSV and existing weekly leave feed shared schedules, partial days remain unchanged and alert. Thailand Admin holiday → filtered Master Schedule → 0h Tuesday / “8h removed: public holiday” verified in browser; 56 regressions and locale coverage pass, AP unchanged. Source bookings remain intact for reversible calendar changes; new labels use English fallback pending review. Prompt 69 upload screen does not yet exist; shared CSV ingestion is ready for it.
+
 - [x] Add nine SEA-only configurable alert rules and realistic seed hits; 56 alert/booking/role/history/workspace tests pass, including audited Admin settings save/undo and threshold/disabled/severity changes. AP output and screens unchanged. Admin rule editing is a data API only, not new controls; 20 new labels use English fallback pending language review.
 
 - [x] Add SEA employee-keyed actuals, anchored immutable weekly forecasts, booking/role change history with source and dated office/entity transfers; 54 data/scheduling tests pass, including one-profile/full-history transfer continuity and unchanged AP outputs. Browser-local data only; weekly capture is explicit, not a hosted job. YTD partial coverage and weekly boundary proration are flagged; no new report screens were requested.

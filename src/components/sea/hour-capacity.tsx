@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { seaScope } from '@/data/sea-workspace';
-import { seaWeeklyCapacity } from '@/data/sea-bookings';
+import { seaWeeklyCapacity,seaDayLeave } from '@/data/sea-bookings';
 import { startOfWeek } from '@/data/calendar';
 import { getRegionProfile } from '@/config/regions';
 import { formatNumber, formatDate } from '@/locales/i18n';
@@ -14,6 +14,7 @@ import { seaSettingsStore } from '@/data/sea-settings';
 
 export function SeaHourCapacity() {
  seaSettingsStore.useVersion();
+ seaDayLeave.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),scope=seaScope(seaFilters);
  const [week,setWeek]=useState(()=>startOfWeek(new Date()).toISOString().slice(0,10)),[selected,setSelected]=useState<string|null>(null);
  const offset=Math.round((new Date(week).getTime()-startOfWeek(new Date()).getTime())/604800000);
@@ -32,7 +33,7 @@ export function SeaHourCapacity() {
    <h3 className="text-sm font-semibold">Activity breakdown</h3>{detail.breakdown.length?detail.breakdown.map(b=><div key={b.activityType} className="flex justify-between border-b border-border py-2 text-sm"><span>{b.activityType}</span><HoursCell hours={b.hours} label={`${b.activityType} hours`}/></div>):<p className="text-sm text-muted-foreground">No booking</p>}
    <h3 className="text-sm font-semibold">Booking lines</h3>{detail.lines.map(({booking,hours})=><article key={booking.id} className="space-y-2 border-b border-border py-3 text-xs"><p className="font-medium">{booking.engagementCode} · {booking.role}</p><p>{booking.activityType} · {formatNumber(hours)} h</p><StatusChip status={booking.bookingStatus}/><p className="text-muted-foreground">{booking.remarks}</p></article>)}
    {remarks&&<section className="space-y-2"><h3 className="text-sm font-semibold">Practitioner remarks</h3><p className="text-xs">{remarks.preferences}</p><p className="text-xs">{remarks.feedback}</p><p className="text-xs">{remarks.conflicts}</p></section>}
-   <h3 className="text-sm font-semibold">Daily capacity</h3>{detail.days.map(d=><div key={d.date} className="flex justify-between text-xs"><span>{d.day}{d.holiday?' · Public holiday':''}</span><span className="tabular-nums">{formatNumber(d.capacityHours)} h</span></div>)}
+   <h3 className="text-sm font-semibold">Daily schedule</h3>{detail.days.map(d=><div key={d.date} className="space-y-1 border-b border-border py-2 text-xs"><div className="flex justify-between"><span>{d.day}{d.holiday?' · Public holiday':''}</span><span className="tabular-nums">{formatNumber(d.bookedHours)} h booked · {formatNumber(d.availableHours)} h available</span></div>{d.removedHours>0&&<p className="text-muted-foreground">{formatNumber(d.removedHours)}h removed: {d.removalReason}</p>}{(d.holidayHours>0&&d.holidayHours<8||d.approvedLeaveHours>0&&d.approvedLeaveHours<8)&&d.bookedHours>d.availableHours&&<p role="alert" className="text-sea-over">Leave or public holiday clash</p>}</div>)}
    {detail.overallocatedHours>0&&<p role="alert" className="text-sm text-sea-over">Over capacity by {formatNumber(detail.overallocatedHours)} h in this week. Reduce booking hours or move work to an available week.</p>}
   </div>}</SheetContent></Sheet>
  </section>;

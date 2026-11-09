@@ -4,7 +4,7 @@ let seaCalendarReader:(()=>{fyStart:string;holidays:PublicHoliday[]})|undefined;
 export function registerSeaCalendar(reader:()=>{fyStart:string;holidays:PublicHoliday[]}){seaCalendarReader=reader;}
 export const HOLIDAY_COUNTRIES={AU:'Australia',NZ:'New Zealand',SG:'Singapore',MY:'Malaysia',ID:'Indonesia',TH:'Thailand',VN:'Vietnam',PH:'Philippines',JP:'Japan',CN:'China',HK:'Hong Kong',TW:'Taiwan',KR:'South Korea'} as const;
 export type HolidayCountry=keyof typeof HOLIDAY_COUNTRIES;
-export interface PublicHoliday {id:string;country:HolidayCountry;date:string;name:string}
+export interface PublicHoliday {id:string;country:HolidayCountry;date:string;name:string;hours?:number}
 export const holidayStore=createLocalList<PublicHoliday>('atlas-admin-holidays');
 export const calendarSettings=createLocalList<{id:string;fyStart:string;weekDisplay:'date'|'fy';opportunityCodeLabel:string}>('atlas-admin-calendar');
 export function getCalendarSettings(){const settings=calendarSettings.all()[0]??{id:'default',fyStart:'06-01',weekDisplay:'date' as const,opportunityCodeLabel:'Opportunity code'};return getActiveRegion()==='SEA'&&seaCalendarReader?{...settings,fyStart:seaCalendarReader().fyStart}:settings;}

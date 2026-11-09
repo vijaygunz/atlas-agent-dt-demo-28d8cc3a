@@ -52,7 +52,7 @@ it('partial-day leave and configured public holidays produce clashes, threshold 
  const monday=seaWeekDates(0,asOf)[0]?.date;if(!monday)throw Error('Missing date');
  const tiny={...data,practitioners:[{...p,seaLeaveByDay:{[monday]:4}}],opportunities:[],allocations:[{...source,hoursByWeek:{[monday]:8},hoursByDay:{[monday]:8},startWeek:0,endWeek:0}]};
  expect(hits('leave-holiday',tiny)[0]?.observed).toBe(4);
- const settings=structuredClone(getSeaSettings());settings.holidays.push({id:'test',country:'SG',date:monday,name:'Fictional test holiday'});saveSeaSettings(settings);
+ const settings=structuredClone(getSeaSettings());settings.holidays.push({id:'test',country:'SG',date:monday,name:'Fictional test holiday',hours:4});saveSeaSettings(settings);
  expect(hits('leave-holiday',tiny)[0]?.observed).toBe(8);change('leave-holiday',8);expect(hits('leave-holiday',tiny)).toHaveLength(0);
 });
 it('Admin severity/enabled edits apply immediately, undo restores; Scheduler cannot save',()=>{

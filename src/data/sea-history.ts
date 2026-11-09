@@ -79,7 +79,7 @@ export function captureSeaForecast(asOf=new Date()){
   requireEditor();const capturedWeek=dateOnly(startOfWeek(asOf)),data=getSeaData(),groups=byPerson(data),existing=new Set(getSeaForecastSnapshots().map(r=>r.id));const next:SeaForecastSnapshot[]=[];
   for(let offset=0;offset<12;offset++)for(const p of data.practitioners){
     const week=weekAt(offset,asOf).startDate,capacityHours=seaWeeklyCapacity(p,offset,[],asOf).capacityHours,totals=new Map<string,number>();
-    for(const b of groups.get(p.employeeId)??[]){const h=seaBookingWeekHours(b,offset,asOf);if(h)totals.set(b.engagementCode,(totals.get(b.engagementCode)??0)+h);}if(!totals.size)totals.set('',0);
+    for(const line of seaWeeklyCapacity(p,offset,groups.get(p.employeeId)??[],asOf).lines){if(line.hours)totals.set(line.booking.engagementCode,(totals.get(line.booking.engagementCode)??0)+line.hours);}if(!totals.size)totals.set('',0);
     for(const [engagementCode,forecastHours] of totals){const id=`${capturedWeek}:${p.employeeId}:${engagementCode}:${week}`;if(!existing.has(id))next.push({id,capturedWeek,capturedAt:asOf.toISOString(),employeeId:p.employeeId,engagementCode,week,forecastHours,capacityHours,country:p.homeCountry,level:p.levelBand});}
   }
   seaForecastSnapshots.set([...seaForecastSnapshots.all(),...next]);return next;
