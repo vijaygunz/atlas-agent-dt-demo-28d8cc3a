@@ -217,6 +217,11 @@
 .app-layout[data-workspace="SEA"] { --workspace: oklch(0.458 0.137 260); --workspace-foreground: oklch(1 0 0); --primary: var(--workspace); --primary-foreground: var(--workspace-foreground); --ring: var(--workspace); --sea-over: oklch(0.44 0.17 27); --sea-good: oklch(0.39 0.1 150); --sea-partial: oklch(0.42 0.085 75); --sea-low: oklch(0.43 0 0); --sea-hatch: oklch(0.48 0 0); --sea-hatch-light: oklch(0.72 0 0); }
 .dark .app-layout[data-workspace="SEA"] { --ring: oklch(0.8 0.09 260); --sea-over: oklch(0.8 0.1 27); --sea-good: oklch(0.82 0.1 150); --sea-partial: oklch(0.85 0.1 75); --sea-low: oklch(0.8 0 0); --sea-hatch: oklch(0.68 0 0); --sea-hatch-light: oklch(0.42 0 0); }
 .app-layout[data-workspace="SEA"] :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (max-width:639px) {
+ .app-layout[data-workspace="SEA"] > .flex > .min-w-0 > header > div:first-child { display:flex; flex-wrap:wrap; }
+ .app-layout[data-workspace="SEA"] > .flex > .min-w-0 > header > div:first-child > .ml-auto { min-width:0; flex:1; justify-content:flex-end; }
+ .app-layout[data-workspace="SEA"] .sea-search { width:112px; min-width:0; }
+}
 .app-layout[data-workspace="SEA"] table tbody tr { height:36px; }
 .app-layout[data-workspace="SEA"] table td { padding-top:4px; padding-bottom:4px; }
 .app-layout[data-workspace="SEA"] .sea-number { text-align:right; font-variant-numeric:tabular-nums; }
