@@ -23,7 +23,7 @@ describe('language preference regression',()=>{
     expect(getLanguageProfile('resource-manager').pseudo).toBe(false);
   });
   it('never restores legacy saved pseudo mode on reload',()=>{
-    storage.set('atlas-user-profiles',JSON.stringify({'resource-manager':{language:'en',pseudo:true,languageChosen:true}}));
+    storage.set('atlas-language-choices',JSON.stringify({'resource-manager':{language:'en',pseudo:true,languageChosen:true}}));
     loadLanguageProfiles();
     expect(getLanguageProfile('resource-manager')).toEqual({language:'en',pseudo:false,languageChosen:true});
   });

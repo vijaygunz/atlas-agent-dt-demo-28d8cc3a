@@ -40,7 +40,7 @@ export function demoTeam(): { sg: Practitioner[]; my: Practitioner | undefined }
 export const demoModeStore = createLocalList<{ on: boolean; startedAt: string }>("atlas-demo-mode");
 export const isDemoMode = () => demoModeStore.all()[0]?.on ?? false;
 
-const KEEP = new Set(["atlas-session", "atlas-demo-mode", "atlas-user-profiles"]);
+const KEEP = new Set(["atlas-session", "atlas-demo-mode", "atlas-language-choices"]);
 
 /** Clears browser-local demo state and seeds the demo starting point, then reloads. */
 export function resetToDemoStart(on = true) {

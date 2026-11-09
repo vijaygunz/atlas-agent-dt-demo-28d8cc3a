@@ -125,7 +125,7 @@ function applyAiFields(base: ParseResult, ai: AiParseFields, text: string): Pars
   const client = engagements.find((e) => text.toLowerCase().includes(e.client.toLowerCase()));
   draft.client = client
     ? client.client
-    : (engagements.find((e) => e.capability === draft.capability) ?? engagements[0]!).client;
+    : base.draft.client;
 
   draft.title = `${draft.grade}${draft.skills[0] ? ` · ${draft.skills[0]}` : ""} for ${draft.client}`;
   draft.source = "Plain English";
@@ -148,9 +148,9 @@ function applyAiFields(base: ParseResult, ai: AiParseFields, text: string): Pars
   return { draft, notes };
 }
 
-export async function parseRequestSmart(text: string): Promise<NlOutcome<ParseResult>> {
+export async function parseRequestSmart(text: string, context: { client?: string; engagementId?: string } = {}): Promise<NlOutcome<ParseResult>> {
   const language = getLanguage();
-  const base = parsePlainEnglish(text);
+  const base = parsePlainEnglish(text, context);
   try {
     const ai = await withTimeout(
       parseRequestAI({
