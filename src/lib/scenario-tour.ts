@@ -17,7 +17,7 @@ export function endScenarioTour(){cleanup?.();cleanup=undefined;active?.destroy(
 export function scenarioElement(selector:string):HTMLElement|null{
  const [kind,...parts]=selector.split(':');const text=parts.join(':');
  if(kind==='button'||kind==='link')return [...document.querySelectorAll<HTMLElement>(kind==='button'?'button':'a')].find(el=>el.getClientRects().length>0&&(el.textContent?.trim().startsWith(text)||el.textContent?.trim().startsWith(String(translateCopy(text)))))??null;
- return document.querySelector<HTMLElement>(selector);
+ return [...document.querySelectorAll<HTMLElement>(selector)].find(el=>el.getClientRects().length>0&&!el.hasAttribute('disabled'))??null;
 }
 export function resetScenarios(startId?:string){
  endScenarioTour();endDemoTour();
@@ -41,7 +41,7 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   const started=Date.now();let el=scenarioElement(step.selector);while(!el&&Date.now()-started<6000){await new Promise(r=>setTimeout(r,100));el=scenarioElement(step.selector);}
   if(!active)return;
   completed=!step.gate;
-  active.highlight({...(el?{element:el}:{}),popover:{title:`Step ${index+1} of ${scenario?.steps.length}: ${step.caption}`,description:el?'Complete the highlighted action, then choose Next.': 'Open the named action to continue.',showButtons:['next','close'],nextBtnText:index===scenario?.steps.length-1?'Finish':'Next',onNextClick:()=>{if(!completed)return;const following=scenario?.steps[index+1];if(following?.selector==='[data-scenario="result"]'&&!resultReady()){const description=document.querySelector('.driver-popover-description');if(description)description.textContent='Finish saving the change before reviewing its result.';return;}void next();}}});
+  active.highlight({...(el?{element:el}:{}),popover:{title:`Step ${index+1} of ${scenario?.steps.length}: ${step.caption}`,description:el?'Complete the highlighted action, then choose Next.': 'Open the named action to continue.',showButtons:['next','close'],nextBtnText:index===scenario?.steps.length-1?'Finish':'Next',onNextClick:()=>{if(!completed)return;const following=scenario?.steps[index+1];if(following?.selector==='[data-scenario="result"]'&&!(id==='bid'&&index===1?supportRequests.all().filter(r=>r.status==='pending').length>=2:resultReady())){const description=document.querySelector('.driver-popover-description');if(description)description.textContent='Finish saving the change before reviewing its result.';return;}void next();}}});
   const eventName=step.gate?.startsWith('change:')?'change':'click';const targetSelector=step.gate?.replace(/^change:/,'');
   const listener=(event:Event)=>{const target=targetSelector?scenarioElement(targetSelector):null;if(target&&event.target instanceof Node&&target.contains(event.target)){completed=true;}};
   if(step.gate){document.addEventListener(eventName,listener,true);cleanup=()=>document.removeEventListener(eventName,listener,true);}
