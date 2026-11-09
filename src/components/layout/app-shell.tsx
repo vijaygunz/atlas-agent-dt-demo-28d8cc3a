@@ -53,7 +53,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
-import { getVisiblePersonas, signIn, signOut, switchRegion, useSession } from "@/data/session";
+import { getVisiblePersonas, signIn, signOut, hasBothWorkspaces, switchSignedInWorkspace, landingForProfile, useSession } from "@/data/session";
+import { WorkspaceSwitch } from '@/components/workspace-switch';
 import { getActiveRegion } from '@/config/regions';
 import { startDemoTour } from "@/lib/demo-tour";
 import { cn } from "@/lib/utils";
@@ -280,7 +281,7 @@ export function AppShell({
 
   function switchPersona(id: string) {
     signIn(id);
-    void navigate({ to: "/dashboard" });
+    void navigate({ to: landingForProfile(id) });
   }
 
   const brand = (
@@ -359,8 +360,8 @@ export function AppShell({
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <CommercialSearch />
-                <Select value={getActiveRegion()} onValueChange={value=>{switchRegion(value==='SEA'?'SEA':'AP');window.location.assign('/');}}><SelectTrigger className="h-9 w-20" aria-label="Region"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="AP">AP</SelectItem><SelectItem value="SEA">SEA</SelectItem></SelectContent></Select>
                 <HelpMenu />
+                {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region))void navigate({to:region==='AP'?'/dashboard':landingForProfile('sea-rm-lead')});}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger
                     data-tour="persona-switcher"

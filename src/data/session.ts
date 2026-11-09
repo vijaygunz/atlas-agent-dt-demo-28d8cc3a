@@ -143,7 +143,7 @@ export function switchSignedInWorkspace(region:Region):boolean{
  if(!hasBothWorkspaces())return false;
  const previous=getPersona();
  if(region===getActiveRegion())return true;
- if(previous)saveStorage('atlas-workspace-switcher',previous.profileId??previous.id);
+ if(previous?.profileId)saveStorage('atlas-workspace-switcher',previous.profileId);
  switchRegion(region);
  const remembered=readStorage('atlas-workspace-switcher');
  signIn(region==='AP'?'regional-managing-partner':remembered==='sea-admin'?'sea-admin':'sea-rm-lead');
