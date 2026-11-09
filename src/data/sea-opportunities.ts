@@ -15,7 +15,7 @@ export function practitionerRemarks(id:string):SeaPractitionerRemarks|undefined 
  if(!canViewSeaField('Practitioner remarks'))return;
  return getSeaData().practitioners.find(p=>p.id===id)?.seaRemarks;
 }
-export function visibleSeaRole(role:SeaRole) {
+export function visibleSeaRole(role:SeaRole):Omit<SeaRole,'fulfilmentChannel'>&{fulfilmentChannel:FulfilmentChannel|undefined} {
  if(recruitmentEnabled())return {...role};
  const {recruitmentStatus,candidateName,joiningDate,preferredLevel,mustHaveSkills,fulfilmentChannel,...safe}=role;
  return {...safe,fulfilmentChannel:fulfilmentChannel==='Recruitment'?undefined:fulfilmentChannel};
