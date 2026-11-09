@@ -47,6 +47,8 @@ import { enablePersistence, replaceContents, withoutSync } from "./sync";
 import { applyToRecords } from "../org-hierarchy";
 import { enrichEngagement } from "../firm-pool";
 import { hydrateLanguageProfiles } from '@/locales/preferences';
+import { isScenarioSandbox } from '../scenario-mode';
+import { seedScenarioFixtures } from '../scenario-fixtures';
 
 const LIVE_POLL_MS = 5000;
 
@@ -107,6 +109,7 @@ async function fetchWithRetry() {
 
 export async function loadAll(): Promise<void> {
   setStatus({ state: "loading", error: null });
+  if(isScenarioSandbox()) { seedScenarioFixtures(); setStatus({state:'ready',error:null,writeError:null}); bumpAll(); return; }
   try {
     const data = await fetchWithRetry();
 
@@ -187,6 +190,7 @@ function startLivePolling() {
 }
 
 async function refreshLive() {
+  if(isScenarioSandbox())return;
   if (typeof document !== "undefined" && document.hidden) return;
   try {
     const live = await loadAtlasLive();
