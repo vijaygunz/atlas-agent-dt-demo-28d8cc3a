@@ -11,8 +11,10 @@ import { formatNumber, formatDate } from '@/locales/i18n';
 import { EmptyState, HoursCell, MetricInfo, StatusChip, VirtualList } from './standards';
 import { practitionerRemarks } from '@/data/sea-opportunities';
 import { seaSettingsStore } from '@/data/sea-settings';
+import { seaBookingEdits } from '@/data/sea-history-store';
 
 export function SeaHourCapacity() {
+ seaBookingEdits.useVersion();
  seaSettingsStore.useVersion();
  seaDayLeave.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),scope=seaScope(seaFilters);
