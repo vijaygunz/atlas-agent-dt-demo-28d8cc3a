@@ -1,10 +1,11 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /**
  * Practitioner schedule change requests. A practitioner proposes adding a
  * booking, editing dates/days, or removing a booking; the Resource Manager
  * approves or declines with a written rationale. Allocations are never
  * mutated here — approval is recorded for the scheduling system.
  */
-import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK, weekAt } from "./calendar";
+import { WORKING_DAYS_PER_WEEK, weekAt } from "./calendar";
 import { createLocalList } from "./local-store";
 import { allocations, auditEvents, engagements } from "./seed";
 import { isOnLeave } from "./selectors";
@@ -61,7 +62,7 @@ export interface WeekCell {
 
 /** Days per week split by type for the next 13 weeks. */
 export function getMyWeeks(p: Practitioner): WeekCell[] {
-  return Array.from({ length: WINDOW_WEEKS }, (_, w) => {
+  return Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => {
     const metadata = weekAt(w);
     if (isOnLeave(p, w)) return { ...metadata, week: w, client: 0, softBooked: 0, leave: 5, free: 0 };
     const mine = allocations.filter((a) => a.practitionerId === p.id && w >= a.startWeek && w <= a.endWeek);

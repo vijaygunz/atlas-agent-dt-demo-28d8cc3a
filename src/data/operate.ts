@@ -1,3 +1,4 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /**
  * Operate (managed service) and hybrid demand model. Deterministic TypeScript only.
  *
@@ -9,7 +10,7 @@
  * The gap shown is forecast need minus what is booked — never booked vs target utilisation.
  * What-if changes only raise a pending change proposal; they never change allocations.
  */
-import { WINDOW_WEEKS, weeks, weekAt } from "./calendar";
+import { weeks, weekAt } from "./calendar";
 import { createLocalList } from "./local-store";
 import { fteOf } from "./selectors";
 import { allocations, approvals, auditEvents, engagements, practitioners } from "./seed";
@@ -63,7 +64,7 @@ export interface ServiceTower {
 }
 
 export const isRun = (e: Engagement) => e.deliveryModel === "operate" || e.deliveryModel === "hybrid";
-export const operateEngagements = (country?: string) => engagements.filter((e) => isRun(e) && (!country || e.country === country));
+export const operateEngagements = (country?: string) => engagements.filter((e) => isRun(e) && countryInRegion(e.country) && (!country || e.country === country));
 
 const allocsFor = (eId: string) => allocations.filter((a) => a.engagementId === eId);
 const person = (id: string) => practitioners.find((p) => p.id === id);
@@ -89,7 +90,7 @@ const towerCache = new Map<string, ServiceTower[]>();
 
 export function getServiceTowers(e: Engagement): ServiceTower[] {
   if (!isRun(e)) return [];
-  const key = `${e.id}:${allocations.length}`;
+  const key = `${e.id}:${allocations.length}:${getRegionProfile().forecastWeeks}`;
   const cached = towerCache.get(key);
   if (cached) return cached;
   const n = towerCount(e);
@@ -116,12 +117,12 @@ export function getServiceTowers(e: Engagement): ServiceTower[] {
     });
     const last3 = ticketHistory.slice(-3).reduce((s, x) => s + x.tickets, 0) / 3;
     const changeCalendar = Array.from({ length: 2 + (seed % 2) }, (_, k) => ({
-      ...weekAt((seed >> (k * 3)) % WINDOW_WEEKS),
-      week: (seed >> (k * 3)) % WINDOW_WEEKS,
+      ...weekAt((seed >> (k * 3)) % getRegionProfile().forecastWeeks),
+      week: (seed >> (k * 3)) % getRegionProfile().forecastWeeks,
       label: (["Quarterly release", "Patch cycle", "DR test", "Major upgrade"] as const)[(seed >> (k + 5)) % 4]!,
       effortFte: r1(0.5 + ((seed >> (k + 7)) % 11) / 10),
     }));
-    const forecastWeekly = Array.from({ length: WINDOW_WEEKS }, (_, w) => {
+    const forecastWeekly = Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => {
       const release = changeCalendar.some((c) => c.week === w) ? 1.15 : 1;
       return Math.round(last3 * (1 + (trend / 52) * w) * MONTHS_PER_WEEK * release);
     });
@@ -166,7 +167,7 @@ export function towerDemand(e: Engagement, t: ServiceTower, wi: WhatIf = { ticke
 /** Engagement-level weekly series: required vs booked FTE plus tickets. */
 export function getOperateSeries(e: Engagement, wi?: WhatIf) {
   const per = getServiceTowers(e).map((t) => towerDemand(e, t, wi));
-  return Array.from({ length: WINDOW_WEEKS }, (_, w) => ({
+  return Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => ({
     ...weekAt(w),
     requiredFte: r1(per.reduce((s, t) => s + (t[w]?.requiredFte ?? 0), 0)),
     bookedFte: r1(per.reduce((s, t) => s + (t[w]?.bookedFte ?? 0), 0)),
@@ -227,7 +228,7 @@ export function getSharedPool(scope?: string[]): SharedPoolRow[] {
   const runIds = new Set(operateEngagements().map((e) => e.id));
   const byPerson = new Map<string, Map<string, number>>();
   allocations.forEach((a) => {
-    if (!runIds.has(a.engagementId) || a.startWeek >= WINDOW_WEEKS || a.endWeek < 0) return;
+    if (!runIds.has(a.engagementId) || a.startWeek >= getRegionProfile().forecastWeeks || a.endWeek < 0) return;
     const m = byPerson.get(a.practitionerId) ?? new Map<string, number>();
     m.set(a.engagementId, (m.get(a.engagementId) ?? 0) + a.percent);
     byPerson.set(a.practitionerId, m);
@@ -286,7 +287,7 @@ export function getForecastAccuracy(country = "Singapore") {
     for (const t of getServiceTowers(e)) {
       const prod = blendedProductivity(t.team, t.productivity) / SLA_EFFORT_FACTOR[t.slaTier];
       const min = COVERAGE_MIN_FTE[t.coverage];
-      const change = t.changeCalendar.reduce((s, c) => s + c.effortFte, 0) / WINDOW_WEEKS;
+      const change = t.changeCalendar.reduce((s, c) => s + c.effortFte, 0) / getRegionProfile().forecastWeeks;
       const need = (tickets: number) => Math.max(min, tickets / prod + change);
       const booked = t.team.reduce((s, id) => s + bookedFte(id, e.id, 0), 0);
       for (let m = 3; m < 12; m += 1) {
@@ -316,7 +317,7 @@ export function getDeliverySplit(country = "Singapore") {
   const pool = practitioners.filter((p) => p.country === country);
   const run = new Set(operateEngagements(country).map((e) => e.id));
   const opTowers = operateEngagements(country).map((e) => getOperateSeries(e));
-  return weeks.slice(0, WINDOW_WEEKS).map((w, i) => {
+  return weeks.slice(0, getRegionProfile().forecastWeeks).map((w, i) => {
     let cap = 0, proj = 0, op = 0;
     pool.forEach((p) => {
       if (p.onLeave.some((l) => i >= l.startWeek && i <= l.endWeek)) return;

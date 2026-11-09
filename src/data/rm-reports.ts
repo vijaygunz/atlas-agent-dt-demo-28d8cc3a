@@ -1,4 +1,5 @@
 import { allocations } from './seed';
+import { getRegionProfile } from '@/config/regions';
 import { weeklyAvailability,DEFINITIONS } from './definitions';
 import { weekAt } from './calendar';
 import { countablePeople } from './workforce-settings';
@@ -25,7 +26,8 @@ export function workforceWeek(people:readonly Practitioner[],week:number,booking
 export function workforceTrend(people:readonly Practitioner[],bookings:readonly Allocation[]=allocations,from=new Date()){
  const ids=new Set(people.map(p=>p.id));const selected=bookings.filter(a=>ids.has(a.practitionerId));
  // Keep this view's people fixed across time; workforce lifecycle changes capacity week by week.
- return Array.from({length:26},(_,i)=>{const week=i-13,w=weekAt(week,from);
+ const horizon=getRegionProfile().forecastWeeks;
+ return Array.from({length:horizon*2},(_,i)=>{const week=i-horizon,w=weekAt(week,from);
   const {rows,...metrics}=workforceWeek(people,week,selected,from);
   return {...metrics,week,label:w.label,date:w.weekCommencing,period:week<0?'Reconstructed':'Planned'};
  });

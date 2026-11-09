@@ -1,3 +1,4 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /**
  * Resource Manager views. Thin compositions over the existing selectors —
  * no new scoring, ranking or capacity logic lives here.
@@ -5,7 +6,7 @@
 import { getDefinedDemand, getDemandScope, demandSplit } from "./open-demand";
 import { getRmView } from "./rm-viewing";
 import { weeklyAvailability } from "./definitions";
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { weeks } from "./calendar";
 import { allocations, engagements, opportunities, practitioners } from "./seed";
 import {
   getAllocatedPercent,
@@ -127,7 +128,7 @@ export function getOpenDemand(): OpenDemandRow[] {
         count: r.count,
         percent: r.percent,
         startWeek: o.expectedStartWeek,
-        endWeek: Math.min(WINDOW_WEEKS - 1, o.expectedStartWeek + o.durationWeeks - 1),
+        endWeek: Math.min(getRegionProfile().forecastWeeks - 1, o.expectedStartWeek + o.durationWeeks - 1),
       })),
     );
 }

@@ -11,3 +11,4 @@
 - RFP teams and weekly digests use browser-local overlays restored after hydration; digest checks run while the app is open, not as a hosted background scheduler.
 - Guided scenarios use an isolated browser seed with hosted mirroring/polling disabled; presenter actions and saved-state gates precede result/audit review.
 - Dated workforce patterns feed shared day capacity and money; weekly planning and profile corrections use the existing BookingEdit tray and approval rules.
+- Regional configuration lives in src/config/regions.ts; AP is the legacy default, SEA is an explicit data context, and forecast selectors resolve horizons at call time. Country-derived record regions and cross-border booking chips are additive enrichment, not hosted columns or authorization.

@@ -1,5 +1,6 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 /** Weekly available headcount per grade (on-leave excluded) and pyramid ratio vs plan. */
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { weeks } from "./calendar";
 import { practitioners } from "./seed";
 import { isOnLeave, PLAN_PYRAMID } from "./selectors";
 import { GRADES, type Grade } from "./types";
@@ -18,7 +19,7 @@ export function getGradeMixByWeek(country = "Singapore"): GradeMix {
   const pool = practitioners.filter((p) => p.country === country);
   const rows = [...GRADES].reverse().map((grade) => ({
     grade,
-    perWeek: Array.from({ length: WINDOW_WEEKS }, (_, w) =>
+    perWeek: Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) =>
       pool.filter((p) => p.grade === grade && !isOnLeave(p, w)).length,
     ),
   }));

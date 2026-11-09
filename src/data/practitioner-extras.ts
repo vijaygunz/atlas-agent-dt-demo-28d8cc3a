@@ -1,3 +1,4 @@
+import { getRegionProfile } from '@/config/regions';
 /**
  * Practitioner self-service extras: skills with verification basis, skill
  * submissions, an Atlas-drafted profile update, YTD utilisation vs grade KPI,
@@ -206,7 +207,7 @@ export function getTimeBreakdown(p: Practitioner): { label: string; pct: number 
 export function getScorecard(p: Practitioner) {
   const ytd = getYtdUtilisation(p);
   const kpi = GRADE_KPI[p.grade];
-  const fwd = Array.from({ length: WINDOW_WEEKS }, (_, w) => getAllocatedPercent(p.id, w));
+  const fwd = Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => getAllocatedPercent(p.id, w));
   const forecast = Math.round(fwd.reduce((s, v) => s + v, 0) / fwd.length);
   const learningDays = 3 + (hash(p.id) % 6);
   return [

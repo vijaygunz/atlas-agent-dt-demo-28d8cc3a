@@ -1,3 +1,4 @@
+import { getRegionProfile } from '@/config/regions';
 /**
  * Practitioner (self-service) persona. Composes existing data: the seeded
  * roster record, allocations, open demand and snapshot history. Applications
@@ -6,7 +7,7 @@
 import { useSyncExternalStore } from "react";
 import { weeklyAvailability } from './definitions';
 
-import { weeks, WINDOW_WEEKS } from "./calendar";
+import { weeks } from "./calendar";
 import { snapshotsFor } from "./history";
 import { DAY_RATE } from "./shortlist";
 import { getOpenDemand, type OpenDemandRow } from "./resource-manager";
@@ -118,7 +119,7 @@ export function getSelfStatus(p: Practitioner): SelfStatus {
   const e = current ? engagements.find((en) => en.id === current.engagementId) : undefined;
   let benchDays = 0;
   let freeFrom: number | null = null;
-  for (let w = 0; w < WINDOW_WEEKS; w += 1) {
+  for (let w = 0; w < getRegionProfile().forecastWeeks; w += 1) {
     if (isOnLeave(p, w)) continue;
     const availability=weeklyAvailability(p,w,allocations);
     const free = availability.freeDays;
@@ -149,7 +150,7 @@ export function getSelfUtilisationSeries(p: Practitioner): { label: string; pct:
     pct: Math.max(0, Math.min(100, Math.round(s.utilisationPct + offset + ((i * 7 + h) % 9) - 4))),
     forecast: false,
   }));
-  const fwd = Array.from({ length: WINDOW_WEEKS }, (_, w) => ({
+  const fwd = Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) => ({
     label: weeks[w]?.label ?? `W${w + 1}`,
     pct: getAllocatedPercent(p.id, w),
     forecast: true,

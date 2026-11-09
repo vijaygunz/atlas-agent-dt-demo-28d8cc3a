@@ -1,0 +1,30 @@
+import {afterEach,describe,expect,it} from 'vitest';
+import {REGION_PROFILES,getRegionProfile,setActiveRegion,regionFromCountry} from '@/config/regions';
+import {buildWeeks,weeks} from '../calendar';
+import {getCapacityByWeek,getUtilisationByWeek,getDemandVsSupply} from '../selectors';
+import {workforceTrend} from '../rm-reports';
+import {getBenchTrend} from '../bench';
+import {availabilityRoster} from '../availability-roster';
+import {staffingPlan} from '../pipeline-profile';
+import {getOperateSeries} from '../operate';
+import {practitioners,engagements,opportunities,allocations} from '../seed';
+import {bookingRegion,overallocated,partialAvailability,benchAlert,fullDayLeaveHours,winProbability} from '../regions';
+const original=REGION_PROFILES.SEA.forecastWeeks;
+afterEach(()=>{REGION_PROFILES.SEA.forecastWeeks=original;setActiveRegion('AP');});
+describe('regional profiles',()=>{
+ it('defines six SEA countries and AP elsewhere',()=>{for(const c of ['Singapore','Malaysia','Indonesia','Thailand','Vietnam','Philippines'])expect(regionFromCountry(c)).toBe('SEA');expect(regionFromCountry('Australia')).toBe('AP');});
+ it('keeps AP 13 weeks and SEA 12',()=>{expect(getRegionProfile('AP').forecastWeeks).toBe(13);expect(getRegionProfile('SEA').forecastWeeks).toBe(12);});
+ it('uses SEA configured forecast length in chart selectors without changing AP output',()=>{
+  const baseline=getCapacityByWeek();setActiveRegion('SEA');REGION_PROFILES.SEA.forecastWeeks=9;
+  expect(buildWeeks()).toHaveLength(9);expect(weeks).toHaveLength(9);
+  expect(getUtilisationByWeek()).toHaveLength(9);expect(getCapacityByWeek()).toHaveLength(9);expect(getDemandVsSupply()).toHaveLength(9);
+  expect(workforceTrend([])).toHaveLength(18);expect(getBenchTrend([])).toHaveLength(18);
+  const p=practitioners[0],o=opportunities[0],e=engagements.find(e=>e.deliveryModel==='operate');if(!p||!o||!e)throw Error('Missing fixtures');
+  expect(availabilityRoster([p],[])[0]?.cells).toHaveLength(9);expect(staffingPlan(o)[0]?.perWeek).toHaveLength(9);expect(getOperateSeries(e)).toHaveLength(9);
+  setActiveRegion('AP');expect(getCapacityByWeek()).toEqual(baseline);
+ });
+ it('exposes configured hours and alert thresholds',()=>{setActiveRegion('SEA');expect(overallocated(40)).toBe(false);expect(overallocated(41)).toBe(true);expect(partialAvailability(79)).toBe(true);expect(partialAvailability(80)).toBe(false);expect(benchAlert(3)).toBe(false);expect(benchAlert(4)).toBe(true);expect(fullDayLeaveHours(1)).toBe(8);expect(getRegionProfile().standardWeekHours).toBe(40);expect(getRegionProfile().upcomingBenchWeeks).toBe(6);expect(getRegionProfile().highWinStartWeeks).toBe(2);});
+ it('has SEA win bands and disabled features',()=>{setActiveRegion('SEA');expect(['Sold','High Win','Medium Win','Low Win'].map(winProbability)).toEqual([100,75,50,25]);expect(getRegionProfile().features).toEqual({demandVsSupply:false,practitionerRequest:false,recruitmentFields:false});});
+ it('derives booking region from engagement and cross-border from countries, not just region',()=>{const a=allocations[0],p=practitioners[0],e=engagements[0];if(!a||!p||!e)throw Error('Missing fixtures');expect(bookingRegion({...a,practitionerId:p.id,engagementId:e.id},[{...p,homeCountry:'Malaysia'}],[{...e,country:'Singapore'}])).toEqual({region:'SEA',crossBorder:true,chips:['Cross-border']});});
+ it('enriches seed record regions and booking chips',()=>{expect(practitioners.every(p=>p.region===regionFromCountry(p.homeCountry||p.country))).toBe(true);expect(engagements.every(e=>e.region===regionFromCountry(e.country))).toBe(true);expect(opportunities.every(o=>o.region===regionFromCountry(o.country))).toBe(true);expect(allocations.every(a=>a.region&&Array.isArray(a.chips))).toBe(true);});
+});

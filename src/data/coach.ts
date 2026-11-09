@@ -1,3 +1,4 @@
+import { getRegionProfile } from '@/config/regions';
 /**
  * Coach (Aisha Rahman) views. Read-only compositions of profile, allocation,
  * utilisation and opportunity data. Recommendations create approval records
@@ -5,7 +6,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-import { WINDOW_WEEKS, weeks } from "./calendar";
+import { weeks } from "./calendar";
 import { getNextMoves, type NextMove } from "./people-page";
 import { getProfile, type Profile } from "./profile";
 import { getSelfUtilisationSeries } from "./practitioner-self";
@@ -100,8 +101,8 @@ function monthsBetween(a: Date, b: Date) {
 export function getCoacheeCard(p: Practitioner): CoacheeCard {
   const prof = coachProfile(p.id)!;
   const full = getSelfUtilisationSeries(p);
-  const past = full.filter((s) => !s.forecast).slice(-13);
-  const fwd = full.filter((s) => s.forecast).slice(0, 13);
+  const past = full.filter((s) => !s.forecast).slice(-getRegionProfile().forecastWeeks);
+  const fwd = full.filter((s) => s.forecast).slice(0, getRegionProfile().forecastWeeks);
   const live = allocations.filter((a) => a.practitionerId === p.id && a.startWeek <= 0 && a.endWeek >= 0).sort((a, b) => b.percent - a.percent);
   const main = live[0];
   const eng = main ? engagements.find((e) => e.id === main.engagementId) : undefined;
@@ -112,7 +113,7 @@ export function getCoacheeCard(p: Practitioner): CoacheeCard {
     : 0;
   const monthsOnClient = monthsOnEngagement + sameClientHistory;
   const endWeek = live.length ? Math.min(...live.map((a) => a.endWeek)) : null;
-  const rollOff = endWeek === null ? null : endWeek >= WINDOW_WEEKS - 1 ? "Beyond 13 weeks" : `${weeks[endWeek]?.label ?? `Week ${endWeek + 1}`}`;
+  const rollOff = endWeek === null ? null : endWeek >= getRegionProfile().forecastWeeks - 1 ? "Beyond 13 weeks" : `${weeks[endWeek]?.label ?? `Week ${endWeek + 1}`}`;
   const benchDaysQuarter = Math.round(past.reduce((s, w) => s + (w.pct < 50 ? ((100 - w.pct) / 100) * 5 : 0), 0));
   let run = 0;
   let maxRun = 0;

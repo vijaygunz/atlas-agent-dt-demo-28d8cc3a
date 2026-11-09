@@ -1,3 +1,4 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 import { WINDOW_WEEKS, weeks, weekRange } from "./calendar";
 import { AP, snapshotHeadcount } from "./history";
 import {
@@ -75,6 +76,7 @@ function matches(
   p: { grade: Grade; capability: Capability; industry: Industry; location: string; country: string },
   f: ReportFilter,
 ): boolean {
+  if (!countryInRegion(p.country)) return false;
   if (f.grade && p.grade !== f.grade) return false;
   if (f.capability && p.capability !== f.capability) return false;
   if (f.industry && p.industry !== f.industry) return false;
@@ -257,7 +259,7 @@ export function getReportData(persona: Persona, filter: ReportFilter = {}): Repo
         : { ...filter, countries: practitioners.map((person) => person.country).filter(isRmpCountry) }
       : { ...filter, country: "Singapore" };
   const from = Math.max(0, scopedFilter.fromWeek ?? 0);
-  const to = Math.min(WINDOW_WEEKS - 1, scopedFilter.toWeek ?? WINDOW_WEEKS - 1);
+  const to = Math.min(getRegionProfile().forecastWeeks - 1, scopedFilter.toWeek ?? getRegionProfile().forecastWeeks - 1);
   const pf = toPractitionerFilter(scopedFilter);
   const people = practitioners.filter((p) => matches(p, scopedFilter));
   const headcount = people.length || 1;

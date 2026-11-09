@@ -4,6 +4,7 @@ import type { Allocation, Practitioner, WorkingDay } from './types';
 import { isPublicHoliday, getHolidays, holidayCountry } from './admin-calendar';
 import { getBookingDates } from './booking-dates';
 import { workingDaysOn } from './workforce-patterns';
+import { getRegionProfile } from '@/config/regions';
 
 export const DEFINITIONS = {
  freeDays: {label:'Free days',definition:'Own working days, excluding home-country public holidays, minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
@@ -43,7 +44,8 @@ export function benchAgeBand(age:number){return age<=0?'Not available':age<=2?BE
 export function availabilityStreak(p:Practitioner,bookings:readonly Allocation[],from:Date=new Date()) {
  const monday=startOfWeek(from);const earliest=startOfWeek(new Date(p.startDate));
  const employmentWeeks=Math.max(0,Math.floor((monday.getTime()-earliest.getTime())/(7*86400000))+1);
- const maximum=Math.min(14,employmentWeeks);
+ const historyBoundary=getRegionProfile().forecastWeeks+1;
+ const maximum=Math.min(historyBoundary,employmentWeeks);
  if(maximum===0)return {ageWeeks:0,since:null,band:benchAgeBand(0),historyLimited:false};
  const own=bookings.filter(a=>a.practitionerId===p.id);let ageWeeks=maximum;
  // Holidays can change availability between booking boundaries.
@@ -53,7 +55,7 @@ export function availabilityStreak(p:Practitioner,bookings:readonly Allocation[]
  [...own,...p.onLeave].forEach(a=>{[a.startWeek,a.startWeek-1,a.endWeek,a.endWeek+1].forEach(w=>{if(w<=0&&w>-maximum)candidates.add(w);});});
  for(const week of [...candidates].sort((a,b)=>b-a)){const a=weeklyAvailability(p,week,own,from);if(!a.counted||a.workingDays===0){ageWeeks=-week;break;}}
  const since=new Date(monday);since.setUTCDate(since.getUTCDate()-(ageWeeks-1)*7);
- return {ageWeeks,since:ageWeeks?since.toISOString().slice(0,10):null,band:benchAgeBand(ageWeeks),historyLimited:ageWeeks===14&&employmentWeeks>14};
+ return {ageWeeks,since:ageWeeks?since.toISOString().slice(0,10):null,band:benchAgeBand(ageWeeks),historyLimited:ageWeeks===historyBoundary&&employmentWeeks>historyBoundary};
 }
 export const ragSettings=createLocalList<{id:string;green:number;amber:number}>('atlas-availability-rag');
 export function getRagThresholds(){return ragSettings.all().find(s=>s.id==='default')??{id:'default',green:3,amber:6};}
@@ -61,4 +63,4 @@ export function saveRagThresholds(green:number,amber:number){if(!Number.isFinite
 export function freeDaysRag(value:number,thresholds=getRagThresholds()) {return value<=thresholds.green?'green':value<=thresholds.amber?'amber':'red';}
 export function averageFreeDays4(people:readonly Practitioner[],bookings:readonly Allocation[],date:string){const active=people.filter(p=>p.status!=='left'&&p.startDate<=date&&(!p.leavingDate||p.leavingDate>=date)&&(!p.contractEndDate||p.contractEndDate>=date));return active.length?active.reduce((sum,p)=>sum+[0,1,2,3].reduce((s,w)=>s+weeklyAvailability(p,w,bookings,new Date(date)).freeDays,0),0)/active.length:0;}
 export function weightedRoleFte(count:number,percent:number,probability:number){return Math.max(0,count)*Math.min(100,Math.max(0,percent))/100*Math.min(100,Math.max(0,probability))/100;}
-export function averageDemandFte(rows:readonly {weightedFte:number;startWeek:number;endWeek:number}[],horizon=13){return rows.reduce((s,r)=>s+r.weightedFte*Math.max(0,Math.min(horizon-1,r.endWeek)-Math.max(0,r.startWeek)+1),0)/horizon;}
+export function averageDemandFte(rows:readonly {weightedFte:number;startWeek:number;endWeek:number}[],horizon=getRegionProfile().forecastWeeks){return rows.reduce((s,r)=>s+r.weightedFte*Math.max(0,Math.min(horizon-1,r.endWeek)-Math.max(0,r.startWeek)+1),0)/horizon;}

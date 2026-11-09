@@ -1,3 +1,4 @@
+import { getRegionProfile } from '@/config/regions';
 /**
  * Role fill queue: every open role with candidates who match at 60%+.
  * 90%+ can fill the role; 60–89% need an upskill plan reviewed first.
@@ -5,7 +6,7 @@
  */
 import { weeklyAvailability } from "./definitions";
 import { allocations } from "./seed";
-import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK } from "./calendar";
+import { WORKING_DAYS_PER_WEEK } from "./calendar";
 import { createLocalList } from "./local-store";
 import { getOpenDemand, type OpenDemandRow } from "./resource-manager";
 import { auditEvents, practitioners } from "./seed";
@@ -103,7 +104,7 @@ export function getUpskillPlan(p: Practitioner, d: OpenDemandRow): UpskillPlan {
   }
   const totalDays = courses.reduce((s, c) => s + c.days, 0);
   const freeDaysBeforeStart = d.startWeek > 0 ? freeDays(p, 0, d.startWeek - 1) : 0;
-  const freeDays13Weeks = freeDays(p, 0, WINDOW_WEEKS - 1);
+  const freeDays13Weeks = freeDays(p, 0, getRegionProfile().forecastWeeks - 1);
   return {
     courses,
     totalDays,

@@ -1,4 +1,5 @@
 import { weeks } from './calendar';
+import { regionFromCountry } from '@/config/regions';
 import { workforceOrgPath } from './workforce-org';
 import type { Practitioner, PractitionerInput, WorkingDay } from './types';
 
@@ -20,6 +21,7 @@ export function workforceDate(offset: number, asOf = weeks[0]?.startDate ?? '202
 
 /** Additive enrichment: existing grade, capacity, skills and allocations stay unchanged. */
 export function enrichWorkforceFields(p: PractitionerInput): Practitioner {
+  p.region = regionFromCountry(p.homeCountry || p.country);
   const h = workforceHash(`${p.id}-workforce`);
   const expanded = p.id.startsWith('P-AP-');
   p.levelBand ??= expanded && p.grade === 'Analyst' && h % 3 === 0 ? 'Graduate' : p.grade;

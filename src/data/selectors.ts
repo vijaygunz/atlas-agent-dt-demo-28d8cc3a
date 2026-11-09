@@ -1,3 +1,4 @@
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 import { weeklyAvailability, weightedRoleFte } from "./definitions";
 import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK, weeks } from "./calendar";
 import {
@@ -70,9 +71,10 @@ function matches(p: Practitioner, filter?: PractitionerFilter): boolean {
 export const fteOf = (p: Practitioner): number => p.id.startsWith('P-AP-') ? p.contractedFte : p.baseFTE ?? 1;
 
 export function getFilteredPractitioners(filter?: PractitionerFilter): Practitioner[] {
-  return (filter?.roster ?? practitioners).filter(p => matches(p, legacyFilter(filter)));
+  return (filter?.roster ?? practitioners).filter(p => countryInRegion(p.homeCountry || p.country) && matches(p, legacyFilter(filter)));
 }
 function matchesOpportunity(o: { country: string; capability: string; industry: string }, filter: PractitionerFilter): boolean {
+  if (!countryInRegion(o.country)) return false;
   if (filter.country && o.country !== filter.country) return false;
   if (filter.countries && !filter.countries.includes(o.country)) return false;
   if (filter.capability && o.capability !== filter.capability) return false;
@@ -146,7 +148,7 @@ export function getBench(
   minUnallocatedDays = 5,
   filter?: PractitionerFilter,
 ): BenchEntry[] {
-  const horizon = Math.min(horizonWeeks, WINDOW_WEEKS);
+  const horizon = Math.min(horizonWeeks, getRegionProfile().forecastWeeks);
   return getFilteredPractitioners(filter)
     .map((p) => {
       let unallocatedDays = 0;
@@ -436,7 +438,7 @@ export function getDemandSupplyByCountry(
   const divisor = Math.max(1, selectedWeeks.length);
   const round = (value: number) => Math.round(value * 10) / 10;
 
-  return countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => {
+  return countryProfiles.filter(({ country }) => isRmpCountry(country) && countryInRegion(country)).map(({ country }) => {
     let demandWeeks = 0;
     let supplyWeeks = 0;
     selectedWeeks.forEach((week) => {
@@ -672,7 +674,7 @@ export interface CountryComparisonRow {
 }
 
 export function getRegionalSummary(): RegionalSummary {
-  const regional = { countries: countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => country) };
+  const regional = { countries: countryProfiles.filter(({ country }) => isRmpCountry(country) && countryInRegion(country)).map(({ country }) => country) };
   const bench = getBench(3, 5, regional);
   const projectedMargins = engagements
     .filter((engagement) => isRmpCountry(engagement.country))
@@ -699,7 +701,7 @@ export function getRegionalSummary(): RegionalSummary {
 
 export function getCountryComparison(): CountryComparisonRow[] {
   return countryProfiles
-    .filter(({ country }) => isRmpCountry(country))
+    .filter(({ country }) => isRmpCountry(country) && countryInRegion(country))
     .map(({ country, offeringLead }) => {
       const utilisationPct = getOverallUtilisation({ country });
       const benchDays = Math.round(
@@ -748,7 +750,7 @@ export function getCrossBorderSecondments(): CrossBorderSecondment[] {
 }
 
 export function getRegionalPyramid(): PyramidVsPlanRow[] {
-  return getPyramidVsPlan({ countries: countryProfiles.filter(({ country }) => isRmpCountry(country)).map(({ country }) => country) });
+  return getPyramidVsPlan({ countries: countryProfiles.filter(({ country }) => isRmpCountry(country) && countryInRegion(country)).map(({ country }) => country) });
 }
 
 export type InsightSeverity = "high" | "medium" | "low";
