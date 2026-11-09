@@ -89,13 +89,16 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
   return {practitioners,engagements,allocations,opportunities};
 }
 let cached:SeaDataset|undefined;
+let appliedBookingEdits:ReturnType<typeof seaBookingEdits.all>|undefined;
 export function getSeaData():SeaDataset {
   cached??=generateSeaData();
-  for(const edit of seaBookingEdits.all()){
+  const edits=seaBookingEdits.all();
+  if(edits!==appliedBookingEdits)for(const edit of edits){
     const index=cached.allocations.findIndex(a=>a.id===edit.id);
     if(index>=0){if(edit.value)cached.allocations[index]=structuredClone(edit.value);else cached.allocations.splice(index,1);}
     else if(edit.value)cached.allocations.push(structuredClone(edit.value));
   }
+  appliedBookingEdits=edits;
   for(const transfer of [...seaTransfers.all()].sort((a,b)=>a.date.localeCompare(b.date))){
     if(transfer.date>new Date().toISOString().slice(0,10))continue;
     const p=cached.practitioners.find(p=>p.employeeId===transfer.employeeId);

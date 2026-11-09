@@ -1,5 +1,5 @@
 import {beforeEach,afterEach,it,expect} from 'vitest';
-import {switchRegion,signIn} from '../session';
+import {switchRegion,signIn,getPersona} from '../session';
 import {sampleUploadSheets,autoUploadMapping} from '../sea-schedule-upload';
 import {getSeaData} from '../sea-seed';
 import {getSeaOpportunities} from '../sea-opportunities';
@@ -11,7 +11,7 @@ afterEach(()=>switchRegion('AP'));
 it('schedule apply and undo restore every booking exactly; history records upload source and actor',()=>{
  const before=structuredClone(getSeaData().allocations),sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');
  const started=performance.now(),plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Update');expect(plan.issues.filter(i=>i.severity==='Error')).toHaveLength(0);expect(plan.people).toBe(8);expect(plan.changes.length).toBeGreaterThan(0);
- const batch=applySeaUpload(plan,'sample.xlsx',1);expect(getSeaData().allocations).not.toEqual(before);expect(seaChangeHistory.all().some(c=>c.source==='upload batch'&&c.user==='SEA Scheduler')).toBe(true);
+ const batch=applySeaUpload(plan,'sample.xlsx',1);expect(getSeaData().allocations).not.toEqual(before);expect(seaChangeHistory.all().some(c=>c.source==='upload batch'&&c.user===getPersona()?.name)).toBe(true);
  undoSeaUpload(batch.id);expect([...getSeaData().allocations].sort((a,b)=>a.id.localeCompare(b.id))).toEqual([...before].sort((a,b)=>a.id.localeCompare(b.id)));expect(performance.now()-started).toBeLessThan(180000);
 });
 it('replace removes omitted people only in covered projects and weeks, and undo restores them',()=>{const before=structuredClone(getSeaData().allocations),sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');sheet.rows=sheet.rows.slice(0,1);const plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Replace project schedule');expect(plan.removed).toBeGreaterThan(0);expect(plan.preview.some(r=>r.after<r.before)).toBe(true);const batch=applySeaUpload(plan,'replace.xlsx',1);undoSeaUpload(batch.id);expect([...getSeaData().allocations].sort((a,b)=>a.id.localeCompare(b.id))).toEqual([...before].sort((a,b)=>a.id.localeCompare(b.id)));});
