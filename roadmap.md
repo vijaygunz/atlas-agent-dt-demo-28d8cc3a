@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add canonical SEA weekly/day hour bookings, effective capacity and strongest-status/activity breakdown selectors
+- [ ] Show hourly breakdowns in SEA Capacity & Bench; verify exact 24h + 8h example, profile changes, holidays and unchanged AP results
+
 - [x] Create SEA design standards and all shared presentation, state, export and edit-safety components
 - [x] Apply shared headers/placeholders to nine SEA modules; preserve Admin with undo/redo, leave warning and audited 24h saved-batch reversal. 25 tests pass, filtered CSV/Excel exports contain 650 Singapore people, shortcuts and light/dark/mobile views verified; translations use English fallback pending review
 
