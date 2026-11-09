@@ -56,6 +56,8 @@ import { Route as ResponsePacksRouteImport } from './routes/response-packs'
 import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
+import { Route as SeaDashboardRouteImport } from './routes/sea-dashboard'
+import { Route as SeaOverviewRouteImport } from './routes/sea-overview'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
@@ -301,6 +303,16 @@ const SchedulingRoute = SchedulingRouteImport.update({
   path: '/scheduling',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeaDashboardRoute = SeaDashboardRouteImport.update({
+  id: '/sea-dashboard',
+  path: '/sea-dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeaOverviewRoute = SeaOverviewRouteImport.update({
+  id: '/sea-overview',
+  path: '/sea-overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShortlistsRoute = ShortlistsRouteImport.update({
   id: '/shortlists',
   path: '/shortlists',
@@ -395,6 +407,8 @@ export interface FileRoutesByFullPath {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
+  '/sea-dashboard': typeof SeaDashboardRoute
+  '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -452,6 +466,8 @@ export interface FileRoutesByTo {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
+  '/sea-dashboard': typeof SeaDashboardRoute
+  '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -511,6 +527,8 @@ export interface FileRoutesById {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
+  '/sea-dashboard': typeof SeaDashboardRoute
+  '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -571,6 +589,8 @@ export interface FileRouteTypes {
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
+    | '/sea-dashboard'
+    | '/sea-overview'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -628,6 +648,8 @@ export interface FileRouteTypes {
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
+    | '/sea-dashboard'
+    | '/sea-overview'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -686,6 +708,8 @@ export interface FileRouteTypes {
     | '/role-fill'
     | '/scenarios'
     | '/scheduling'
+    | '/sea-dashboard'
+    | '/sea-overview'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -745,6 +769,8 @@ export interface RootRouteChildren {
   RoleFillRoute: typeof RoleFillRoute
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
+  SeaDashboardRoute: typeof SeaDashboardRoute
+  SeaOverviewRoute: typeof SeaOverviewRoute
   ShortlistsRoute: typeof ShortlistsRoute
   SkillGroupingsRoute: typeof SkillGroupingsRoute
   StaffingRisksRoute: typeof StaffingRisksRoute
@@ -1085,6 +1111,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchedulingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sea-dashboard': {
+      id: '/sea-dashboard'
+      path: '/sea-dashboard'
+      fullPath: '/sea-dashboard'
+      preLoaderRoute: typeof SeaDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sea-overview': {
+      id: '/sea-overview'
+      path: '/sea-overview'
+      fullPath: '/sea-overview'
+      preLoaderRoute: typeof SeaOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/shortlists': {
       id: '/shortlists'
       path: '/shortlists'
@@ -1211,6 +1251,8 @@ const rootRouteChildren: RootRouteChildren = {
   RoleFillRoute: RoleFillRoute,
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
+  SeaDashboardRoute: SeaDashboardRoute,
+  SeaOverviewRoute: SeaOverviewRoute,
   ShortlistsRoute: ShortlistsRoute,
   SkillGroupingsRoute: SkillGroupingsRoute,
   StaffingRisksRoute: StaffingRisksRoute,

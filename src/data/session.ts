@@ -111,9 +111,9 @@ function emit() {
 function hydrate() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
-  const region=window.localStorage.getItem('atlas-region');
+  const region=readStorage('atlas-region');
   setActiveRegion(region==='SEA'?'SEA':'AP');
-  const saved = window.localStorage.getItem(STORAGE_KEY);
+  const saved = readStorage(STORAGE_KEY);
   const sea=SEA_PERSONAS.find(p=>p.profileId===saved);
   if(sea&&getActiveRegion()==='SEA'){current=sea.id;currentProfile=sea.profileId;emit();return;}
   if (
@@ -134,9 +134,24 @@ function hydrate() {
 }
 
 export function getVisiblePersonas(region:Region=getActiveRegion()):DemoPersona[]{return region==='SEA'?[...SEA_PERSONAS]:DEMO_PERSONAS;}
+function readStorage(key:string){try{return typeof window==='undefined'?null:window.localStorage.getItem(key);}catch{return null;}}
+function saveStorage(key:string,value:string|null){try{if(typeof window==='undefined')return;if(value===null)window.localStorage.removeItem(key);else window.localStorage.setItem(key,value);}catch{/* Workspace selection still works with storage blocked. */}}
+export function rememberedWorkspace():Region{return readStorage('atlas-region')==='SEA'?'SEA':'AP';}
+export function landingForProfile(id:string){return id==='sea-admin'?'/admin':id==='sea-scheduler'?'/sea-dashboard':id==='sea-rm-lead'?'/sea-overview':'/dashboard';}
+export function hasBothWorkspaces(persona:DemoPersona|null=getPersona()){return persona?.id==='regional-managing-partner'||persona?.profileId==='sea-admin'||persona?.profileId==='sea-rm-lead';}
+export function switchSignedInWorkspace(region:Region):boolean{
+ if(!hasBothWorkspaces())return false;
+ const previous=getPersona();
+ if(region===getActiveRegion())return true;
+ if(previous?.profileId)saveStorage('atlas-workspace-switcher',previous.profileId);
+ switchRegion(region);
+ const remembered=readStorage('atlas-workspace-switcher');
+ signIn(region==='AP'?'regional-managing-partner':remembered==='sea-admin'?'sea-admin':'sea-rm-lead');
+ return true;
+}
 export function switchRegion(region:Region){
   setActiveRegion(region);current=null;currentProfile=null;hydrated=true;
-  if(typeof window!=='undefined'){window.localStorage.setItem('atlas-region',region);window.localStorage.removeItem(STORAGE_KEY);}
+  saveStorage('atlas-region',region);saveStorage(STORAGE_KEY,null);
   emit();
 }
 export function signIn(id: PersonaId | string) {
@@ -145,14 +160,14 @@ export function signIn(id: PersonaId | string) {
   current = profile.id;
   currentProfile=profile.profileId??null;
   hydrated = true;
-  if (typeof window !== "undefined") {window.localStorage.setItem(STORAGE_KEY, id);window.localStorage.setItem('atlas-region',getActiveRegion());}
+  saveStorage(STORAGE_KEY,id);saveStorage('atlas-region',getActiveRegion());
   emit();
 }
 
 export function signOut() {
   current = null;
   currentProfile=null;
-  if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
+  saveStorage(STORAGE_KEY,null);
   emit();
 }
 

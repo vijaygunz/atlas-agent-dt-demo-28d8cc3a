@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AppShell } from '@/components/layout/app-shell';
+import { SeaDashboard } from '@/components/rm/sea-dashboard';
+export const Route=createFileRoute('/sea-overview')({head:()=>({meta:[{title:'SEA Overview · Atlas Resourcing'},{name:'description',content:'SEA workforce and engagement overview for scheduling leadership.'},{property:'og:title',content:'SEA Overview · Atlas Resourcing'},{property:'og:description',content:'SEA workforce and engagement overview for scheduling leadership.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:()=> <AppShell title="SEA overview" description="SEA scheduling leadership"><SeaDashboard/></AppShell>});

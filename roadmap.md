@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Update workspace sign-in segments, safely remembered choice, green/blue accents and SEA persona landing destinations, preserving language/long-text/email/password controls
+- [x] Verify two-click SEA entry, Scheduler alerts / Lead overview / Admin landings, AP Lisa entry, no-reload leader/Rob switching; selected accent contrast AP 9.26:1 and SEA 7.51:1 in light/dark. 15 data/workspace tests and locale checks pass.
+
 - [x] Add isolated seeded SEA workforce, engagements, hourly bookings and win-band roles with three region-only personas; all three sign-ins, reload and Scheduling verified
 - [x] Verify SEA data generation under two seconds (34–62ms) and exact AP arrays/chart preservation; 8 SEA and 28 shared tests pass. Full first sign-in to overview measured 4.6 seconds including navigation, so a sub-two-second full-screen load is not achieved.
 

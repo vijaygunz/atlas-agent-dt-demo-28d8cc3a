@@ -34,6 +34,11 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-workspace: var(--workspace);
+  --color-workspace-foreground: var(--workspace-foreground);
+  --color-brand-panel: var(--brand-panel);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-muted: var(--brand-muted);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -73,6 +78,11 @@
 }
 
 :root {
+  --workspace: oklch(0.39 0.09 145);
+  --workspace-foreground: oklch(1 0 0);
+  --brand-panel: oklch(0.15 0 0);
+  --brand-ink: oklch(1 0 0);
+  --brand-muted: oklch(0.78 0 0);
   --roster-booked: oklch(0.65 0.12 230);
   --roster-high: oklch(0.78 0.09 230);
   --roster-low: oklch(0.9 0.04 230);
@@ -199,6 +209,11 @@
   }
 }
 
+.workspace-login[data-workspace="SEA"], .workspace-segments[data-workspace="SEA"] { --workspace: #2652A0; --workspace-foreground: oklch(1 0 0); }
+.workspace-login[data-workspace="SEA"] { --primary: var(--workspace); --primary-foreground: var(--workspace-foreground); --ring: var(--workspace); }
+.workspace-login .atlas-aurora { background: linear-gradient(135deg, var(--workspace), transparent 65%); opacity: 0.24; }
+.workspace-login h1, .workspace-login h2 { letter-spacing: 0; }
+.workspace-segments [data-state="on"], .workspace-segments [data-state="on"]:hover { background-color: var(--workspace); color: var(--workspace-foreground); }
 .roster-grid { display: grid; grid-template-columns: 240px repeat(13, minmax(76px, 1fr)); }
 
 /* Presentation-only density; booking/capacity rules remain unchanged. */
