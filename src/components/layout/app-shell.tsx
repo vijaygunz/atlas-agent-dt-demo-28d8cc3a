@@ -53,7 +53,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { getInboxItems, useInboxVersion } from "@/data/inbox-store";
-import { getVisiblePersonas, signIn, signOut, hasBothWorkspaces, switchSignedInWorkspace, landingForProfile, useSession } from "@/data/session";
+import { getPersona, getVisiblePersonas, signIn, signOut, hasBothWorkspaces, switchSignedInWorkspace, landingForProfile, useSession } from "@/data/session";
 import { WorkspaceSwitch } from '@/components/workspace-switch';
 import { getActiveRegion } from '@/config/regions';
 import { startDemoTour } from "@/lib/demo-tour";
@@ -361,7 +361,7 @@ export function AppShell({
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <CommercialSearch />
                 <HelpMenu />
-                {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region))void navigate({to:landingForProfile(getVisiblePersonas().find(p=>p.name==='Jun Hao Chen')&&window.localStorage.getItem('atlas-session')==='sea-admin'?'sea-admin':region==='AP'?'regional-managing-partner':'sea-rm-lead')});}}/>}
+                {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region)){const viewer=getPersona();void navigate({to:landingForProfile(viewer?.profileId??viewer?.id??'regional-managing-partner')});}}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger
                     data-tour="persona-switcher"
