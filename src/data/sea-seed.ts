@@ -72,6 +72,9 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
   for(const i of [9,33,57]){
     const role=opportunities[i]?.roles[0];if(role){role.start=weekAt(-1-i%3,asOf).startDate;role.end=weekAt(4,asOf).startDate;}
   }
+  for(const i of [5,17,29]){
+    const role=opportunities[i]?.roles[0];if(role){role.start=weekAt(2,asOf).startDate;role.end=weekAt(7,asOf).startDate;}
+  }
   for(const i of [24,104,184]){
     const p=practitioners[i];if(!p)continue;
     for(const b of allocations.filter(b=>b.practitionerId===p.id&&b.startWeek>0)){
