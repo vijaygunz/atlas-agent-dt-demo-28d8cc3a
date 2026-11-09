@@ -1,0 +1,1 @@
+- Decode HTML entities in extracted presentation values while preserving source-derived translation keys; this keeps existing translations compatible and prevents literal codes in React text. Catalogue validation rejects remaining encoded entities.
