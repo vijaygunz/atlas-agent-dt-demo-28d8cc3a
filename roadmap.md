@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add isolated seeded SEA workforce, engagements, hourly bookings and win-band roles with three region-only personas
+- [ ] Verify SEA cold load under two seconds and exact AP data/selector preservation
+
 - [x] Add AP/SEA regional profiles and additive country-derived record/booking metadata without changing AP stories
 - [x] Connect shared calendar/chart forecasts, demand, roster, trends and operational threshold helpers to profiles; SEA horizon mutation and unchanged AP capacity outputs pass tests
 
