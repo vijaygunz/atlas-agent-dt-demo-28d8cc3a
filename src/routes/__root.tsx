@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import { getPersona, landingForProfile, useSession } from '@/data/session';
 import { redirect } from '@tanstack/react-router';
 import { LanguageProvider } from '@/components/language-provider';
+import { Toaster } from '@/components/ui/sonner';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -139,7 +140,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider>{blocked?null:<Outlet />}</LanguageProvider>
+      <LanguageProvider>{blocked?null:<Outlet />}<Toaster /></LanguageProvider>
     </QueryClientProvider>
   );
 }
