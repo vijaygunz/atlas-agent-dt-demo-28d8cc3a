@@ -4,13 +4,14 @@ import { getPersona } from './session';
 import { auditEvents } from './seed';
 import { seedHolidays, validHoliday, registerSeaCalendar, type PublicHoliday } from './admin-calendar';
 import {canUndoBatch} from '@/components/sea/standard-rules';
-import { SEA_ACTIVITIES } from './sea-bookings';
+import { SEA_ACTIVITIES, SEA_LEAVE_TYPES, registerSeaLeave, type SeaDayLeave } from './sea-bookings';
 import { seedSeaAlertRules, validSeaAlertRule, DEFAULT_SEA_ALERT_THRESHOLDS, type SeaAlertRule } from './sea-alert-rules';
 
 export const SEA_ROLES = ['Scheduler', 'SEA RM Lead', 'SEA Admin'] as const;
 export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue', 'Practitioner remarks'] as const;
 export interface SeaSettings {
   alertRules?:SeaAlertRule[];
+  leave?:SeaDayLeave[];
   id: string; profile: RegionProfile; activityTypes: string[]; fyStart: string;
   restrictedFields: Record<string, string[]>; holidays: PublicHoliday[];
 }
@@ -40,9 +41,11 @@ export function getSeaSettings(): SeaSettings {
 }
 registerRegionProfileOverride(region=>region==='SEA'?seaSettingsStore.all()[0]?.profile:undefined);
 registerSeaCalendar(()=>getSeaSettings());
+registerSeaLeave(()=>getSeaSettings().leave??[]);
 export function canAccessSeaAdmin() { return getPersona()?.profileId === 'sea-admin'; }
 export function saveSeaSettings(next:SeaSettings) {
   if (!canAccessSeaAdmin()) throw Error('SEA Admin only.');
+  if(next.leave?.some(l=>!/^SEA-\d+$/.test(l.employeeId)||!/^\d{4}-\d{2}-\d{2}$/.test(l.date)||!Number.isFinite(Date.parse(l.date))||new Date(l.date).toISOString().slice(0,10)!==l.date||!Number.isFinite(l.hours)||l.hours<=0||l.hours>8||!SEA_LEAVE_TYPES.includes(l.type??'Annual')||!['approved','pending','rejected'].includes(l.status??'approved')))throw Error('Check leave employee, date, type, status and hours (above 0, up to 8).');
   if(next.alertRules&&(next.alertRules.some(r=>!validSeaAlertRule(r))||new Set(next.alertRules.map(r=>r.id)).size!==next.alertRules.length))throw Error('Check alert names, descriptions, severities and non-negative thresholds; week limits are at most 52.');
   const numbers = ['forecastWeeks','standardWeekHours','overallocationHours','benchAlertWeeks','upcomingBenchWeeks','partialAvailabilityPct','highWinStartWeeks','fullDayLeaveHours'] as const;
   if(numbers.some(k=>!Number.isFinite(next.profile[k])||next.profile[k]<=0))throw Error('Settings must be positive numbers.');
@@ -50,7 +53,7 @@ export function saveSeaSettings(next:SeaSettings) {
   if(Object.values(next.profile.winBands).some(v=>!Number.isFinite(v)||v<0||v>100))throw Error('Win bands must be between 0 and 100.');
   if(!/^\d{2}-\d{2}$/.test(next.fyStart)||Number.isNaN(Date.parse(`2027-${next.fyStart}`))||new Date(`2027-${next.fyStart}`).toISOString().slice(5,10)!==next.fyStart)throw Error('Choose a valid financial-year start.');
   if(!next.activityTypes.length||next.activityTypes.some(a=>!a.trim()))throw Error('At least one named activity type is required.');
-  if(next.holidays.some(h=>!validHoliday(h)||!['SG','MY','ID','TH','VN','PH'].includes(h.country)))throw Error('Check holiday countries, dates and names.');
+  if(next.holidays.some(h=>!validHoliday(h)||!['SG','MY','ID','TH','VN','PH'].includes(h.country)||(h.hours!==undefined&&(!Number.isFinite(h.hours)||h.hours<=0||h.hours>8))))throw Error('Check holiday countries, dates, names and hours.');
   if(Object.values(next.restrictedFields).some(roles=>roles.some(role=>!(SEA_ROLES as readonly string[]).includes(role))))throw Error('Choose valid SEA roles.');
   const before=getSeaSettings();
   const changed=Object.keys(next).filter(key=>JSON.stringify(before[key as keyof SeaSettings])!==JSON.stringify(next[key as keyof SeaSettings]));
