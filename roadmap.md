@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Build SEA upload steps 1–3 with entry buttons on Master Schedule/Dashboard and Data > Uploads; downloaded XLSX sample validates at 0 errors / 0 warnings, three deliberate CSV mistakes show exactly 3 errors and downloadable fixes. 17 tests and locale coverage pass; schedules are never applied. New labels use English fallback pending review.
+
 - [x] Apply SEA approved 8h leave/full holidays to scheduled daily hours; Admin leave entry/CSV and existing weekly leave feed shared schedules, partial days remain unchanged and alert. Thailand Admin holiday → filtered Master Schedule → 0h Tuesday / “8h removed: public holiday” verified in browser; 56 regressions and locale coverage pass, AP unchanged. Source bookings remain intact for reversible calendar changes; new labels use English fallback pending review. Prompt 69 upload screen does not yet exist; shared CSV ingestion is ready for it.
 
 - [x] Add nine SEA-only configurable alert rules and realistic seed hits; 56 alert/booking/role/history/workspace tests pass, including audited Admin settings save/undo and threshold/disabled/severity changes. AP output and screens unchanged. Admin rule editing is a data API only, not new controls; 20 new labels use English fallback pending language review.
