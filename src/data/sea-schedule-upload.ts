@@ -26,8 +26,8 @@ export function sampleUploadSheets(asOf=new Date(),data=getSeaData()):UploadShee
  const common=people.map((p,i)=>{const e=projects[i%2];if(!e)throw Error('Missing sample project');return [e.engagementCode??'',e.name,p.employeeId,p.name,p.levelBand,'Delivery support',getSeaSettings().activityTypes[0]??'Billable','Sold'];});
  const hours=people.map((p,i)=>i===1?2:Math.min(16,p.workingDays.length*4));
  return [
- {name:'Weekly hours',headers:[...UPLOAD_FIELDS.slice(0,9),...weeks.map(uploadWeekLabel)],rows:common.map((r,i)=>[...r,'Fictional sample',...weeks.map(()=>String(hours[i]??8))])},
- {name:'Date range',headers:[...UPLOAD_FIELDS.slice(0,8),'Start Date','End Date','Hours per Week','Working Days','Remarks'],rows:common.map((r,i)=>[...r,first,weekAt(11,asOf).startDate,String(hours[i]??8),people[i]?.workingDays.join(', ')??'Mon, Tue, Wed, Thu, Fri','Fictional sample'])},
+ {name:'Weekly hours',headers:[...UPLOAD_FIELDS.slice(0,9),...weeks.map(uploadWeekLabel)],rows:common.map((r,i)=>[...r,'Fictional sample',...weeks.map((date,w)=>{const p=people[i];return p&&seaCapacityDays(p,w,asOf).some(d=>(d.holidayHours>0||d.approvedLeaveHours>0)&&d.patternHours>0)?'':String(hours[i]??8);})])},
+ {name:'Date range',headers:[...UPLOAD_FIELDS.slice(0,8),'Start Date','End Date','Hours per Week','Working Days','Remarks'],rows:common.map((r,i)=>[...r,first,weekAt(0,asOf).startDate,String(hours[i]??8),people[i]?.workingDays.join(', ')??'Mon, Tue, Wed, Thu, Fri','Fictional sample'])},
  ];
 }
 export function validateUploadSheet(sheet:UploadSheet,mapping:UploadMapping,asOf=new Date(),data:SeaDataset=getSeaData()):UploadIssue[]{
