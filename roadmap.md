@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Extend SEA opportunities/role lifecycle, dynamic win probabilities, retained history and gated recruitment/remarks selectors
+- [ ] Add SEA Pipeline & Role fill views and confirm Admin recruitment on/off, role save/reload and restricted remarks
+
 - [x] Add canonical SEA weekly/day hour bookings, effective daily-hour profiles and strongest-status/activity breakdown selectors; AP percentage/free-day path preserved
 - [x] Show hourly breakdowns in SEA Capacity & Bench; signed-in browser check confirms 40h capacity, 24h Billable + 8h Training = 32h booked / 8h remaining, mobile no overflow or page errors. 48 tests pass (shared demand tests need 30s timeout), generation 93ms, build and locale coverage pass; new labels use English fallback pending review
 
