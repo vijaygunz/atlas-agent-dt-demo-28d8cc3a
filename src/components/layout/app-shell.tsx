@@ -76,6 +76,7 @@ import {canAccessAdmin,usePolicyVersion} from '@/data/admin-policy';
 import {useRmViewing} from '@/data/rm-viewing';
 import {calendarSettings,holidayStore} from '@/data/admin-calendar';
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
+function RmSubscriptions(){useRmViewing();return null;}
 
 const PRACTICE_NAV: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -257,7 +258,7 @@ export function AppShell({
   }, [session, navigate, seaPath]);
 
   workforceSettings.useVersion();
-  usePolicyVersion(); useRmViewing(); calendarSettings.useVersion(); holidayStore.useVersion();
+  usePolicyVersion(); calendarSettings.useVersion(); holidayStore.useVersion();
   const baseItems =
     session?.id === "partner" ? PARTNER_NAV : session?.id === "project-manager"
       ? PROJECT_NAV
@@ -303,6 +304,7 @@ export function AppShell({
   return (
     <TooltipProvider delayDuration={200}>
     <div className="app-layout min-h-screen bg-background" data-density={density} data-workspace={seaPath?'SEA':'AP'}>
+      {!seaPath&&<RmSubscriptions/>}
       <div className="flex">
         {/* Docked sidebar ≥900px */}
         <aside
@@ -488,7 +490,7 @@ export function AppShell({
               {!seaPath&&session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
-            <DataBoundary>{!seaPath&&<ScenarioResult/>}{children}</DataBoundary>
+            {seaPath?children:<DataBoundary><ScenarioResult/>{children}</DataBoundary>}
           </main>
         </div>
       </div>
