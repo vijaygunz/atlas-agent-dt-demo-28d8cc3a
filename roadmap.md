@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add SEA employee-keyed actuals, immutable weekly forecasts, booking/role change history and dated office/entity transfers; verify utilisation and unchanged AP data
+- [x] Add SEA employee-keyed actuals, anchored immutable weekly forecasts, booking/role change history with source and dated office/entity transfers; 54 data/scheduling tests pass, including one-profile/full-history transfer continuity and unchanged AP outputs. Browser-local data only; weekly capture is explicit, not a hosted job. YTD partial coverage and weekly boundary proration are flagged; no new report screens were requested.
 
 - [x] Extend SEA opportunities/role lifecycle, dynamic win probabilities, retained history and gated recruitment/remarks selectors; AP remains unchanged
 - [x] Add SEA Pipeline & Role fill with audited/reversible browser-local role edits. Real SEA Admin sign-in confirms recruitment on/off fields/channel, candidate save/reload and ended history; mobile no overflow/page errors, 36 tests and build pass. New labels use English fallback pending translation review; persona restrictions remain prototype-only
