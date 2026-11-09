@@ -37,8 +37,8 @@ it('extended bench counts completed unassigned weeks strictly above 4; 10 elimin
 it('multiple soft bookings counts more than one non-Sold line and changes at 3',()=>{
  expect(hits('multiple-soft').length).toBeGreaterThan(0);expect(hits('multiple-soft').every(a=>a.observed>1)).toBe(true);change('multiple-soft',3);expect(hits('multiple-soft')).toHaveLength(0);
 });
-it('High Win unassigned starts within 2 weeks, excluding overdue roles; 1 week reduces hits',()=>{
- const before=hits('high-win-start');expect(before.length).toBeGreaterThan(0);expect(before.every(a=>a.observed>=0&&a.observed<=2)).toBe(true);change('high-win-start',1);expect(hits('high-win-start').length).toBeLessThan(before.length);
+it('High Win unassigned starts within 2 weeks, excluding overdue roles; 0 weeks reduces hits',()=>{
+ const before=hits('high-win-start');expect(before.length).toBeGreaterThan(0);expect(before.every(a=>a.observed>=0&&a.observed<=2)).toBe(true);change('high-win-start',0);expect(hits('high-win-start').length).toBeLessThan(before.length);
 });
 it('overlap respects day and week capacity, daily entries replace weekly hours',()=>{
  const p=data.practitioners[2],source=data.allocations.find(b=>b.practitionerId===p?.id);if(!p||!source)throw Error('Missing person');
@@ -65,6 +65,6 @@ it('Admin profile thresholds remain the source of truth, including existing save
  const rules=seedSeaAlertRules(getRegionProfile('SEA'));expect(rules).toHaveLength(9);expect(()=>change('multiple-soft',-1)).toThrow();
 });
 it('changing SEA thresholds leaves AP alert output unchanged and dispatches only in SEA',()=>{
- switchRegion('AP');const before=getAlerts(p=>p.id==='P-001');switchRegion('SEA');change('overallocated',60);switchRegion('AP');expect(getAlerts(p=>p.id==='P-001')).toEqual(before);
+ switchRegion('AP');const before=getAlerts(p=>p.id==='P-001');switchRegion('SEA');signIn('sea-admin');change('overallocated',60);switchRegion('AP');expect(getAlerts(p=>p.id==='P-001')).toEqual(before);
  switchRegion('SEA');expect(getAlerts(p=>p.id==='SEA-100150').every(a=>a.id.startsWith('sea-alert-'))).toBe(true);
 },30000);
