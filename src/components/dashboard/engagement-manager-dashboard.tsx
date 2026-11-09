@@ -26,7 +26,7 @@ export function EngagementManagerDashboard({ name }: { name: string }) {
       <div>
         <h2 className="text-2xl font-semibold tracking-tight">Good to see you, {name}</h2>
         <p className="text-sm text-muted-foreground">
-          You oversee {rows.length} engagements across {rows.map((r) => r.engagement.client).join(", ")}.
+          You oversee {rows.length} engagements across {[...new Set(rows.map((r) => r.engagement.client))].join(", ")}.
         </p>
       </div>
 
