@@ -42,7 +42,7 @@ import { SchedulingTimeline } from '@/components/rm/scheduling-timeline';
 type Scope = "mine" | OrgLevel | "ap";
 
 export const Route = createFileRoute("/scheduling")({
-  validateSearch:(s:Record<string,unknown>):{board?:'client'|'resource';engagement?:string}=>({...(['client','resource'].includes(String(s['board']))?{board:s['board']==='client'?'client' as const:'resource' as const}:{}),...(typeof s['engagement']==='string'?{engagement:s['engagement']}:{})}),
+  validateSearch:(s:Record<string,unknown>):{board?:'client'|'resource';engagement?:string;person?:string}=>({...(typeof s['person']==='string'?{person:s['person']}:{}),...(['client','resource'].includes(String(s['board']))?{board:s['board']==='client'?'client' as const:'resource' as const}:{}),...(typeof s['engagement']==='string'?{engagement:s['engagement']}:{})}),
   component: SchedulingPage,
   head: () => ({
     meta: [
@@ -126,7 +126,7 @@ function PersonRow({ r, onOpen, showRm }: { r: ScheduleRow; onOpen: (p: Schedule
 function SchedulingPage() {
   const viewing = useRmViewing();
   const search=Route.useSearch();
-  return viewing.isRm||search.board==='client' ? <AppShell title="Scheduling" description=""><SchedulingTimeline targetEngagement={search.engagement} initialView={search.board??'resource'}/></AppShell> : <LegacySchedulingPage />;
+  return viewing.isRm||search.board==='client' ? <AppShell title="Scheduling" description=""><SchedulingTimeline targetEngagement={search.engagement} initialView={search.board??'resource'} focusPerson={search.person}/></AppShell> : <LegacySchedulingPage />;
 }
 
 function LegacySchedulingPage() {
