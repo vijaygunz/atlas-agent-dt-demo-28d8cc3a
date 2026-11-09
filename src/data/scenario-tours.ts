@@ -3,7 +3,7 @@ import {SCENARIO_BANK,SCENARIO_PEOPLE} from './scenario-fixtures';
 export interface ScenarioStep {caption:string;selector:string;route?:string;persona?:PersonaId;gate?:string}
 export interface GuidedScenario {id:string;title:string;persona:PersonaId;route:string;steps:ScenarioStep[]}
 const button=(name:string)=>`button:${name}`;
-const tray={caption:'Save the checked pending changes',selector:'[aria-label="Pending changes"]',gate:'[aria-label="Pending changes"] button:last-child'};
+const tray={caption:'Save the checked pending changes',selector:'[data-scenario="tray-save"]',gate:'[data-scenario="tray-save"]'};
 const result=(route='/scheduling?board=client&engagement='+SCENARIO_BANK,persona:PersonaId='engagement-manager'):ScenarioStep[]=>[{caption:'Review the result and its status',selector:'[data-scenario="result"]',route,persona},{caption:'Review the recorded audit entry',selector:'[data-scenario="audit"]',route:'/audit'}];
 export const GUIDED_SCENARIOS:GuidedScenario[]=[
  {id:'pricing',title:'Upload a pricing tool and create demand',persona:'engagement-manager',route:`/engagement?e=${SCENARIO_BANK}`,steps:[{caption:'Open Upload pricing tool',selector:button('Upload pricing tool'),gate:button('Upload pricing tool')},{caption:'Download the sample, then upload it',selector:'#pricing-file',gate:'change:#pricing-file'},{caption:'Review the mapping and preview demand',selector:button('Preview demand'),gate:button('Preview demand')},{caption:'Check the totals and create demand',selector:button('Create demand'),gate:button('Create demand')},...result()]},
