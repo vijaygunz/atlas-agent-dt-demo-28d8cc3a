@@ -10,7 +10,7 @@ import type { Allocation, Practitioner } from './types';
 export const SCENARIO_BANK = 'ENG-SCENARIO-BANK';
 export const SCENARIO_PEOPLE = { pm:'P-SCENARIO-PM', team:'P-SCENARIO-TEAM', returner:'P-SCENARIO-RTW', planner:'P-SCENARIO-SIX', leave:'P-SCENARIO-LEAVE' };
 export const SCENARIO_CLIENTS = ['Bank A','Insurer D','Statutory Board B','Telco C','Retailer E','Logistics K'];
-const baseline = { people:structuredClone(practitioners), engagements:structuredClone(engagements), allocations:structuredClone(allocations), audit:structuredClone(auditEvents) };
+const baseline = { people:structuredClone([...practitioners]), engagements:structuredClone([...engagements]), allocations:structuredClone([...allocations]), audit:structuredClone([...auditEvents]) };
 export function januaryWindow(from = new Date()) {
  const year=from.getUTCFullYear()+(from.getUTCMonth()>0?1:0);
  const start=weekAt(0,new Date(`${year}-01-04T00:00:00Z`)).startDate;
