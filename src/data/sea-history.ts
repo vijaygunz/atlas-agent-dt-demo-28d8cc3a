@@ -81,6 +81,7 @@ export function captureSeaForecast(asOf=new Date()){
   seaForecastSnapshots.set([...seaForecastSnapshots.all(),...next]);return next;
 }
 export function saveSeaBookingBatch(changes:{id:string;value:SeaBooking|null}[],source:SeaChangeSource='grid edit'){
+  getSeaHistory();
   const user=requireEditor(),data=getSeaData(),ids=new Set(data.practitioners.map(p=>p.employeeId)),codes=new Map(data.engagements.map(e=>[e.id,e.engagementCode]));
   if(new Set(changes.map(c=>c.id)).size!==changes.length)throw Error('Each booking can occur only once in a batch.');
   for(const c of changes){if(c.value){validateSeaBooking(c.value,getSeaSettings().activityTypes);if(c.value.id!==c.id||!ids.has(c.value.practitionerId)||codes.get(c.value.engagementId)!==c.value.engagementCode)throw Error('Use the canonical SEA employee ID and linked engagement code.');}else if(!data.allocations.some(b=>b.id===c.id))throw Error('Booking not found.');}
@@ -89,6 +90,7 @@ export function saveSeaBookingBatch(changes:{id:string;value:SeaBooking|null}[],
   seaBookingEdits.set([...edits.values()]);getSeaData();
 }
 export function transferSeaEmployee(next:Omit<SeaTransfer,'id'|'fromEntity'|'fromOffice'|'fromCountry'>){
+  getSeaHistory();
   requireEditor();const p=getSeaData().practitioners.find(p=>p.employeeId===next.employeeId);if(!p)throw Error('Employee not found.');
   if(!validDate(next.date)||!next.toEntity.trim()||!next.toOffice.trim()||!getSeaData().practitioners.some(p=>p.homeCountry===next.toCountry))throw Error('Choose a valid transfer date, entity, office and SEA country.');
   const prior=[...seaTransfers.all()].filter(t=>t.employeeId===p.employeeId).sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
