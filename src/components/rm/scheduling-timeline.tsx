@@ -34,7 +34,7 @@ const kindLabel = (kind: TimelineKind) => t(`timeline_kind_${kind}`, { defaultVa
 const KINDS = Object.keys(KIND_LABELS) as TimelineKind[];
 type Zoom = 'day' | 'week' | 'month';
 
-export function SchedulingTimeline({targetEngagement,initialView='resource'}:{targetEngagement?:string|undefined;initialView?:string}) {
+export function SchedulingTimeline({targetEngagement,initialView='resource',focusPerson}:{targetEngagement?:string|undefined;initialView?:string;focusPerson?:string|undefined}) {
   const viewing = useRmViewing();
   const holidayVersion=holidayStore.useVersion();usePolicyVersion();
   const [density]=usePresentationPreference('density','compact');
@@ -78,7 +78,8 @@ export function SchedulingTimeline({targetEngagement,initialView='resource'}:{ta
   const people = useMemo(() => {
     void version; void ganttVersion;
     const own = allocationIndex();
-    return viewing.people.map((p, i) => {
+    const focused = focusPerson ? viewing.people.filter(p => p.id === focusPerson) : [];
+    return (focused.length ? focused : viewing.people).map((p, i) => {
       const bookings = own.get(p.id) ?? [];
       const bars = projectBars(p.id,timelineBars(p, bookings, anchor, i),drafts).filter(b => b.end >= start && b.start <= end);
       return { p, bars, util: valid ? rangeUtilisation(p, bookings, start, end, anchor) : 0, height: compact ? Math.max(28, 2 + (Math.max(-1, ...bars.map(b => b.lane)) + 1) * 26) : Math.max(76, 28 + (Math.max(-1, ...bars.map(b => b.lane)) + 1) * 26) };
@@ -96,6 +97,8 @@ export function SchedulingTimeline({targetEngagement,initialView='resource'}:{ta
   const horizontal = useVirtualizer({ horizontal: true, count, getScrollElement: () => scroll.current, estimateSize: () => dayWidth, overscan: 8, getItemKey: i => `${zoom}-${i}` });
   useEffect(() => { horizontal.measure(); }, [zoom, horizontal]);
   useEffect(() => { vertical.measure(); }, [rows, vertical]);
+  // Scenario results open filtered to, scrolled to and highlighting the person who changed.
+  useEffect(() => { if (!focusPerson) return; const p = viewing.people.find(x => x.id === focusPerson); if (!p) return; setQuery(p.name); setJumpId(p.id); }, [focusPerson, viewing.people]);
   useEffect(() => { if (!jumpId) return; const index = rows.findIndex(r => r.key === jumpId); if (index >= 0) { vertical.scrollToIndex(index, { align: 'center' }); setJumpId(null); } }, [jumpId, rows, vertical]);
   const visibleDays = horizontal.getVirtualItems();
   const width = count * dayWidth;

@@ -20,14 +20,24 @@ import {workingDaysOn} from './workforce-patterns';
 
 export const PARTNER = {name:'James Okafor',offeringId:'off-finance',offering:'Finance Transformation',country:'Singapore'};
 export const partnerPursuits = [
- {id:'PU-JO-01',name:'Finance Transformation Bid',client:'Bank A',opportunityCode:'OPP-901201',submissionDate:weekAt(3).startDate,stage:'Respond'},
- {id:'PU-JO-02',name:'Finance Operations Modernisation',client:'Utility J',opportunityCode:'OPP-901202',submissionDate:weekAt(5).startDate,stage:'Qualify'},
+ {id:'PU-JO-01',name:'Finance Transformation Bid',client:'Bank A',skills:['Oracle Fusion','Financial Modelling','IFRS 17','SAP S/4HANA'],opportunityCode:'OPP-901201',submissionDate:weekAt(3).startDate,stage:'Respond'},
+ {id:'PU-JO-02',name:'Finance Operations Modernisation',client:'Utility J',skills:['SAP S/4HANA','Process Mining','Financial Modelling','Operating Model Design'],opportunityCode:'OPP-901202',submissionDate:weekAt(5).startDate,stage:'Qualify'},
 ];
 export interface BidDraft {pursuitId:string;count:number;start:string;end:string;offeringId:string;skills:string[];percent:number}
 export interface SupportRequest {id:string;practitionerId:string;rmName:string;draft:BidDraft;status:'pending'|'approved'|'rejected';createdAt:string;decidedAt?:string;allocation?:Allocation}
 export const supportRequests=createLocalList<SupportRequest>('atlas-partner-support');
 const addDays=(date:string,days:number)=>new Date(Date.parse(date+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
-export function bidDefaults(pursuitId=partnerPursuits[0]?.id??'',from=new Date()):BidDraft {const start=weekAt(1,from).startDate;return {pursuitId,count:2,start,end:addDays(start,4),offeringId:PARTNER.offeringId,skills:[],percent:100};}
+export function bidDefaults(pursuitId=partnerPursuits[0]?.id??'',from=new Date()):BidDraft {const start=weekAt(1,from).startDate;return {pursuitId,count:2,start,end:addDays(start,4),offeringId:PARTNER.offeringId,skills:[...(partnerPursuits.find(p=>p.id===pursuitId)?.skills??[])],percent:100};}
+/** Weeks since the person's last booking ended; people with no booking history get a stable seeded 1–10 week spread. */
+export function benchAgeWeeks(p:Practitioner,bookings:readonly Allocation[]=allocations):number{
+ const past=bookings.filter(a=>a.practitionerId===p.id&&a.endWeek<0).map(a=>a.endWeek);
+ if(past.length)return Math.max(1,-Math.max(...past));
+ let h=0;for(const c of p.id)h=(h*31+c.charCodeAt(0))>>>0;return 1+(h%10);
+}
+/** Share of requested skills the person holds (case-insensitive, partial names match). */
+export function skillFitFor(requested:readonly string[],skills:readonly string[]):number{
+ return requested.length?requested.filter(s=>skills.some(x=>x.toLowerCase().includes(s.toLowerCase())||s.toLowerCase().includes(x.toLowerCase()))).length/requested.length:1;
+}
 export function partnerPeople(){return getApWorkforce().filter(p=>p.country===PARTNER.country&&p.offeringId===PARTNER.offeringId);}
 function validateDraft(d:BidDraft,from=new Date()){
  if(!partnerPursuits.some(p=>p.id===d.pursuitId))throw Error('Choose a pursuit.');
@@ -55,8 +65,8 @@ export function bidAvailability(p:Practitioner,d:BidDraft,bookings:readonly Allo
 export function bidCandidates(d:BidDraft,people:readonly Practitioner[]=getApWorkforce(),bookings:readonly Allocation[]=allocations,from=new Date()){
  const offering=getApWorkforce().find(p=>p.offeringId===d.offeringId)?.offeringPortfolioId;
  const rows=people.filter(p=>p.country===PARTNER.country&&p.employmentType!=='contractor'&&(p.offeringId===d.offeringId||p.offeringPortfolioId===offering)).map(p=>{
-  const a=bidAvailability(p,d,bookings,from),age=availabilityStreak(p,bookings,from).ageWeeks;
-  const skillFit=d.skills.length?d.skills.filter(s=>p.skills.some(x=>x.toLowerCase().includes(s.toLowerCase()))).length/d.skills.length:1;
+  const a=bidAvailability(p,d,bookings,from),age=benchAgeWeeks(p,bookings);
+  const skillFit=skillFitFor(d.skills,p.skills);
   return {practitioner:p,...a,ageWeeks:age,skillFit,ownOffering:p.offeringId===d.offeringId};
  });
  const sort=(a:typeof rows[number],b:typeof rows[number])=>b.ageWeeks-a.ageWeeks||b.skillFit-a.skillFit||a.practitioner.name.localeCompare(b.practitioner.name);
