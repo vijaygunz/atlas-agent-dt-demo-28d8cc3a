@@ -1,4 +1,5 @@
 import { applyPipelineDates } from "./pipeline-dates";
+import { regionFromCountry } from '@/config/regions';
 import { enrichWorkforceFields } from './workforce-fields';
 /**
  * Resource Manager stage-1 fields. Derived deterministically from stable IDs so
@@ -199,6 +200,7 @@ function believableFee(o: Opportunity): number {
 }
 
 export function enrichOpportunity<T extends Opportunity>(o: T): T {
+  o.region = regionFromCountry(o.country);
   o.pipelineStage ||= pipelineStageFor(o);
   o.requiredRoles.forEach((role,index)=>{role.openToAnyOffering ??= index===0 && hash(`${o.id}-${index}`)%3===0;});
   o.estimatedValueSgd = believableFee(o);

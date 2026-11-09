@@ -1,4 +1,5 @@
 import { availabilityStreak, BENCH_AGE_BANDS, weeklyAvailability } from './definitions';
+import { getRegionProfile } from '@/config/regions';
 import { weekAt } from './calendar';
 import { allocations, engagements, opportunities, practitioners } from './seed';
 import { getBenchProposal } from './matching';
@@ -12,7 +13,7 @@ import { countablePeople } from './workforce-settings';
 
 export type BenchSegment='No work in sight'|'Work coming'|'Proposed only';
 export interface WorkAhead {id:string;kind:'Confirmed'|'Soft-booked'|'Bench proposal'|'Pursuit hold';title:string;startWeek:number;endWeek:number;date:string;probability:number|null}
-export const overlapsSixWeeks=(w:Pick<WorkAhead,'startWeek'|'endWeek'>)=>w.endWeek>=0&&w.startWeek<6;
+export const overlapsSixWeeks=(w:Pick<WorkAhead,'startWeek'|'endWeek'>)=>w.endWeek>=0&&w.startWeek<getRegionProfile().upcomingBenchWeeks;
 export function benchSegment(work:readonly WorkAhead[]):BenchSegment {
  const soon=work.filter(overlapsSixWeeks);
  return soon.some(w=>w.kind==='Confirmed')?'Work coming':soon.length?'Proposed only':'No work in sight';
@@ -38,5 +39,6 @@ export function benchAgeChart(rows:readonly {band:string}[]) {return BENCH_AGE_B
 export function getBenchTrend(people:readonly Practitioner[],from=new Date(),bookings:readonly Allocation[]=allocations) {
  people=countablePeople(people,'bench');
  const byPerson=new Map<string,Allocation[]>();bookings.forEach(a=>byPerson.set(a.practitionerId,[...(byPerson.get(a.practitionerId)??[]),a]));
- return Array.from({length:26},(_,i)=>{const week=i-13;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:w.label,heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
+ const horizon=getRegionProfile().forecastWeeks;
+ return Array.from({length:horizon*2},(_,i)=>{const week=i-horizon;let heads=0,fte=0;people.forEach(p=>{const a=weeklyAvailability(p,week,byPerson.get(p.id)??[],from);if(a.counted&&a.workingDays>0){heads++;fte+=a.availabilityFte;}});const w=weekAt(week,from);return {week,date:w.startDate,label:w.label,heads,fte:Math.round(fte*10)/10,period:week<0?'Reconstructed history':'Planned'};});
 }

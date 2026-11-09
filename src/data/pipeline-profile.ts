@@ -4,6 +4,7 @@
  * Pure arithmetic over existing seed data; engagement notes are browser-local.
  */
 import { WINDOW_WEEKS, WORKING_DAYS_PER_WEEK } from "./calendar";
+import { getRegionProfile, countryInRegion } from '@/config/regions';
 import { createLocalList } from "./local-store";
 import { opportunities } from "./seed";
 import { DAY_RATE } from "./shortlist";
@@ -37,7 +38,7 @@ export function profileOf(o: Opportunity): PipelineRow {
 
 export function getPipeline(country = "Singapore"): PipelineRow[] {
   return opportunities
-    .filter((o) => o.country === country)
+    .filter((o) => o.country === country && countryInRegion(o.country))
     .map(profileOf)
     .sort((a, b) => a.opportunity.expectedStartWeek - b.opportunity.expectedStartWeek);
 }
@@ -54,7 +55,7 @@ export function gradeMix(o: Opportunity): { grade: Grade; count: number; days: n
 export function staffingPlan(o: Opportunity): { label: string; perWeek: number[] }[] {
   return o.requiredRoles.map((r) => ({
     label: `${r.count}× ${r.grade} · ${r.skillSet}`,
-    perWeek: Array.from({ length: WINDOW_WEEKS }, (_, w) =>
+    perWeek: Array.from({ length: getRegionProfile().forecastWeeks }, (_, w) =>
       w >= o.expectedStartWeek && w < o.expectedStartWeek + o.durationWeeks
         ? Math.round((r.percent / 100) * WORKING_DAYS_PER_WEEK * r.count * 10) / 10
         : 0,

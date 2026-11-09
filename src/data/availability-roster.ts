@@ -1,5 +1,6 @@
 import { weeklyAvailability } from './definitions';
 import { buildWeeks } from './calendar';
+import { getRegionProfile } from '@/config/regions';
 import { countablePeople } from './workforce-settings';
 import type { Allocation, Practitioner } from './types';
 
@@ -11,7 +12,7 @@ export function availabilityRoster(people:readonly Practitioner[],bookings:reado
   const byPerson=new Map<string,Allocation[]>();
   bookings.forEach(a=>byPerson.set(a.practitionerId,[...(byPerson.get(a.practitionerId)??[]),a]));
   return countablePeople(people,'availability').map(p=>{
-    const cells=buildWeeks(from,13).map(w=>{
+    const cells=buildWeeks(from,getRegionProfile().forecastWeeks).map(w=>{
       const a=weeklyAvailability(p,w.index,byPerson.get(p.id)??[],from);
       const pct=a.workingDays ? a.bookedDays/a.workingDays*100 : 0;
       return {...w,...a,pct,band:rosterBand(pct,a.leaveDays>0)};

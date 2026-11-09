@@ -1,4 +1,5 @@
 import { getCalendarSettings } from './admin-calendar';
+import { getRegionProfile } from '@/config/regions';
 import type { Week } from "./types";
 import { getWorkforceSettings } from './workforce-settings';
 import { formatDate,formatNumber,t } from '@/locales/i18n';
@@ -6,9 +7,9 @@ import { formatDate,formatNumber,t } from '@/locales/i18n';
 export function commencingLabel(date:string,year=false){return t('calendar_commencing',{date:formatDate(date,{day:'numeric',month:'short',...(year?{year:'numeric' as const}:{}),timeZone:'UTC'})});}
 export function displayWeek(index:number,from?:Date){const w=weekAt(index,from);return getWorkforceSettings().weekDisplay==='fy'?t('calendar_fy',{week:formatNumber(w.fyWeek)}):commencingLabel(w.weekCommencing);}
 export function weekTooltip(index:number,from?:Date){const w=weekAt(index,from);return t('calendar_tooltip',{date:commencingLabel(w.weekCommencing,true),iso:formatNumber(w.isoWeek),fy:formatNumber(w.fyWeek)});}
-export function weekRange(start=0,end=12,from?:Date){return `${commencingLabel(weekAt(start,from).startDate,true)} - ${commencingLabel(weekAt(end,from).startDate,true)}`;}
+export function weekRange(start=0,end=getRegionProfile().forecastWeeks-1,from?:Date){return `${commencingLabel(weekAt(start,from).startDate,true)} - ${commencingLabel(weekAt(end,from).startDate,true)}`;}
 
-export const WINDOW_WEEKS = 13;
+export const WINDOW_WEEKS = getRegionProfile('AP').forecastWeeks;
 export const WORKING_DAYS_PER_WEEK = 5;
 
 /** Monday of the week containing `date`. */
@@ -55,14 +56,23 @@ export function weekAt(index: number, from: Date = new Date()): Week {
 }
 
 /** Rolling window; the default length remains unchanged for existing stories. */
-export function buildWeeks(from: Date = new Date(), count = WINDOW_WEEKS): Week[] {
+export function buildWeeks(from: Date = new Date(), count = getRegionProfile().forecastWeeks): Week[] {
   const base = startOfWeek(from);
   return Array.from({ length: count }, (_, index) => {
     return weekAt(index, base);
   });
 }
 
-export const weeks: Week[] = buildWeeks();
+const legacyWeeks = buildWeeks(undefined, WINDOW_WEEKS);
+// Existing chart selectors use this array. Resolve the forecast at read time,
+// so changing the SEA profile updates consumers without reseeding AP stories.
+export const weeks: Week[] = new Proxy(legacyWeeks, {
+  get(target, property) {
+    const current = getRegionProfile().forecastWeeks === WINDOW_WEEKS ? target : buildWeeks();
+    const value = Reflect.get(current, property);
+    return typeof value === 'function' ? value.bind(current) : value;
+  },
+});
 
 export function weekDate(index: number): string {
   return weeks[Math.max(0, Math.min(weeks.length - 1, index))]?.startDate ?? weekAt(index).startDate;

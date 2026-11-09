@@ -1,3 +1,4 @@
+import type { Region } from '@/config/regions';
 export type Grade =
   | "Analyst"
   | "Consultant"
@@ -113,6 +114,7 @@ export type LevelBand = Grade | 'Graduate';
 export type LevelGroup = 'Junior' | 'Mid' | 'Senior' | 'Leadership';
 export type WorkingDay = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri';
 export interface WorkforceFields {
+  region?: Region;
   offeringPortfolioId: string;
   offeringPortfolio: string;
   offeringId: string;
@@ -174,6 +176,9 @@ export interface Practitioner extends WorkforceFields {
 export type AllocationStatus = "confirmed" | "soft-hold";
 
 export interface Allocation {
+  region?: Region;
+  crossBorder?: boolean;
+  chips?: string[];
   purpose?: 'pursuit-support';
   pursuitName?: string;
   opportunityCode?: string;
@@ -201,6 +206,7 @@ export interface ClientConstraints {
 }
 
 export interface Engagement {
+  region?: Region;
   letterRequiresChangeNotification?: boolean;
   engagementCode?: string;
   opportunityCode?: string;
@@ -244,6 +250,7 @@ export interface RequiredRole {
 }
 
 export interface Opportunity {
+  region?: Region;
   id: string;
   name: string;
   client: string;
