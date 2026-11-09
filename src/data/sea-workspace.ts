@@ -6,6 +6,7 @@ import { getRegionProfile } from '@/config/regions';
 import { workforceOfferings } from './workforce-org';
 import type { Allocation } from './types';
 import type { SeaBooking } from './sea-bookings';
+import { getSeaOpportunities } from './sea-opportunities';
 
 export const SEA_PAGES = [
   {slug:'dashboard',label:'Dashboard & Alerts'}, {slug:'overview',label:'SEA overview',role:'sea-rm-lead'},
@@ -37,7 +38,6 @@ const matches=(list:string[]|undefined,value:string)=>!list?.length||list.includ
 export function seaScope(filters:SeaFilters) {
   const d=getSeaData();
   const opportunityEngagement=new Map(d.engagements.map(e=>[e.opportunityCode,e.id]));
-  const winBands=Object.entries(getRegionProfile('SEA').winBands);
   const bookings=d.allocations.filter(a=>matches(filters.engagement,a.engagementId)&&matches(filters.bookingStatus,seaBookingBand(a))&&matches(filters.activityType,seaActivity(a)));
   const ids=new Set(bookings.map(a=>a.practitionerId));
   const bookingFilter=!!(filters.engagement?.length||filters.bookingStatus?.length||filters.activityType?.length);
@@ -46,7 +46,7 @@ export function seaScope(filters:SeaFilters) {
   const scopedBookings=bookings.filter(a=>peopleIds.has(a.practitionerId));
   const capabilities=new Set(people.map(p=>p.capability));
   const engagements=d.engagements.filter(e=>matches(filters.country,e.country??'')&&matches(filters.engagement,e.id)&&(!filters.offering?.length||capabilities.has(e.capability)));
-  const opportunities=d.opportunities.filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&matches(filters.bookingStatus,winBands.find(([,v])=>v===o.probabilityPct)?.[0]??'Low Win')&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||capabilities.has(o.capability))&&(!filters.activityType?.length||filters.activityType.includes('Billable')));
+  const opportunities=getSeaOpportunities().filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&matches(filters.bookingStatus,o.winBand)&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||o.roles.some(r=>matches(filters.employee,r.assignedPersonId??'')||matches(filters.employee,r.proposedPersonId??'')))&&(!filters.activityType?.length||filters.activityType.includes('Billable')));
   return {people,bookings:scopedBookings,engagements,opportunities,total:d.practitioners.length};
 }
 export function seaFilterOptions() {

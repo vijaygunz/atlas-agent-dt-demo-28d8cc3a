@@ -9,13 +9,16 @@ import { startOfWeek } from '@/data/calendar';
 import { getRegionProfile } from '@/config/regions';
 import { formatNumber, formatDate } from '@/locales/i18n';
 import { EmptyState, HoursCell, MetricInfo, StatusChip, VirtualList } from './standards';
+import { practitionerRemarks } from '@/data/sea-opportunities';
+import { seaSettingsStore } from '@/data/sea-settings';
 
 export function SeaHourCapacity() {
+ seaSettingsStore.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),scope=seaScope(seaFilters);
  const [week,setWeek]=useState(()=>startOfWeek(new Date()).toISOString().slice(0,10)),[selected,setSelected]=useState<string|null>(null);
  const offset=Math.round((new Date(week).getTime()-startOfWeek(new Date()).getTime())/604800000);
  const person=scope.people.find(p=>p.id===selected),detail=person?seaWeeklyCapacity(person,offset,scope.bookings):undefined;
- const profile=getRegionProfile('SEA');
+ const profile=getRegionProfile('SEA'),remarks=person?practitionerRemarks(person.id):undefined;
  return <section className="space-y-4">
   <div className="flex flex-wrap items-end justify-between gap-3"><h2 className="text-base font-semibold">Weekly hours</h2><label className="space-y-1 text-xs">Week commencing<Input aria-label="Week commencing" type="date" value={week} onChange={e=>{if(e.target.value)setWeek(startOfWeek(new Date(e.target.value)).toISOString().slice(0,10));}} className="w-44"/></label></div>
   {!scope.people.length?<EmptyState title="No matching people" message="Choose another filter selection to view booked and remaining hours."/>:<>
@@ -28,6 +31,7 @@ export function SeaHourCapacity() {
    <dl className="grid grid-cols-2 gap-2 text-sm">{[['Capacity',detail.capacityHours],['Booked',detail.bookedHours],['Remaining',detail.remainingHours],['Leave',detail.leaveHours]].map(([label,hours])=><div key={label} className="flex justify-between gap-2"><dt>{label}</dt><dd className="tabular-nums">{formatNumber(Number(hours))} h</dd></div>)}</dl>
    <h3 className="text-sm font-semibold">Activity breakdown</h3>{detail.breakdown.length?detail.breakdown.map(b=><div key={b.activityType} className="flex justify-between border-b border-border py-2 text-sm"><span>{b.activityType}</span><HoursCell hours={b.hours} label={`${b.activityType} hours`}/></div>):<p className="text-sm text-muted-foreground">No booking</p>}
    <h3 className="text-sm font-semibold">Booking lines</h3>{detail.lines.map(({booking,hours})=><article key={booking.id} className="space-y-2 border-b border-border py-3 text-xs"><p className="font-medium">{booking.engagementCode} · {booking.role}</p><p>{booking.activityType} · {formatNumber(hours)} h</p><StatusChip status={booking.bookingStatus}/><p className="text-muted-foreground">{booking.remarks}</p></article>)}
+   {remarks&&<section className="space-y-2"><h3 className="text-sm font-semibold">Practitioner remarks</h3><p className="text-xs">{remarks.preferences}</p><p className="text-xs">{remarks.feedback}</p><p className="text-xs">{remarks.conflicts}</p></section>}
    <h3 className="text-sm font-semibold">Daily capacity</h3>{detail.days.map(d=><div key={d.date} className="flex justify-between text-xs"><span>{d.day}{d.holiday?' · Public holiday':''}</span><span className="tabular-nums">{formatNumber(d.capacityHours)} h</span></div>)}
    {detail.overallocatedHours>0&&<p role="alert" className="text-sm text-sea-over">Over capacity by {formatNumber(detail.overallocatedHours)} h in this week. Reduce booking hours or move work to an available week.</p>}
   </div>}</SheetContent></Sheet>

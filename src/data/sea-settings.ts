@@ -7,7 +7,7 @@ import {canUndoBatch} from '@/components/sea/standard-rules';
 import { SEA_ACTIVITIES } from './sea-bookings';
 
 export const SEA_ROLES = ['Scheduler', 'SEA RM Lead', 'SEA Admin'] as const;
-export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue'] as const;
+export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue', 'Practitioner remarks'] as const;
 export interface SeaSettings {
   id: string; profile: RegionProfile; activityTypes: string[]; fyStart: string;
   restrictedFields: Record<string, string[]>; holidays: PublicHoliday[];
@@ -30,10 +30,11 @@ let defaults:SeaSettings|undefined;
 export function getSeaSettings(): SeaSettings {
   if(!defaults)defaults={
     id:'SEA', profile: structuredClone(REGION_PROFILES.SEA), activityTypes:[...SEA_ACTIVITIES], fyStart:'06-01',
-    restrictedFields:Object.fromEntries(SEA_FIELDS.map(field=>[field,['SEA RM Lead','SEA Admin']])),
+    restrictedFields:Object.fromEntries(SEA_FIELDS.map(field=>[field,field==='Practitioner remarks'?[...SEA_ROLES]:['SEA RM Lead','SEA Admin']])),
     holidays:seedHolidays().filter(h=>['SG','MY','ID','TH','VN','PH'].includes(h.country)),
   };
-  return seaSettingsStore.all()[0] ?? defaults;
+  const saved=seaSettingsStore.all()[0];
+  return saved?{...saved,restrictedFields:{'Practitioner remarks':[...SEA_ROLES],...saved.restrictedFields}}:defaults;
 }
 registerRegionProfileOverride(region=>region==='SEA'?seaSettingsStore.all()[0]?.profile:undefined);
 registerSeaCalendar(()=>getSeaSettings());
