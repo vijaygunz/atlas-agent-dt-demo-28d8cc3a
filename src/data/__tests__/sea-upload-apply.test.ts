@@ -1,0 +1,20 @@
+import {beforeEach,afterEach,it,expect} from 'vitest';
+import {switchRegion,signIn} from '../session';
+import {sampleUploadSheets,autoUploadMapping} from '../sea-schedule-upload';
+import {getSeaData} from '../sea-seed';
+import {getSeaOpportunities} from '../sea-opportunities';
+import {planSeaUpload,applySeaUpload,undoSeaUpload,seaImportBatches,roleUploadSample,roleUploadMapping} from '../sea-upload-apply';
+import {seaImportedRoles,seaImportedBands} from '../sea-import-store';
+import {seaChangeHistory} from '../sea-history-store';
+beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaImportBatches.set([]);seaImportedRoles.set([]);seaImportedBands.set([]);});
+afterEach(()=>switchRegion('AP'));
+it('schedule apply and undo restore every booking exactly; history records upload source and actor',()=>{
+ const before=structuredClone(getSeaData().allocations),sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');
+ const started=performance.now(),plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Update');expect(plan.issues.filter(i=>i.severity==='Error')).toHaveLength(0);expect(plan.people).toBe(8);expect(plan.changes.length).toBeGreaterThan(0);
+ const batch=applySeaUpload(plan,'sample.xlsx',1);expect(getSeaData().allocations).not.toEqual(before);expect(seaChangeHistory.all().some(c=>c.source==='upload batch'&&c.user==='SEA Scheduler')).toBe(true);
+ undoSeaUpload(batch.id);expect([...getSeaData().allocations].sort((a,b)=>a.id.localeCompare(b.id))).toEqual([...before].sort((a,b)=>a.id.localeCompare(b.id)));expect(performance.now()-started).toBeLessThan(180000);
+});
+it('replace removes omitted people only in covered projects and weeks, and undo restores them',()=>{const before=structuredClone(getSeaData().allocations),sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');sheet.rows=sheet.rows.slice(0,1);const plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Replace project schedule');expect(plan.removed).toBeGreaterThan(0);expect(plan.preview.some(r=>r.after<r.before)).toBe(true);const batch=applySeaUpload(plan,'replace.xlsx',1);undoSeaUpload(batch.id);expect([...getSeaData().allocations].sort((a,b)=>a.id.localeCompare(b.id))).toEqual([...before].sort((a,b)=>a.id.localeCompare(b.id)));});
+it('undo expires at 24 hours and cannot be repeated',()=>{const sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');const batch=applySeaUpload(planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Update'),'sample.xlsx',1);expect(()=>undoSeaUpload(batch.id,batch.time+86400000)).toThrow('24 hours');undoSeaUpload(batch.id);expect(()=>undoSeaUpload(batch.id)).toThrow();});
+it('roles upload creates open demand with 24h forecast; update does not duplicate; undo restores roles and win bands',()=>{const before=structuredClone(getSeaOpportunities()),sheet=roleUploadSample(),mapping=roleUploadMapping(sheet.headers);const plan=planSeaUpload(sheet,mapping,'Update','roles');expect(plan.issues).toEqual([]);const batch=applySeaUpload(plan,'roles.xlsx',1);const role=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===plan.changes[0]?.id);expect(role?.status).toBe('open');expect(role?.hoursPerWeek).toBe(24);const row=sheet.rows[0];if(!row)throw Error('Missing row');row[7]='32';const update=planSeaUpload(sheet,mapping,'Update','roles');expect(update.changes[0]?.id).toBe(role?.id);const second=applySeaUpload(update,'roles-v2.xlsx',1);expect(()=>undoSeaUpload(batch.id)).toThrow('later change');undoSeaUpload(second.id);undoSeaUpload(batch.id);expect(getSeaOpportunities()).toEqual(before);});
+it('invalid demand cannot apply and three mistakes have three actionable errors',()=>{const sheet=roleUploadSample(),r=sheet.rows[0];if(!r)throw Error('Missing row');r[0]='UNKNOWN';r[4]='Unknown';r[7]='banana';const plan=planSeaUpload(sheet,roleUploadMapping(sheet.headers),'Update','roles');expect(plan.issues).toHaveLength(3);expect(()=>applySeaUpload(plan,'bad.csv',1)).toThrow('Fix all errors');});
