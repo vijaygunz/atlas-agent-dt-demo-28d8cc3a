@@ -5,6 +5,7 @@ import { isPublicHoliday, getHolidays, holidayCountry } from './admin-calendar';
 import { getBookingDates } from './booking-dates';
 import { workingDaysOn } from './workforce-patterns';
 import { getRegionProfile } from '@/config/regions';
+import { seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
 
 export const DEFINITIONS = {
  freeDays: {label:'Free days',definition:'Own working days, excluding home-country public holidays, minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
@@ -25,7 +26,14 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
  if(freeDays>=3)return 'Available';
  return freeDays>0?'Limited capacity':'Booked';
 }
-export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
+export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly (Allocation|SeaBooking)[],from?:Date) {
+ if(p.region==='SEA'&&p.id.startsWith('SEA-')) {
+  const h=seaWeeklyCapacity(p,week,bookings,from),dayHours=getRegionProfile('SEA').fullDayLeaveHours;
+  const workingDays=h.capacityHours/dayHours,leaveDays=h.leaveHours/dayHours,state=availabilityState(workingDays,h.freeDays,leaveDays),counted=state==='Fully available'||state==='Available';
+  const country=holidayCountry(p.homeCountry||p.country),first=h.days[0]?.date??'',last=h.days.at(-1)?.date??'';
+  const holidays=getHolidays().filter(d=>d.country===country&&d.date>=first&&d.date<=last);
+  return {holidays,workingDays,bookedDays:h.bookedDays,leaveDays,freeDays:h.freeDays,state,counted,freeCapacityFte:h.availabilityFte,availabilityFte:counted?h.availabilityFte:0};
+ }
  const start=startOfWeek(from??new Date());start.setUTCDate(start.getUTCDate()+week*7);const monday=start.toISOString().slice(0,10);
  const days:WorkingDay[]=['Mon','Tue','Wed','Thu','Fri'];
  const workingDays=days.filter(day=>{const d=new Date(monday);d.setUTCDate(d.getUTCDate()+days.indexOf(day));const date=d.toISOString().slice(0,10);return workingDaysOn(p,date).includes(day)&&!isPublicHoliday(p,date)&&date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);}).length;

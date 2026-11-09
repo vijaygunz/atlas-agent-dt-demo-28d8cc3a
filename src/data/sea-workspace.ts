@@ -5,6 +5,7 @@ import { getSeaSettings } from './sea-settings';
 import { getRegionProfile } from '@/config/regions';
 import { workforceOfferings } from './workforce-org';
 import type { Allocation } from './types';
+import type { SeaBooking } from './sea-bookings';
 
 export const SEA_PAGES = [
   {slug:'dashboard',label:'Dashboard & Alerts'}, {slug:'overview',label:'SEA overview',role:'sea-rm-lead'},
@@ -30,15 +31,14 @@ export function parseSeaFilters(value:unknown):SeaFilters {
 }
 export const seaSavedFilters=createLocalList<{id:string;user:string;name:string;filters:SeaFilters}>('atlas-sea-saved-filters');
 export function seaOffering(id:string){return workforceOfferings.find(o=>o.id===id)?.name??id;}
-export function seaBookingBand(a:Allocation) { return a.status==='confirmed'?'Sold':a.status==='soft-hold'?'High Win':'Low Win'; }
-export function seaActivity(a:Allocation) { const e=getSeaData().engagements.find(e=>e.id===a.engagementId); return e?'Client delivery':'Internal'; }
+export function seaBookingBand(a:Allocation) { return (a as Partial<SeaBooking>).bookingStatus??(a.status==='confirmed'?'Sold':'High Win'); }
+export function seaActivity(a:Allocation) { return (a as Partial<SeaBooking>).activityType??'Billable'; }
 const matches=(list:string[]|undefined,value:string)=>!list?.length||list.includes(value);
 export function seaScope(filters:SeaFilters) {
   const d=getSeaData();
-  const engagementIds=new Set(d.engagements.map(e=>e.id));
   const opportunityEngagement=new Map(d.engagements.map(e=>[e.opportunityCode,e.id]));
   const winBands=Object.entries(getRegionProfile('SEA').winBands);
-  const bookings=d.allocations.filter(a=>matches(filters.engagement,a.engagementId)&&matches(filters.bookingStatus,seaBookingBand(a))&&matches(filters.activityType,engagementIds.has(a.engagementId)?'Client delivery':'Internal'));
+  const bookings=d.allocations.filter(a=>matches(filters.engagement,a.engagementId)&&matches(filters.bookingStatus,seaBookingBand(a))&&matches(filters.activityType,seaActivity(a)));
   const ids=new Set(bookings.map(a=>a.practitionerId));
   const bookingFilter=!!(filters.engagement?.length||filters.bookingStatus?.length||filters.activityType?.length);
   const people=d.practitioners.filter(p=>matches(filters.country,p.homeCountry)&&matches(filters.level,p.levelBand)&&matches(filters.offering,p.offeringId)&&matches(filters.employee,p.id)&&(!bookingFilter||ids.has(p.id)));
@@ -46,7 +46,7 @@ export function seaScope(filters:SeaFilters) {
   const scopedBookings=bookings.filter(a=>peopleIds.has(a.practitionerId));
   const capabilities=new Set(people.map(p=>p.capability));
   const engagements=d.engagements.filter(e=>matches(filters.country,e.country??'')&&matches(filters.engagement,e.id)&&(!filters.offering?.length||capabilities.has(e.capability)));
-  const opportunities=d.opportunities.filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&matches(filters.bookingStatus,winBands.find(([,v])=>v===o.probabilityPct)?.[0]??'Low Win')&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||capabilities.has(o.capability))&&(!filters.activityType?.length||filters.activityType.includes('Client delivery')));
+  const opportunities=d.opportunities.filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&matches(filters.bookingStatus,winBands.find(([,v])=>v===o.probabilityPct)?.[0]??'Low Win')&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||capabilities.has(o.capability))&&(!filters.activityType?.length||filters.activityType.includes('Billable')));
   return {people,bookings:scopedBookings,engagements,opportunities,total:d.practitioners.length};
 }
 export function seaFilterOptions() {
