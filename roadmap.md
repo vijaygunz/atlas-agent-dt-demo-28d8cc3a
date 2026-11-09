@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Build isolated /sea workspace routes, ordered navigation, shared search and URL filters
+- [ ] Add SEA-only audited Admin settings and verify scope persistence, access blocking and unchanged AP navigation
+
 - [x] Update workspace sign-in segments, safely remembered choice, green/blue accents and SEA persona landing destinations, preserving language/long-text/email/password controls
 - [x] Verify two-click SEA entry, Scheduler alerts / Lead overview / Admin landings, AP Lisa entry, no-reload leader/Rob switching; selected accent contrast AP 9.26:1 and SEA 7.51:1 in light/dark. 15 data/workspace tests and locale checks pass.
 
