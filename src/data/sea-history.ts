@@ -1,6 +1,6 @@
 /** SEA-only browser-local history. No AP arrays or hosted records are changed. */
 import { createLocalList } from './local-store';
-import { getSeaData, type SeaDataset, type SeaPractitioner } from './sea-seed';
+import { generateSeaData, getSeaData, type SeaDataset, type SeaPractitioner } from './sea-seed';
 import { seaBookingWeekHours, seaWeeklyCapacity, validateSeaBooking, type SeaBooking } from './sea-bookings';
 import { startOfWeek, weekAt } from './calendar';
 import { getPersona } from './session';
@@ -15,6 +15,7 @@ export interface SeaForecastSnapshot {
 export interface SeaHistorySeed { actuals:SeaTimesheetActual[]; snapshots:SeaForecastSnapshot[]; transfers:SeaTransfer[]; asOf:string }
 export const seaActualEdits=createLocalList<SeaTimesheetActual>('atlas-sea-actuals');
 export const seaForecastSnapshots=createLocalList<SeaForecastSnapshot>('atlas-sea-forecast-snapshots');
+export const seaHistoryBaseline=createLocalList<{id:string;asOf:string}>('atlas-sea-history-baseline');
 const dateOnly=(d:Date)=>d.toISOString().slice(0,10);
 const round=(n:number)=>Math.round(n*100)/100;
 const hash=(text:string)=>{let n=2166136261;for(const c of text)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
@@ -57,7 +58,10 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
 let history:SeaHistorySeed|undefined;
 export function getSeaHistory(){
   if(!history){
-    history=generateSeaHistory(getSeaData());
+    const baseline=seaHistoryBaseline.all()[0]??{id:'baseline',asOf:new Date().toISOString()};
+    if(!seaHistoryBaseline.all().length)seaHistoryBaseline.set([baseline]);
+    // Reconstruct from the pristine anchored seed, never from edited live bookings on reload.
+    history=generateSeaHistory(generateSeaData(new Date(baseline.asOf)),new Date(baseline.asOf));
     if(!seaTransfers.all().some(t=>t.id==='sea-transfer-example'))seaTransfers.set([...history.transfers,...seaTransfers.all()]);
   }
   return history;
@@ -98,7 +102,7 @@ export function transferSeaEmployee(next:Omit<SeaTransfer,'id'|'fromEntity'|'fro
   const row:SeaTransfer={...next,id:crypto.randomUUID(),fromEntity:prior?.toEntity??p.entity,fromOffice:prior?.toOffice??p.office,fromCountry:prior?.toCountry??p.homeCountry};
   seaTransfers.set([...seaTransfers.all(),row]);getSeaData();return row;
 }
-export function seaEmployeeHistory(employeeId:string){return {profile:getSeaData().practitioners.find(p=>p.employeeId===employeeId),bookings:getSeaData().allocations.filter(b=>b.practitionerId===employeeId),actuals:getSeaActuals().filter(r=>r.employeeId===employeeId),forecasts:getSeaForecastSnapshots().filter(r=>r.employeeId===employeeId),changes:seaChangeHistory.all().filter(r=>r.employeeId===employeeId),transfers:seaTransfers.all().filter(r=>r.employeeId===employeeId)};}
+export function seaEmployeeHistory(employeeId:string){getSeaHistory();return {profile:getSeaData().practitioners.find(p=>p.employeeId===employeeId),bookings:getSeaData().allocations.filter(b=>b.practitionerId===employeeId),actuals:getSeaActuals().filter(r=>r.employeeId===employeeId),forecasts:getSeaForecastSnapshots().filter(r=>r.employeeId===employeeId),changes:seaChangeHistory.all().filter(r=>r.employeeId===employeeId||r.kind==='booking'&&((r.previousValue as SeaBooking|null)?.practitionerId===employeeId||(r.newValue as SeaBooking|null)?.practitionerId===employeeId)||r.kind==='role'&&[(r.previousValue as import('./sea-role-types').SeaRole|null)?.assignedPersonId,(r.newValue as import('./sea-role-types').SeaRole|null)?.assignedPersonId].includes(employeeId)),transfers:seaTransfers.all().filter(r=>r.employeeId===employeeId)};}
 
 export function seaForecastVsActual(capturedWeek?:string){
   const actuals=new Map(getSeaActuals().map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r.actualHours]));
