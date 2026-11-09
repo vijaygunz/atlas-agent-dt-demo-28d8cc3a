@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Create SEA design standards and shared presentation, state, export and edit-safety components
+- [ ] Apply shared headers/placeholders to SEA modules and edit safety to Admin; verify keyboard, exports, filtering and themes
+
 - [x] Build isolated /sea workspace routes, ordered navigation, shared search and URL filters; Singapore filters persist across navigation and reload
 - [x] Add SEA-only audited Admin settings; save/reload, audited forecast change from 12 to 18 weeks and engagement search verified; 15 tests pass
 - [ ] Final SEA-to-AP direct-link blocking and AP browser navigation verification were interrupted by page timeouts; AP navigation arrays remain unchanged
