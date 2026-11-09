@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getVisiblePersonas, signIn, switchRegion } from "@/data/session";
+import { getVisiblePersonas, signIn, switchRegion, rememberedWorkspace, landingForProfile } from "@/data/session";
 import { getActiveRegion, type Region } from '@/config/regions';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { WorkspaceSwitch } from '@/components/workspace-switch';
 import { LanguageSettings } from '@/components/language-settings';
 import { prepareSignInLanguage, applyUserLanguage } from '@/locales/preferences';
 
@@ -39,6 +39,8 @@ function LoginPage() {
   const [pending, setPending] = useState<string | null>(null);
   const [region,setRegion]=useState<Region>('AP');
   const profiles=getVisiblePersonas(region);
+  useEffect(()=>{const saved=rememberedWorkspace();setRegion(saved);switchRegion(saved);},[]);
+  function chooseWorkspace(next:Region){setRegion(next);switchRegion(next);}
 
   function enter(id: string) {
     if (pending) return;
@@ -48,7 +50,7 @@ function LoginPage() {
       if(getActiveRegion()!==region)switchRegion(region);
       signIn(id);
       void applyUserLanguage(id);
-      void navigate({ to: "/dashboard" });
+      void navigate({ to: landingForProfile(id) });
     }, 700);
   }
 
@@ -66,22 +68,22 @@ function LoginPage() {
 
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div data-workspace={region} className="workspace-login flex min-h-screen flex-col lg:flex-row">
       {/* Brand panel */}
-      <div className="relative flex min-h-[38vh] flex-1 items-center overflow-hidden bg-[oklch(0.15_0_0)] px-8 py-14 lg:min-h-screen lg:px-16">
+      <div className="relative flex min-h-[38vh] flex-1 items-center overflow-hidden bg-brand-panel px-8 py-14 lg:min-h-screen lg:px-16">
         <div className="atlas-aurora pointer-events-none absolute inset-0" />
         <div className="atlas-dots pointer-events-none absolute inset-0 opacity-40" />
         <div className="relative z-10 max-w-lg">
           <div className="flex items-center gap-3">
-            <span className="size-3.5 rounded-full bg-primary" />
-            <span className="text-2xl font-semibold tracking-tight text-white">
+            <span className="size-3.5 rounded-full bg-workspace" />
+            <span className="text-2xl font-semibold text-brand-ink">
               Atlas Resourcing
             </span>
           </div>
-          <p className="mt-6 text-lg leading-relaxed text-white/70">
-            Agentic resourcing for Deloitte Asia Pacific
+          <p className="mt-6 text-lg leading-relaxed text-brand-muted">
+            {region==='AP'?'Agentic resourcing for Deloitte Asia Pacific':'Central scheduling for Deloitte SEA'}
           </p>
-          <p className="mt-10 max-w-md text-sm leading-relaxed text-white/45">
+          <p className="mt-10 max-w-md text-sm leading-relaxed text-brand-muted">
             Capacity, demand, bench and approvals in one place — with agents that propose, never
             decide. Prototype environment with fictional data.
           </p>
@@ -91,12 +93,13 @@ function LoginPage() {
       {/* Sign-in panel */}
       <div className="flex flex-1 items-center justify-center bg-background px-6 py-12 lg:px-16">
         <div className="w-full max-w-sm">
+          <div className="mb-6 space-y-3"><h2 className="text-sm font-semibold">Choose your workspace</h2><WorkspaceSwitch value={region} onChange={chooseWorkspace} disabled={pending!==null}/></div>
           <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Use your practice credentials or pick a demo profile.
           </p>
 
-          <div className="mt-5 space-y-3"><Select value={region} onValueChange={value=>{const next=value==='SEA'?'SEA':'AP';setRegion(next);switchRegion(next);}}><SelectTrigger aria-label="Region"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="AP">AP</SelectItem><SelectItem value="SEA">SEA</SelectItem></SelectContent></Select><LanguageSettings /></div>
+          <div className="mt-5 space-y-3"><LanguageSettings /></div>
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Work email</Label>
@@ -149,7 +152,7 @@ function LoginPage() {
                 disabled={pending !== null}
                 className="flex h-auto w-full items-center justify-start gap-3 rounded-lg border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] transition-colors hover:border-primary/60 hover:bg-secondary/50 disabled:opacity-60"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-workspace text-sm font-semibold text-workspace-foreground">
                   {p.initials}
                 </span>
                 <span className="min-w-0">
@@ -157,6 +160,7 @@ function LoginPage() {
                   <span className="block truncate text-xs text-muted-foreground">
                     {p.role}{p.context ? `, ${p.context}` : ""}
                   </span>
+                  {p.profileId&&<span className="mt-1 block whitespace-normal text-xs font-normal text-muted-foreground">{p.profileId==='sea-scheduler'?'Dashboard, alerts and booking schedules':p.profileId==='sea-rm-lead'?'SEA workforce and capacity overview':'SEA calendars, settings and permissions'}</span>}
                 </span>
                 {pending === (p.profileId??p.id) ? (
                   <Loader2 className="ml-auto size-4 animate-spin text-muted-foreground" />
