@@ -68,6 +68,16 @@ import { Route as AdminPageRouteImport } from './routes/admin.$page'
 import { Route as PartnerViewRouteImport } from './routes/partner.$view'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
 import { Route as RmTabRouteImport } from './routes/rm.$tab'
+import { Route as SeaAdminRouteImport } from './routes/sea.admin'
+import { Route as SeaCapacityBenchRouteImport } from './routes/sea.capacity-bench'
+import { Route as SeaDashboardRouteImport } from './routes/sea.dashboard'
+import { Route as SeaDataRouteImport } from './routes/sea.data'
+import { Route as SeaMasterScheduleRouteImport } from './routes/sea.master-schedule'
+import { Route as SeaOverviewRouteImport } from './routes/sea.overview'
+import { Route as SeaPipelineRoleFillRouteImport } from './routes/sea.pipeline-role-fill'
+import { Route as SeaReportsRouteImport } from './routes/sea.reports'
+import { Route as SeaSkillSearchRouteImport } from './routes/sea.skill-search'
+import { Route as SeaUtilisationLeakageRouteImport } from './routes/sea.utilisation-leakage'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -364,6 +374,56 @@ const RmTabRoute = RmTabRouteImport.update({
   path: '/rm/$tab',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeaAdminRoute = SeaAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaCapacityBenchRoute = SeaCapacityBenchRouteImport.update({
+  id: '/capacity-bench',
+  path: '/capacity-bench',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaDashboardRoute = SeaDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaDataRoute = SeaDataRouteImport.update({
+  id: '/data',
+  path: '/data',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaMasterScheduleRoute = SeaMasterScheduleRouteImport.update({
+  id: '/master-schedule',
+  path: '/master-schedule',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaOverviewRoute = SeaOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaPipelineRoleFillRoute = SeaPipelineRoleFillRouteImport.update({
+  id: '/pipeline-role-fill',
+  path: '/pipeline-role-fill',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaReportsRoute = SeaReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaSkillSearchRoute = SeaSkillSearchRouteImport.update({
+  id: '/skill-search',
+  path: '/skill-search',
+  getParentRoute: () => SeaRoute,
+} as any)
+const SeaUtilisationLeakageRoute = SeaUtilisationLeakageRouteImport.update({
+  id: '/utilisation-leakage',
+  path: '/utilisation-leakage',
+  getParentRoute: () => SeaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -413,7 +473,7 @@ export interface FileRoutesByFullPath {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
-  '/sea': typeof SeaRoute
+  '/sea': typeof SeaRouteWithChildren
   '/sea-dashboard': typeof SeaDashboardRoute
   '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
@@ -424,6 +484,16 @@ export interface FileRoutesByFullPath {
   '/partner/$view': typeof PartnerViewRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/sea/admin': typeof SeaAdminRoute
+  '/sea/capacity-bench': typeof SeaCapacityBenchRoute
+  '/sea/dashboard': typeof SeaDashboardRoute
+  '/sea/data': typeof SeaDataRoute
+  '/sea/master-schedule': typeof SeaMasterScheduleRoute
+  '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
+  '/sea/reports': typeof SeaReportsRoute
+  '/sea/skill-search': typeof SeaSkillSearchRoute
+  '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -473,7 +543,7 @@ export interface FileRoutesByTo {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
-  '/sea': typeof SeaRoute
+  '/sea': typeof SeaRouteWithChildren
   '/sea-dashboard': typeof SeaDashboardRoute
   '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
@@ -484,6 +554,16 @@ export interface FileRoutesByTo {
   '/partner/$view': typeof PartnerViewRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/sea/admin': typeof SeaAdminRoute
+  '/sea/capacity-bench': typeof SeaCapacityBenchRoute
+  '/sea/dashboard': typeof SeaDashboardRoute
+  '/sea/data': typeof SeaDataRoute
+  '/sea/master-schedule': typeof SeaMasterScheduleRoute
+  '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
+  '/sea/reports': typeof SeaReportsRoute
+  '/sea/skill-search': typeof SeaSkillSearchRoute
+  '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -535,7 +615,7 @@ export interface FileRoutesById {
   '/role-fill': typeof RoleFillRoute
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
-  '/sea': typeof SeaRoute
+  '/sea': typeof SeaRouteWithChildren
   '/sea-dashboard': typeof SeaDashboardRoute
   '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
@@ -546,6 +626,16 @@ export interface FileRoutesById {
   '/partner/$view': typeof PartnerViewRoute
   '/people/$id': typeof PeopleIdRoute
   '/rm/$tab': typeof RmTabRoute
+  '/sea/admin': typeof SeaAdminRoute
+  '/sea/capacity-bench': typeof SeaCapacityBenchRoute
+  '/sea/dashboard': typeof SeaDashboardRoute
+  '/sea/data': typeof SeaDataRoute
+  '/sea/master-schedule': typeof SeaMasterScheduleRoute
+  '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
+  '/sea/reports': typeof SeaReportsRoute
+  '/sea/skill-search': typeof SeaSkillSearchRoute
+  '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -609,6 +699,16 @@ export interface FileRouteTypes {
     | '/partner/$view'
     | '/people/$id'
     | '/rm/$tab'
+    | '/sea/admin'
+    | '/sea/capacity-bench'
+    | '/sea/dashboard'
+    | '/sea/data'
+    | '/sea/master-schedule'
+    | '/sea/overview'
+    | '/sea/pipeline-role-fill'
+    | '/sea/reports'
+    | '/sea/skill-search'
+    | '/sea/utilisation-leakage'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -669,6 +769,16 @@ export interface FileRouteTypes {
     | '/partner/$view'
     | '/people/$id'
     | '/rm/$tab'
+    | '/sea/admin'
+    | '/sea/capacity-bench'
+    | '/sea/dashboard'
+    | '/sea/data'
+    | '/sea/master-schedule'
+    | '/sea/overview'
+    | '/sea/pipeline-role-fill'
+    | '/sea/reports'
+    | '/sea/skill-search'
+    | '/sea/utilisation-leakage'
     | '/admin'
   id:
     | '__root__'
@@ -730,6 +840,16 @@ export interface FileRouteTypes {
     | '/partner/$view'
     | '/people/$id'
     | '/rm/$tab'
+    | '/sea/admin'
+    | '/sea/capacity-bench'
+    | '/sea/dashboard'
+    | '/sea/data'
+    | '/sea/master-schedule'
+    | '/sea/overview'
+    | '/sea/pipeline-role-fill'
+    | '/sea/reports'
+    | '/sea/skill-search'
+    | '/sea/utilisation-leakage'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -781,7 +901,7 @@ export interface RootRouteChildren {
   RoleFillRoute: typeof RoleFillRoute
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
-  SeaRoute: typeof SeaRoute
+  SeaRoute: typeof SeaRouteWithChildren
   SeaDashboardRoute: typeof SeaDashboardRoute
   SeaOverviewRoute: typeof SeaOverviewRoute
   ShortlistsRoute: typeof ShortlistsRoute
@@ -1208,6 +1328,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RmTabRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sea/admin': {
+      id: '/sea/admin'
+      path: '/admin'
+      fullPath: '/sea/admin'
+      preLoaderRoute: typeof SeaAdminRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/capacity-bench': {
+      id: '/sea/capacity-bench'
+      path: '/capacity-bench'
+      fullPath: '/sea/capacity-bench'
+      preLoaderRoute: typeof SeaCapacityBenchRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/dashboard': {
+      id: '/sea/dashboard'
+      path: '/dashboard'
+      fullPath: '/sea/dashboard'
+      preLoaderRoute: typeof SeaDashboardRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/data': {
+      id: '/sea/data'
+      path: '/data'
+      fullPath: '/sea/data'
+      preLoaderRoute: typeof SeaDataRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/master-schedule': {
+      id: '/sea/master-schedule'
+      path: '/master-schedule'
+      fullPath: '/sea/master-schedule'
+      preLoaderRoute: typeof SeaMasterScheduleRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/overview': {
+      id: '/sea/overview'
+      path: '/overview'
+      fullPath: '/sea/overview'
+      preLoaderRoute: typeof SeaOverviewRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/pipeline-role-fill': {
+      id: '/sea/pipeline-role-fill'
+      path: '/pipeline-role-fill'
+      fullPath: '/sea/pipeline-role-fill'
+      preLoaderRoute: typeof SeaPipelineRoleFillRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/reports': {
+      id: '/sea/reports'
+      path: '/reports'
+      fullPath: '/sea/reports'
+      preLoaderRoute: typeof SeaReportsRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/skill-search': {
+      id: '/sea/skill-search'
+      path: '/skill-search'
+      fullPath: '/sea/skill-search'
+      preLoaderRoute: typeof SeaSkillSearchRouteImport
+      parentRoute: typeof SeaRoute
+    }
+    '/sea/utilisation-leakage': {
+      id: '/sea/utilisation-leakage'
+      path: '/utilisation-leakage'
+      fullPath: '/sea/utilisation-leakage'
+      preLoaderRoute: typeof SeaUtilisationLeakageRouteImport
+      parentRoute: typeof SeaRoute
+    }
   }
 }
 
@@ -1222,6 +1412,34 @@ const AdminRouteChildren: AdminRouteChildren = {
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface SeaRouteChildren {
+  SeaAdminRoute: typeof SeaAdminRoute
+  SeaCapacityBenchRoute: typeof SeaCapacityBenchRoute
+  SeaDashboardRoute: typeof SeaDashboardRoute
+  SeaDataRoute: typeof SeaDataRoute
+  SeaMasterScheduleRoute: typeof SeaMasterScheduleRoute
+  SeaOverviewRoute: typeof SeaOverviewRoute
+  SeaPipelineRoleFillRoute: typeof SeaPipelineRoleFillRoute
+  SeaReportsRoute: typeof SeaReportsRoute
+  SeaSkillSearchRoute: typeof SeaSkillSearchRoute
+  SeaUtilisationLeakageRoute: typeof SeaUtilisationLeakageRoute
+}
+
+const SeaRouteChildren: SeaRouteChildren = {
+  SeaAdminRoute: SeaAdminRoute,
+  SeaCapacityBenchRoute: SeaCapacityBenchRoute,
+  SeaDashboardRoute: SeaDashboardRoute,
+  SeaDataRoute: SeaDataRoute,
+  SeaMasterScheduleRoute: SeaMasterScheduleRoute,
+  SeaOverviewRoute: SeaOverviewRoute,
+  SeaPipelineRoleFillRoute: SeaPipelineRoleFillRoute,
+  SeaReportsRoute: SeaReportsRoute,
+  SeaSkillSearchRoute: SeaSkillSearchRoute,
+  SeaUtilisationLeakageRoute: SeaUtilisationLeakageRoute,
+}
+
+const SeaRouteWithChildren = SeaRoute._addFileChildren(SeaRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1271,7 +1489,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoleFillRoute: RoleFillRoute,
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
-  SeaRoute: SeaRoute,
+  SeaRoute: SeaRouteWithChildren,
   SeaDashboardRoute: SeaDashboardRoute,
   SeaOverviewRoute: SeaOverviewRoute,
   ShortlistsRoute: ShortlistsRoute,

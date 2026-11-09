@@ -10,6 +10,8 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { getPersona, landingForProfile } from '@/data/session';
+import { redirect } from '@tanstack/react-router';
 import { LanguageProvider } from '@/components/language-provider';
 
 import appCss from "../styles.css?url";
@@ -77,6 +79,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad:({location})=>{if(typeof window==='undefined')return;const viewer=getPersona();if(viewer?.profileId?.startsWith('sea-')&&location.pathname!=='/'&&!location.pathname.startsWith('/sea/')&&!['/sea','/sea-dashboard','/sea-overview'].includes(location.pathname))throw redirect({to:landingForProfile(viewer.profileId),replace:true});},
   validateSearch: (search:Record<string,unknown>):{rmFilters?:GlobalFilters} => { const rmFilters=search['rmFilters']===undefined?undefined:parseGlobalFilters(search['rmFilters']);return rmFilters===undefined?{}:{rmFilters}; },
   search: {middlewares:[retainSearchParams(['rmFilters'])]},
   head: () => ({
