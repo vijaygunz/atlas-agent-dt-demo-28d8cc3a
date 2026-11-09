@@ -21,7 +21,7 @@ export function rememberUploadMapping(headers:string[],mapping:UploadMapping){co
 export function uploadCellIntent(value:string,mode:UploadMode){return !value.trim()?mode==='Update'?'unchanged':'remove':Number(value)===0?'remove':'set';}
 export function sampleUploadSheets(asOf=new Date(),data=getSeaData()):UploadSheet[]{
  const projects=data.engagements.filter(e=>e.country==='Singapore').slice(0,2);
- const people=data.practitioners.filter(p=>p.homeCountry==='Singapore').slice(2,10);
+ const people=data.practitioners.filter(p=>p.homeCountry==='Singapore').slice(4,12);
  const weeks=Array.from({length:12},(_,i)=>weekAt(i,asOf).startDate),first=weeks[0]??'';
  const common=people.map((p,i)=>{const e=projects[i%2];if(!e)throw Error('Missing sample project');return [e.engagementCode??'',e.name,p.employeeId,p.name,p.levelBand,'Delivery support',getSeaSettings().activityTypes[0]??'Billable','Sold'];});
  const hours=people.map((p,i)=>i===1?2:Math.min(16,p.workingDays.length*4));
