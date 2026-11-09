@@ -12,12 +12,14 @@ export interface SeaSettings {
 }
 export const seaSettingsStore = createLocalList<SeaSettings>('atlas-sea-settings');
 export const seaChanges = createLocalList<{id:string;who:string;when:string;detail:string}>('atlas-sea-admin-changes');
+let defaults:SeaSettings|undefined;
 export function getSeaSettings(): SeaSettings {
-  return seaSettingsStore.all()[0] ?? {
+  if(!defaults)defaults={
     id:'SEA', profile: structuredClone(REGION_PROFILES.SEA), activityTypes:['Client delivery','Pursuit','Training','Internal','Leave'], fyStart:'06-01',
     restrictedFields:Object.fromEntries(SEA_FIELDS.map(field=>[field,['SEA RM Lead','SEA Admin']])),
     holidays:seedHolidays().filter(h=>['SG','MY','ID','TH','VN','PH'].includes(h.country)),
   };
+  return seaSettingsStore.all()[0] ?? defaults;
 }
 registerRegionProfileOverride(region=>region==='SEA'?seaSettingsStore.all()[0]?.profile:undefined);
 registerSeaCalendar(()=>getSeaSettings());

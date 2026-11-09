@@ -11,7 +11,7 @@ import { formatDate } from '@/locales/i18n';
 const numberFields=[['forecastWeeks','Forecast weeks'],['standardWeekHours','Standard weekly hours'],['overallocationHours','Over-allocation hours'],['benchAlertWeeks','Bench alert weeks'],['upcomingBenchWeeks','Upcoming bench weeks'],['partialAvailabilityPct','Partial availability %'],['highWinStartWeeks','High-win start weeks'],['fullDayLeaveHours','Full-day leave hours']] as const;
 export function SeaAdminPage(){
  seaSettingsStore.useVersion();seaChanges.useVersion();
- const [draft,setDraft]=useState(getSeaSettings),[message,setMessage]=useState(''),[holiday,setHoliday]=useState({country:'SG' as HolidayCountry,date:'2026-12-25',name:''});
+ const [draft,setDraft]=useState(()=>structuredClone(getSeaSettings())),[message,setMessage]=useState(''),[holiday,setHoliday]=useState({country:'SG' as HolidayCountry,date:'2026-12-25',name:''});
  const changes=seaChanges.all(),last=changes[0];
  return <div className="space-y-6">
   <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">{last?`Last changed by ${last.who} on ${formatDate(last.when,{dateStyle:'medium',timeStyle:'short'})}`:'No changes recorded'}</p><Button onClick={()=>{try{saveSeaSettings(draft);setMessage('Settings saved.');}catch(e){setMessage(e instanceof Error?e.message:'Settings could not be saved.');}}}>Save settings</Button></div>
