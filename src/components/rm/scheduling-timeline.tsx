@@ -26,6 +26,8 @@ import { ClientScheduling } from './client-scheduling';
 import { candidateBooking, type ClientRole, type StaffingGap, type ClientBooking } from '@/data/client-scheduling';
 import { usePresentationPreference } from '@/components/layout/presentation-settings';
 import type { Practitioner } from '@/data/types';
+import {WeekPlanner} from '@/components/people/workforce-editor';
+import {datedPatterns} from '@/data/workforce-patterns';
 
 const KIND_LABELS: Record<TimelineKind, string> = { confirmed: 'Confirmed', soft: 'Soft-booked', proposed: 'Proposed by agent', pursuit: 'Pursuit hold', leave: 'Leave', internal: 'Training / internal' };
 const kindLabel = (kind: TimelineKind) => t(`timeline_kind_${kind}`, { defaultValue: KIND_LABELS[kind] });
@@ -43,6 +45,7 @@ export function SchedulingTimeline({targetEngagement,initialView='resource'}:{ta
   const stageVersion = stageOverrides.useVersion();
   const editVersion = savedBookingEdits.useVersion();
   const datesVersion = bookingDates.useVersion();
+  const patternVersion=datedPatterns.useVersion();
   const [editMode,setEditMode] = useState(false);
   const [boardView,setBoardView] = useState(initialView);
   useEffect(()=>{setBoardView(initialView);},[initialView,targetEngagement]);
@@ -80,7 +83,7 @@ export function SchedulingTimeline({targetEngagement,initialView='resource'}:{ta
       const bars = projectBars(p.id,timelineBars(p, bookings, anchor, i),drafts).filter(b => b.end >= start && b.start <= end);
       return { p, bars, util: valid ? rangeUtilisation(p, bookings, start, end, anchor) : 0, height: compact ? Math.max(28, 2 + (Math.max(-1, ...bars.map(b => b.lane)) + 1) * 26) : Math.max(76, 28 + (Math.max(-1, ...bars.map(b => b.lane)) + 1) * 26) };
     });
-  }, [viewing.scopeKey, version, ganttVersion, teamVersion, stageVersion, editVersion,datesVersion,holidayVersion,drafts, compact, anchor, start, end, valid]);
+  }, [viewing.scopeKey, version, ganttVersion, teamVersion, stageVersion, editVersion,datesVersion,holidayVersion,patternVersion,drafts, compact, anchor, start, end, valid]);
   const rows = useMemo(() => {
     const groups = new Map<string, typeof people>();
     people.forEach(person => { const key = groupBy === 'offering' ? person.p.offering : person.p.levelBand; const group = groups.get(key) ?? []; group.push(person); groups.set(key, group); });
@@ -138,6 +141,7 @@ export function SchedulingTimeline({targetEngagement,initialView='resource'}:{ta
       <label className="space-y-1 text-xs text-muted-foreground">From<Input aria-label="Timeline start date" type="date" value={start} onChange={e => e.target.value && setStart(e.target.value)} className="w-40 text-foreground" /></label>
       <label className="space-y-1 text-xs text-muted-foreground">To<Input aria-label="Timeline end date" type="date" value={end} onChange={e => e.target.value && setEnd(e.target.value)} className="w-40 text-foreground" /></label>
       <Button variant="outline" onClick={jumpToday}><LocateFixed className="size-4" />Jump to today</Button>
+      {viewing.isRm&&<WeekPlanner people={viewing.people.filter(p=>viewing.actIds.has(p.id))}/>}
       <Select value={groupBy} onValueChange={v => { setGroupBy(v); setCollapsed(new Set()); }}><SelectTrigger aria-label="Group by" className="w-40"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="offering">By offering</SelectItem><SelectItem value="level">By level</SelectItem></SelectContent></Select>
       <form className="flex min-w-0 gap-1" onSubmit={e => { e.preventDefault(); jumpPerson(); }}><Input aria-label="Jump to person" placeholder="Find a person" value={query} onChange={e => setQuery(e.target.value)} className="w-44" /><Button type="submit" size="icon" variant="outline" aria-label="Find person" title="Find person"><Search className="size-4" /></Button></form>
     </div>
