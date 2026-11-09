@@ -5,8 +5,8 @@
     "source": "en",
     "reviewed": false,
     "complete": true,
-    "translatedKeys": 3066,
-    "totalKeys": 3066,
+    "translatedKeys": 3067,
+    "totalKeys": 3067,
     "translationMethod": "Machine-translated draft; existing translations retained; native-speaker review required",
     "englishFallbackKeys": 41
   },
@@ -3075,5 +3075,6 @@
   "copy_877c157c970d8289": "Engagement Partner (Susan) extends the team for Phase 2; fit to budget",
   "copy_2a671a6d7fd1b1bb": "Demo reset",
   "copy_b88989d28fc51d10": "Reset the demo?",
-  "copy_6ea8df5206979ba2": "This clears all demo changes in this browser, including pricing uploads, booking dates, RFP watches and scenario data. Your sign-in and language choices are kept."
+  "copy_6ea8df5206979ba2": "This clears all demo changes in this browser, including pricing uploads, booking dates, RFP watches and scenario data. Your sign-in and language choices are kept.",
+  "copy_a84622eb4d6bab46": "Sent to {{value0}} for approval ({{value1}} {{value2}})"
 }
