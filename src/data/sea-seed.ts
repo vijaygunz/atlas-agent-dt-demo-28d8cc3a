@@ -93,8 +93,8 @@ export function getSeaData():SeaDataset {
   cached??=generateSeaData();
   for(const edit of seaBookingEdits.all()){
     const index=cached.allocations.findIndex(a=>a.id===edit.id);
-    if(index>=0)cached.allocations.splice(index,1);
-    if(edit.value)cached.allocations.push(structuredClone(edit.value));
+    if(index>=0){if(edit.value)cached.allocations[index]=structuredClone(edit.value);else cached.allocations.splice(index,1);}
+    else if(edit.value)cached.allocations.push(structuredClone(edit.value));
   }
   for(const transfer of [...seaTransfers.all()].sort((a,b)=>a.date.localeCompare(b.date))){
     if(transfer.date>new Date().toISOString().slice(0,10))continue;
