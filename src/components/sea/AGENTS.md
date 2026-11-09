@@ -1,0 +1,3 @@
+- SEA routes use explicit SEA data selectors and the /sea parent's URL search contract; AP navigation arrays remain unchanged.
+- SEA Admin overrides, public holidays and change logs are browser-local and region-isolated; prototype persona guards are not production authorization.
+- SEA pages skip AP data hydration and RM ownership subscriptions so full-firm AP work cannot block the SEA shell.

@@ -26,6 +26,8 @@ export const REGION_PROFILES: Record<Region, RegionProfile> = {
 let activeRegion: Region = 'AP';
 export function getActiveRegion(): Region { return activeRegion; }
 export function setActiveRegion(region: Region) { activeRegion = region; }
-export function getRegionProfile(region: Region = getActiveRegion()): RegionProfile { return REGION_PROFILES[region]; }
+let profileOverride: ((region:Region)=>RegionProfile|undefined) | undefined;
+export function registerRegionProfileOverride(reader:(region:Region)=>RegionProfile|undefined) { profileOverride=reader; }
+export function getRegionProfile(region: Region = getActiveRegion()): RegionProfile { return profileOverride?.(region) ?? REGION_PROFILES[region]; }
 export function regionFromCountry(country: string): Region { return (SEA_COUNTRIES as readonly string[]).includes(country) ? 'SEA' : 'AP'; }
 export function countryInRegion(country: string, region: Region = getActiveRegion()): boolean { return region === 'AP' || regionFromCountry(country) === 'SEA'; }

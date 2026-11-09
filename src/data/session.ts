@@ -137,7 +137,7 @@ export function getVisiblePersonas(region:Region=getActiveRegion()):DemoPersona[
 function readStorage(key:string){try{return typeof window==='undefined'?null:window.localStorage.getItem(key);}catch{return null;}}
 function saveStorage(key:string,value:string|null){try{if(typeof window==='undefined')return;if(value===null)window.localStorage.removeItem(key);else window.localStorage.setItem(key,value);}catch{/* Workspace selection still works with storage blocked. */}}
 export function rememberedWorkspace():Region{return readStorage('atlas-region')==='SEA'?'SEA':'AP';}
-export function landingForProfile(id:string){return id==='sea-admin'?'/admin':id==='sea-scheduler'?'/sea-dashboard':id==='sea-rm-lead'?'/sea-overview':'/dashboard';}
+export function landingForProfile(id:string){return id==='sea-admin'?'/sea/admin':id==='sea-scheduler'?'/sea/dashboard':id==='sea-rm-lead'?'/sea/overview':'/dashboard';}
 export function hasBothWorkspaces(persona:DemoPersona|null=getPersona()){return persona?.id==='regional-managing-partner'||persona?.profileId==='sea-admin'||persona?.profileId==='sea-rm-lead';}
 export function switchSignedInWorkspace(region:Region):boolean{
  if(!hasBothWorkspaces())return false;

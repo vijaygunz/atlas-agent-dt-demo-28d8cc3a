@@ -210,6 +210,7 @@
 }
 
 .workspace-login[data-workspace="SEA"], .workspace-segments[data-workspace="SEA"] { --workspace: #2652A0; --workspace-foreground: oklch(1 0 0); }
+.app-layout[data-workspace="SEA"] { --workspace: #2652A0; --workspace-foreground: oklch(1 0 0); --primary: var(--workspace); --primary-foreground: var(--workspace-foreground); --ring: var(--workspace); }
 .workspace-login[data-workspace="SEA"] { --primary: var(--workspace); --primary-foreground: var(--workspace-foreground); --ring: var(--workspace); }
 .workspace-login .atlas-aurora { background: linear-gradient(135deg, var(--workspace), transparent 65%); opacity: 0.24; }
 .workspace-login h1, .workspace-login h2 { letter-spacing: 0; }

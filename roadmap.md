@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Build isolated /sea workspace routes, ordered navigation, shared search and URL filters; Singapore filters persist across navigation and reload
+- [x] Add SEA-only audited Admin settings; save/reload, audited forecast change from 12 to 18 weeks and engagement search verified; 15 tests pass
+- [ ] Final SEA-to-AP direct-link blocking and AP browser navigation verification were interrupted by page timeouts; AP navigation arrays remain unchanged
+
 - [x] Update workspace sign-in segments, safely remembered choice, green/blue accents and SEA persona landing destinations, preserving language/long-text/email/password controls
 - [x] Verify two-click SEA entry, Scheduler alerts / Lead overview / Admin landings, AP Lisa entry, no-reload leader/Rob switching; selected accent contrast AP 9.26:1 and SEA 7.51:1 in light/dark. 15 data/workspace tests and locale checks pass.
 

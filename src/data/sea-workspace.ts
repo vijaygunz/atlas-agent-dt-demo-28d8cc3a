@@ -1,0 +1,59 @@
+import { getSeaData } from './sea-seed';
+import { getPersona } from './session';
+import { createLocalList } from './local-store';
+import { getSeaSettings } from './sea-settings';
+import { getRegionProfile } from '@/config/regions';
+import { workforceOfferings } from './workforce-org';
+import type { Allocation } from './types';
+
+export const SEA_PAGES = [
+  {slug:'dashboard',label:'Dashboard & Alerts'}, {slug:'overview',label:'SEA overview',role:'sea-rm-lead'},
+  {slug:'master-schedule',label:'Master Schedule'}, {slug:'capacity-bench',label:'Capacity & Bench'},
+  {slug:'pipeline-role-fill',label:'Pipeline & Role fill'}, {slug:'skill-search',label:'Skill Search'},
+  {slug:'utilisation-leakage',label:'Utilisation Leakage'}, {slug:'reports',label:'Reports'},
+  {slug:'data',label:'Data'}, {slug:'admin',label:'Admin',role:'sea-admin'},
+] as const;
+export type SeaPage = typeof SEA_PAGES[number]['slug'];
+export function canAccessSeaPage(page:string,profile=getPersona()?.profileId) {
+  const entry=SEA_PAGES.find(p=>p.slug===page);
+  return !!entry && !!profile && ['sea-scheduler','sea-rm-lead','sea-admin'].includes(profile) && (!('role' in entry)||entry.role===profile);
+}
+export const SEA_FILTER_KEYS=['country','level','offering','employee','engagement','bookingStatus','activityType'] as const;
+export type SeaFilterKey=typeof SEA_FILTER_KEYS[number];
+export type SeaFilters=Partial<Record<SeaFilterKey,string[]>>;
+export function parseSeaFilters(value:unknown):SeaFilters {
+  if(typeof value==='string'){try{value=JSON.parse(value);}catch{return {};}}
+  if(!value||typeof value!=='object')return {};
+  const result:SeaFilters={};
+  for(const key of SEA_FILTER_KEYS){const raw=(value as Record<string,unknown>)[key];if(Array.isArray(raw)){const values=[...new Set(raw.filter((v):v is string=>typeof v==='string'))];if(values.length)result[key]=values;}}
+  return result;
+}
+export const seaSavedFilters=createLocalList<{id:string;user:string;name:string;filters:SeaFilters}>('atlas-sea-saved-filters');
+export function seaOffering(id:string){return workforceOfferings.find(o=>o.id===id)?.name??id;}
+export function seaBookingBand(a:Allocation) { return a.status==='confirmed'?'Sold':a.status==='soft-hold'?'High Win':'Low Win'; }
+export function seaActivity(a:Allocation) { const e=getSeaData().engagements.find(e=>e.id===a.engagementId); return e?'Client delivery':'Internal'; }
+const matches=(list:string[]|undefined,value:string)=>!list?.length||list.includes(value);
+export function seaScope(filters:SeaFilters) {
+  const d=getSeaData();
+  const bookings=d.allocations.filter(a=>matches(filters.engagement,a.engagementId)&&matches(filters.bookingStatus,seaBookingBand(a))&&matches(filters.activityType,seaActivity(a)));
+  const ids=new Set(bookings.map(a=>a.practitionerId));
+  const bookingFilter=!!(filters.engagement?.length||filters.bookingStatus?.length||filters.activityType?.length);
+  const people=d.practitioners.filter(p=>matches(filters.country,p.homeCountry)&&matches(filters.level,p.levelBand)&&matches(filters.offering,p.offeringId)&&matches(filters.employee,p.id)&&(!bookingFilter||ids.has(p.id)));
+  const peopleIds=new Set(people.map(p=>p.id));
+  const scopedBookings=bookings.filter(a=>peopleIds.has(a.practitionerId));
+  const engagements=d.engagements.filter(e=>matches(filters.country,e.country??'')&&matches(filters.engagement,e.id)&&(!filters.offering?.length||people.some(p=>p.capability===e.capability)));
+  const opportunities=d.opportunities.filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,d.engagements.find(e=>e.opportunityCode===o.id)?.id??'')&&matches(filters.bookingStatus,Object.entries(getRegionProfile('SEA').winBands).find(([,v])=>v===o.probabilityPct)?.[0]??'Low Win')&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||people.some(p=>p.capability===o.capability))&&(!filters.activityType?.length||filters.activityType.includes('Client delivery')));
+  return {people,bookings:scopedBookings,engagements,opportunities,total:d.practitioners.length};
+}
+export function seaFilterOptions() {
+  const d=getSeaData();const option=(value:string,label=value)=>({value,label,group:''});
+  return {
+    country:[...new Set(d.practitioners.map(p=>p.homeCountry))].map(v=>option(v)),
+    level:[...new Set(d.practitioners.map(p=>p.levelBand))].map(v=>option(v)),
+    offering:[...new Set(d.practitioners.map(p=>p.offeringId))].map(v=>option(v,seaOffering(v))),
+    employee:d.practitioners.map(p=>option(p.id,`${p.name} · ${p.id}`)),
+    engagement:d.engagements.map(e=>option(e.id,`${e.engagementCode} · ${e.name}`)),
+    bookingStatus:Object.keys(getRegionProfile('SEA').winBands).map(v=>option(v)),
+    activityType:getSeaSettings().activityTypes.map(v=>option(v)),
+  };
+}

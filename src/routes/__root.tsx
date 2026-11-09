@@ -7,9 +7,13 @@ import {
   HeadContent,
   Scripts,
   retainSearchParams,
+  useRouterState,
+  useNavigate,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { getPersona, landingForProfile, useSession } from '@/data/session';
+import { redirect } from '@tanstack/react-router';
 import { LanguageProvider } from '@/components/language-provider';
 
 import appCss from "../styles.css?url";
@@ -77,6 +81,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad:({location})=>{if(typeof window==='undefined')return;const viewer=getPersona();if(viewer?.profileId?.startsWith('sea-')&&location.pathname!=='/'&&!location.pathname.startsWith('/sea/')&&!['/sea','/sea-dashboard','/sea-overview'].includes(location.pathname))throw redirect({to:landingForProfile(viewer.profileId),replace:true});},
   validateSearch: (search:Record<string,unknown>):{rmFilters?:GlobalFilters} => { const rmFilters=search['rmFilters']===undefined?undefined:parseGlobalFilters(search['rmFilters']);return rmFilters===undefined?{}:{rmFilters}; },
   search: {middlewares:[retainSearchParams(['rmFilters'])]},
   head: () => ({
@@ -124,13 +129,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const session=useSession(),viewer=typeof window==='undefined'?session:getPersona(),navigate=useNavigate();
+  const pathname=useRouterState({select:s=>s.location.pathname});
+  const blocked=!!viewer?.profileId?.startsWith('sea-')&&pathname!=='/'&&!pathname.startsWith('/sea/');
+  useEffect(()=>{if(blocked&&viewer?.profileId)void navigate({to:landingForProfile(viewer.profileId),replace:true});},[blocked,viewer?.profileId,navigate]);
   const {rmFilters}=Route.useSearch();
   useEffect(()=>{setGlobalFilters(rmFilters??{});},[JSON.stringify(rmFilters)]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <LanguageProvider><Outlet /></LanguageProvider>
+      <LanguageProvider>{blocked?null:<Outlet />}</LanguageProvider>
     </QueryClientProvider>
   );
 }
