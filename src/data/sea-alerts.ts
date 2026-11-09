@@ -61,12 +61,12 @@ export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{
        let daily=0,estimated=false;const dailyIds:string[]=[];
        for(const {booking,hours:weekly} of cap.lines){
          const explicit=cap.days.some(d=>Object.prototype.hasOwnProperty.call(booking.hoursByDay??{},d.date));
-         const h=explicit?booking.hoursByDay?.[day.date]??0:patternTotal?weekly*day.patternHours/patternTotal:0;
+         const h=cap.lines.find(l=>l.booking.id===booking.id)?.daily.find(d=>d.date===day.date)?.bookedHours??0;
          daily+=h;if(h>0){dailyIds.push(booking.engagementId);estimated ||= !explicit;}
        }
        const details={...identity,engagementIds:[...new Set(dailyIds)],date:day.date,estimated};
        if(overlap&&daily-day.availableHours>overlap.threshold)emit('overlap',`${p.employeeId}-${day.date}`,w,daily-day.availableHours,`${p.name}: ${daily}h booked against ${day.availableHours}h available on ${commencingLabel(day.date)}.`,details);
-       const clash=active.get('leave-holiday'),clashHours=day.holiday?daily:day.leaveHours>0?Math.max(0,daily-day.availableHours):0;
+       const clash=active.get('leave-holiday'),clashHours=day.holidayHours>0&&day.holidayHours<8||day.approvedLeaveHours>0&&day.approvedLeaveHours<8?Math.max(0,daily-day.availableHours):0;
        if(clash&&clashHours>clash.threshold)emit('leave-holiday',`${p.employeeId}-${day.date}`,w,clashHours,`${p.name}: booking clashes with ${day.holiday?'a public holiday':'leave'} on ${commencingLabel(day.date)}.`,details);
      }
    }
