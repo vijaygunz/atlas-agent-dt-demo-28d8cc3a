@@ -5,13 +5,18 @@ import {signIn} from '@/data/session';
 import {setRmUser} from '@/data/rm-viewing';
 import {isScenarioSandbox,SCENARIO_MODE_KEY} from '@/data/scenario-mode';
 import {endDemoTour} from './demo-tour';
-import {t} from '@/locales/i18n';
+import {translateCopy} from '@/locales/i18n';
+import {supportRequests} from '@/data/partner';
+import {pricingVersions} from '@/data/pricing-import';
+import {getAllHolds} from '@/data/request-store';
+import {rfpPursuits} from '@/data/rfp-teams';
+import {savedBookingEdits} from '@/data/scheduling-edits';
 let active:Driver|null=null;
 let cleanup:(()=>void)|undefined;
 export function endScenarioTour(){cleanup?.();cleanup=undefined;active?.destroy();active=null;}
 export function scenarioElement(selector:string):HTMLElement|null{
  const [kind,...parts]=selector.split(':');const text=parts.join(':');
- if(kind==='button'||kind==='link')return [...document.querySelectorAll<HTMLElement>(kind==='button'?'button':'a')].find(el=>el.getClientRects().length>0&&(el.textContent?.trim().startsWith(text)||el.textContent?.trim().startsWith(t(text))))??null;
+ if(kind==='button'||kind==='link')return [...document.querySelectorAll<HTMLElement>(kind==='button'?'button':'a')].find(el=>el.getClientRects().length>0&&(el.textContent?.trim().startsWith(text)||el.textContent?.trim().startsWith(String(translateCopy(text)))))??null;
  return document.querySelector<HTMLElement>(selector);
 }
 export function resetScenarios(startId?:string){
@@ -26,6 +31,8 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
  if(!isScenarioSandbox()){resetScenarios(id);return;}
  endScenarioTour();endDemoTour();signIn(scenario.persona);if(scenario.persona==='resource-manager')setRmUser('rm-lisa');
  let index=0;let busy=false;let completed=false;
+ const baseline={pricing:pricingVersions.all().length,holds:getAllHolds().length,rfp:rfpPursuits.all().length,edits:savedBookingEdits.all().length};
+ const resultReady=()=>id==='pricing'?pricingVersions.all().length>baseline.pricing:id==='uplift'?getAllHolds().length>baseline.holds:id==='rfp'?rfpPursuits.all().length>baseline.rfp:id==='bid'?supportRequests.all().filter(r=>r.status==='approved').length>=2:savedBookingEdits.all().length>baseline.edits;
  async function show(){
   cleanup?.();cleanup=undefined; const step=scenario?.steps[index];if(!step)return endScenarioTour();
   if(step.persona){signIn(step.persona);if(step.persona==='resource-manager')setRmUser('rm-lisa');}
@@ -33,12 +40,12 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   const started=Date.now();let el=scenarioElement(step.selector);while(!el&&Date.now()-started<6000){await new Promise(r=>setTimeout(r,100));el=scenarioElement(step.selector);}
   if(!active)return;
   completed=!step.gate;
-  active.highlight({...(el?{element:el}:{}),popover:{title:`Step ${index+1} of ${scenario?.steps.length}: ${step.caption}`,description:el?'': 'Open the named action to continue.',showButtons:['next','close'],nextBtnText:index===scenario?.steps.length-1?'Finish':'Next',onNextClick:()=>{if(!completed)return;void next();}}});
+  active.highlight({...(el?{element:el}:{}),popover:{title:`Step ${index+1} of ${scenario?.steps.length}: ${step.caption}`,description:el?'Complete the highlighted action, then choose Next.': 'Open the named action to continue.',showButtons:['next','close'],nextBtnText:index===scenario?.steps.length-1?'Finish':'Next',onNextClick:()=>{if(!completed)return;const following=scenario?.steps[index+1];if(following?.selector==='[data-scenario="result"]'&&!resultReady()){const description=document.querySelector('.driver-popover-description');if(description)description.textContent='Finish saving the change before reviewing its result.';return;}void next();}}});
   const eventName=step.gate?.startsWith('change:')?'change':'click';const targetSelector=step.gate?.replace(/^change:/,'');
   const listener=(event:Event)=>{const target=targetSelector?scenarioElement(targetSelector):null;if(target&&event.target instanceof Node&&target.contains(event.target)){completed=true;}};
   if(step.gate){document.addEventListener(eventName,listener,true);cleanup=()=>document.removeEventListener(eventName,listener,true);}
  }
  async function next(){if(busy)return;busy=true;index++;await show();busy=false;}
- active=driver({animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,popoverClass:'atlas-tour',allowClose:true,overlayOpacity:0,disableActiveInteraction:false,stagePadding:5,onDestroyed:()=>{cleanup?.();cleanup=undefined;active=null;}});
+ active=driver({animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,popoverClass:'atlas-tour',allowClose:true,overlayOpacity:0,disableActiveInteraction:false,stagePadding:5,onPopoverRender:()=>{document.querySelector<HTMLElement>('.driver-overlay')?.style.setProperty('pointer-events','none');document.querySelector<HTMLElement>('.driver-active-element')?.style.setProperty('pointer-events','auto');},onDestroyed:()=>{cleanup?.();cleanup=undefined;active=null;}});
  await show();
 }
