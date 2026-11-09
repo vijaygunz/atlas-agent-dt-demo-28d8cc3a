@@ -9,7 +9,7 @@ const from=new Date('2026-11-09T12:00:00Z'),data=generateSeaData(from);
 const thai=data.practitioners.find(p=>p.homeCountry==='Thailand'&&p.contractedFte===1&&!p.onLeave.length),sg=data.practitioners[2];
 if(!thai||!sg)throw Error('Missing fixtures');
 const p=thai,s=sg,source=data.allocations.find(b=>b.practitionerId===p.employeeId);if(!source)throw Error('Missing booking');
-const booking={...source,startWeek:0,endWeek:0,hoursByWeek:{'2026-11-09':40},hoursByDay:undefined};
+const booking={...source,startWeek:0,endWeek:0,hoursByWeek:{'2026-11-09':40},hoursByDay:{}};
 beforeEach(()=>{switchRegion('SEA');signIn('sea-admin');seaSettingsStore.set([]);seaDayLeave.set([]);});
 afterEach(()=>{seaSettingsStore.set([]);seaDayLeave.set([]);switchRegion('AP');});
 it('Thai holiday removes 8 booked hours, shows the reason and leaves Singapore unchanged; removal restores hours',()=>{
