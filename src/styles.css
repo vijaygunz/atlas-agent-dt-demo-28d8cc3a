@@ -212,7 +212,7 @@
 .workspace-login[data-workspace="SEA"], .workspace-segments[data-workspace="SEA"] { --workspace: #2652A0; --workspace-foreground: oklch(1 0 0); }
 .workspace-login .atlas-aurora { background: linear-gradient(135deg, var(--workspace), transparent 65%); opacity: 0.24; }
 .workspace-login h1, .workspace-login h2 { letter-spacing: 0; }
-.workspace-login .workspace-segments [data-state="on"]:hover { background-color: var(--workspace); color: var(--workspace-foreground); }
+.workspace-segments [data-state="on"], .workspace-segments [data-state="on"]:hover { background-color: var(--workspace); color: var(--workspace-foreground); }
 .roster-grid { display: grid; grid-template-columns: 240px repeat(13, minmax(76px, 1fr)); }
 
 /* Presentation-only density; booking/capacity rules remain unchanged. */
