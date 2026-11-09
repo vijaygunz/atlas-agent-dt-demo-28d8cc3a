@@ -137,7 +137,7 @@ function PersonPage() {
                 <WorkforceChips person={p}/>
               </div>
               <p className="text-sm text-muted-foreground">
-                {p.city}, {p.homeCountry} · {p.id}
+                {p.city}, {p.homeCountry}
               </p>
               <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
                 <div><dt className="inline text-muted-foreground">Current engagement: </dt><dd className="inline">{currentEng ? `${currentEng.name} (${currentEng.client}) · ${current!.percent}%` : "None — on the bench"}</dd></div>

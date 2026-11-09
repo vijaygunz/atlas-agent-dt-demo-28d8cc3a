@@ -7,7 +7,7 @@ import type { Engagement, Grade, Practitioner } from './types';
 import type { ResourceRequest } from './request';
 import { getGlobalFilters } from './rm-global-filters';
 import { getSkillGroups } from './skill-taxonomy';
-import { importedTargets, importedRoles } from './pricing-demand';
+import { importedTargets, importedRoles, pricingRoleLabel } from './pricing-demand';
 
 export interface ClientBooking { person: Practitioner; bar: TimelineBar; snapshot: BookingSnapshot }
 export interface ClientRole { id: string; engagement: Engagement; grade: Grade; skills: string[]; start: string; end: string; percent: number; bookings: ClientBooking[]; explicit: boolean; name?:string; weekly?:{date:string;hours:number}[] }
@@ -36,8 +36,8 @@ export function clientSchedule(people:readonly {p:Practitioner;bars:TimelineBar[
  return targets.filter(e=>countries.has(e.country)&&(!filters.engagementCode?.length||filters.engagementCode.includes(e.engagementCode??''))&&(!filters.opportunityCode?.length||filters.opportunityCode.includes(e.opportunityCode??''))&&(capabilities.has(e.capability)||bookings.some(b=>b.snapshot.engagementId===e.id))).flatMap(engagement=>{
   const own=bookings.filter(b=>b.snapshot.engagementId===engagement.id);
   const roles:ClientRole[]=getOpenRoles(engagement).map(r=>({id:r.id,engagement,grade:r.grade,skills:[r.skill],start:weekAt(r.startWeek,anchor).startDate,end:dateAfter(weekAt(r.endWeek,anchor).startDate,6),percent:r.percent,bookings:own.filter(b=>b.snapshot.roleId===r.id),explicit:true}));
-  roles.push(...importedRoles(engagement.id,anchor).map(r=>({id:r.id,engagement,grade:r.grade,name:r.role,skills:r.skills,start:r.weekly[0]?.date??start,end:dateAfter(r.weekly[r.weekly.length-1]?.date??end,6),percent:r.percent,weekly:r.weekly,bookings:own.filter(b=>b.snapshot.roleId===r.id),explicit:true})));
-  own.filter(b=>!roles.some(r=>r.id===b.snapshot.roleId)).forEach(b=>{roles.push({id:b.snapshot.roleId??`unlinked-${b.bar.id}`,engagement,grade:b.person.grade,skills:[],start:b.bar.start,end:b.bar.end,percent:b.bar.percent??100,bookings:[b],explicit:false});});
+  roles.push(...importedRoles(engagement.id,anchor).map(r=>({id:r.id,engagement,grade:r.grade,name:pricingRoleLabel(r.role,r.workstream),skills:r.skills,start:r.weekly[0]?.date??start,end:dateAfter(r.weekly[r.weekly.length-1]?.date??end,6),percent:r.percent,weekly:r.weekly,bookings:own.filter(b=>b.snapshot.roleId===r.id),explicit:true})));
+  own.filter(b=>!roles.some(r=>r.id===b.snapshot.roleId)).forEach(b=>{roles.push({id:b.snapshot.roleId??`unlinked-${b.bar.id}`,engagement,grade:b.person.grade,...(b.bar.kind==='pursuit'?{name:'Bid support'}:{}),skills:[],start:b.bar.start,end:b.bar.end,percent:b.bar.percent??100,bookings:[b],explicit:false});});
   const visible=roles.filter(r=>r.start<=end&&r.end>=start&&(!filters.levelBand?.length||filters.levelBand.includes(r.grade))&&(!filters.skill?.length||!r.explicit||filters.skill.some(s=>r.skills.includes(s)))&&(!filters.skillGroup?.length||!r.explicit||getSkillGroups().some(g=>filters.skillGroup?.includes(g.id)&&g.skills.some(s=>r.skills.includes(s)))));return visible.length?[{engagement,roles:visible}]:[];
  }).sort((a,b)=>a.engagement.client.localeCompare(b.engagement.client)||a.engagement.name.localeCompare(b.engagement.name));
 }
