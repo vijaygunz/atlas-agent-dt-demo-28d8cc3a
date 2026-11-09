@@ -7,6 +7,7 @@ import { allocations, engagements } from './seed';
 import { getBookingDates } from './booking-dates';
 import type { Allocation, Practitioner } from './types';
 import { workingDaysOn } from './workforce-patterns';
+import { getActiveRegion } from '@/config/regions';
 
 export type TimelineKind = 'confirmed' | 'soft' | 'proposed' | 'pursuit' | 'leave' | 'internal';
 export interface TimelineBar { id: string; kind: TimelineKind; title: string; start: string; end: string; percent: number | null; lane: number; draft?: boolean; pendingApproval?: boolean; consumesCapacity?: boolean }
@@ -31,6 +32,7 @@ export function timelineBars(p: Practitioner, own: readonly Allocation[], from: 
   const interval = (start: number, end: number) => ({ start: weekAt(start, from).startDate, end: dateAfter(weekAt(end, from).startDate, 6) });
   const bars: TimelineBar[] = own.filter(a => !a.holdExpiresAt || Date.parse(a.holdExpiresAt) > from.getTime()).map(a => { const dates = getBookingDates(a.id); return { id: a.id, kind: a.purpose==='pursuit-support'?'pursuit':a.status === 'confirmed' ? 'confirmed' : 'soft', consumesCapacity:a.purpose==='pursuit-support',title: a.pursuitName??engagements.find(e => e.id === a.engagementId)?.name ?? a.engagementId, ...(dates ? { start: dates.start, end: dates.end } : interval(a.startWeek, a.endWeek)), percent: a.percent, lane: 0 }; });
   p.onLeave.forEach((l, i) => bars.push({ id: `leave-${p.id}-${i}`, kind: 'leave', title: `${l.type} leave`, ...interval(l.startWeek, l.endWeek), percent: null, lane: 0 }));
+  if(getActiveRegion()==='SEA')return stackBars(bars);
   const a = weeklyAvailability(p, 0, own, from);
   const entry = { practitioner: p, unallocatedDays: a.freeDays, averageAllocationPct: a.workingDays ? a.bookedDays / a.workingDays * 100 : 0, nextAllocationWeek: null };
   const options = a.counted && p.country === 'Singapore' ? getBenchProposal(entry, index).options : [];
