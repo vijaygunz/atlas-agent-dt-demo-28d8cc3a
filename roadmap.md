@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Replace visible HTML entity codes throughout the app and language catalogues; verify affected pages and extraction checks
+- [x] Decode extracted HTML entities without changing translation keys; clean all ten catalogues and reject encoded catalogue values. Dashboard, Pipeline, Weekly Trend and Definitions browser checks, catalogue validation and four extraction tests pass.
 
 - [ ] Add nine help-launched interactive scenario tours with persona/page switching and verified result/audit steps
 - [ ] Seed/reset an isolated scenario starting state; add missing Phase 2, return-to-work, weekly planning and leave controls
