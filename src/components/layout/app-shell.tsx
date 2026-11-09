@@ -68,6 +68,9 @@ import { DensitySettings, usePresentationPreference } from './presentation-setti
 import { CommercialSearch } from './commercial-search';
 import {HelpMenu} from './help-menu';
 import {ScenarioResult} from './scenario-result';
+import { SeaFilterBar } from '@/components/sea/filter-bar';
+import { SeaGlobalSearch } from '@/components/sea/global-search';
+import { SEA_PAGES } from '@/data/sea-workspace';
 
 import {canAccessAdmin,usePolicyVersion} from '@/data/admin-policy';
 import {useRmViewing} from '@/data/rm-viewing';
@@ -229,6 +232,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const seaPath = pathname.startsWith('/sea/');
   const session = useSession();
   const navigate = useNavigate();
   const inboxVersion = useInboxVersion();
@@ -243,10 +247,14 @@ export function AppShell({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (session?.profileId?.startsWith('sea-') && !seaPath) {
+      void navigate({to:landingForProfile(session.profileId),replace:true});
+      return;
+    }
     if (!session && !window.localStorage.getItem("atlas-session")) {
       void navigate({ to: "/" });
     }
-  }, [session, navigate]);
+  }, [session, navigate, seaPath]);
 
   workforceSettings.useVersion();
   usePolicyVersion(); useRmViewing(); calendarSettings.useVersion(); holidayStore.useVersion();
@@ -266,7 +274,8 @@ export function AppShell({
                 : session?.id === "pursuit-lead"
                   ? PURSUIT_NAV
                   : PRACTICE_NAV;
-  const items=canAccessAdmin()?[...baseItems,{to:"/admin",label:"Admin",icon:Settings2}]:baseItems;
+  const seaIcons=[LayoutDashboard,BarChart3,CalendarRange,Users,Briefcase,Search,PiggyBank,FileBarChart,ScrollText,Settings2];
+  const items=seaPath?SEA_PAGES.filter(p=>!('role' in p)||p.role===session?.profileId).map(p=>({to:`/sea/${p.slug}`,label:p.label,icon:seaIcons[SEA_PAGES.indexOf(p)]??LayoutDashboard})):(canAccessAdmin()?[...baseItems,{to:"/admin",label:"Admin",icon:Settings2}]:baseItems);
   const pending = (() => {
     void inboxVersion;
     return getInboxItems().filter((i) => i.status === "pending").length;
@@ -285,7 +294,7 @@ export function AppShell({
   }
 
   const brand = (
-    <Link to="/dashboard" className="flex items-center gap-2.5">
+    <Link to={seaPath?'/sea/dashboard':'/dashboard'} className="flex items-center gap-2.5">
       <span className="size-3 rounded-full bg-primary" />
       <span className="text-base font-semibold tracking-tight">Atlas Resourcing</span>
     </Link>
@@ -293,7 +302,7 @@ export function AppShell({
 
   return (
     <TooltipProvider delayDuration={200}>
-    <div className="app-layout min-h-screen bg-background" data-density={density}>
+    <div className="app-layout min-h-screen bg-background" data-density={density} data-workspace={seaPath?'SEA':'AP'}>
       <div className="flex">
         {/* Docked sidebar ≥900px */}
         <aside
@@ -359,8 +368,9 @@ export function AppShell({
               <span className="hidden min-w-0 truncate sm:block min-[900px]:hidden">{brand}</span>
 
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
-                <CommercialSearch />
-                <HelpMenu />
+                {seaPath&&<Badge className="hidden bg-workspace text-workspace-foreground sm:inline-flex">SEA workspace</Badge>}
+                {seaPath?<SeaGlobalSearch/>:<CommercialSearch />}
+                {!seaPath&&<HelpMenu />}
                 {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region)){const viewer=getPersona();void navigate({to:landingForProfile(viewer?.profileId??viewer?.id??'regional-managing-partner')});}}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger
@@ -390,7 +400,7 @@ export function AppShell({
                   <span className="hidden min-[900px]:inline">Start Demo Tour</span>
                 </Button>}
 
-                <Tooltip>
+                {!seaPath&&<Tooltip>
                   <TooltipTrigger asChild>
                     <Link
                       to="/definitions"
@@ -404,13 +414,13 @@ export function AppShell({
                     </Link>
                   </TooltipTrigger>
                   <TooltipContent side="bottom"><div className="space-y-2"><p>Definitions</p><Link to="/how-atlas-works" className="underline">How Atlas works</Link></div></TooltipContent>
-                </Tooltip>
+                </Tooltip>}
 
                 {session && getActiveRegion()==='AP' && <DemoMode />}
 
                 {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 
-                <WorkforceControls />
+                {!seaPath&&<WorkforceControls />}
                 <ThemeToggle />
 
                 <DropdownMenu>
@@ -465,24 +475,25 @@ export function AppShell({
                 </DropdownMenu>
               </div>
             </div>
+            {seaPath&&<SeaFilterBar/>}
           </header>
 
           <main className="app-main mx-auto max-w-[1800px] px-3 py-3 sm:px-4">
             <div className={cn('page-header mb-3 min-w-0', session?.id === 'resource-manager' && 'sticky top-12 z-20 border-b border-border bg-background/95 pb-1 backdrop-blur')}>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <div className="min-w-0"><h1 className="text-xl font-semibold">{title}</h1><p className="page-purpose text-xs text-muted-foreground">{description}</p></div>
-                {session?.id === 'resource-manager' && <ViewingSwitcher compact />}
+                {!seaPath&&session?.id === 'resource-manager' && <ViewingSwitcher compact />}
               </div>
-              {session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <GlobalFilterBar />}
-              {session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
+              {!seaPath&&session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <GlobalFilterBar />}
+              {!seaPath&&session?.id === 'resource-manager' && !pathname.startsWith('/admin') && <RmReportNavigation />}
             </div>
             {pathname === "/dashboard" && <OpenAsks />}
-            <DataBoundary><ScenarioResult/>{children}</DataBoundary>
+            <DataBoundary>{!seaPath&&<ScenarioResult/>}{children}</DataBoundary>
           </main>
         </div>
       </div>
 
-      <AskAtlas />
+      {!seaPath&&<AskAtlas />}
     </div>
     </TooltipProvider>
   );
