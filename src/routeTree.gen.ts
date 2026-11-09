@@ -57,8 +57,6 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as SeaRouteImport } from './routes/sea'
-import { Route as SeaDashboardRouteImport } from './routes/sea-dashboard_'
-import { Route as SeaOverviewRouteImport } from './routes/sea-overview_'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
@@ -68,6 +66,8 @@ import { Route as AdminPageRouteImport } from './routes/admin.$page'
 import { Route as PartnerViewRouteImport } from './routes/partner.$view'
 import { Route as PeopleIdRouteImport } from './routes/people.$id'
 import { Route as RmTabRouteImport } from './routes/rm.$tab'
+import { Route as SeaDashboardIndexRouteImport } from './routes/sea-dashboard_/index'
+import { Route as SeaOverviewIndexRouteImport } from './routes/sea-overview_/index'
 import { Route as SeaAdminRouteImport } from './routes/sea.admin'
 import { Route as SeaCapacityBenchRouteImport } from './routes/sea.capacity-bench'
 import { Route as SeaDashboardRouteImport } from './routes/sea.dashboard'
@@ -319,16 +319,6 @@ const SeaRoute = SeaRouteImport.update({
   path: '/sea',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SeaDashboardRoute = SeaDashboardRouteImport.update({
-  id: '/sea-dashboard_',
-  path: '/sea-dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SeaOverviewRoute = SeaOverviewRouteImport.update({
-  id: '/sea-overview_',
-  path: '/sea-overview',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ShortlistsRoute = ShortlistsRouteImport.update({
   id: '/shortlists',
   path: '/shortlists',
@@ -372,6 +362,16 @@ const PeopleIdRoute = PeopleIdRouteImport.update({
 const RmTabRoute = RmTabRouteImport.update({
   id: '/rm/$tab',
   path: '/rm/$tab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeaDashboardIndexRoute = SeaDashboardIndexRouteImport.update({
+  id: '/sea-dashboard_/',
+  path: '/sea-dashboard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeaOverviewIndexRoute = SeaOverviewIndexRouteImport.update({
+  id: '/sea-overview_/',
+  path: '/sea-overview/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeaAdminRoute = SeaAdminRouteImport.update({
@@ -474,8 +474,6 @@ export interface FileRoutesByFullPath {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/sea': typeof SeaRouteWithChildren
-  '/sea-dashboard': typeof SeaDashboardRoute
-  '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -495,6 +493,8 @@ export interface FileRoutesByFullPath {
   '/sea/skill-search': typeof SeaSkillSearchRoute
   '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin/': typeof AdminIndexRoute
+  '/sea-dashboard/': typeof SeaDashboardIndexRoute
+  '/sea-overview/': typeof SeaOverviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -544,8 +544,6 @@ export interface FileRoutesByTo {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/sea': typeof SeaRouteWithChildren
-  '/sea-dashboard': typeof SeaDashboardRoute
-  '/sea-overview': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -565,6 +563,8 @@ export interface FileRoutesByTo {
   '/sea/skill-search': typeof SeaSkillSearchRoute
   '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin': typeof AdminIndexRoute
+  '/sea-dashboard': typeof SeaDashboardIndexRoute
+  '/sea-overview': typeof SeaOverviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -616,8 +616,6 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/sea': typeof SeaRouteWithChildren
-  '/sea-dashboard_': typeof SeaDashboardRoute
-  '/sea-overview_': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -637,6 +635,8 @@ export interface FileRoutesById {
   '/sea/skill-search': typeof SeaSkillSearchRoute
   '/sea/utilisation-leakage': typeof SeaUtilisationLeakageRoute
   '/admin/': typeof AdminIndexRoute
+  '/sea-dashboard_/': typeof SeaDashboardIndexRoute
+  '/sea-overview_/': typeof SeaOverviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -689,8 +689,6 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/sea'
-    | '/sea-dashboard'
-    | '/sea-overview'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -710,6 +708,8 @@ export interface FileRouteTypes {
     | '/sea/skill-search'
     | '/sea/utilisation-leakage'
     | '/admin/'
+    | '/sea-dashboard/'
+    | '/sea-overview/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -759,8 +759,6 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/sea'
-    | '/sea-dashboard'
-    | '/sea-overview'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -780,6 +778,8 @@ export interface FileRouteTypes {
     | '/sea/skill-search'
     | '/sea/utilisation-leakage'
     | '/admin'
+    | '/sea-dashboard'
+    | '/sea-overview'
   id:
     | '__root__'
     | '/'
@@ -830,8 +830,6 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/sea'
-    | '/sea-dashboard_'
-    | '/sea-overview_'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -851,6 +849,8 @@ export interface FileRouteTypes {
     | '/sea/skill-search'
     | '/sea/utilisation-leakage'
     | '/admin/'
+    | '/sea-dashboard_/'
+    | '/sea-overview_/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -902,8 +902,6 @@ export interface RootRouteChildren {
   ScenariosRoute: typeof ScenariosRoute
   SchedulingRoute: typeof SchedulingRoute
   SeaRoute: typeof SeaRouteWithChildren
-  SeaDashboardRoute: typeof SeaDashboardRoute
-  SeaOverviewRoute: typeof SeaOverviewRoute
   ShortlistsRoute: typeof ShortlistsRoute
   SkillGroupingsRoute: typeof SkillGroupingsRoute
   StaffingRisksRoute: typeof StaffingRisksRoute
@@ -911,6 +909,8 @@ export interface RootRouteChildren {
   PartnerViewRoute: typeof PartnerViewRoute
   PeopleIdRoute: typeof PeopleIdRoute
   RmTabRoute: typeof RmTabRoute
+  SeaDashboardIndexRoute: typeof SeaDashboardIndexRoute
+  SeaOverviewIndexRoute: typeof SeaOverviewIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1251,20 +1251,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sea-dashboard_': {
-      id: '/sea-dashboard_'
-      path: '/sea-dashboard'
-      fullPath: '/sea-dashboard'
-      preLoaderRoute: typeof SeaDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sea-overview_': {
-      id: '/sea-overview_'
-      path: '/sea-overview'
-      fullPath: '/sea-overview'
-      preLoaderRoute: typeof SeaOverviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/shortlists': {
       id: '/shortlists'
       path: '/shortlists'
@@ -1326,6 +1312,20 @@ declare module '@tanstack/react-router' {
       path: '/rm/$tab'
       fullPath: '/rm/$tab'
       preLoaderRoute: typeof RmTabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sea-dashboard_/': {
+      id: '/sea-dashboard_/'
+      path: '/sea-dashboard'
+      fullPath: '/sea-dashboard/'
+      preLoaderRoute: typeof SeaDashboardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sea-overview_/': {
+      id: '/sea-overview_/'
+      path: '/sea-overview'
+      fullPath: '/sea-overview/'
+      preLoaderRoute: typeof SeaOverviewIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sea/admin': {
@@ -1490,8 +1490,6 @@ const rootRouteChildren: RootRouteChildren = {
   ScenariosRoute: ScenariosRoute,
   SchedulingRoute: SchedulingRoute,
   SeaRoute: SeaRouteWithChildren,
-  SeaDashboardRoute: SeaDashboardRoute,
-  SeaOverviewRoute: SeaOverviewRoute,
   ShortlistsRoute: ShortlistsRoute,
   SkillGroupingsRoute: SkillGroupingsRoute,
   StaffingRisksRoute: StaffingRisksRoute,
@@ -1499,6 +1497,8 @@ const rootRouteChildren: RootRouteChildren = {
   PartnerViewRoute: PartnerViewRoute,
   PeopleIdRoute: PeopleIdRoute,
   RmTabRoute: RmTabRoute,
+  SeaDashboardIndexRoute: SeaDashboardIndexRoute,
+  SeaOverviewIndexRoute: SeaOverviewIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
