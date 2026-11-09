@@ -4,6 +4,8 @@ import { enrichWorkforceFields } from './workforce-fields';
 import { withRmAuditContext } from './rm-audit-context';
 import { enrichCommercialAllocation } from './commercial';
 import { registerEmitter } from './remote/bus';
+import { regionalArray } from './regional-array';
+import { getSeaData } from './sea-seed';
 
 /** Placeholders filled by enrichPractitioner() at the end of this module. */
 const RM_BLANK = {
@@ -261,7 +263,7 @@ function buildPractitioners(): Practitioner[] {
   });
 }
 
-export const practitioners: Practitioner[] = buildPractitioners();
+export let practitioners: Practitioner[] = buildPractitioners();
 
 const REGIONAL_FIRST_NAMES: Record<string, string[]> = {
   Malaysia: ["Amir", "Nur Aina", "Wei Jian", "Farah", "Haris", "Mei Xin"],
@@ -426,7 +428,7 @@ Object.entries(REGIONAL_ENGAGEMENTS).forEach(([country, rows]) => {
   });
 });
 
-export const engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
+export let engagements: Engagement[] = ENGAGEMENT_SEEDS.map((seed, i) => {
   const startWeek = rng.int(-6, 2);
   const endWeek = startWeek + rng.int(10, 24);
   const deliberateMarginEscalation = seed.country === "Australia" && seed.client === "Southern Cross Bank";
@@ -535,14 +537,14 @@ function buildAllocations(): Allocation[] {
   return out;
 }
 
-export const allocations: Allocation[] = makeSynced(buildAllocations(), {
+export let allocations: Allocation[] = makeSynced(buildAllocations(), {
   table: "allocations",
   toRow: allocationToRow,
 });
 
 /* ----------------------------------------------------------- opportunities */
 
-export const opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) => {
+export let opportunities: Opportunity[] = Array.from({ length: 10 }, (_, i) => {
   const seed = ENGAGEMENT_SEEDS[(i * 3) % ENGAGEMENT_SEEDS.length]!;
   const capability = CAPABILITIES[i % CAPABILITIES.length]!;
   const roleCount = rng.int(2, 3);
@@ -626,7 +628,7 @@ countryProfiles.slice(1).forEach(({ country }, countryIndex) => {
   }
 });
 
-export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
+export let crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
   [
     { id: "CBS-001", practitionerId: "P-MY-01", fromCountry: "Malaysia", toCountry: "Singapore", startWeek: 1, endWeek: 7, status: "approved" },
     { id: "CBS-002", practitionerId: "P-007", fromCountry: "Singapore", toCountry: "Vietnam", startWeek: 3, endWeek: 10, status: "proposed" },
@@ -643,7 +645,7 @@ export const crossBorderSecondments: CrossBorderSecondment[] = makeSynced(
 
 /* ------------------------------------------------------------ independence */
 
-export const independenceFlags: IndependenceFlag[] = makeSynced(
+export let independenceFlags: IndependenceFlag[] = makeSynced(
   countryProfiles.flatMap(({ country }, countryIndex) => {
     const localPeople = practitioners.filter((person) => person.country === country);
     const localEngagements = engagements.filter((engagement) => engagement.country === country);
@@ -670,7 +672,7 @@ function isoAgo(hours: number): string {
   return new Date(Date.now() - hours * 3600_000).toISOString();
 }
 
-export const approvals: Approval[] = makeSynced(
+export let approvals: Approval[] = makeSynced(
   Array.from({ length: 14 }, (_, i) => {
   const p = practitioners[(i * 9) % practitioners.length]!;
   const e = engagements[(i * 5) % engagements.length]!;
@@ -699,7 +701,7 @@ export const approvals: Approval[] = makeSynced(
 
 /* ------------------------------------------------------------ audit events */
 
-export const auditEvents: AuditEvent[] = makeSynced(
+export let auditEvents: AuditEvent[] = makeSynced(
   Array.from({ length: 30 }, (_, i) => {
   const p = practitioners[(i * 13) % practitioners.length]!;
   const e = engagements[(i * 7) % engagements.length]!;
@@ -735,5 +737,15 @@ opportunities.forEach(enrichOpportunity);
 engagements.forEach(enrichEngagement);
 const enrichMoney=()=>{const people=new Map(practitioners.map(p=>[p.id,p]));const projects=new Map(engagements.map(e=>[e.id,e]));allocations.forEach(a=>{const p=people.get(a.practitionerId),e=projects.get(a.engagementId);if(p&&e)enrichCommercialAllocation(a,p,e);});};
 enrichMoney();registerEmitter(enrichMoney);
+
+practitioners=regionalArray(practitioners,()=>getSeaData().practitioners);
+engagements=regionalArray(engagements,()=>getSeaData().engagements);
+allocations=regionalArray(allocations,()=>getSeaData().allocations);
+opportunities=regionalArray(opportunities,()=>getSeaData().opportunities);
+const seaApprovals:Approval[]=[],seaAudit:AuditEvent[]=[],seaFlags:IndependenceFlag[]=[],seaSecondments:CrossBorderSecondment[]=[];
+approvals=regionalArray(approvals,()=>seaApprovals);
+auditEvents=regionalArray(auditEvents,()=>seaAudit);
+independenceFlags=regionalArray(independenceFlags,()=>seaFlags);
+crossBorderSecondments=regionalArray(crossBorderSecondments,()=>seaSecondments);
 
 export { weeks };
