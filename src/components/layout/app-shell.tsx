@@ -361,7 +361,7 @@ export function AppShell({
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 <CommercialSearch />
                 <HelpMenu />
-                {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region))void navigate({to:region==='AP'?'/dashboard':landingForProfile('sea-rm-lead')});}}/>}
+                {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region))void navigate({to:landingForProfile(getVisiblePersonas().find(p=>p.name==='Jun Hao Chen')&&window.localStorage.getItem('atlas-session')==='sea-admin'?'sea-admin':region==='AP'?'regional-managing-partner':'sea-rm-lead')});}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger
                     data-tour="persona-switcher"
