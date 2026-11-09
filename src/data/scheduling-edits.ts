@@ -108,8 +108,8 @@ function toAllocation(s: BookingSnapshot, now: number): Allocation {
 function apply(e: SavedBookingEdit,restoring=false) {
  const id = e.before?.bar.id ?? e.after?.bar.id;
  const index = allocations.findIndex(a => a.id === id);
- if(getActiveRegion()==='SEA'&&!restoring&&id)saveSeaBookingBatch([{id,value:e.result as SeaBooking??null}],'grid edit');
- withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
+ if(getActiveRegion()==='SEA'&&!restoring&&id)saveSeaBookingBatch([{id,value:(e.result as SeaBooking|undefined)??null}],'grid edit');
+ else withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
  if (e.after) setBookingDates(e.after.bar.id, e.after.bar.start, e.after.bar.end); else if (id) clearBookingDates(id);
 }
 export function restoreSavedBookings() { savedBookingEdits.all().filter(e=>getActiveRegion()==='SEA'?(e.result??e.original)?.practitionerId.startsWith('SEA-'):!(e.result??e.original)?.practitionerId.startsWith('SEA-')).forEach(e => { if (e.state === 'applied') apply(e,true); else if (e.state === 'reverted') { const id = e.after?.bar.id ?? e.before?.bar.id; withoutSync(() => { const i = allocations.findIndex(a => a.id === id); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); }); if (id) { clearBookingDates(id); if (e.priorDates) setBookingDates(id,e.priorDates.start,e.priorDates.end); } } }); }
@@ -143,8 +143,8 @@ export function revertBookingEdit(id: string, now = Date.now()) {
  const e = savedBookingEdits.all().find(e => e.id === id); if (!e || !canRevert(e, now)) throw Error('The 24-hour reversal window has ended or a later edit exists.');
  if (e.before) assertRmAction(e.before.personId); if (e.after) assertRmAction(e.after.personId);
  const bid = e.after?.bar.id ?? e.before?.bar.id;
- if(getActiveRegion()==='SEA'&&bid)saveSeaBookingBatch([{id:bid,value:e.original as SeaBooking??null}],'grid edit');
- withoutSync(() => { const i = allocations.findIndex(a => a.id === bid); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); });
+ if(getActiveRegion()==='SEA'&&bid)saveSeaBookingBatch([{id:bid,value:(e.original as SeaBooking|undefined)??null}],'grid edit');
+ else withoutSync(() => { const i = allocations.findIndex(a => a.id === bid); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); });
  if (bid) { clearBookingDates(bid); if (e.priorDates) setBookingDates(bid, e.priorDates.start, e.priorDates.end); }
  // Store restoration as a terminal overlay so reload/poll cannot resurrect the edit.
  savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? { ...r, state: 'reverted' } : r));

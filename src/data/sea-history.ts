@@ -24,7 +24,7 @@ function byPerson(data:SeaDataset){const map=new Map<string,SeaBooking[]>();for(
 
 /** Generate once, separately from the fast roster seed. Historical snapshots never read later booking edits. */
 export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySeed {
-  const snapshots:SeaForecastSnapshot[]=[],actuals:SeaTimesheetActual[]=[],bookings=byPerson(data);
+  const snapshots:SeaForecastSnapshot[]=[],actuals:SeaTimesheetActual[]=[],bookings=byPerson(data),people=new Map(data.practitioners.map(p=>[p.employeeId,p]));
   const personWeeks:{key:string;total:number;rows:SeaForecastSnapshot[]}[]=[];
   for(let offset=-26;offset<=0;offset++){
     const week=weekAt(offset,asOf).startDate;
@@ -44,7 +44,7 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
   for(const pw of personWeeks){
     const current=pw.rows[0]?.week===weekAt(0,asOf).startDate;
     const deficit=selected.has(pw.key)?Math.min(pw.total,4+hash(pw.key)%5):0;
-    const p=data.practitioners.find(p=>p.employeeId===pw.rows[0]?.employeeId);
+    const p=people.get(pw.rows[0]?.employeeId??'');
     const capacity=p&&current?seaWeeklyCapacity(p,0,[],asOf):undefined;
     const elapsed=capacity?.days.filter(d=>d.date<=dateOnly(asOf)).reduce((s,d)=>s+d.capacityHours,0)??0;
     const fraction=current?(capacity?.capacityHours?elapsed/capacity.capacityHours:0):1;
@@ -110,7 +110,7 @@ export interface SeaUtilisation { country:string;level:string;hours:number;capac
 export function getSeaUtilisation(period:SeaUtilisationPeriod,asOf=new Date(),periodStart?:string){
   const to=dateOnly(asOf),from=period==='year to date'?`${asOf.getUTCFullYear()}-01-01`:period==='period to date'?periodStart??`${to.slice(0,7)}-01`:dateOnly(startOfWeek(asOf));
   if(!validDate(from)||from>to)throw Error('Choose a valid period start on or before today.');
-  const data=getSeaData(),groups=byPerson(data),actuals=getSeaActuals(),frozen=getSeaHistory().snapshots;
+  const data=getSeaData(),groups=byPerson(data),actuals=getSeaActuals(),frozen=getSeaHistory().snapshots,people=new Map(data.practitioners.map(p=>[p.employeeId,p]));
   const rows=new Map<string,SeaUtilisation&{employees:Set<string>}>();
   const add=(employeeId:string,country:string,level:string,hours:number,capacityHours:number)=>{const key=`${country}:${level}`,r=rows.get(key)??{country,level,hours:0,capacityHours:0,utilisationPct:0,employeeCount:0,from,to:period==='next 12 weeks'?weekAt(11,asOf).startDate:to,employees:new Set<string>()};r.hours+=hours;r.capacityHours+=capacityHours;r.employees.add(employeeId);rows.set(key,r);};
   if(period==='next 12 weeks')for(let w=0;w<12;w++)for(const p of data.practitioners){const a=seaWeeklyCapacity(p,w,groups.get(p.employeeId)??[],asOf);add(p.employeeId,p.homeCountry,p.levelBand,a.bookedHours,a.capacityHours);}
@@ -118,7 +118,7 @@ export function getSeaUtilisation(period:SeaUtilisationPeriod,asOf=new Date(),pe
     const hours=new Map<string,number>();for(const r of actuals)hours.set(`${r.employeeId}:${r.week}`,(hours.get(`${r.employeeId}:${r.week}`)??0)+r.actualHours);
     const seen=new Set<string>();
     for(const r of frozen){const key=`${r.employeeId}:${r.week}`;if(seen.has(key))continue;seen.add(key);const weekEnd=new Date(r.week);weekEnd.setUTCDate(weekEnd.getUTCDate()+6);if(r.week>to||dateOnly(weekEnd)<from)continue;
-      const p=data.practitioners.find(p=>p.employeeId===r.employeeId);if(!p)continue;
+      const p=people.get(r.employeeId);if(!p)continue;
       const historical={...p,homeCountry:r.country,country:r.country} as SeaPractitioner;
       const capacity=seaWeeklyCapacity(historical,Math.round((Date.parse(r.week)-startOfWeek(asOf).getTime())/604800000),[],asOf);
       const available=capacity.days.filter(d=>d.date>=from&&d.date<=to).reduce((s,d)=>s+d.capacityHours,0);
