@@ -5,6 +5,7 @@ import { getPersona } from './session';
 import { createLocalList } from './local-store';
 import { auditEvents } from './seed';
 import { SEA_BOOKING_STATUSES } from './sea-bookings';
+import { recordSeaChange, type SeaChangeSource } from './sea-history-store';
 import { SEA_ROLE_STATUSES, type SeaRole, type FulfilmentChannel, type SeaPractitionerRemarks } from './sea-role-types';
 export const seaRoleEdits=createLocalList<SeaRole>('atlas-sea-role-edits');
 export const seaRoleBatches=createLocalList<{id:string;before:SeaRole;after:SeaRole;savedAt:number;undone:boolean}>('atlas-sea-role-batches');
@@ -31,7 +32,7 @@ export function countSeaDemand(opportunities=getSeaOpportunities()) {
  });
 }
 function requireSeaEditor(){if(!(SEA_ROLES as readonly string[]).includes(getPersona()?.role??''))throw Error('Only SEA scheduling roles can edit these roles.');}
-export function saveSeaRole(next:SeaRole){
+export function saveSeaRole(next:SeaRole,source:SeaChangeSource='grid edit'){
  requireSeaEditor();
  const before=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===next.id);
  if(!before)throw Error('This role was not found. Refresh Pipeline & Role fill.');
@@ -47,6 +48,7 @@ export function saveSeaRole(next:SeaRole){
  // Hidden recruitment values are preserved, never silently cleared or changed.
  const saved=recruitmentEnabled()?next:{...next,recruitmentStatus:before.recruitmentStatus,candidateName:before.candidateName,joiningDate:before.joiningDate,preferredLevel:before.preferredLevel,mustHaveSkills:before.mustHaveSkills};
  const id=crypto.randomUUID(),savedAt=Date.now();
+ recordSeaChange('role',before,saved,getPersona()?.name??'SEA Scheduler',source);
  seaRoleEdits.set([...seaRoleEdits.all().filter(r=>r.id!==next.id),structuredClone(saved)]);
  seaRoleBatches.set([{id,before:structuredClone(before),after:structuredClone(saved),savedAt,undone:false},...seaRoleBatches.all()]);
  auditEvents.push({id:`aud-sea-role-${id}`,timestamp:new Date(savedAt).toISOString(),agent:getPersona()?.name??'SEA Scheduler',action:'SEA role updated',dataAccessed:['sea.roles'],outcome:`${next.id}: ${before.status} → ${saved.status}`,humanOverride:true});
@@ -57,6 +59,7 @@ export function undoSeaRole(id:string){
  if(!batch||batch.undone||Date.now()-batch.savedAt>86400000)throw Error('This role change is no longer undoable.');
  const current=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===batch.after.id);
  if(JSON.stringify(current)!==JSON.stringify(batch.after))throw Error('The role changed again. Undo its latest change first.');
+ recordSeaChange('role',batch.after,batch.before,getPersona()?.name??'SEA Scheduler','grid edit');
  seaRoleEdits.set([...seaRoleEdits.all().filter(r=>r.id!==batch.before.id),batch.before]);
  seaRoleBatches.set(seaRoleBatches.all().map(b=>b.id===id?{...b,undone:true}:b));
  auditEvents.push({id:`aud-sea-role-undo-${crypto.randomUUID()}`,timestamp:new Date().toISOString(),agent:getPersona()?.name??'SEA Scheduler',action:'SEA role update reversed',dataAccessed:['sea.roles'],outcome:batch.before.id,humanOverride:true});

@@ -16,6 +16,10 @@ import type { Allocation, Practitioner } from './types';
 import {bookingCommercial,type BookingCommercial} from './commercial';
 import { notify, postStatus } from './collab';
 import { getRmView } from './rm-viewing';
+import { getActiveRegion } from '@/config/regions';
+import { saveSeaBookingBatch } from './sea-history';
+import { getRegionProfile } from '@/config/regions';
+import type { SeaBooking } from './sea-bookings';
 
 export interface BookingSnapshot { personId: string; bar: TimelineBar; engagementId: string; roleId?: string | undefined; pattern?: string[] | undefined; commercial?: Partial<BookingCommercial> | undefined }
 export interface BookingEdit { id: string; before: BookingSnapshot | null; after: BookingSnapshot | null; reason: string; groupId?:string; letterRequiresCr?:boolean }
@@ -90,15 +94,25 @@ function chainFor(s: BookingSnapshot): ChainStep[] {
 function toAllocation(s: BookingSnapshot, now: number): Allocation {
  const monday = startOfWeek(new Date()).toISOString().slice(0,10);
  const p=getApWorkforce().find(p=>p.id===s.personId),e=engagements.find(e=>e.id===s.engagementId);const money=p&&e?bookingCommercial(p,e,s.bar.start,s.bar.end,s.bar.percent??100,s.commercial):undefined;
+ if(getActiveRegion()==='SEA'&&p&&e){
+   const original=allocations.find(a=>a.id===s.bar.id) as SeaBooking|undefined;
+   const startWeek=Math.floor(daysBetween(monday,s.bar.start)/7),endWeek=Math.floor(daysBetween(monday,s.bar.end)/7);
+   const hoursPerWeek=original&&original.percent===s.bar.percent?original.hoursPerWeek??0:(s.bar.percent??100)/100*p.contractedFte*getRegionProfile('SEA').standardWeekHours;
+   const hoursByWeek=Object.fromEntries(Array.from({length:endWeek-startWeek+1},(_,i)=>[weekAt(startWeek+i).startDate,hoursPerWeek]));
+   const shift=original?daysBetween(weekAt(original.startWeek).startDate,weekAt(startWeek).startDate):0;
+   const hoursByDay=original?.hoursByDay?Object.fromEntries(Object.entries(original.hoursByDay).map(([date,hours])=>[dateAfter(date,shift),hours]).filter(([date])=>String(date)>=s.bar.start&&String(date)<=s.bar.end)):undefined;
+   return {...original,id:s.bar.id,region:'SEA',practitionerId:p.id,engagementId:e.id,engagementCode:e.engagementCode??e.id,role:original?.role??p.grade,activityType:original?.activityType??'Billable',bookingStatus:s.bar.kind==='confirmed'?'Sold':original?.bookingStatus==='Sold'?'High Win':original?.bookingStatus??'High Win',remarks:original?.remarks??'',hoursByWeek,...(hoursByDay?{hoursByDay}:{}),hoursPerWeek,startWeek,endWeek,percent:s.bar.percent??100,status:s.bar.kind==='confirmed'?'confirmed':'soft-hold',...(s.roleId?{demandRoleId:s.roleId}:{})} as SeaBooking;
+ }
  return { id: s.bar.id, practitionerId: s.personId, engagementId: s.engagementId, ...(money?{workstreamCode:money.workstreamCode,billRate:money.billRate,costRate:money.costRate,hours:money.hours}:{}),...(s.roleId ? {demandRoleId:s.roleId}:{}), startWeek: Math.floor(daysBetween(monday, s.bar.start)/7), endWeek: Math.floor(daysBetween(monday, s.bar.end)/7), percent: s.bar.percent ?? 100, status: s.bar.kind === 'confirmed' ? 'confirmed' : 'soft-hold', ...(s.bar.kind === 'soft' ? { holdExpiresAt: weekAt(1, new Date(now)).startDate + 'T23:59:59Z' } : {}) };
 }
-function apply(e: SavedBookingEdit) {
+function apply(e: SavedBookingEdit,restoring=false) {
  const id = e.before?.bar.id ?? e.after?.bar.id;
  const index = allocations.findIndex(a => a.id === id);
- withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
+ if(getActiveRegion()==='SEA'&&!restoring&&id)saveSeaBookingBatch([{id,value:(e.result as SeaBooking|undefined)??null}],'grid edit');
+ else withoutSync(() => { if (index >= 0) allocations.splice(index,1); if (e.result) allocations.push({ ...e.result }); });
  if (e.after) setBookingDates(e.after.bar.id, e.after.bar.start, e.after.bar.end); else if (id) clearBookingDates(id);
 }
-export function restoreSavedBookings() { savedBookingEdits.all().forEach(e => { if (e.state === 'applied') apply(e); else if (e.state === 'reverted') { const id = e.after?.bar.id ?? e.before?.bar.id; withoutSync(() => { const i = allocations.findIndex(a => a.id === id); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); }); if (id) { clearBookingDates(id); if (e.priorDates) setBookingDates(id,e.priorDates.start,e.priorDates.end); } } }); }
+export function restoreSavedBookings() { savedBookingEdits.all().filter(e=>getActiveRegion()==='SEA'?(e.result??e.original)?.practitionerId.startsWith('SEA-'):!(e.result??e.original)?.practitionerId.startsWith('SEA-')).forEach(e => { if (e.state === 'applied') apply(e,true); else if (e.state === 'reverted') { const id = e.after?.bar.id ?? e.before?.bar.id; withoutSync(() => { const i = allocations.findIndex(a => a.id === id); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); }); if (id) { clearBookingDates(id); if (e.priorDates) setBookingDates(id,e.priorDates.start,e.priorDates.end); } } }); }
 registerEmitter(restoreSavedBookings);
 function audit(e: SavedBookingEdit, action: string) {
  const s = e.after ?? e.before;
@@ -129,7 +143,8 @@ export function revertBookingEdit(id: string, now = Date.now()) {
  const e = savedBookingEdits.all().find(e => e.id === id); if (!e || !canRevert(e, now)) throw Error('The 24-hour reversal window has ended or a later edit exists.');
  if (e.before) assertRmAction(e.before.personId); if (e.after) assertRmAction(e.after.personId);
  const bid = e.after?.bar.id ?? e.before?.bar.id;
- withoutSync(() => { const i = allocations.findIndex(a => a.id === bid); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); });
+ if(getActiveRegion()==='SEA'&&bid)saveSeaBookingBatch([{id:bid,value:(e.original as SeaBooking|undefined)??null}],'grid edit');
+ else withoutSync(() => { const i = allocations.findIndex(a => a.id === bid); if (i >= 0) allocations.splice(i,1); if (e.original) allocations.push({ ...e.original }); });
  if (bid) { clearBookingDates(bid); if (e.priorDates) setBookingDates(bid, e.priorDates.start, e.priorDates.end); }
  // Store restoration as a terminal overlay so reload/poll cannot resurrect the edit.
  savedBookingEdits.set(savedBookingEdits.all().map(r => r.id === id ? { ...r, state: 'reverted' } : r));

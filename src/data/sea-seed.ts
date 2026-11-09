@@ -3,6 +3,7 @@ import { getRegionProfile, SEA_COUNTRIES } from '@/config/regions';
 import { weekAt } from './calendar';
 import type { SeaOpportunity, SeaPractitionerRemarks, SeaRoleStatus } from './sea-role-types';
 import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, type SeaBooking } from './sea-bookings';
+import { seaBookingEdits, seaTransfers } from './sea-history-store';
 import { workforceOrgPath, subOfferings } from './workforce-org';
 import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Engagement, type Practitioner, type WorkingDay } from './types';
 
@@ -11,7 +12,7 @@ export const SEA_PERSONAS = [
   { profileId:'sea-rm-lead', id:'resource-manager', name:'Wei Ting Lim', initials:'WT', role:'SEA RM Lead', context:'SEA scheduling leadership', email:'wei.ting@atlas-demo.sg' },
   { profileId:'sea-admin', id:'resource-manager', name:'Jun Hao Chen', initials:'JH', role:'SEA Admin', context:'SEA administration', email:'jun.hao@atlas-demo.sg' },
 ] as const;
-export interface SeaPractitioner extends Practitioner {seaRemarks:SeaPractitionerRemarks}
+export interface SeaPractitioner extends Practitioner {employeeId:string;entity:string;office:string;seaRemarks:SeaPractitionerRemarks}
 export interface SeaDataset { practitioners:SeaPractitioner[]; engagements:Engagement[]; allocations:SeaBooking[]; opportunities:SeaOpportunity[] }
 const targets=[650,550,600,400,350,450];
 const cities=['Singapore','Kuala Lumpur','Jakarta','Bangkok','Ho Chi Minh City','Manila'];
@@ -31,7 +32,8 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
       const fte=i%10===0?0.6:i%10===1?0.8:1;
       const workingDays:WorkingDay[]=fte===0.6?['Mon','Wed','Fri']:fte===0.8?['Mon','Tue','Wed','Thu']:['Mon','Tue','Wed','Thu','Fri'];
       const levelBand=i%12===0?'Graduate':grade;
-      practitioners.push({id,name:`${names[c]?.[i%4]} ${families[c]?.[Math.floor(i/4)%4]} ${Math.floor(i/16)+1}`,region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:['Graduate','Analyst'].includes(levelBand)?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
+      const identity={employeeId:id,entity:`SEA ${country}`,office:cities[c]??country};
+      practitioners.push({id,...identity,name:`${names[c]?.[i%4]} ${families[c]?.[Math.floor(i/4)%4]} ${Math.floor(i/16)+1}`,region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:['Graduate','Analyst'].includes(levelBand)?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
     }
   });
   for(let i=0;i<250;i++){
@@ -67,4 +69,17 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
   return {practitioners,engagements,allocations,opportunities};
 }
 let cached:SeaDataset|undefined;
-export function getSeaData():SeaDataset { cached??=generateSeaData();return cached; }
+export function getSeaData():SeaDataset {
+  cached??=generateSeaData();
+  for(const edit of seaBookingEdits.all()){
+    const index=cached.allocations.findIndex(a=>a.id===edit.id);
+    if(index>=0)cached.allocations.splice(index,1);
+    if(edit.value)cached.allocations.push(structuredClone(edit.value));
+  }
+  for(const transfer of [...seaTransfers.all()].sort((a,b)=>a.date.localeCompare(b.date))){
+    if(transfer.date>new Date().toISOString().slice(0,10))continue;
+    const p=cached.practitioners.find(p=>p.employeeId===transfer.employeeId);
+    if(p)Object.assign(p,{entity:transfer.toEntity,office:transfer.toOffice,city:transfer.toOffice,country:transfer.toCountry,homeCountry:transfer.toCountry});
+  }
+  return cached;
+}
