@@ -6,6 +6,7 @@ import { createLocalList } from './local-store';
 import { auditEvents } from './seed';
 import { SEA_BOOKING_STATUSES } from './sea-bookings';
 import { recordSeaChange, type SeaChangeSource } from './sea-history-store';
+import { seaImportedRoles,seaImportedBands } from './sea-import-store';
 import { SEA_ROLE_STATUSES, type SeaRole, type FulfilmentChannel, type SeaPractitionerRemarks } from './sea-role-types';
 export const seaRoleEdits=createLocalList<SeaRole>('atlas-sea-role-edits');
 export const seaRoleBatches=createLocalList<{id:string;before:SeaRole;after:SeaRole;savedAt:number;undone:boolean}>('atlas-sea-role-batches');
@@ -23,7 +24,13 @@ export function visibleSeaRole(role:SeaRole):Omit<SeaRole,'fulfilmentChannel'>&{
 }
 export function getSeaOpportunities(){
  const overrides=new Map(seaRoleEdits.all().map(r=>[r.id,r]));
- return getSeaData().opportunities.map(o=>({...o,probabilityPct:getRegionProfile('SEA').winBands[o.winBand]??0,roles:o.roles.map(r=>overrides.get(r.id)??r)}));
+ const imported=seaImportedRoles.all(),bands=new Map(seaImportedBands.all().map(b=>[b.id,b.value]));
+ return getSeaData().opportunities.map(o=>{
+  const roles=new Map(o.roles.map(r=>[r.id,r]));
+  for(const edit of imported){if(edit.value?.opportunityId===o.id)roles.set(edit.id,edit.value);else if(!edit.value)roles.delete(edit.id);}
+  const winBand=bands.get(o.id)??o.winBand;
+  return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:[...roles.values()].map(r=>overrides.get(r.id)??r)};
+ });
 }
 export function countSeaDemand(opportunities=getSeaOpportunities()) {
  return SEA_BOOKING_STATUSES.map(winBand=>{

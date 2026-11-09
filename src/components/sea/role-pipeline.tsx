@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { seaImportedRoles,seaImportedBands } from '@/data/sea-import-store';
 import { useSearch } from '@tanstack/react-router';
 import { seaScope } from '@/data/sea-workspace';
 import { countSeaDemand, fulfilmentChannels, recruitmentEnabled, saveSeaRole, seaRoleEdits, seaRoleBatches, undoSeaRole, visibleSeaRole } from '@/data/sea-opportunities';
@@ -15,7 +16,7 @@ import { useUnsavedChanges } from './use-unsaved-changes';
 import { formatDate, formatNumber } from '@/locales/i18n';
 
 export function SeaRolePipeline(){
- seaSettingsStore.useVersion();seaRoleEdits.useVersion();seaRoleBatches.useVersion();
+ seaSettingsStore.useVersion();seaRoleEdits.useVersion();seaRoleBatches.useVersion();seaImportedRoles.useVersion();seaImportedBands.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),scope=seaScope(seaFilters),counts=countSeaDemand(scope.opportunities);
  const [selected,setSelected]=useState<SeaRole|null>(null),[history,setHistory]=useState(false),[error,setError]=useState('');
  const rows=scope.opportunities.flatMap(o=>o.roles.filter(r=>history?r.status==='ended':r.status!=='ended').map(role=>({o,role}))),batch=seaRoleBatches.all().find(b=>!b.undone);
