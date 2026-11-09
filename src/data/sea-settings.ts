@@ -3,6 +3,7 @@ import { REGION_PROFILES, registerRegionProfileOverride, type RegionProfile } fr
 import { getPersona } from './session';
 import { auditEvents } from './seed';
 import { seedHolidays, validHoliday, registerSeaCalendar, type PublicHoliday } from './admin-calendar';
+import {canUndoBatch} from '@/components/sea/standard-rules';
 
 export const SEA_ROLES = ['Scheduler', 'SEA RM Lead', 'SEA Admin'] as const;
 export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue'] as const;
@@ -12,6 +13,18 @@ export interface SeaSettings {
 }
 export const seaSettingsStore = createLocalList<SeaSettings>('atlas-sea-settings');
 export const seaChanges = createLocalList<{id:string;who:string;when:string;detail:string}>('atlas-sea-admin-changes');
+export const seaSettingsBatches=createLocalList<{id:string;savedAt:number;before:SeaSettings;after:SeaSettings;undone:boolean}>('atlas-sea-settings-batches');
+export function undoSeaSettingsBatch(id:string,now=Date.now()) {
+ if(!canAccessSeaAdmin())throw Error('SEA Admin only.');
+ const batch=seaSettingsBatches.all().find(b=>b.id===id);
+ if(!batch||batch.undone||!canUndoBatch(batch.savedAt,now))throw Error('This saved batch is no longer undoable.');
+ if(JSON.stringify(getSeaSettings())!==JSON.stringify(batch.after))throw Error('Settings changed after this batch. Undo the latest batch first.');
+ seaSettingsStore.set([structuredClone(batch.before)]);
+ seaSettingsBatches.set(seaSettingsBatches.all().map(b=>b.id===id?{...b,undone:true}:b));
+ const who=getPersona()?.name??'SEA Admin',when=new Date(now).toISOString(),auditId=crypto.randomUUID();
+ seaChanges.set([{id:auditId,who,when,detail:'Undid saved settings batch'},...seaChanges.all()]);
+ auditEvents.push({id:`aud-sea-undo-${auditId}`,timestamp:when,agent:who,action:'SEA Admin settings reversal',dataAccessed:['sea.settings'],outcome:`Reversed batch ${id} within 24 hours`,humanOverride:true});
+}
 let defaults:SeaSettings|undefined;
 export function getSeaSettings(): SeaSettings {
   if(!defaults)defaults={
@@ -41,6 +54,7 @@ export function saveSeaSettings(next:SeaSettings) {
   next.profile.features.demandVsSupply=false; next.profile.features.practitionerRequest=false;
   const who=getPersona()?.name??'SEA Admin',when=new Date().toISOString(),id=crypto.randomUUID();
   const detail=`Updated ${changed.join(', ')}`;
+  seaSettingsBatches.set([{id,savedAt:Date.now(),before:structuredClone(before),after:structuredClone(next),undone:false},...seaSettingsBatches.all()]);
   seaSettingsStore.set([structuredClone(next)]);
   seaChanges.set([{id,who,when,detail},...seaChanges.all()]);
   auditEvents.push({id:`aud-sea-admin-${id}`,timestamp:when,agent:who,action:'SEA Admin settings',dataAccessed:changed.map(k=>`sea.${k}`),outcome:detail,humanOverride:true});
