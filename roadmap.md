@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add nine help-launched interactive scenario tours with persona/page switching and verified result/audit steps
+- [ ] Seed/reset an isolated scenario starting state; add missing Phase 2, return-to-work, weekly planning and leave controls
+- [ ] Verify all nine scenario paths, reset/reload, shared capacity/approval rules and help on desktop/mobile
+
 - [x] Add 52-week forecasts and shared relative-date parsing with editable week-commencing chips and confidence-grouped Talent Search / Ask Atlas
 - [x] Save browser-local indicative RFP pursuits without holds; weekly EM booking-change digests run after hydration and while the app is open, not as a hosted background scheduler
 - [x] Verify EM search → indicative pursuit → reload → digest warning, editable Ask dates → Talent Search, Pursuit Lead counts → Offering Lead approval → audited names, tablet no-overflow, 69 regression tests and locale coverage
