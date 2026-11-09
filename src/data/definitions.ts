@@ -5,7 +5,7 @@ import { isPublicHoliday, getHolidays, holidayCountry } from './admin-calendar';
 import { getBookingDates } from './booking-dates';
 import { workingDaysOn } from './workforce-patterns';
 import { getRegionProfile } from '@/config/regions';
-import { seaWeeklyCapacity } from './sea-bookings';
+import { seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
 
 export const DEFINITIONS = {
  freeDays: {label:'Free days',definition:'Own working days, excluding home-country public holidays, minus booked days minus leave, per person per week.',method:'Booked days = own working days × capped allocation % / 100. Leave is counted only on the person’s working days; free days cannot be negative. Weekly leave records mean all of that person’s working days are on leave.'},
@@ -26,8 +26,8 @@ export function availabilityState(workingDays:number,freeDays:number,leaveDays:n
  if(freeDays>=3)return 'Available';
  return freeDays>0?'Limited capacity':'Booked';
 }
-export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly Allocation[],from?:Date) {
- if(p.region==='SEA') {
+export function weeklyAvailability(p:Practitioner,week:number,bookings:readonly (Allocation|SeaBooking)[],from?:Date) {
+ if(p.region==='SEA'&&p.id.startsWith('SEA-')) {
   const h=seaWeeklyCapacity(p,week,bookings,from),dayHours=getRegionProfile('SEA').fullDayLeaveHours;
   const workingDays=h.capacityHours/dayHours,leaveDays=h.leaveHours/dayHours,state=availabilityState(workingDays,h.freeDays,leaveDays),counted=state==='Fully available'||state==='Available';
   const country=holidayCountry(p.homeCountry||p.country),first=h.days[0]?.date??'',last=h.days.at(-1)?.date??'';

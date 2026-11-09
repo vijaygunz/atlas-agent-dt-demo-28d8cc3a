@@ -3,7 +3,7 @@ import { getRegionProfile, SEA_COUNTRIES } from '@/config/regions';
 import { weekAt } from './calendar';
 import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, type SeaBooking } from './sea-bookings';
 import { workforceOrgPath, subOfferings } from './workforce-org';
-import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Allocation, type Engagement, type Opportunity, type Practitioner, type WorkingDay } from './types';
+import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Engagement, type Opportunity, type Practitioner, type WorkingDay } from './types';
 
 export const SEA_PERSONAS = [
   { profileId:'sea-scheduler', id:'resource-manager', name:'Mei Ling Tan', initials:'ML', role:'Scheduler', context:'Central SEA scheduling team', email:'mei.ling@atlas-demo.sg' },
@@ -19,6 +19,7 @@ const families=[['Tan','Lim','Nair','Rahman'],['Wong','Ismail','Krishnan','Hassa
 
 export function generateSeaData(asOf=new Date()):SeaDataset {
   const practitioners:Practitioner[]=[],engagements:Engagement[]=[],allocations:SeaBooking[]=[],opportunities:Opportunity[]=[];
+  const weeks=new Map(Array.from({length:67},(_,i)=>[i-26,weekAt(i-26,asOf).startDate]));
   let serial=100000;
   SEA_COUNTRIES.forEach((country,c)=>{
     for(let i=0;i<(targets[c]??0);i++){
@@ -51,7 +52,7 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
           const hours=i===2?(j===0?24:8):weeklyHours/projectCount;
           const bookingStatus=i===2?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
           const activityType=i===2?(j===0?'Billable':'Training'):SEA_ACTIVITIES[(i+j)%SEA_ACTIVITIES.length]??'Billable';
-          const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weekAt(start+w,asOf).startDate,hours]));
+          const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weeks.get(start+w)??'',hours]));
           allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',engagementCode:e.engagementCode??e.id,role:p.grade,activityType,bookingStatus,hoursByWeek,remarks:'Fictional SEA planning booking',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*getRegionProfile('SEA').standardWeekHours)*100,status:bookingStatus==='Sold'?'confirmed':'soft-hold',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
         }
       }

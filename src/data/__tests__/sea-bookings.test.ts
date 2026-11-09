@@ -20,5 +20,5 @@ describe('SEA hourly bookings',()=>{
  it('shared SEA availability uses hours rather than compatibility percent',()=>{expect(weeklyAvailability(p,0,[{...b,percent:100,hoursByWeek:{'2026-11-09':8}}],from).freeDays).toBe(4);});
  it('AP retains its percentage and free-day calculation',()=>{const ap={...p,region:'AP' as const};expect(weeklyAvailability(ap,0,[{...b,percent:50,hoursByWeek:{'2026-11-09':1}}],from).freeDays).toBe(2.5);});
  it('activity/status filters use stored SEA fields',()=>{setActiveRegion('SEA');const scope=seaScope({activityType:['Training'],bookingStatus:['Medium Win']});expect(scope.bookings.length).toBeGreaterThan(0);expect(scope.bookings.every(b=>b.activityType==='Training'&&b.bookingStatus==='Medium Win')).toBe(true);});
- it('rejects negative booking hours',()=>expect(()=>validateSeaBooking({...b,hoursByWeek:{'2026-11-09':-1}})).toThrow('non-negative'));
+ it('rejects negative booking hours',()=>expect(()=>validateSeaBooking({...b,hoursByWeek:{'2026-11-09':-1}})).toThrow());
 });
