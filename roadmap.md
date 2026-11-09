@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Finish SEA schedule upload preview, direct apply, summary and exact 24-hour undo; add bulk open-role upload with shared validation and import history; verify round trip and timing.
+- [x] Finish SEA schedule upload preview, direct apply, summary and conflict-checked 24-hour undo; add bulk open-role upload and Data import history. 39 targeted tests passed, including exact booking round trip; browser template → apply → undo and role read-back/undo verified (under 3 minutes). New labels use English fallback pending language review; imports remain browser-local like existing SEA schedules.
 
 - [x] Build SEA upload steps 1–3 with entry buttons on Master Schedule/Dashboard and Data > Uploads; downloaded XLSX sample validates at 0 errors / 0 warnings, three deliberate CSV mistakes show exactly 3 errors and downloadable fixes. 17 tests and locale coverage pass; schedules are never applied. New labels use English fallback pending review.
 

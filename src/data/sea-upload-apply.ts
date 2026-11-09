@@ -5,8 +5,8 @@ import { seaBookingEdits,recordSeaChange } from './sea-history-store';
 import { createLocalList } from './local-store';
 import { getPersona } from './session';
 import { startOfWeek,weekAt } from './calendar';
-import { seaBookingWeekHours,seaWeeklyCapacity,SEA_BOOKING_STATUSES,type SeaBooking,type SeaBookingStatus } from './sea-bookings';
-import { validateUploadSheet,weekFromHeader,type UploadSheet,type UploadMapping,type UploadMode,type UploadIssue } from './sea-schedule-upload';
+import { seaWeeklyCapacity,SEA_BOOKING_STATUSES,type SeaBooking,type SeaBookingStatus } from './sea-bookings';
+import { validateUploadSheet,weekFromHeader,seaUploadMappings,type UploadSheet,type UploadMapping,type UploadMode,type UploadIssue } from './sea-schedule-upload';
 import type { SeaRole } from './sea-role-types';
 import { getSeaAlerts } from './sea-alerts';
 export const ROLE_UPLOAD_FIELDS=['Engagement Code','Role','Level','Skills','Win Band','Start','End','Hours per Week'];
@@ -18,7 +18,7 @@ export const seaImportBatches=createLocalList<ImportBatch>('atlas-sea-import-bat
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const editor=()=>{const p=getPersona();if(!p||!['sea-scheduler','sea-admin','sea-rm-lead'].includes(p.profileId??''))throw Error('Only the SEA central team can apply uploads.');return p;};
 const value=(sheet:UploadSheet,mapping:UploadMapping,row:string[],field:string)=>(row[sheet.headers.findIndex(h=>mapping[h]===field)]??'').trim();
-export function roleUploadMapping(headers:string[]){return Object.fromEntries(headers.map(h=>[h,ROLE_UPLOAD_FIELDS.find(f=>f.toLowerCase()===h.trim().toLowerCase())??'Ignore']));}
+export function roleUploadMapping(headers:string[]){const saved=seaUploadMappings.all().find(m=>m.id===JSON.stringify(headers))?.mapping;return Object.fromEntries(headers.map(h=>[h,saved?.[h]??ROLE_UPLOAD_FIELDS.find(f=>f.toLowerCase()===h.trim().toLowerCase())??'Ignore']));}
 export function roleUploadSample():UploadSheet {const data=getSeaData(),e=data.engagements[0],p=data.practitioners[0];return {name:'Roles',headers:ROLE_UPLOAD_FIELDS,rows:[[e?.engagementCode??'','Delivery support',p?.levelBand??'L4',p?.skills.slice(0,2).join('; ')??'','High Win',weekAt(1).startDate,weekAt(5).startDate,'24']]};}
 export function validateRoleUpload(sheet:UploadSheet,mapping:UploadMapping):UploadIssue[]{
  const issues:UploadIssue[]=[],d=getSeaData();
@@ -88,7 +88,8 @@ function write(plan:UploadPlan,undo=false){const user=editor();
  else {const edits=new Map(seaImportedRoles.all().map(e=>[e.id,e]));for(const c of changes)edits.set(c.id,{id:c.id,value:c.value as SeaRole|null});seaImportedRoles.set([...edits.values()]);seaRoleEdits.set(seaRoleEdits.all().filter(r=>!changes.some(c=>c.id===r.id)));const bands=new Map(seaImportedBands.all().map(b=>[b.id,b]));for(const b of plan.bands)bands.set(b.id,{id:b.id,value:undo?b.before:b.after});seaImportedBands.set([...bands.values()]);}
 }
 export function applySeaUpload(plan:UploadPlan,name:string,elapsed:number){const user=editor();if(plan.issues.some(i=>i.severity==='Error'))throw Error('Fix all errors before applying.');for(const c of plan.changes)if(!equal(current(c,plan.kind),c.before))throw Error('The schedule changed since preview. Validate and preview again.');
- const batch:ImportBatch={id:crypto.randomUUID(),name,kind:plan.kind,time:Date.now(),user:user.name,elapsed,plan:structuredClone(plan),undone:false,alerts:0,priorRoleEdits:structuredClone(seaRoleEdits.all()),priorBands:structuredClone(seaImportedBands.all())};write(plan);batch.alerts=getSeaAlerts().length;seaImportBatches.set([batch,...seaImportBatches.all()]);return batch;
+ for(const b of plan.bands)if(getSeaOpportunities().find(o=>o.id===b.id)?.winBand!==b.before)throw Error('The schedule changed since preview. Validate and preview again.');
+ const started=performance.now(),batch:ImportBatch={id:crypto.randomUUID(),name,kind:plan.kind,time:Date.now(),user:user.name,elapsed,plan:structuredClone(plan),undone:false,alerts:0,priorRoleEdits:structuredClone(seaRoleEdits.all()),priorBands:structuredClone(seaImportedBands.all())};write(plan);batch.alerts=getSeaAlerts().length;batch.elapsed+=(performance.now()-started)/1000;seaImportBatches.set([batch,...seaImportBatches.all()]);return batch;
 }
 export function undoSeaUpload(id:string,now=Date.now()){editor();const batch=seaImportBatches.all().find(b=>b.id===id);if(!batch||batch.undone||now-batch.time>=86400000)throw Error('Uploads can only be undone once, within 24 hours.');for(const c of batch.plan.changes)if(!equal(current(c,batch.kind),c.after))throw Error('An affected line changed after this upload. Undo the later change first.');
  if(batch.kind==='roles')for(const b of batch.plan.bands)if(getSeaOpportunities().find(o=>o.id===b.id)?.winBand!==b.after)throw Error('An affected project changed. Undo its latest upload first.');
