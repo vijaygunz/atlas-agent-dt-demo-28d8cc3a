@@ -1,0 +1,44 @@
+import {driver,type Driver} from 'driver.js';
+import 'driver.js/dist/driver.css';
+import {GUIDED_SCENARIOS} from '@/data/scenario-tours';
+import {signIn} from '@/data/session';
+import {setRmUser} from '@/data/rm-viewing';
+import {isScenarioSandbox,SCENARIO_MODE_KEY} from '@/data/scenario-mode';
+import {endDemoTour} from './demo-tour';
+import {t} from '@/locales/i18n';
+let active:Driver|null=null;
+let cleanup:(()=>void)|undefined;
+export function endScenarioTour(){cleanup?.();cleanup=undefined;active?.destroy();active=null;}
+export function scenarioElement(selector:string):HTMLElement|null{
+ const [kind,...parts]=selector.split(':');const text=parts.join(':');
+ if(kind==='button'||kind==='link')return [...document.querySelectorAll<HTMLElement>(kind==='button'?'button':'a')].find(el=>el.getClientRects().length>0&&(el.textContent?.trim().startsWith(text)||el.textContent?.trim().startsWith(t(text))))??null;
+ return document.querySelector<HTMLElement>(selector);
+}
+export function resetScenarios(startId?:string){
+ endScenarioTour();endDemoTour();
+ Object.keys(localStorage).filter(k=>k.startsWith('atlas-')&&!['atlas-session','atlas-user-profiles'].includes(k)).forEach(k=>localStorage.removeItem(k));
+ localStorage.setItem(SCENARIO_MODE_KEY,'1');
+ if(startId)localStorage.setItem('atlas-scenario-launch',startId);
+ window.location.assign('/dashboard');
+}
+export async function startScenarioTour(id:string,navigate:(url:string)=>Promise<unknown>){
+ const scenario=GUIDED_SCENARIOS.find(s=>s.id===id);if(!scenario)return;
+ if(!isScenarioSandbox()){resetScenarios(id);return;}
+ endScenarioTour();endDemoTour();signIn(scenario.persona);if(scenario.persona==='resource-manager')setRmUser('rm-lisa');
+ let index=0;let busy=false;let completed=false;
+ async function show(){
+  cleanup?.();cleanup=undefined; const step=scenario?.steps[index];if(!step)return endScenarioTour();
+  if(step.persona){signIn(step.persona);if(step.persona==='resource-manager')setRmUser('rm-lisa');}
+  if(step.route||index===0)await navigate(step.route??scenario?.route??'/dashboard');
+  const started=Date.now();let el=scenarioElement(step.selector);while(!el&&Date.now()-started<6000){await new Promise(r=>setTimeout(r,100));el=scenarioElement(step.selector);}
+  if(!active)return;
+  completed=!step.gate;
+  active.highlight({...(el?{element:el}:{}),popover:{title:`Step ${index+1} of ${scenario?.steps.length}: ${step.caption}`,description:el?'': 'Open the named action to continue.',showButtons:['next','close'],nextBtnText:index===scenario?.steps.length-1?'Finish':'Next',onNextClick:()=>{if(!completed)return;void next();}}});
+  const eventName=step.gate?.startsWith('change:')?'change':'click';const targetSelector=step.gate?.replace(/^change:/,'');
+  const listener=(event:Event)=>{const target=targetSelector?scenarioElement(targetSelector):null;if(target&&event.target instanceof Node&&target.contains(event.target)){completed=true;}};
+  if(step.gate){document.addEventListener(eventName,listener,true);cleanup=()=>document.removeEventListener(eventName,listener,true);}
+ }
+ async function next(){if(busy)return;busy=true;index++;await show();busy=false;}
+ active=driver({animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,popoverClass:'atlas-tour',allowClose:true,overlayOpacity:0,disableActiveInteraction:false,stagePadding:5,onDestroyed:()=>{cleanup?.();cleanup=undefined;active=null;}});
+ await show();
+}
