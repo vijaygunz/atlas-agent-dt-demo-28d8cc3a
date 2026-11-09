@@ -38,20 +38,8 @@ export function saveLanguageProfile(userId:string, patch:Partial<LanguageProfile
 export function prepareSignInLanguage(userId:string) {
   saveLanguageProfile(userId,{language:getLanguageProfile('first-run').language,pseudo:false,languageChosen:true});
 }
-export function hydrateLanguageProfiles(rows:DemoRecordRow[]) {
-  let changed=false;
-  for(const row of rows){
-    if(row.kind!=='language-profile'||!row.payload||typeof row.payload!=='object')continue;
-    const payload=row.payload as Record<string,unknown>;
-    const userId=payload['userId'];if(typeof userId!=='string')continue;
-    // Shared persona rows must not override this browser's explicit preference.
-    // Persona languages change only when this user picks one in the language menu.
-    if(profiles[userId]||true)continue;
-    const next={language:validLanguage(payload['language']),pseudo:false,languageChosen:payload['languageChosen']===true};
-    if(JSON.stringify(profiles[userId])!==JSON.stringify(next)){profiles[userId]=next;changed=true;}
-  }
-  if(changed){persistProfiles();revision++;listeners.forEach(cb=>cb());}
-}
+// Shared persona rows never change a language: it changes only when this user picks one in the language menu.
+export function hydrateLanguageProfiles(_rows:DemoRecordRow[]) { return; }
 export function applyUserLanguage(userId:string) { const profile=getLanguageProfile(userId); return setLanguage(profile.language,profile.pseudo); }
 export function useLanguageProfile(userId:string) {
   useSyncExternalStore(cb=>{listeners.add(cb);return()=>{listeners.delete(cb);};},()=>revision,()=>0);
