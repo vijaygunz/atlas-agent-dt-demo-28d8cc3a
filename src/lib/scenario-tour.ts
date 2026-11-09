@@ -19,16 +19,25 @@ export function scenarioElement(selector:string):HTMLElement|null{
  if(kind==='button'||kind==='link')return [...document.querySelectorAll<HTMLElement>(kind==='button'?'button':'a')].find(el=>el.getClientRects().length>0&&(el.textContent?.trim().startsWith(text)||el.textContent?.trim().startsWith(String(translateCopy(text)))))??null;
  return [...document.querySelectorAll<HTMLElement>(selector)].find(el=>el.getClientRects().length>0&&!el.hasAttribute('disabled'))??null;
 }
+/** Keys kept by a demo reset: the signed-in session and each user's language choices. */
+export const RESET_KEEP=['atlas-session','atlas-language-choices'];
+export const RESET_TOAST_KEY='atlas-demo-reset-toast';
+export function clearDemoStorage(store:Pick<Storage,'removeItem'|'key'|'length'>=localStorage){
+ const keys:string[]=[];for(let i=0;i<store.length;i++){const k=store.key(i);if(k&&k.startsWith('atlas-')&&!RESET_KEEP.includes(k))keys.push(k);}
+ keys.forEach(k=>store.removeItem(k));
+}
 export function resetScenarios(startId?:string){
  endScenarioTour();endDemoTour();
- Object.keys(localStorage).filter(k=>k.startsWith('atlas-')&&!['atlas-session','atlas-language-choices'].includes(k)).forEach(k=>localStorage.removeItem(k));
+ clearDemoStorage();
+ if(!startId)sessionStorage.setItem(RESET_TOAST_KEY,'1');
  localStorage.setItem(SCENARIO_MODE_KEY,'1');
  if(startId)localStorage.setItem('atlas-scenario-launch',startId);
  window.location.assign('/dashboard');
 }
-export async function startScenarioTour(id:string,navigate:(url:string)=>Promise<unknown>){
+export async function startScenarioTour(id:string,navigate:(url:string)=>Promise<unknown>,fresh=false){
  const scenario=GUIDED_SCENARIOS.find(s=>s.id===id);if(!scenario)return;
- if(!isScenarioSandbox()){resetScenarios(id);return;}
+ // Every launch starts from clean scenario data; the reload hands back with fresh=true.
+ if(!fresh||!isScenarioSandbox()){resetScenarios(id);return;}
  endScenarioTour();endDemoTour();signIn(scenario.persona);if(scenario.persona==='resource-manager')setRmUser('rm-lisa');
  document.body.classList.add('atlas-scenario-tour');
  let index=0;let busy=false;let completed=false;
