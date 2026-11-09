@@ -57,8 +57,8 @@ import { Route as RoleFillRouteImport } from './routes/role-fill'
 import { Route as ScenariosRouteImport } from './routes/scenarios'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as SeaRouteImport } from './routes/sea'
-import { Route as SeaDashboardRouteImport } from './routes/sea-dashboard'
-import { Route as SeaOverviewRouteImport } from './routes/sea-overview'
+import { Route as SeaDashboardRouteImport } from './routes/sea-dashboard_'
+import { Route as SeaOverviewRouteImport } from './routes/sea-overview_'
 import { Route as ShortlistsRouteImport } from './routes/shortlists'
 import { Route as SkillGroupingsRouteImport } from './routes/skill-groupings'
 import { Route as StaffingRisksRouteImport } from './routes/staffing-risks'
@@ -320,12 +320,12 @@ const SeaRoute = SeaRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeaDashboardRoute = SeaDashboardRouteImport.update({
-  id: '/sea-dashboard',
+  id: '/sea-dashboard_',
   path: '/sea-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SeaOverviewRoute = SeaOverviewRouteImport.update({
-  id: '/sea-overview',
+  id: '/sea-overview_',
   path: '/sea-overview',
   getParentRoute: () => rootRouteImport,
 } as any)
@@ -616,8 +616,8 @@ export interface FileRoutesById {
   '/scenarios': typeof ScenariosRoute
   '/scheduling': typeof SchedulingRoute
   '/sea': typeof SeaRouteWithChildren
-  '/sea-dashboard': typeof SeaDashboardRoute
-  '/sea-overview': typeof SeaOverviewRoute
+  '/sea-dashboard_': typeof SeaDashboardRoute
+  '/sea-overview_': typeof SeaOverviewRoute
   '/shortlists': typeof ShortlistsRoute
   '/skill-groupings': typeof SkillGroupingsRoute
   '/staffing-risks': typeof StaffingRisksRoute
@@ -830,8 +830,8 @@ export interface FileRouteTypes {
     | '/scenarios'
     | '/scheduling'
     | '/sea'
-    | '/sea-dashboard'
-    | '/sea-overview'
+    | '/sea-dashboard_'
+    | '/sea-overview_'
     | '/shortlists'
     | '/skill-groupings'
     | '/staffing-risks'
@@ -1251,15 +1251,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sea-dashboard': {
-      id: '/sea-dashboard'
+    '/sea-dashboard_': {
+      id: '/sea-dashboard_'
       path: '/sea-dashboard'
       fullPath: '/sea-dashboard'
       preLoaderRoute: typeof SeaDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sea-overview': {
-      id: '/sea-overview'
+    '/sea-overview_': {
+      id: '/sea-overview_'
       path: '/sea-overview'
       fullPath: '/sea-overview'
       preLoaderRoute: typeof SeaOverviewRouteImport
