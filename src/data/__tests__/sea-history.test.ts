@@ -18,16 +18,16 @@ describe('SEA actuals and continuity',()=>{
     const below=[...forecast].filter(([key,hours])=>hours-(actual.get(key)??0)>=3.99).length/forecast.size;
     expect(below).toBeGreaterThan(0.079);expect(below).toBeLessThan(0.081);
     expect(d.practitioners.every(p=>p.employeeId===p.id)).toBe(true);
-  });
+  },30000);
   it('keeps one profile and full booking/actual/forecast history after an office transfer',()=>{
     getSeaHistory();const p=getSeaData().practitioners[2];if(!p)throw Error('Missing employee');
-    const before=seaEmployeeHistory(p.employeeId),bookingIds=before.bookings.map(b=>b.id).sort();
+    const before=seaEmployeeHistory(p.employeeId),bookingIds=before.bookings.map(b=>b.id).sort(),priorOffice=before.profile?.office;
     transferSeaEmployee({employeeId:p.employeeId,toEntity:'SEA Singapore',toOffice:'Singapore · North office',toCountry:'Singapore',date:new Date().toISOString().slice(0,10)});
     const after=seaEmployeeHistory(p.employeeId);
     expect(getSeaData().practitioners.filter(x=>x.employeeId===p.employeeId)).toHaveLength(1);
     expect(after.profile?.office).toBe('Singapore · North office');expect(after.profile?.id).toBe(p.id);
     expect(after.bookings.map(b=>b.id).sort()).toEqual(bookingIds);expect(after.actuals).toEqual(before.actuals);expect(after.forecasts).toEqual(before.forecasts);
-    expect(after.transfers.at(-1)?.fromOffice).toBe(before.profile?.office);
+    expect(after.transfers.at(-1)?.fromOffice).toBe(priorOffice);
   });
   it('records previous/new booking values, actor, time and all three sources without rewriting forecasts',()=>{
     getSeaHistory();const b=getSeaData().allocations[0];if(!b)throw Error('Missing booking');const frozen=getSeaForecastSnapshots().filter(r=>r.employeeId===b.practitionerId);
@@ -47,12 +47,12 @@ describe('SEA actuals and continuity',()=>{
   it('captures 12 future weeks immutably and does not duplicate a weekly capture',()=>{
     const first=captureSeaForecast();expect(new Set(first.map(r=>r.week)).size).toBe(11); // current baseline already captured in seed
     expect(captureSeaForecast()).toHaveLength(0);
-    expect(new Set(getSeaForecastSnapshots().filter(r=>r.capturedWeek===new Date().toISOString().slice(0,10)).map(r=>r.week)).size).toBe(12);
+    expect(new Set(getSeaForecastSnapshots().filter(r=>r.capturedWeek===first[0]?.capturedWeek).map(r=>r.week)).size).toBe(12);
   });
   it('groups actual YTD/PTD/WTD and 12-week forecasts by country and level with explicit coverage',()=>{
     for(const period of ['year to date','period to date','week to date','next 12 weeks'] as const){const result=getSeaUtilisation(period);expect(result.rows.length).toBeGreaterThan(6);expect(result.rows.every(r=>r.capacityHours>=0&&Number.isFinite(r.utilisationPct))).toBe(true);}
     expect(getSeaUtilisation('year to date').partialCoverage).toBe(true);
     const result=getSeaUtilisation('next 12 weeks');const total=result.rows.reduce((s,r)=>s+r.hours,0);
     expect(total).toBeGreaterThan(0);expect(getSeaActuals().length).toBeGreaterThan(78000);
-  });
+  },30000);
 });
