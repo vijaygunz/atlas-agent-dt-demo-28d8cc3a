@@ -2,7 +2,7 @@ import { createLocalList } from './local-store';
 import { REGION_PROFILES, registerRegionProfileOverride, type RegionProfile } from '@/config/regions';
 import { getPersona } from './session';
 import { auditEvents } from './seed';
-import { seedHolidays, validHoliday, type PublicHoliday } from './admin-calendar';
+import { seedHolidays, validHoliday, registerSeaCalendar, type PublicHoliday } from './admin-calendar';
 
 export const SEA_ROLES = ['Scheduler', 'SEA RM Lead', 'SEA Admin'] as const;
 export const SEA_FIELDS = ['Leaving date', 'Notice period', 'Perf util %', 'Compensation band', 'Visa status', 'Rates', 'Revenue'] as const;
@@ -20,6 +20,7 @@ export function getSeaSettings(): SeaSettings {
   };
 }
 registerRegionProfileOverride(region=>region==='SEA'?seaSettingsStore.all()[0]?.profile:undefined);
+registerSeaCalendar(()=>getSeaSettings());
 export function canAccessSeaAdmin() { return getPersona()?.profileId === 'sea-admin'; }
 export function saveSeaSettings(next:SeaSettings) {
   if (!canAccessSeaAdmin()) throw Error('SEA Admin only.');

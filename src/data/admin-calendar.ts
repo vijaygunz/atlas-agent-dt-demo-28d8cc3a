@@ -1,10 +1,13 @@
 import { createLocalList } from './local-store';
+import { getActiveRegion } from '@/config/regions';
+let seaCalendarReader:(()=>{fyStart:string;holidays:PublicHoliday[]})|undefined;
+export function registerSeaCalendar(reader:()=>{fyStart:string;holidays:PublicHoliday[]}){seaCalendarReader=reader;}
 export const HOLIDAY_COUNTRIES={AU:'Australia',NZ:'New Zealand',SG:'Singapore',MY:'Malaysia',ID:'Indonesia',TH:'Thailand',VN:'Vietnam',PH:'Philippines',JP:'Japan',CN:'China',HK:'Hong Kong',TW:'Taiwan',KR:'South Korea'} as const;
 export type HolidayCountry=keyof typeof HOLIDAY_COUNTRIES;
 export interface PublicHoliday {id:string;country:HolidayCountry;date:string;name:string}
 export const holidayStore=createLocalList<PublicHoliday>('atlas-admin-holidays');
 export const calendarSettings=createLocalList<{id:string;fyStart:string;weekDisplay:'date'|'fy';opportunityCodeLabel:string}>('atlas-admin-calendar');
-export function getCalendarSettings(){return calendarSettings.all()[0]??{id:'default',fyStart:'06-01',weekDisplay:'date' as const,opportunityCodeLabel:'Opportunity code'};}
+export function getCalendarSettings(){const settings=calendarSettings.all()[0]??{id:'default',fyStart:'06-01',weekDisplay:'date' as const,opportunityCodeLabel:'Opportunity code'};return getActiveRegion()==='SEA'&&seaCalendarReader?{...settings,fyStart:seaCalendarReader().fyStart}:settings;}
 const countryDates:Record<HolidayCountry,[string,string][]>= {
  AU:[['01-26','Australia Day'],['04-25','ANZAC Day'],['12-26','Boxing Day']],NZ:[['02-06','Waitangi Day'],['04-25','ANZAC Day'],['12-26','Boxing Day']],
  SG:[['02-17','Lunar New Year (illustrative)'],['05-01','Labour Day'],['08-09','National Day']],MY:[['02-17','Lunar New Year (illustrative)'],['05-01','Labour Day'],['08-31','National Day']],
@@ -17,7 +20,7 @@ const countryDates:Record<HolidayCountry,[string,string][]>= {
 /** Fictional planning calendar, not an official statutory or regional calendar. */
 export function seedHolidays():PublicHoliday[]{return ([2026,2027]).flatMap(year=>(Object.keys(HOLIDAY_COUNTRIES) as HolidayCountry[]).flatMap(country=>[['01-01','New Year’s Day'],...countryDates[country],...(country==='CN'||country==='JP'||country==='KR'||country==='TW'?[]:[['12-25','Christmas Day']])].map(([md,name])=>({id:`holiday-${country}-${year}-${md}`,country,date:`${year}-${md}`,name:name??'Public holiday'}))));}
 const seeds=seedHolidays();
-export function getHolidays(){return holidayStore.all().length?holidayStore.all():seeds;}
+export function getHolidays(){if(getActiveRegion()==='SEA'&&seaCalendarReader)return seaCalendarReader().holidays;return holidayStore.all().length?holidayStore.all():seeds;}
 export function holidayCountry(value:string):HolidayCountry|undefined {return (Object.keys(HOLIDAY_COUNTRIES) as HolidayCountry[]).find(c=>c===value||HOLIDAY_COUNTRIES[c]===value||c==='KR'&&value==='Korea');}
 export function holidayOn(country:string,date:string){const code=holidayCountry(country);return code?getHolidays().find(h=>h.country===code&&h.date===date):undefined;}
 export function isPublicHoliday(p:{homeCountry?:string;country:string},date:string){return !!holidayOn(p.homeCountry||p.country,date);}
