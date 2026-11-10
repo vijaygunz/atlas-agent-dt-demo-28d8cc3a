@@ -12,8 +12,19 @@ import {signIn} from '../session';
 import {setRmUser} from '../rm-viewing';
 import {GUIDED_SCENARIOS} from '../scenario-tours';
 import {bookingDates} from '../booking-dates';
+import {bidDefaults,requestBidHelp,supportRequests,decideBidHelp,canDecideBidHelp} from '../partner';
+import {permissionStore} from '../admin-policy';
 beforeEach(()=>{const storage=new Map([['atlas-scenario-sandbox','1']]);Object.assign(globalThis,{window:{localStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}}});datedPatterns.set([]);addedLeave.set([]);savedBookingEdits.set([]);bookingDates.set([]);seedScenarioFixtures();signIn('resource-manager');setRmUser('rm-lisa');});
 describe('Nine guided scenario rules',()=>{
+ it('seeds Daniel and Arjun with Lisa ownership, requires both support approvals, and respects explicit permission denial',()=>{
+  supportRequests.set([]);permissionStore.set([]);
+  const people=getApWorkforce().filter(p=>['Daniel Lee','Arjun Ismail'].includes(p.name));expect(people).toHaveLength(2);expect(people.map(p=>p.resourceManager)).toEqual(['Lisa','Lisa']);
+  signIn('partner');const rows=requestBidHelp(bidDefaults(),people.map(p=>p.id));expect(canDecideBidHelp(rows[0])).toBe(false);
+  signIn('resource-manager');setRmUser('rm-lisa');expect(canDecideBidHelp(rows[0])).toBe(true);
+  permissionStore.set([{id:'deny',role:'RM',permission:'approve',allowed:false}]);expect(canDecideBidHelp(rows[0])).toBe(false);expect(()=>decideBidHelp(rows[0].id,true)).toThrow('owning RM');permissionStore.set([]);
+  rows.forEach(r=>decideBidHelp(r.id,true));expect(supportRequests.all().map(r=>r.status)).toEqual(['approved','approved']);
+  const bid=GUIDED_SCENARIOS.find(s=>s.id==='bid');expect(bid?.steps[4]?.ready).toBe('approved-support');expect(bid?.steps[4]?.persona).toBe('resource-manager');expect(bid?.steps[5]?.route).toContain('ENG-PU-JO-01-SUPPORT');
+ });
  it('includes nine persona-scoped scenarios, each ending in result then audit',()=>{expect(GUIDED_SCENARIOS).toHaveLength(9);for(const s of GUIDED_SCENARIOS){expect(s.steps.at(-1)?.route).toBe('/audit');expect(s.steps.at(-2)?.route).toMatch(/scheduling|approvals/);}});
  it('uses Mon/Wed/Fri for six months and restores the normal pattern after the end',()=>{const p=getApWorkforce().find(p=>p.id===SCENARIO_PEOPLE.returner);if(!p)throw Error('No returner');saveWorkingPattern({id:p.id,start:'2026-11-16',end:'2027-05-15',days:['Mon','Wed','Fri']});expect(workingDaysOn(p,'2026-11-17')).toEqual(['Mon','Wed','Fri']);expect(workingDaysOn(p,'2027-05-16')).toHaveLength(5);expect(weeklyAvailability(p,0,[],new Date('2026-11-16')).workingDays).toBe(3);});
  it('moves the flagged Tuesday booking to Wednesday through a reversible soft edit',()=>{const id=SCENARIO_PEOPLE.returner;saveWorkingPattern({id,start:weekAt(1).startDate,end:dateAfter(weekAt(1).startDate,180),days:['Mon','Wed','Fri']});const edits=fixPatternBooking(id);expect(edits).toHaveLength(1);expect(edits[0]?.after?.bar.start).toBe(dateAfter(weekAt(1).startDate,2));saveBookingEdits(edits);expect(savedBookingEdits.all()[0]?.state).toBe('applied');});

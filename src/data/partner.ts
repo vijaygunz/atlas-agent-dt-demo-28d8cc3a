@@ -12,7 +12,7 @@ import { isPublicHoliday } from './admin-calendar';
 import { notify, postStatus } from './collab';
 import { getPersonaId } from './session';
 import { getRmView } from './rm-viewing';
-import { currentRole, hasPermission } from './admin-policy';
+import { currentRole, hasPermission, permissionStore } from './admin-policy';
 import { bumpAll, registerEmitter } from './remote/bus';
 import { withoutSync } from './remote/sync';
 import type { Allocation, Practitioner } from './types';
@@ -96,10 +96,16 @@ export function restoreSupport(){withoutSync(()=>{supportRequests.all().filter(r
  const i=allocations.findIndex(a=>a.id===aid);if(i<0)allocations.push(allocation);else Object.assign(allocations[i]??{},allocation);setBookingDates(aid,r.draft.start,r.draft.end);
  });});}
 registerEmitter(restoreSupport);
+/** Pursuit support is an owning-RM decision; an explicit Admin denial still applies. */
+export function canDecideBidHelp(r:SupportRequest){
+ const view=getRmView(),role=currentRole();
+ const approval=permissionStore.all().find(p=>p.role===role&&p.permission==='approve')?.allowed??true;
+ return getPersonaId()==='resource-manager'&&view.user?.name===r.rmName&&hasPermission(role,'edit bookings')&&approval&&!view.readOnly;
+}
 export function decideBidHelp(id:string,approve:boolean,from=new Date()){
  const r=supportRequests.all().find(r=>r.id===id);const actor=getRmView().user;
  if(!r||r.status!=='pending')throw Error('This request is no longer pending.');
- if(getPersonaId()!=='resource-manager'||actor?.name!==r.rmName||!hasPermission(currentRole(),'edit bookings')||getRmView().readOnly)throw Error('Only the owning RM can decide this request.');
+ if(!canDecideBidHelp(r))throw Error('Only the owning RM can decide this request.');
  const p=getApWorkforce().find(p=>p.id===r.practitionerId);const pursuit=partnerPursuits.find(p=>p.id===r.draft.pursuitId);if(!p||!pursuit)throw Error('Missing person or pursuit.');
  if(approve){validateDraft(r.draft,from);if(!bidAvailability(p,r.draft,allocations,from).eligible)throw Error('Availability or independence changed. Revise the request before approval.');}
  const updated:SupportRequest={...r,status:approve?'approved':'rejected',decidedAt:new Date().toISOString(),...(approve?{allocation:{id:r.id,practitionerId:p.id,engagementId:`ENG-${pursuit.id}-SUPPORT`,startWeek:0,endWeek:0,percent:r.draft.percent,status:'confirmed',purpose:'pursuit-support',pursuitName:pursuit.name,opportunityCode:pursuit.opportunityCode,billRate:0,costRate:standardRate(p).costRate,hours:bookingHours(p,r.draft.start,r.draft.end,r.draft.percent),workstreamCode:pursuit.opportunityCode}}:{})};
