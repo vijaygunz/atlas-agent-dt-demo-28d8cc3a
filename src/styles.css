@@ -490,7 +490,7 @@ html[lang="th"] :is(p, h1, h2, h3, h4, label, button, [role="tab"], [data-slot="
 .driver-popover.atlas-tour { z-index: 2147483647 !important; pointer-events: auto !important; background: var(--card) !important; color: var(--card-foreground) !important; }
 .atlas-scenario-tour .driver-overlay, .atlas-scenario-tour .driver-overlay path { pointer-events: none !important; }
 .atlas-scenario-tour .driver-active-element { pointer-events: auto !important; outline: 2px solid var(--primary); outline-offset: 3px; }
-.atlas-scenario-tour .driver-popover.atlas-tour { position: fixed !important; top: auto !important; left: 12px !important; right: auto !important; bottom: 12px !important; max-width: min(22rem, calc(100vw - 24px)); }
+.atlas-scenario-tour .driver-popover.atlas-tour { position: fixed !important; top: var(--scenario-top, 12px) !important; left: var(--scenario-left, 12px) !important; right: auto !important; bottom: auto !important; max-width: min(22rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; }
 .atlas-scenario-tour .driver-popover-arrow { display: none; }
 .atlas-scenario-tour.driver-active button, .atlas-scenario-tour.driver-active input, .atlas-scenario-tour.driver-active a, .atlas-scenario-tour.driver-active [role="checkbox"], .atlas-scenario-tour.driver-active select { pointer-events: auto !important; }
 

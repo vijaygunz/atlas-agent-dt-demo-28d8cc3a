@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Keep all guided scenario highlights visible and tour messages clear of targets; verify the reported pricing dialog and shared positioning across scenarios and screen sizes.
+
 - [x] Fix shared controls for all nine tours, owning-RM support permission, automatic audit review and origin-persona restoration. Bid completed on desktop/tablet; pattern, leave, Phase 2, week and shift completed to audit; 13 scenario/partner tests pass. Pricing/RFP partially exercised; uplift conversion did not return a review during the browser check, so those three are not fully signed off.
 
 - [x] Add SEA Mass update rules, live counts, person exclusions, preview, audited batch apply and conflict-checked 24-hour undo. Browser: 20 High Win lines → Sold in 24.75 seconds; Master Schedule readback, Capacity, Data undo and mobile checked. 24 targeted regression tests passed across runs; new labels use English fallback pending translation review; changes remain browser-local.
