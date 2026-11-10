@@ -82,7 +82,8 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
      createElement(Button,{size:'sm',disabled:!!el&&!completed,onClick:()=>final?endScenarioTour():void move(1)},final?'Finish':'Next'),
      final?createElement(Button,{size:'sm',variant:'outline',onClick:()=>{const following=GUIDED_SCENARIOS[(GUIDED_SCENARIOS.findIndex(s=>s.id===id)+1)%GUIDED_SCENARIOS.length];endScenarioTour();if(following)void startScenarioTour(following.id,navigate);}},'Next scenario'):null)));
   };
-  active.highlight({...(el?{element:el}:{}),popover:{side:'right',align:'start',title:`Step ${index+1} of ${scenario.steps.length}: ${step.caption}`,description:final?'This is the audit record for what you just did':step.gate?'Complete the highlighted action to continue automatically.':'Choose Next to continue.',showButtons:[],onPopoverRender:popover=>{
+  const anchor=el&&el.getBoundingClientRect().height>250?el.querySelector<HTMLElement>('h2,h3,label,th')??el:el;
+  active.highlight({...(anchor?{element:anchor}:{}),popover:{side:'right',align:'start',title:`Step ${index+1} of ${scenario.steps.length}: ${step.caption}`,description:final?'This is the audit record for what you just did':step.gate?'Complete the highlighted action to continue automatically.':'Choose Next to continue.',showButtons:[],onPopoverRender:popover=>{
    const controls=document.createElement('div');popover.wrapper.appendChild(controls);root=createRoot(controls);render();
   }}});
   const eventName=step.gate?.startsWith('change:')?'change':'click';const targetSelector=step.gate?.replace(/^change:/,'');
