@@ -11,7 +11,7 @@ export const seaGridViews=createLocalList<GridView>('atlas-sea-master-grid-views
 export type GridRow={key:string;kind:'group';label:string}|{key:string;kind:'person'|'booking'|'ended';person:SeaPractitioner;bookings:SeaBooking[];booking?:SeaBooking;role?:SeaRole;group:string};
 export function gridWeeks(history:boolean,asOf=new Date()){return Array.from({length:history?20:12},(_,i)=>weekAt(i-(history?8:0),asOf));}
 export function gridRows(people:SeaPractitioner[],bookings:SeaBooking[],roles:SeaRole[],group:GridGrouping,expanded:Set<string>,history:boolean,engagementNames:Map<string,string>):GridRow[]{
- const byPerson=new Map<string,SeaBooking[]>();for(const b of bookings){const list=byPerson.get(b.practitionerId)??[];list.push(b);byPerson.set(b.practitionerId,list);}
+ const byPerson=new Map<string,SeaBooking[]>();for(const b of bookings){if(!history&&b.endWeek<0)continue;const list=byPerson.get(b.practitionerId)??[];list.push(b);byPerson.set(b.practitionerId,list);}
  const buckets=new Map<string,{person:SeaPractitioner;bookings:SeaBooking[]}[]>();
  for(const person of people){const lines=byPerson.get(person.employeeId)??[],groups=group==='engagement'?[...new Set(lines.map(b=>b.engagementId))]:[group==='country'?person.homeCountry:group==='level'?person.levelBand:''];if(!groups.length)groups.push('Unassigned');for(const g of groups){const list=buckets.get(g)??[];list.push({person,bookings:group==='engagement'?lines.filter(b=>b.engagementId===g):lines});buckets.set(g,list);}}
  const result:GridRow[]=[];
