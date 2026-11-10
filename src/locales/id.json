@@ -6,9 +6,9 @@
     "reviewed": false,
     "complete": true,
     "translatedKeys": 3067,
-    "totalKeys": 3296,
+    "totalKeys": 3297,
     "translationMethod": "Machine-translated draft; existing translations retained; native-speaker review required",
-    "englishFallbackKeys": 270
+    "englishFallbackKeys": 271
   },
   "teams_digest_title": "**Atlas Resourcing — ringkasan mingguan ({{week}})**",
   "teams_digest_disclaimer": "_Dibuat oleh Atlas dari data demo yang telah disiapkan. Hanya simulasi dan sinyal, bukan komitmen._",
@@ -3305,5 +3305,6 @@
   "copy_49ab181067209f43": "The destination needs an opportunity for this role.",
   "copy_07632d5003bca51b": "No changes to apply.",
   "copy_9203c926e9b8c1c5": "SEA Mass update",
-  "copy_0bdae71dcbd1da14": "{{value0}} {{value1}} lines applied; batch {{value2}}."
+  "copy_0bdae71dcbd1da14": "{{value0}} {{value1}} lines applied; batch {{value2}}.",
+  "copy_98279de87b2ba655": "SEA Mass update reversed"
 }

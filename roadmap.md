@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add SEA Mass update rules, live counts, excluded-person preview, batch apply/audit and 24-hour undo; verify High Win → Sold under 30 seconds and cross-page readback.
+- [x] Add SEA Mass update rules, live counts, person exclusions, preview, audited batch apply and conflict-checked 24-hour undo. Browser: 20 High Win lines → Sold in 24.75 seconds; Master Schedule readback, Capacity, Data undo and mobile checked. 24 targeted regression tests passed across runs; new labels use English fallback pending translation review; changes remain browser-local.
 
 - [x] Make SEA Master Schedule editable: keyboard/range/paste, context and bulk actions, validated unsaved tray, pre-save undo/redo and shared 24-hour batch reversal. Browser verified keyboard-only 6 weeks × 2 projects and exact 10×6 paste/save/undo; 19 targeted tests pass. New labels use English fallback pending translation review.
 
