@@ -21,7 +21,10 @@ export function keepScenarioVisible(target:HTMLElement, message:HTMLElement, ref
    {x:clamp(rect.left,right),y:clamp(rect.bottom+gap,bottom)},
    {x:gap,y:gap},{x:right,y:gap},{x:gap,y:bottom},{x:right,y:bottom},
   ];
-  const overlap=({x,y}:{x:number;y:number})=>Math.max(0,Math.min(x+width,rect.right+gap)-Math.max(x,rect.left-gap))*Math.max(0,Math.min(y+height,rect.bottom+gap)-Math.max(y,rect.top-gap));
+  // Prefer clear space outside the open form, not merely beside its current input.
+  const form=target.closest('[role="dialog"],[role="alertdialog"]');
+  const protectedRects=[rect,...form?[form.getBoundingClientRect()]:[]];
+  const overlap=({x,y}:{x:number;y:number})=>protectedRects.reduce((sum,r)=>sum+Math.max(0,Math.min(x+width,r.right+gap)-Math.max(x,r.left-gap))*Math.max(0,Math.min(y+height,r.bottom+gap)-Math.max(y,r.top-gap)),0);
   const best=candidates.find(p=>overlap(p)===0)??candidates.reduce((a,b)=>overlap(a)<overlap(b)?a:b);
   message.style.setProperty('--scenario-left',`${best.x}px`);
   message.style.setProperty('--scenario-top',`${best.y}px`);
