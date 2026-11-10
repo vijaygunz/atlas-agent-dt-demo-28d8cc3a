@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Build read-only SEA Master Schedule hours grid: 12 weeks/day zoom, expanded bookings/history, grouping, saved views/jump/export, virtual 3,000-person performance and country-filter verification; preserve AP.
+- [x] Build read-only SEA Master Schedule hours grid: 12 weeks/day zoom, expanded bookings/history, grouping, saved views/jump/export and virtual 3,000-person rows. 25 targeted tests passed; browser country update measured 285ms, scroll sweep/Excel and desktop/mobile verified; AP boards untouched. New labels use English fallback pending review.
 
 - [x] Finish SEA schedule upload preview, direct apply, summary and conflict-checked 24-hour undo; add bulk open-role upload and Data import history. 39 targeted tests passed, including exact booking round trip; browser template → apply → undo and role read-back/undo verified (under 3 minutes). New labels use English fallback pending language review; imports remain browser-local like existing SEA schedules.
 

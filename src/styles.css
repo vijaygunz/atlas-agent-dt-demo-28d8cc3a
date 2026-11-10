@@ -237,7 +237,8 @@
 .sea-status-low { background:var(--background); border-color:var(--foreground); color:var(--foreground); }
 .sea-status-leave { background:var(--muted); color:var(--foreground); }
 .sea-status-holiday { background-image:radial-gradient(var(--sea-hatch) 1px,transparent 1px); background-size:6px 6px; color:var(--foreground); }
-.sea-master-grid { --grid-low:color-mix(in oklch,var(--sea-low) 10%,var(--background)); --grid-partial:color-mix(in oklch,var(--sea-partial) 16%,var(--background)); --grid-good:color-mix(in oklch,var(--sea-good) 15%,var(--background)); --grid-over:color-mix(in oklch,var(--sea-over) 18%,var(--background)); }
+.sea-master-grid { --grid-left:460px; --grid-right:196px; --grid-low:color-mix(in oklch,var(--sea-low) 10%,var(--background)); --grid-partial:color-mix(in oklch,var(--sea-partial) 16%,var(--background)); --grid-good:color-mix(in oklch,var(--sea-good) 15%,var(--background)); --grid-over:color-mix(in oklch,var(--sea-over) 18%,var(--background)); }
+@media(max-width:767px){.sea-master-grid { --grid-left:240px; --grid-right:132px; }.sea-grid-left > span:nth-of-type(2),.sea-grid-left > span:nth-of-type(3),.sea-grid-left > span:nth-of-type(4){display:none;}.sea-grid-left > span:first-of-type {flex:1;min-width:0;}.sea-grid-right {font-size:10px;} }
 .sea-grid-left,.sea-grid-right { position:sticky; z-index:10; background:var(--background); height:36px; min-width:0; }
 .sea-grid-left { left:0; border-right:1px solid var(--border); }
 .sea-grid-right { right:0; border-left:1px solid var(--border); }
