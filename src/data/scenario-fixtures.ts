@@ -34,6 +34,7 @@ export function seedScenarioFixtures() {
  const tue=new Date(Date.parse(weekAt(1).startDate)+86400000).toISOString().slice(0,10);setBookingDates('scenario-tuesday',tue,tue);
  // Clear two owned Finance people for the bid and evidenced HC OWT candidates for uplift.
  const pool=getApWorkforce(); const finance=pool.filter(p=>p.country==='Singapore'&&p.offeringId==='off-finance'&&p.resourceManager==='Lisa').slice(0,3);
+ finance.slice(0,2).forEach((p,i)=>{p.name=i===0?'Daniel Lee':'Arjun Ismail';p.workingDays=['Mon','Tue','Wed','Thu','Fri'];p.contractedFte=1;p.baseFTE=1;});
  const hc=pool.filter(p=>p.subOfferingId==='sub-hc-owt'&&p.skills.some(s=>/M&A/i.test(s))&&['Senior Consultant','Manager'].includes(p.grade)).slice(0,3);
  [...finance,...hc].forEach(p=>{p.onLeave=[];p.status='active';p.startDate='2020-01-01';delete p.leavingDate;delete p.contractEndDate;p.employmentType='permanent';});
  const ids=new Set([...finance,...hc].map(p=>p.id));replaceContents(allocations,allocations.filter(a=>!ids.has(a.practitionerId)));

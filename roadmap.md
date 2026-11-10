@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Fix all nine scenario tours: persistent Next/Back/Exit, action-gated automatic progress, owning-RM switch, automatic result/audit review and starting-persona restoration; verify bid support and regression/reset flows.
+
 - [x] Add SEA Mass update rules, live counts, person exclusions, preview, audited batch apply and conflict-checked 24-hour undo. Browser: 20 High Win lines → Sold in 24.75 seconds; Master Schedule readback, Capacity, Data undo and mobile checked. 24 targeted regression tests passed across runs; new labels use English fallback pending translation review; changes remain browser-local.
 
 - [x] Make SEA Master Schedule editable: keyboard/range/paste, context and bulk actions, validated unsaved tray, pre-save undo/redo and shared 24-hour batch reversal. Browser verified keyboard-only 6 weeks × 2 projects and exact 10×6 paste/save/undo; 19 targeted tests pass. New labels use English fallback pending translation review.
