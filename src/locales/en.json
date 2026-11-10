@@ -3251,5 +3251,7 @@
   "copy_d62b0b1bc847320c": "Choose a valid date.",
   "copy_5f444d619ba03804": "Split at a week inside the booking, after its start.",
   "copy_9737fa1342537bbf": "Extend to a later date within 520 weeks.",
-  "copy_1faf3689e8fc1b8c": "End on or after the booking starts."
+  "copy_1faf3689e8fc1b8c": "End on or after the booking starts.",
+  "copy_8a39e2a23de0622a": "Paste must start on a booking line and fit visible editable rows. Nothing was pasted.",
+  "copy_61cd223fbba04628": "Paste must fit forecast columns. Nothing was pasted."
 }
