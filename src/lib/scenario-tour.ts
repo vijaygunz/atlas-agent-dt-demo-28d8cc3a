@@ -60,7 +60,6 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   const persona=[...scenario.steps.slice(0,index+1)].reverse().find(s=>s.persona)?.persona??scenario.persona;
   signIn(persona);if(persona==='resource-manager'){const pending=requests().find(r=>r.status==='pending')??requests()[0];setRmUser(rmUsers.find(u=>u.name===pending?.rmName)?.id??'rm-lisa');}
   let route=[...scenario.steps.slice(0,index+1)].reverse().find(s=>s.route)?.route??scenario.route;
-  if(id==='bid'&&index===5){const people=requests().map(r=>r.practitionerId);route+=`&person=${encodeURIComponent(people[0]??'')}`;}
   await navigate(route);
   // Await the new persona's render before querying a target, bounded to three seconds.
   await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
@@ -71,7 +70,7 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   completed=!step.gate;
   const final=index===scenario.steps.length-1;
   let root:Root|undefined,interval:number|undefined,acted=false,queued=false;
-  const gateReady=()=>step.ready==='pending-support'?requests().length>=2:step.ready==='approved-support'?requests().length>=2&&requests().every(r=>r.status==='approved'):['pricing','uplift','rfp'].includes(id)&&index===scenario.steps.length-3?resultReady():step.gate==='[data-scenario="tray-save"]'?resultReady():true;
+  const gateReady=()=>step.ready==='pending-support'?requests().length>=2:step.ready==='approved-support'?requests().length>=2&&requests().every(r=>r.status==='approved'):['pricing','uplift','rfp'].includes(id)&&index===scenario.steps.length-3?resultReady():step.gate==='[data-scenario="tray-save"]'?resultReady():!!scenarioElement(scenario.steps[index+1]?.selector??step.selector);
   const render=()=>{const persona=getPersona();const rm=step.persona==='resource-manager'?rmUsers.find(u=>u.id===getViewingSelection().userId):null;
    root?.render(createElement('div',{className:'space-y-2'},
     createElement('p',{role:'status',className:'text-xs font-medium'},`Now viewing as ${rm?.name??persona?.name} (${persona?.role})`),
