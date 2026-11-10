@@ -1,7 +1,7 @@
 import { getSeaData } from './sea-seed';
 import { getSeaOpportunities,seaRoleEdits } from './sea-opportunities';
 import { seaImportedRoles,seaImportedBands } from './sea-import-store';
-import { seaBookingEdits,recordSeaChange } from './sea-history-store';
+import { seaBookingEdits,recordSeaChange,type SeaChangeSource } from './sea-history-store';
 import { createLocalList } from './local-store';
 import { getPersona } from './session';
 import { startOfWeek,weekAt } from './calendar';
@@ -13,7 +13,7 @@ export const ROLE_UPLOAD_FIELDS=['Engagement Code','Role','Level','Skills','Win 
 export type ImportKind='schedule'|'roles';
 type Change={id:string;before:SeaBooking|SeaRole|null;after:SeaBooking|SeaRole|null};
 export interface UploadPlan {kind:ImportKind;changes:Change[];issues:UploadIssue[];rows:number;skipped:number;weeks:string[];preview:{person:string;employeeId:string;week:string;before:number;after:number}[];bands:{id:string;before:SeaBookingStatus;after:SeaBookingStatus}[];people:number;added:number;removed:number;engagements:number}
-export interface ImportBatch {id:string;name:string;kind:ImportKind;time:number;user:string;elapsed:number;plan:UploadPlan;undone:boolean;alerts:number;priorRoleEdits:SeaRole[];priorBands:{id:string;value:SeaBookingStatus}[]}
+export interface ImportBatch {id:string;name:string;kind:ImportKind;time:number;user:string;elapsed:number;plan:UploadPlan;undone:boolean;alerts:number;priorRoleEdits:SeaRole[];priorBands:{id:string;value:SeaBookingStatus}[];source?:SeaChangeSource}
 export const seaImportBatches=createLocalList<ImportBatch>('atlas-sea-import-batches');
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const editor=()=>{const p=getPersona();if(!p||!['sea-scheduler','sea-admin','sea-rm-lead'].includes(p.profileId??''))throw Error('Only the SEA central team can apply uploads.');return p;};
@@ -81,18 +81,18 @@ export function planSeaUpload(sheet:UploadSheet,mapping:UploadMapping,mode:Uploa
  plan.people=ids.size;plan.engagements=projects.size;return plan;
 }
 function current(c:Change,kind:ImportKind){return kind==='schedule'?getSeaData().allocations.find(b=>b.id===c.id)??null:getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===c.id)??null;}
-function write(plan:UploadPlan,undo=false){const user=editor();
+function write(plan:UploadPlan,undo=false,source:SeaChangeSource='upload batch'){const user=editor();
  const changes=plan.changes.map(c=>({id:c.id,value:undo?c.before:c.after}));
- for(const c of plan.changes)recordSeaChange(plan.kind==='schedule'?'booking':'role',undo?c.after:c.before,undo?c.before:c.after,user.name,'upload batch');
+ for(const c of plan.changes)recordSeaChange(plan.kind==='schedule'?'booking':'role',undo?c.after:c.before,undo?c.before:c.after,user.name,source);
  if(plan.kind==='schedule'){const edits=new Map(seaBookingEdits.all().map(e=>[e.id,e]));for(const c of changes)edits.set(c.id,{id:c.id,value:c.value as SeaBooking|null});seaBookingEdits.set([...edits.values()]);getSeaData();}
  else {const edits=new Map(seaImportedRoles.all().map(e=>[e.id,e]));for(const c of changes)edits.set(c.id,{id:c.id,value:c.value as SeaRole|null});seaImportedRoles.set([...edits.values()]);seaRoleEdits.set(seaRoleEdits.all().filter(r=>!changes.some(c=>c.id===r.id)));const bands=new Map(seaImportedBands.all().map(b=>[b.id,b]));for(const b of plan.bands)bands.set(b.id,{id:b.id,value:undo?b.before:b.after});seaImportedBands.set([...bands.values()]);}
 }
-export function applySeaUpload(plan:UploadPlan,name:string,elapsed:number){const user=editor();if(plan.issues.some(i=>i.severity==='Error'))throw Error('Fix all errors before applying.');for(const c of plan.changes)if(!equal(current(c,plan.kind),c.before))throw Error('The schedule changed since preview. Validate and preview again.');
+export function applySeaUpload(plan:UploadPlan,name:string,elapsed:number,source:SeaChangeSource='upload batch'){const user=editor();if(plan.issues.some(i=>i.severity==='Error'))throw Error('Fix all errors before applying.');for(const c of plan.changes)if(!equal(current(c,plan.kind),c.before))throw Error('The schedule changed since preview. Validate and preview again.');
  for(const b of plan.bands)if(getSeaOpportunities().find(o=>o.id===b.id)?.winBand!==b.before)throw Error('The schedule changed since preview. Validate and preview again.');
- const started=performance.now(),batch:ImportBatch={id:crypto.randomUUID(),name,kind:plan.kind,time:Date.now(),user:user.name,elapsed,plan:structuredClone(plan),undone:false,alerts:0,priorRoleEdits:structuredClone(seaRoleEdits.all()),priorBands:structuredClone(seaImportedBands.all())};write(plan);batch.alerts=getSeaAlerts().length;batch.elapsed+=(performance.now()-started)/1000;seaImportBatches.set([batch,...seaImportBatches.all()]);return batch;
+ const started=performance.now(),batch:ImportBatch={id:crypto.randomUUID(),name,kind:plan.kind,time:Date.now(),user:user.name,elapsed,plan:structuredClone(plan),undone:false,alerts:0,priorRoleEdits:structuredClone(seaRoleEdits.all()),priorBands:structuredClone(seaImportedBands.all()),source};write(plan,false,source);batch.alerts=getSeaAlerts().length;batch.elapsed+=(performance.now()-started)/1000;seaImportBatches.set([batch,...seaImportBatches.all()]);return batch;
 }
 export function undoSeaUpload(id:string,now=Date.now()){editor();const batch=seaImportBatches.all().find(b=>b.id===id);if(!batch||batch.undone||now-batch.time>=86400000)throw Error('Uploads can only be undone once, within 24 hours.');for(const c of batch.plan.changes)if(!equal(current(c,batch.kind),c.after))throw Error('An affected line changed after this upload. Undo the later change first.');
  if(batch.kind==='roles')for(const b of batch.plan.bands)if(getSeaOpportunities().find(o=>o.id===b.id)?.winBand!==b.after)throw Error('An affected project changed. Undo its latest upload first.');
- write(batch.plan,true);if(batch.kind==='roles'){const ids=new Set(batch.plan.changes.map(c=>c.id));seaRoleEdits.set([...seaRoleEdits.all().filter(r=>!ids.has(r.id)),...batch.priorRoleEdits.filter(r=>ids.has(r.id))]);const bandIds=new Set(batch.plan.bands.map(b=>b.id));seaImportedBands.set([...seaImportedBands.all().filter(b=>!bandIds.has(b.id)),...batch.priorBands.filter(b=>bandIds.has(b.id))]);}
+ write(batch.plan,true,batch.source);if(batch.kind==='roles'){const ids=new Set(batch.plan.changes.map(c=>c.id));seaRoleEdits.set([...seaRoleEdits.all().filter(r=>!ids.has(r.id)),...batch.priorRoleEdits.filter(r=>ids.has(r.id))]);const bandIds=new Set(batch.plan.bands.map(b=>b.id));seaImportedBands.set([...seaImportedBands.all().filter(b=>!bandIds.has(b.id)),...batch.priorBands.filter(b=>bandIds.has(b.id))]);}
  getSeaAlerts();seaImportBatches.set(seaImportBatches.all().map(b=>b.id===id?{...b,undone:true}:b));return batch;
 }
