@@ -18,10 +18,10 @@ beforeEach(()=>{const storage=new Map([['atlas-scenario-sandbox','1']]);Object.a
 describe('Nine guided scenario rules',()=>{
  it('seeds Daniel and Arjun with Lisa ownership, requires both support approvals, and respects explicit permission denial',()=>{
   supportRequests.set([]);permissionStore.set([]);
-  const people=getApWorkforce().filter(p=>['Daniel Lee','Arjun Ismail'].includes(p.name));expect(people).toHaveLength(2);expect(people.map(p=>p.resourceManager)).toEqual(['Lisa','Lisa']);
-  signIn('partner');const rows=requestBidHelp(bidDefaults(),people.map(p=>p.id));expect(canDecideBidHelp(rows[0])).toBe(false);
-  signIn('resource-manager');setRmUser('rm-lisa');expect(canDecideBidHelp(rows[0])).toBe(true);
-  permissionStore.set([{id:'deny',role:'RM',permission:'approve',allowed:false}]);expect(canDecideBidHelp(rows[0])).toBe(false);expect(()=>decideBidHelp(rows[0].id,true)).toThrow('owning RM');permissionStore.set([]);
+  const people=getApWorkforce().filter(p=>p.country==='Singapore'&&p.offeringId==='off-finance'&&p.resourceManager==='Lisa').slice(0,2);expect(people.map(p=>p.name)).toEqual(['Daniel Lee','Arjun Ismail']);expect(people.map(p=>p.resourceManager)).toEqual(['Lisa','Lisa']);
+  signIn('partner');const rows=requestBidHelp(bidDefaults(),people.map(p=>p.id));const first=rows[0];if(!first)throw Error('Missing support request');expect(canDecideBidHelp(first)).toBe(false);
+  signIn('resource-manager');setRmUser('rm-lisa');expect(canDecideBidHelp(first)).toBe(true);
+  permissionStore.set([{id:'deny',role:'RM',permission:'approve',allowed:false}]);expect(canDecideBidHelp(first)).toBe(false);expect(()=>decideBidHelp(first.id,true)).toThrow('owning RM');permissionStore.set([]);
   rows.forEach(r=>decideBidHelp(r.id,true));expect(supportRequests.all().map(r=>r.status)).toEqual(['approved','approved']);
   const bid=GUIDED_SCENARIOS.find(s=>s.id==='bid');expect(bid?.steps[4]?.ready).toBe('approved-support');expect(bid?.steps[4]?.persona).toBe('resource-manager');expect(bid?.steps[5]?.route).toContain('ENG-PU-JO-01-SUPPORT');
  });

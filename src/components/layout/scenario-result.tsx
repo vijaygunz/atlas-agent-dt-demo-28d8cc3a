@@ -5,7 +5,7 @@ import {useRequestVersion} from '@/data/request-store';
 import {rfpPursuits} from '@/data/rfp-teams';
 import {savedBookingEdits} from '@/data/scheduling-edits';
 import {supportRequests,partnerMetrics} from '@/data/partner';
-import {formatDateTime,formatNumber} from '@/locales/i18n';
+import {formatDate,formatNumber} from '@/locales/i18n';
 export function ScenarioResult(){
  const path=useRouterState({select:s=>s.location.pathname});useRequestVersion();rfpPursuits.useVersion();savedBookingEdits.useVersion();supportRequests.useVersion();
  if(!isScenarioSandbox()||!['/scheduling','/approvals','/audit'].includes(path))return null;
@@ -17,7 +17,7 @@ export function ScenarioResult(){
   <h2 className="text-sm font-semibold">Scenario result and audit</h2>
   {review?.id==='bid'&&<p className="text-xs">Bench next two weeks: {formatNumber(review.benchBefore)} → {formatNumber(partnerMetrics().benchNext)} · {supportRequests.all().filter(r=>r.status==='approved').length} approved pursuit-support bookings</p>}
   {rfpPursuits.all().slice(0,1).map(p=><p className="text-xs" key={p.id}>{p.name} · indicative team · no bookings or holds</p>)}
-  {events.map((e,i)=><details key={e.id} open={path==='/audit'&&i===0} data-scenario={i===0?'audit-entry':undefined} className="text-xs"><summary className="cursor-pointer font-medium">{e.action} · {e.agent}</summary><p className="mt-1">{e.outcome} · {formatDateTime(e.timestamp)}</p></details>)}
+  {events.map((e,i)=><details key={e.id} open={path==='/audit'&&i===0} data-scenario={i===0?'audit-entry':undefined} className="text-xs"><summary className="cursor-pointer font-medium">{e.action} · {e.agent}</summary><p className="mt-1">{e.outcome} · {formatDate(e.timestamp,{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Singapore'})}</p></details>)}
   {events.length===0&&<p className="text-xs">No saved action recorded yet.</p>}
   <Link to="/audit" className="text-xs underline">Audit log</Link>
  </section>;

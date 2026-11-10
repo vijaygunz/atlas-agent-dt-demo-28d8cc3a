@@ -57,10 +57,11 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
  async function move(delta:number){if(busy)return;busy=true;index=Math.max(0,index+delta);try{await show();}finally{busy=false;}}
  async function show(){
   cleanup?.();cleanup=undefined;const token=++generation;const step=scenario?.steps[index];if(!step)return endScenarioTour();
-  if(step.persona){signIn(step.persona);if(step.persona==='resource-manager'){const pending=requests().find(r=>r.status==='pending')??requests()[0];setRmUser(rmUsers.find(u=>u.name===pending?.rmName)?.id??'rm-lisa');}}
-  let route=step.route??scenario?.route??'/dashboard';
+  const persona=[...scenario.steps.slice(0,index+1)].reverse().find(s=>s.persona)?.persona??scenario.persona;
+  signIn(persona);if(persona==='resource-manager'){const pending=requests().find(r=>r.status==='pending')??requests()[0];setRmUser(rmUsers.find(u=>u.name===pending?.rmName)?.id??'rm-lisa');}
+  let route=[...scenario.steps.slice(0,index+1)].reverse().find(s=>s.route)?.route??scenario.route;
   if(id==='bid'&&index===5){const people=requests().map(r=>r.practitionerId);route+=`&person=${encodeURIComponent(people[0]??'')}`;}
-  if(step.route||index===0)await navigate(route);
+  await navigate(route);
   // Await the new persona's render before querying a target, bounded to three seconds.
   await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
   let el=scenarioElement(step.selector);const started=Date.now();while(!el&&Date.now()-started<3000&&active&&token===generation){await new Promise(r=>setTimeout(r,75));el=scenarioElement(step.selector);}
