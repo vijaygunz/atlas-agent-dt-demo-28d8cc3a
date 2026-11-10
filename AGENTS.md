@@ -48,3 +48,5 @@
 
 - Admin prototype policy is separate from persona/profile records in admin-policy; normal Admin route navigation is guarded but browser-local roles are never production authorization.
 - admin-calendar owns fictional home-country holidays and organisation calendar defaults; shared weekly/day capacity excludes holidays, while admin-changes records configuration AuditEvents and history.
+
+- SEA Mass update composes grid/upload plans and their shared 24-hour conflict-checked reversal; per-role booking status/activity overrides preserve opportunity win bands and AP behavior.
