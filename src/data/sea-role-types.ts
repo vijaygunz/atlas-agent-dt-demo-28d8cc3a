@@ -7,6 +7,7 @@ export interface SeaRole {
  id:string;opportunityId:string;engagementId:string;name:string;status:SeaRoleStatus;
  assignedPersonId?:string|undefined;proposedPersonId?:string|undefined;level:string;hoursPerWeek:number;
  start:string;end:string;fulfilmentChannel:FulfilmentChannel;remarks:string;
+ bookingStatus?:SeaBookingStatus;activityType?:string;
  recruitmentStatus?:string|undefined;candidateName?:string|undefined;joiningDate?:string|undefined;preferredLevel?:string|undefined;mustHaveSkills?:string[]|undefined;
 }
 export interface SeaOpportunity extends Opportunity {region:'SEA';winBand:SeaBookingStatus;roles:SeaRole[]}

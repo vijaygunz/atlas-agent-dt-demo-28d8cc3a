@@ -25,12 +25,13 @@ export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{
  };
  for(const o of data.opportunities){
    const open=o.roles.filter(r=>r.status==='open'&&!r.assignedPersonId);
+   const sold=open.filter(r=>(r.bookingStatus??o.winBand)==='Sold');
    const gap=active.get('sold-gap');
-   if(o.winBand==='Sold'&&gap&&open.length>gap.threshold)for(const r of open)emit('sold-gap',r.id,Math.floor((Date.parse(r.start)-base)/604800000),open.length,`${o.client}: ${r.name} is unfilled on Sold work.`,{roleId:r.id,engagementIds:[r.engagementId]});
+   if(gap&&sold.length>gap.threshold)for(const r of sold)emit('sold-gap',r.id,Math.floor((Date.parse(r.start)-base)/604800000),sold.length,`${o.client}: ${r.name} is unfilled on Sold work.`,{roleId:r.id,engagementIds:[r.engagementId]});
    for(const r of open){
      const week=Math.floor((Date.parse(r.start)-base)/604800000),days=Math.floor((Date.parse(today)-Date.parse(r.start))/86400000);
      const overdue=active.get('overdue-demand');if(overdue&&days>overdue.threshold)emit('overdue-demand',r.id,week,days,`${o.client}: ${r.name} is ${days} days overdue with nobody assigned.`,{roleId:r.id,engagementIds:[r.engagementId]});
-     const imminent=active.get('high-win-start');if(o.winBand==='High Win'&&imminent&&days<=0&&-days<=imminent.threshold*7)emit('high-win-start',r.id,week,-days/7,`${o.client}: ${r.name} starts ${commencingLabel(r.start)} with nobody assigned.`,{roleId:r.id,engagementIds:[r.engagementId]});
+     const imminent=active.get('high-win-start');if((r.bookingStatus??o.winBand)==='High Win'&&imminent&&days<=0&&-days<=imminent.threshold*7)emit('high-win-start',r.id,week,-days/7,`${o.client}: ${r.name} starts ${commencingLabel(r.start)} with nobody assigned.`,{roleId:r.id,engagementIds:[r.engagementId]});
    }
  }
  const byPerson=new Map<string,SeaBooking[]>();

@@ -27,14 +27,14 @@ export function getSeaOpportunities(){
  const imported=seaImportedRoles.all(),bands=new Map(seaImportedBands.all().map(b=>[b.id,b.value]));
  return getSeaData().opportunities.map(o=>{
   const roles=new Map(o.roles.map(r=>[r.id,r]));
-  for(const edit of imported){if(edit.value?.opportunityId===o.id)roles.set(edit.id,edit.value);else if(!edit.value)roles.delete(edit.id);}
+  for(const edit of imported){if(edit.value?.opportunityId===o.id)roles.set(edit.id,edit.value);else roles.delete(edit.id);}
   const winBand=bands.get(o.id)??o.winBand;
   return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:[...roles.values()].map(r=>overrides.get(r.id)??r)};
  });
 }
 export function countSeaDemand(opportunities=getSeaOpportunities()) {
  return SEA_BOOKING_STATUSES.map(winBand=>{
-  const projects=opportunities.filter(o=>o.winBand===winBand),open=projects.flatMap(o=>o.roles.filter(r=>r.status==='open'));
+  const projects=opportunities.filter(o=>o.winBand===winBand),open=opportunities.flatMap(o=>o.roles.filter(r=>r.status==='open'&&(r.bookingStatus??o.winBand)===winBand));
   return {winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,projects:projects.length,openRoles:open.length,soldOpenRoles:winBand==='Sold'?open:[]};
  });
 }
