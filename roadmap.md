@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Fix all nine scenario tours: persistent Next/Back/Exit, action-gated automatic progress, owning-RM switch, automatic result/audit review and starting-persona restoration; verify bid support and regression/reset flows.
+- [x] Fix shared controls for all nine tours, owning-RM support permission, automatic audit review and origin-persona restoration. Bid completed on desktop/tablet; pattern, leave, Phase 2, week and shift completed to audit; 13 scenario/partner tests pass. Pricing/RFP partially exercised; uplift conversion did not return a review during the browser check, so those three are not fully signed off.
 
 - [x] Add SEA Mass update rules, live counts, person exclusions, preview, audited batch apply and conflict-checked 24-hour undo. Browser: 20 High Win lines → Sold in 24.75 seconds; Master Schedule readback, Capacity, Data undo and mobile checked. 24 targeted regression tests passed across runs; new labels use English fallback pending translation review; changes remain browser-local.
 
