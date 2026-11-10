@@ -1,5 +1,5 @@
 import { useState,useMemo } from 'react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useNavigate, useSearch,useRouterState } from '@tanstack/react-router';
 import { Save, RotateCcw, X } from 'lucide-react';
 import { FilterMultiSelect } from '@/components/rm/filter-multiselect';
 import { Button } from '@/components/ui/button';
@@ -12,9 +12,10 @@ import { MetricInfo } from './standards';
 const labels:Record<SeaFilterKey,string>={country:'Country',level:'Level',offering:'Offering',employee:'Employee',engagement:'Engagement',bookingStatus:'Booking status',activityType:'Activity type'};
 export function SeaFilterBar(){
   const {seaFilters={}}=useSearch({from:'/sea'}); const navigate=useNavigate({from:'/sea'});
+  const path=useRouterState({select:s=>s.location.pathname});
   seaSavedFilters.useVersion();const settingsVersion=seaSettingsStore.useVersion();
   const [name,setName]=useState(''),options=useMemo(()=>seaFilterOptions(),[settingsVersion]),scope=seaScope(seaFilters),user=getPersona()?.profileId??'';
-  const set=(filters:SeaFilters)=>void navigate({search:prev=>({...prev,seaFilters:filters}),replace:true});
+  const set=(filters:SeaFilters)=>void navigate({...(path==='/sea/master-schedule'?{to:'/sea/master-schedule' as const}:{}),search:prev=>({...prev,seaFilters:filters}),replace:true});
   const saved=seaSavedFilters.all().filter(s=>s.user===user);
   return <section aria-label="SEA global filters" className="border-t border-border px-3 py-2 sm:px-4">
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">{SEA_FILTER_KEYS.map(key=><FilterMultiSelect key={key} label={labels[key]} options={options[key]} selected={seaFilters[key]??[]} onChange={values=>set({...seaFilters,[key]:values})}/>)}</div>
