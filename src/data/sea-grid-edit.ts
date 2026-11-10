@@ -6,7 +6,7 @@ import { validateUploadSheet, uploadWeekLabel, type UploadSheet } from './sea-sc
 import type { UploadPlan } from './sea-upload-apply';
 
 export interface GridDraft {id:string;before:SeaBooking|null;after:SeaBooking|null}
-export interface EditCell {booking:SeaBooking;week:string;day?:number}
+export interface EditCell {booking:SeaBooking;week:string;day?:number|undefined}
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 export function validGridHours(raw:string):number {
  if(!raw.trim())return 0;
@@ -23,7 +23,7 @@ export function stageGridCells(drafts:GridDraft[],cells:EditCell[],raw:string,as
   if(previous&&previous.after===null)throw Error('This booking is removed. Undo its removal first.');
   if(c.day===undefined){b.hoursByWeek[c.week]=hours;for(const d of Object.keys(b.hoursByDay??{}))if(d>=c.week&&d<dateShift(c.week,1))delete b.hoursByDay?.[d];}
   else {const date=new Date(Date.parse(c.week)+c.day*86400000).toISOString().slice(0,10),p=getSeaData().practitioners.find(p=>p.employeeId===b.practitionerId);if(!p)throw Error('Person not found.');const offset=Math.round((Date.parse(c.week)-startOfWeek(asOf).getTime())/604800000),days=seaBookingDailyHours(b,offset,p,asOf);b.hoursByDay??={};for(const d of days)b.hoursByDay[d.date]=d.plannedHours;b.hoursByDay[date]=hours;b.hoursByWeek[c.week]=days.reduce((s,d)=>s+(b.hoursByDay?.[d.date]??0),0);}
-  next.set(b.id,{id:b.id,before:previous?.before??structuredClone(c.booking),after:refreshGridDates(b,asOf)});
+  next.set(b.id,{id:b.id,before:previous?previous.before:structuredClone(c.booking),after:refreshGridDates(b,asOf)});
  }
  return [...next.values()].filter(d=>!equal(d.before,d.after));
 }
@@ -33,7 +33,7 @@ export function stageGridAction(drafts:GridDraft[],bookings:SeaBooking[],action:
  if(action==='hours')return stageGridCells(drafts,bookings.flatMap(booking=>weeks.map(week=>({booking,week}))),value,asOf);
  const next=new Map(drafts.map(d=>[d.id,structuredClone(d)]));
  for(const original of bookings){const prior=next.get(original.id),b=structuredClone(prior?.after??original);if(prior?.after===null)continue;
-  if(action==='remove'){next.set(b.id,{id:b.id,before:prior?.before??original,after:null});continue;}
+  if(action==='remove'){next.set(b.id,{id:b.id,before:prior?prior.before:original,after:null});continue;}
   if(action==='status'){if(!(SEA_BOOKING_STATUSES as readonly string[]).includes(value))throw Error('Choose a booking status.');b.bookingStatus=value as SeaBookingStatus;b.status=value==='Sold'?'confirmed':'soft-hold';}
   if(action==='activity'){if(!getSeaSettings().activityTypes.includes(value))throw Error('Choose an activity type.');b.activityType=value;}
   if(action==='engagement'){const e=getSeaData().engagements.find(e=>e.id===value);if(!e)throw Error('Choose an engagement.');b.engagementId=e.id;b.engagementCode=e.engagementCode??'';}
@@ -45,7 +45,7 @@ export function stageGridAction(drafts:GridDraft[],bookings:SeaBooking[],action:
    if(action==='extend'){if(!last||monday<last||Date.parse(monday)-Date.parse(last)>520*604800000)throw Error('Extend to a later date within 520 weeks.');const offset=Math.round((Date.parse(last)-startOfWeek(asOf).getTime())/604800000),h=seaBookingWeekHours(b,offset,asOf);for(let d=dateShift(last,1);d<=monday;d=dateShift(d,1))b.hoursByWeek[d]=h;}
    if(action==='end'){if(first&&value<first)throw Error('End on or after the booking starts.');b.hoursByWeek=Object.fromEntries(Object.entries(b.hoursByWeek).filter(([d])=>d<=monday));b.hoursByDay=Object.fromEntries(Object.entries(b.hoursByDay??{}).filter(([d])=>d<=value));if(new Date(value).getUTCDay()!==0){const p=getSeaData().practitioners.find(p=>p.employeeId===b.practitionerId);if(p){const offset=Math.round((Date.parse(monday)-startOfWeek(asOf).getTime())/604800000),days=seaBookingDailyHours(b,offset,p,asOf);b.hoursByDay??={};for(const d of days)b.hoursByDay[d.date]=d.date<=value?d.plannedHours:0;b.hoursByWeek[monday]=days.reduce((s,d)=>s+(b.hoursByDay?.[d.date]??0),0);}}}
   }
-  next.set(b.id,{id:b.id,before:prior?.before??original,after:refreshGridDates(b,asOf)});
+  next.set(b.id,{id:b.id,before:prior?prior.before:original,after:refreshGridDates(b,asOf)});
  }
  return [...next.values()].filter(d=>!equal(d.before,d.after));
 }
