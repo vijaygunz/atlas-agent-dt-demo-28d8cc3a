@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add SEA Mass update rules, live counts, excluded-person preview, batch apply/audit and 24-hour undo; verify High Win → Sold under 30 seconds and cross-page readback.
+
 - [x] Make SEA Master Schedule editable: keyboard/range/paste, context and bulk actions, validated unsaved tray, pre-save undo/redo and shared 24-hour batch reversal. Browser verified keyboard-only 6 weeks × 2 projects and exact 10×6 paste/save/undo; 19 targeted tests pass. New labels use English fallback pending translation review.
 
 - [x] Build read-only SEA Master Schedule hours grid: 12 weeks/day zoom, expanded bookings/history, grouping, saved views/jump/export and virtual 3,000-person rows. 25 targeted tests passed; browser country update measured 285–378ms (under 300ms not consistent), scroll sweep/Excel and desktop/mobile verified; AP boards untouched. New labels use English fallback pending review.
