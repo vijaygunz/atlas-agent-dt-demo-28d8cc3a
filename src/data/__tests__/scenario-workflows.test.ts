@@ -14,7 +14,7 @@ import {GUIDED_SCENARIOS} from '../scenario-tours';
 import {bookingDates} from '../booking-dates';
 import {bidDefaults,requestBidHelp,supportRequests,decideBidHelp,canDecideBidHelp} from '../partner';
 import {permissionStore} from '../admin-policy';
-beforeEach(()=>{const storage=new Map([['atlas-scenario-sandbox','1']]);Object.assign(globalThis,{window:{localStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}}});datedPatterns.set([]);addedLeave.set([]);savedBookingEdits.set([]);bookingDates.set([]);seedScenarioFixtures();signIn('resource-manager');setRmUser('rm-lisa');});
+beforeEach(()=>{const storage=new Map([['atlas-scenario-sandbox','1']]);Object.assign(globalThis,{window:{localStorage:{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v)}}});supportRequests.set([]);permissionStore.set([]);datedPatterns.set([]);addedLeave.set([]);savedBookingEdits.set([]);bookingDates.set([]);seedScenarioFixtures();signIn('resource-manager');setRmUser('rm-lisa');});
 describe('Nine guided scenario rules',()=>{
  it('seeds Daniel and Arjun with Lisa ownership, requires both support approvals, and respects explicit permission denial',()=>{
   supportRequests.set([]);permissionStore.set([]);

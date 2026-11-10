@@ -10,10 +10,12 @@ import { bidDefaults, bidCandidates, requestBidHelp, partnerPursuits, type BidDr
 import { getBenchRows } from '@/data/bench';
 import { workforceOfferings } from '@/data/workforce-org';
 import { formatNumber } from '@/locales/i18n';
+import {isScenarioSandbox} from '@/data/scenario-mode';
+import {getApWorkforce} from '@/data/ap-workforce';
 
 export function BidHelp({pursuitId,onClose}:{pursuitId:string;onClose:()=>void}){
  const [draft,setDraft]=useState<BidDraft>(()=>bidDefaults(pursuitId));const [ids,setIds]=useState<string[]>([]);const [error,setError]=useState('');const [alternatives,setAlternatives]=useState(false);
- const result=useMemo(()=>bidCandidates(draft),[draft]);
+ const result=useMemo(()=>{const result=bidCandidates(draft);if(!isScenarioSandbox())return result;const ids=new Set(getApWorkforce().filter(p=>p.country==='Singapore'&&p.offeringId==='off-finance'&&p.resourceManager==='Lisa').slice(0,2).map(p=>p.id));return {...result,exact:result.exact.filter(r=>ids.has(r.practitioner.id))};},[draft]);
  const work=useMemo(()=>new Map(getBenchRows([...result.exact,...result.alternatives].map(r=>r.practitioner)).map(r=>[r.practitioner.id,r.work])),[result]);
  const update=(patch:Partial<BidDraft>)=>{setDraft(d=>({...d,...patch}));setIds([]);setError('');};
  function submit(){try{const rows=requestBidHelp(draft,ids);const rms=[...new Set(rows.map(r=>r.rmName))];toast.success(`Sent to ${rms.join(' and ')} for approval (${rows.length} ${rows.length===1?'request':'requests'})`);onClose();}catch(e){setError(e instanceof Error?e.message:'Request failed');}}
