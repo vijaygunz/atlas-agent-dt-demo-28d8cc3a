@@ -9,6 +9,7 @@ import { seaWeeklyCapacity,SEA_BOOKING_STATUSES,type SeaBooking,type SeaBookingS
 import { validateUploadSheet,weekFromHeader,seaUploadMappings,type UploadSheet,type UploadMapping,type UploadMode,type UploadIssue } from './sea-schedule-upload';
 import type { SeaRole } from './sea-role-types';
 import { getSeaAlerts } from './sea-alerts';
+import { auditEvents } from './seed';
 export const ROLE_UPLOAD_FIELDS=['Engagement Code','Role','Level','Skills','Win Band','Start','End','Hours per Week'];
 export type ImportKind='schedule'|'roles';
 type Change={id:string;before:SeaBooking|SeaRole|null;after:SeaBooking|SeaRole|null};
@@ -94,5 +95,5 @@ export function applySeaUpload(plan:UploadPlan,name:string,elapsed:number,source
 export function undoSeaUpload(id:string,now=Date.now()){editor();const batch=seaImportBatches.all().find(b=>b.id===id);if(!batch||batch.undone||now-batch.time>=86400000)throw Error('Uploads can only be undone once, within 24 hours.');for(const c of batch.plan.changes)if(!equal(current(c,batch.kind),c.after))throw Error('An affected line changed after this upload. Undo the later change first.');
  if(batch.kind==='roles')for(const b of batch.plan.bands)if(getSeaOpportunities().find(o=>o.id===b.id)?.winBand!==b.after)throw Error('An affected project changed. Undo its latest upload first.');
  write(batch.plan,true,batch.source);if(batch.kind==='roles'){const ids=new Set(batch.plan.changes.map(c=>c.id));seaRoleEdits.set([...seaRoleEdits.all().filter(r=>!ids.has(r.id)),...batch.priorRoleEdits.filter(r=>ids.has(r.id))]);const bandIds=new Set(batch.plan.bands.map(b=>b.id));seaImportedBands.set([...seaImportedBands.all().filter(b=>!bandIds.has(b.id)),...batch.priorBands.filter(b=>bandIds.has(b.id))]);}
- getSeaAlerts();seaImportBatches.set(seaImportBatches.all().map(b=>b.id===id?{...b,undone:true}:b));return batch;
+ getSeaAlerts();seaImportBatches.set(seaImportBatches.all().map(b=>b.id===id?{...b,undone:true}:b));if(batch.source==='mass update')auditEvents.push({id:crypto.randomUUID(),timestamp:new Date().toISOString(),agent:getPersona()?.name??'SEA Scheduler',action:'SEA Mass update reversed',dataAccessed:[batch.kind==='schedule'?'sea.bookings':'sea.roles'],outcome:batch.name,humanOverride:false});return batch;
 }

@@ -3,3 +3,4 @@
 - SEA pages skip AP data hydration and RM ownership subscriptions so full-firm AP work cannot block the SEA shell.
 - Every SEA screen follows src/design/sea-standards.md and imports shared headers, states, numeric/status display, exports and edit safety from this directory; numeric/pattern meanings are semantic CSS tokens, not page-specific colours.
 - SEA Master Schedule is a virtual hours spreadsheet with scoped booking indexes and lazy cell caches; booking-line edits stage separately from saved data and share upload batch validation/reversal, never AP scheduling gestures.
+- SEA Mass update composes grid/upload plans and their shared 24-hour conflict-checked reversal; per-role booking status/activity overrides preserve opportunity win bands and AP behavior.

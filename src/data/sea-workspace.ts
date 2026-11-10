@@ -46,7 +46,7 @@ export function seaScope(filters:SeaFilters) {
   const scopedBookings=bookings.filter(a=>peopleIds.has(a.practitionerId));
   const capabilities=new Set(people.map(p=>p.capability));
   const engagements=d.engagements.filter(e=>matches(filters.country,e.country??'')&&matches(filters.engagement,e.id)&&(!filters.offering?.length||capabilities.has(e.capability)));
-  const opportunities=getSeaOpportunities().filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&matches(filters.bookingStatus,o.winBand)&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||o.roles.some(r=>matches(filters.employee,r.assignedPersonId??'')||matches(filters.employee,r.proposedPersonId??'')))&&(!filters.activityType?.length||filters.activityType.includes('Billable')));
+  const opportunities=getSeaOpportunities().map(o=>({...o,roles:o.roles.filter(r=>matches(filters.bookingStatus,r.bookingStatus??o.winBand)&&matches(filters.activityType,r.activityType??'Billable'))})).filter(o=>matches(filters.country,o.country??'')&&matches(filters.engagement,opportunityEngagement.get(o.id)??'')&&(!filters.bookingStatus?.length||matches(filters.bookingStatus,o.winBand)||o.roles.length>0)&&(!filters.offering?.length||o.requiredRoles.some(r=>matches(filters.offering,r.offeringId??'')))&&(!filters.employee?.length||o.roles.some(r=>matches(filters.employee,r.assignedPersonId??'')||matches(filters.employee,r.proposedPersonId??'')))&&(!filters.activityType?.length||o.roles.length>0));
   return {people,bookings:scopedBookings,engagements,opportunities,total:d.practitioners.length};
 }
 export function seaFilterOptions() {
