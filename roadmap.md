@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Apply shared collision-aware message placement and nested-dialog scrolling to every guided scenario step. Reproduced pricing step 3 obstruction before the fix; same check passes after. All nine entry highlights checked at 712px and 1280px; pricing upload/preview/create checked with 390px/712px/1280px resizing and demand readback. Eight scenario regression tests and build pass; not every later step was replayed in this positioning pass.
+
 - [x] Fix shared controls for all nine tours, owning-RM support permission, automatic audit review and origin-persona restoration. Bid completed on desktop/tablet; pattern, leave, Phase 2, week and shift completed to audit; 13 scenario/partner tests pass. Pricing/RFP partially exercised; uplift conversion did not return a review during the browser check, so those three are not fully signed off.
 
 - [x] Add SEA Mass update rules, live counts, person exclusions, preview, audited batch apply and conflict-checked 24-hour undo. Browser: 20 High Win lines → Sold in 24.75 seconds; Master Schedule readback, Capacity, Data undo and mobile checked. 24 targeted regression tests passed across runs; new labels use English fallback pending translation review; changes remain browser-local.

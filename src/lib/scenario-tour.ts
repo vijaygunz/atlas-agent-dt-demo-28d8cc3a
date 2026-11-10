@@ -15,6 +15,7 @@ import {pricingVersions} from '@/data/pricing-import';
 import {getAllHolds} from '@/data/request-store';
 import {rfpPursuits} from '@/data/rfp-teams';
 import {savedBookingEdits} from '@/data/scheduling-edits';
+import {keepScenarioVisible} from './scenario-visibility';
 let active:Driver|null=null;
 let cleanup:(()=>void)|undefined;
 let restore:(()=>void)|undefined;
@@ -69,7 +70,7 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   if(step.selector==='[data-scenario="audit-entry"]'&&el instanceof HTMLDetailsElement)el.open=true;
   completed=!step.gate;
   const final=index===scenario.steps.length-1;
-  let root:Root|undefined,interval:number|undefined,acted=false,queued=false;
+  let root:Root|undefined,interval:number|undefined,stopVisibility:(()=>void)|undefined,acted=false,queued=false;
   const gateReady=()=>step.ready==='pending-support'?requests().length>=2:step.ready==='approved-support'?requests().length>=2&&requests().every(r=>r.status==='approved'):['pricing','uplift','rfp'].includes(id)&&index===scenario.steps.length-3?resultReady():step.gate==='[data-scenario="tray-save"]'?resultReady():!!scenarioElement(scenario.steps[index+1]?.selector??step.selector);
   const render=()=>{const persona=getPersona();const rm=step.persona==='resource-manager'?rmUsers.find(u=>u.id===getViewingSelection().userId):null;
    root?.render(createElement('div',{className:'space-y-2'},
@@ -85,11 +86,12 @@ export async function startScenarioTour(id:string,navigate:(url:string)=>Promise
   const anchor=el&&el.getBoundingClientRect().height>250?el.querySelector<HTMLElement>('h2,h3,label,th')??el:el;
   active.highlight({...(anchor?{element:anchor}:{}),popover:{side:'right',align:'start',title:`Step ${index+1} of ${scenario.steps.length}: ${step.caption}`,description:final?'This is the audit record for what you just did':step.gate?'Complete the highlighted action to continue automatically.':'Choose Next to continue.',showButtons:[],onPopoverRender:popover=>{
    const controls=document.createElement('div');popover.wrapper.appendChild(controls);root=createRoot(controls);render();
+   if(anchor)stopVisibility=keepScenarioVisible(anchor,popover.wrapper,()=>active?.refresh());
   }}});
   const eventName=step.gate?.startsWith('change:')?'change':'click';const targetSelector=step.gate?.replace(/^change:/,'');
   const listener=(event:Event)=>{if(!targetSelector||!(event.target instanceof Element)||event.target.closest('.driver-popover'))return;const control=event.target.closest('button,a,input,[role="tab"]');const text=control?.textContent?.trim()??'';const [kind,...parts]=targetSelector.split(':');const matches=kind==='button'||kind==='link'?text.startsWith(parts.join(':'))||text.startsWith(String(translateCopy(parts.join(':')))):!!event.target.closest(targetSelector);if(matches)acted=true;};
   if(step.gate){document.addEventListener(eventName,listener,true);interval=window.setInterval(()=>{if(!acted||queued||token!==generation||!gateReady())return;completed=true;queued=true;render();window.setTimeout(()=>{if(token===generation&&active)void move(1);},350);},120);}
-  cleanup=()=>{document.removeEventListener(eventName,listener,true);if(interval)window.clearInterval(interval);root?.unmount();};
+  cleanup=()=>{stopVisibility?.();document.removeEventListener(eventName,listener,true);if(interval)window.clearInterval(interval);root?.unmount();};
  }
  active=driver({animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches,popoverClass:'atlas-tour',allowClose:true,overlayOpacity:0,disableActiveInteraction:false,stagePadding:5,onDestroyed:()=>{cleanup?.();cleanup=undefined;active=null;generation++;restore?.();restore=undefined;document.body.classList.remove('atlas-scenario-tour');}});
  await show();
