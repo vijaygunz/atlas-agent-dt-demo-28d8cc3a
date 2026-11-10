@@ -2,23 +2,23 @@ import { createLocalList } from './local-store';
 import { seaWeeklyCapacity,type SeaBooking } from './sea-bookings';
 import { seaChangeHistory,type SeaChange } from './sea-history-store';
 import { weekAt,startOfWeek } from './calendar';
-import type { Practitioner } from './types';
+import type { SeaPractitioner } from './sea-seed';
 import type { SeaRole } from './sea-role-types';
 import type { SeaFilters } from './sea-workspace';
 export type GridGrouping='none'|'engagement'|'country'|'level';
 export interface GridView {id:string;user:string;name:string;group:GridGrouping;zoom:'week'|'day';week:string;history:boolean;filters:SeaFilters}
 export const seaGridViews=createLocalList<GridView>('atlas-sea-master-grid-views');
-export type GridRow={key:string;kind:'group';label:string}|{key:string;kind:'person'|'booking'|'ended';person:Practitioner;bookings:SeaBooking[];booking?:SeaBooking;role?:SeaRole;group:string};
+export type GridRow={key:string;kind:'group';label:string}|{key:string;kind:'person'|'booking'|'ended';person:SeaPractitioner;bookings:SeaBooking[];booking?:SeaBooking;role?:SeaRole;group:string};
 export function gridWeeks(history:boolean,asOf=new Date()){return Array.from({length:history?20:12},(_,i)=>weekAt(i-(history?8:0),asOf));}
-export function gridRows(people:Practitioner[],bookings:SeaBooking[],roles:SeaRole[],group:GridGrouping,expanded:Set<string>,history:boolean,engagementNames:Map<string,string>):GridRow[]{
+export function gridRows(people:SeaPractitioner[],bookings:SeaBooking[],roles:SeaRole[],group:GridGrouping,expanded:Set<string>,history:boolean,engagementNames:Map<string,string>):GridRow[]{
  const byPerson=new Map<string,SeaBooking[]>();for(const b of bookings){const list=byPerson.get(b.practitionerId)??[];list.push(b);byPerson.set(b.practitionerId,list);}
- const buckets=new Map<string,{person:Practitioner;bookings:SeaBooking[]}[]>();
+ const buckets=new Map<string,{person:SeaPractitioner;bookings:SeaBooking[]}[]>();
  for(const person of people){const lines=byPerson.get(person.employeeId)??[],groups=group==='engagement'?[...new Set(lines.map(b=>b.engagementId))]:[group==='country'?person.homeCountry:group==='level'?person.levelBand:''];if(!groups.length)groups.push('Unassigned');for(const g of groups){const list=buckets.get(g)??[];list.push({person,bookings:group==='engagement'?lines.filter(b=>b.engagementId===g):lines});buckets.set(g,list);}}
  const result:GridRow[]=[];
  for(const [g,list] of [...buckets].sort(([a],[b])=>a.localeCompare(b))){if(group!=='none')result.push({key:`group:${g}`,kind:'group',label:group==='engagement'?engagementNames.get(g)??g:g});for(const {person,bookings:lines} of list){const key=`${g}:${person.employeeId}`;result.push({key,kind:'person',person,bookings:lines,group:g});if(expanded.has(key)){for(const b of lines)result.push({key:`${key}:${b.id}`,kind:'booking',person,bookings:[b],booking:b,group:g});if(history)for(const r of roles.filter(r=>r.status==='ended'&&r.assignedPersonId===person.employeeId&&(group!=='engagement'||r.engagementId===g)))result.push({key:`${key}:ended:${r.id}`,kind:'ended',person,bookings:[],role:r,group:g});}}}
  return result;
 }
-export function gridCell(person:Practitioner,bookings:SeaBooking[],week:string,day?:number,asOf=new Date()){
+export function gridCell(person:SeaPractitioner,bookings:SeaBooking[],week:string,day?:number,asOf=new Date()){
  const offset=Math.round((Date.parse(week)-startOfWeek(asOf).getTime())/604800000),h=seaWeeklyCapacity(person,offset,bookings,asOf),d=day===undefined?undefined:h.days[day];
  const billable=day===undefined?h.breakdown.filter(b=>b.activityType==='Billable').reduce((s,b)=>s+b.hours,0):h.lines.filter(l=>l.booking.activityType==='Billable').reduce((s,l)=>s+(l.daily[day]?.bookedHours??0),0);
  const booked=d?.bookedHours??h.bookedHours,capacity=d?.availableHours??Math.max(0,h.capacityHours-h.leaveHours),removed=d?.removedHours??h.removedHours;
