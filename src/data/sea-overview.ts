@@ -39,8 +39,8 @@ export function actualSeries(people: Set<string>, split: SplitBy) {
 export function forecastSeries(rows: readonly SeaSupplyRow[], split: SplitBy) {
   const n = Math.min(12, rows[0]?.weeks.length ?? 12), g = new Map<string, { booked: number[]; usable: number[]; free: number[]; bench: number[]; heads: number[] }>();
   for (const r of rows) for (const key of ['All', split === 'country' ? r.person.homeCountry : r.person.levelBand]) {
-    let c = g.get(key); if (!c) { c = { booked: Array(n).fill(0), usable: Array(n).fill(0), free: Array(n).fill(0), bench: Array(n).fill(0), heads: Array(n).fill(0) }; g.set(key, c); }
-    for (let w = 0; w < n; w++) { const x = r.weeks[w]; if (!x) continue; c.booked[w] += x.bookedHours; c.usable[w] += x.usableHours; c.free[w] += x.freeHours; if (x.usableHours > 0) { c.heads[w] += 1; if (x.bookedHours === 0) c.bench[w] += 1; } }
+    let c = g.get(key)!; if (!c) { c = { booked: Array(n).fill(0), usable: Array(n).fill(0), free: Array(n).fill(0), bench: Array(n).fill(0), heads: Array(n).fill(0) }; g.set(key, c); }
+    for (let w = 0; w < n; w++) { const x = r.weeks[w]; if (!x) continue; inc(c.booked, w, x.bookedHours); inc(c.usable, w, x.usableHours); inc(c.free, w, x.freeHours); if (x.usableHours > 0) { inc(c.heads, w, 1); if (x.bookedHours === 0) inc(c.bench, w, 1); } }
   }
   return { weeks: Array.from({ length: n }, (_, i) => weekAt(i).startDate), groups: g };
 }
