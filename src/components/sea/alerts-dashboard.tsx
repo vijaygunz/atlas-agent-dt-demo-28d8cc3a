@@ -22,7 +22,7 @@ import { getSeaAlertQueue, seaAlertStates, markSeaAlertsSeen, seaAlertAgeDays, s
 import { SeaMassUpdate } from './mass-update';
 import { SeaScheduleUpload } from './schedule-upload';
 
-interface Drill { title:string; description:string; rows:{key:string;primary:string;secondary:string;employeeId?:string;engagementId?:string}[] }
+interface Drill { title:string; description:string; rows:{key:string;primary:string;secondary:string;employeeId?:string|undefined;engagementId?:string|undefined}[] }
 const pct=(h:number,c:number)=>c?Math.round(h/c*1000)/10:0;
 
 function Tile({label,value,secondary,onClick}:{label:string;value:string;secondary?:string;onClick:()=>void}){
