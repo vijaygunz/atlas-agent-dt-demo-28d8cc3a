@@ -35,6 +35,7 @@ export function actualSeries(people: Set<string>, split: SplitBy) {
   }
   return { weeks, groups: g };
 }
+const inc = (a: number[], i: number, v: number) => { a[i] = (a[i] ?? 0) + v; };
 /** Forecast utilisation next N weeks per group from shared weekly capacity (booked ÷ usable). */
 export function forecastSeries(rows: readonly SeaSupplyRow[], split: SplitBy) {
   const n = Math.min(12, rows[0]?.weeks.length ?? 12), g = new Map<string, { booked: number[]; usable: number[]; free: number[]; bench: number[]; heads: number[] }>();
