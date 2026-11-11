@@ -11,7 +11,7 @@ import { SEA_COUNTRIES } from '@/config/regions';
 import { GRADES } from '@/data/types';
 import { workforceOfferings } from '@/data/workforce-org';
 import { emptySeaSkillFilters, parseSkillList, runSeaSkillSearch, SEA_LANGUAGES, SEA_SKILL_CATALOGUE, saveSeaSkillSearch, seaSkillSearches, type SeaSkillFilters, type SeaSkillResult } from '@/data/sea-skill-search';
-import { EmptyState, ExportMenu, LoadingState, PageHeader, type ExportColumn } from './standards';
+import { EmptyState, ExportMenu, LoadingState, type ExportColumn } from './standards';
 import { cn } from '@/lib/utils';
 
 const LEVELS = ['Graduate', ...GRADES];
@@ -35,7 +35,7 @@ export function SeaSkillSearch() {
   const saved = seaSkillSearches.all();
   const suggestions = draft.trim() ? SEA_SKILL_CATALOGUE.filter(s => s.toLowerCase().includes(draft.toLowerCase()) && !f.terms.some(t => t.skill === s)).slice(0, 6) : [];
   return <div className="space-y-4">
-    <PageHeader title="Skill Search" purpose="Find people for proposals and BD credentials by many skills at once, with minimum years, languages and free hours." lastRefreshed={new Date().toISOString()} actions={out && <ExportMenu rows={out.results} columns={EXPORT} filename="atlas-sea-skill-search"/>}/>
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Find people for proposals and BD credentials by many skills at once, with minimum years, languages and free hours.</p>{out && <ExportMenu rows={out.results} columns={EXPORT} filename="atlas-sea-skill-search"/>}</div>
     <section className="grid gap-4 lg:grid-cols-[1fr_280px]">
       <div className="space-y-3 rounded-md border border-border bg-card p-3">
         <div className="flex flex-wrap items-end gap-2"><div className="relative min-w-48 flex-1"><Label htmlFor="sk-add" className="text-xs">Add skill</Label><Input id="sk-add" value={draft} placeholder="Type a skill and press Enter (e.g. Python 3)" onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addTerms(draft); setDraft(''); } }}/>
