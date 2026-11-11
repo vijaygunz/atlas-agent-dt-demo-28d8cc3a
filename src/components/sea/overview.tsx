@@ -89,7 +89,7 @@ export function SeaOverview() {
       <Panel title="Utilisation leakage · weekly shortfall" onOpen={() => go('/sea/utilisation-leakage')}>
         <div className="h-56"><ResponsiveContainer><BarChart data={view.leak.map(t => ({ ...t, label: commencingLabel(t.week) }))}><CartesianGrid strokeDasharray="3 3" className="stroke-border"/><XAxis dataKey="label" tick={{ fontSize: 10 }} interval={1}/><YAxis unit="h" tick={{ fontSize: 10 }}/><Tooltip/><Bar dataKey="shortfall" name="Shortfall" fill="var(--sea-over)" cursor="pointer" onClick={() => go('/sea/utilisation-leakage')}/></BarChart></ResponsiveContainer></div></Panel>
       <Panel title="Alerts by type and age" onOpen={() => go('/sea/dashboard')}>
-        <div className="h-64"><ResponsiveContainer><BarChart layout="vertical" data={view.alertRows} margin={{ left: 40 }}><CartesianGrid strokeDasharray="3 3" className="stroke-border"/><XAxis type="number" tick={{ fontSize: 10 }}/><YAxis type="category" dataKey="type" tick={{ fontSize: 10 }} width={120}/><Tooltip/><Legend wrapperStyle={{ fontSize: 10 }}/>
+        <div className="h-64"><ResponsiveContainer><BarChart layout="vertical" data={view.alertRows} margin={{ left: 40 }}><CartesianGrid strokeDasharray="3 3" className="stroke-border"/><XAxis type="number" tick={{ fontSize: 10 }}/><YAxis type="category" dataKey="type" tick={{ fontSize: 10 }} width={130} interval={0}/><Tooltip/><Legend wrapperStyle={{ fontSize: 10 }}/>
           {ALERT_AGE_BANDS.map((b, i) => <Bar key={b} dataKey={b} stackId="a" fill={['var(--chart-1)', 'var(--chart-3)', 'var(--sea-partial)', 'var(--sea-over)'][i]} cursor="pointer" onClick={() => go('/sea/dashboard')}/>)}</BarChart></ResponsiveContainer></div></Panel>
     </div>
   </div>;
