@@ -20,7 +20,7 @@ export interface SeaSupplyRow {
 }
 const project=(id:string)=>getSeaData().engagements.find(e=>e.id===id)?.name??'Project not recorded';
 export const SEA_BENCH_OVER_WEEKS=()=>getRegionProfile('SEA').benchAlertWeeks;
-export const PARTIAL_PCT=80;
+export const PARTIAL_PCT=()=>getRegionProfile('SEA').partialAvailabilityPct;
 
 export function seaSupplyRows(people:readonly SeaPractitioner[],bookings:readonly SeaBooking[],asOf=new Date()):SeaSupplyRow[]{
  const by=new Map<string,SeaBooking[]>();for(const b of bookings){const l=by.get(b.practitionerId)??[];l.push(b);by.set(b.practitionerId,l);}
@@ -54,7 +54,7 @@ export const SUPPLY_DEFINITIONS:Record<SupplyTile,{label:string;definition:strin
  partial:{label:'Allocated at 80% or less',definition:'Booked this week at 80% or less of usable hours (contracted hours minus leave and holidays). Excludes people on bench.'},
 };
 export function inTile(r:SeaSupplyRow,t:SupplyTile){
- switch(t){case 'available':return r.freeHours>0;case 'part-time':return r.bookedHours>0&&r.freeHours>0;case 'bench':return r.onBench;case 'bench-over':return r.onBench&&r.benchAge>SEA_BENCH_OVER_WEEKS();case 'upcoming':return r.upcomingWeek!==null;case 'partial':return r.bookedHours>0&&r.allocationPct<=PARTIAL_PCT;}
+ switch(t){case 'available':return r.freeHours>0;case 'part-time':return r.bookedHours>0&&r.freeHours>0;case 'bench':return r.onBench;case 'bench-over':return r.onBench&&r.benchAge>SEA_BENCH_OVER_WEEKS();case 'upcoming':return r.upcomingWeek!==null;case 'partial':return r.bookedHours>0&&r.allocationPct<=PARTIAL_PCT();}
 }
 export function supplyTotals(rows:readonly SeaSupplyRow[]){
  const std=getRegionProfile('SEA').standardWeekHours,count=(t:SupplyTile)=>rows.filter(r=>inTile(r,t)).length;
