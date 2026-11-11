@@ -2,9 +2,10 @@ import { getCalendarSettings } from './admin-calendar';
 import { getRegionProfile } from '@/config/regions';
 import type { Week } from "./types";
 import { getWorkforceSettings } from './workforce-settings';
-import { formatDate,formatNumber,t } from '@/locales/i18n';
+import { formatDate,formatNumber,t,getLanguage } from '@/locales/i18n';
+const labelCache=new Map<string,string>();
 
-export function commencingLabel(date:string,year=false){return t('calendar_commencing',{date:formatDate(date,{day:'numeric',month:'short',...(year?{year:'numeric' as const}:{}),timeZone:'UTC'})});}
+export function commencingLabel(date:string,year=false){const key=`${getLanguage()}|${date}|${year}`,hit=labelCache.get(key);if(hit!==undefined)return hit;if(labelCache.size>5000)labelCache.clear();const label=t('calendar_commencing',{date:formatDate(date,{day:'numeric',month:'short',...(year?{year:'numeric' as const}:{}),timeZone:'UTC'})});labelCache.set(key,label);return label;}
 export function displayWeek(index:number,from?:Date){const w=weekAt(index,from);return getWorkforceSettings().weekDisplay==='fy'?t('calendar_fy',{week:formatNumber(w.fyWeek)}):commencingLabel(w.weekCommencing);}
 export function weekTooltip(index:number,from?:Date){const w=weekAt(index,from);return t('calendar_tooltip',{date:commencingLabel(w.weekCommencing,true),iso:formatNumber(w.isoWeek),fy:formatNumber(w.fyWeek)});}
 export function weekRange(start=0,end=getRegionProfile().forecastWeeks-1,from?:Date){return `${commencingLabel(weekAt(start,from).startDate,true)} - ${commencingLabel(weekAt(end,from).startDate,true)}`;}
