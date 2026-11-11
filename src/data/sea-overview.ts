@@ -31,7 +31,7 @@ export function actualSeries(people: Set<string>, split: SplitBy) {
   for (const s of h.snapshots) {
     if (s.capturedWeek !== s.week || !people.has(s.employeeId)) continue; const i = idx.get(s.week); if (i === undefined) continue;
     const k = `${s.employeeId}:${s.week}`; if (seen.has(k)) continue; seen.add(k);
-    for (const key of ['All', split === 'country' ? s.country : s.level]) { const c = cell(key); c.hours[i]! += act.get(k) ?? 0; c.cap[i]! += s.capacityHours; c.fc[i]! += fcSum.get(k) ?? 0; }
+    for (const key of ['All', split === 'country' ? s.country : s.level, `C:${s.country} ${s.level}s`]) { const c = cell(key); c.hours[i]! += act.get(k) ?? 0; c.cap[i]! += s.capacityHours; c.fc[i]! += fcSum.get(k) ?? 0; }
   }
   return { weeks, groups: g };
 }
@@ -64,7 +64,7 @@ export const ALERT_AGE_BANDS = ['0–2 days', '3–5 days', '6–10 days', 'Over
 export const ageBand = (d: number) => d <= 2 ? ALERT_AGE_BANDS[0] : d <= 5 ? ALERT_AGE_BANDS[1] : d <= 10 ? ALERT_AGE_BANDS[2] : ALERT_AGE_BANDS[3];
 export function alertsByTypeAge(alerts: readonly SeaAlert[], age: (a: SeaAlert) => number) {
   const m = new Map<string, Record<string, number | string>>();
-  for (const a of alerts) { const k = SEA_ALERT_RULES_LABEL[a.ruleId] ?? a.ruleId, r = m.get(k) ?? { type: k, ruleId: a.ruleId, ...Object.fromEntries(ALERT_AGE_BANDS.map(b => [b, 0])) }; (r[ageBand(age(a))] as number)++; m.set(k, r); r[ageBand(age(a))] = r[ageBand(age(a))]; }
+  for (const a of alerts) { const k = SEA_ALERT_RULES_LABEL[a.ruleId] ?? a.ruleId, r = m.get(k) ?? { type: k, ruleId: a.ruleId, ...Object.fromEntries(ALERT_AGE_BANDS.map(b => [b, 0])) }; const b = ageBand(age(a)); r[b] = (r[b] as number) + 1; m.set(k, r); }
   return [...m.values()];
 }
 export interface OverviewNumbers { ytdActualPct: number; ytdForecastPct: number; ytdFrom: string; next12Pct: number; benchPct: number; availableFte: number; benchOver: number; openSoldRoles: number; openAlerts: number; alertsOver5: number; focus: { key: string; gapPts: number } | null; focusSplit: SplitBy }
@@ -76,7 +76,7 @@ export function ytd(a: ReturnType<typeof actualSeries>, key = 'All', asOf = new 
 export function overviewNumbers(rows: readonly SeaSupplyRow[], a: ReturnType<typeof actualSeries>, f: ReturnType<typeof forecastSeries>, opps: readonly Opp[], alerts: readonly SeaAlert[], age: (x: SeaAlert) => number, split: SplitBy): OverviewNumbers {
   const t = supplyTotals(rows), y = ytd(a), all = f.groups.get('All');
   let focus: OverviewNumbers['focus'] = null;
-  for (const k of a.groups.keys()) { if (k === 'All') continue; const z = ytd(a, k); const gap = r1(z.actualPct - z.forecastPct); if (z.shortfall > 0 && (!focus || gap < focus.gapPts)) focus = { key: k, gapPts: gap }; }
+  for (const k of a.groups.keys()) { if (!k.startsWith('C:')) continue; const z = ytd(a, k); const gap = r1(z.actualPct - z.forecastPct); if (z.shortfall > 0 && (!focus || gap < focus.gapPts)) focus = { key: k.slice(2), gapPts: gap }; }
   return { ytdActualPct: y.actualPct, ytdForecastPct: y.forecastPct, ytdFrom: y.from, next12Pct: pct(all?.booked.reduce((s, x) => s + x, 0) ?? 0, all?.usable.reduce((s, x) => s + x, 0) ?? 0),
     benchPct: rows.length ? r1(t.bench / rows.length * 100) : 0, availableFte: t.available, benchOver: t['bench-over'],
     openSoldRoles: opps.filter(o => o.winBand === 'Sold').flatMap(o => o.roles).filter(r => r.status === 'open' && (r.bookingStatus ?? 'Sold') === 'Sold').length,
