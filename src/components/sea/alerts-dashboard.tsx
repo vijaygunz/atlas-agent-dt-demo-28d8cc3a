@@ -15,15 +15,42 @@ import { seaBookingEdits } from '@/data/sea-history-store';
 import { seaImportedRoles, seaImportedBands } from '@/data/sea-import-store';
 import { seaRoleEdits } from '@/data/sea-opportunities';
 import { seaWeeklyCapacity, SEA_BOOKING_STATUSES } from '@/data/sea-bookings';
-import { getSeaUtilisation } from '@/data/sea-history';
 import { commencingLabel } from '@/data/calendar';
 import { formatDate, formatNumber } from '@/locales/i18n';
 import { getSeaAlertQueue, seaAlertStates, markSeaAlertsSeen, seaAlertAgeDays, seaAlertFixes, applySeaAlertFix, assignSeaAlert, snoozeSeaAlert, resolveSeaAlert, SEA_TEAMMATES, SEA_FIX_LABEL, type SeaAlertFix } from '@/data/sea-alert-queue';
 import { SeaMassUpdate } from './mass-update';
 import { SeaScheduleUpload } from './schedule-upload';
+import { LoadingState } from './standards';
+import { getSeaHistory, getSeaActuals } from '@/data/sea-history';
+import { startOfWeek } from '@/data/calendar';
+import type { SeaFilters } from '@/data/sea-workspace';
 
-interface Drill { title:string; description:string; rows:{key:string;primary:string;secondary:string;employeeId?:string|undefined;engagementId?:string|undefined}[] }
+let alertCache:{key:string;value:SeaAlert[]}|null=null;
+/** Whole-region alerts computed once per data version; scope filtering happens after. */
+function cachedAlerts(key:string){if(alertCache?.key!==key)alertCache={key,value:getSeaAlerts()};return alertCache.value;}
+let statsCache:{key:string;value:ReturnType<typeof computeStats>}|null=null;
+function dashboardStats(scope:ReturnType<typeof seaScope>,filters:SeaFilters,key:string){if(statsCache?.key!==key)statsCache={key,value:computeStats(scope,filters)};return statsCache.value;}
+function computeStats(scope:ReturnType<typeof seaScope>,filters:SeaFilters){
+ const byPerson=new Map<string,typeof scope.bookings>();for(const b of scope.bookings){const l=byPerson.get(b.practitionerId)??[];l.push(b);byPerson.set(b.practitionerId,l);}
+ type P=typeof scope.people[number];const bench:{p:P}[]=[],upcoming:{p:P;w:number}[]=[],partTime:{p:P;free:number}[]=[];let availFte=0;
+ const fc=new Map<string,{country:string;level:string;hours:number;capacityHours:number}>();
+ for(const p of scope.people){const list=byPerson.get(p.id)??[];let free=-1;
+  for(let w=0;w<12;w++){const c=seaWeeklyCapacity(p,w,list),usable=c.capacityHours-c.leaveHours;
+   const k=`${p.homeCountry}|${p.levelBand}`,r=fc.get(k)??{country:p.homeCountry,level:p.levelBand,hours:0,capacityHours:0};r.hours+=c.bookedHours;r.capacityHours+=c.capacityHours;fc.set(k,r);
+   if(w===0){availFte+=c.availabilityFte;if(usable>0&&c.bookedHours===0)bench.push({p});else if(c.remainingHours>0&&c.bookedHours>0)partTime.push({p,free:c.remainingHours});}
+   else if(w<=6&&free<0&&usable>0&&c.bookedHours===0)free=w;}
+  if(free>0&&!bench.some(b=>b.p.id===p.id))upcoming.push({p,w:free});}
+ // YTD actual: timesheet hours over frozen weekly capacity for completed weeks this calendar year.
+ const ids=new Set(scope.people.map(p=>p.id)),year=`${new Date().getUTCFullYear()}-01-01`,current=startOfWeek(new Date()).toISOString().slice(0,10),ytd=new Map<string,{country:string;level:string;hours:number;capacityHours:number}>(),seen=new Set<string>();
+ for(const r of getSeaHistory().snapshots){if(!ids.has(r.employeeId)||r.week<year||r.week>=current)continue;const k=`${r.employeeId}:${r.week}`;if(seen.has(k))continue;seen.add(k);const g=`${r.country}|${r.level}`,x=ytd.get(g)??{country:r.country,level:r.level,hours:0,capacityHours:0};x.capacityHours+=r.capacityHours;ytd.set(g,x);}
+ const people=new Map(scope.people.map(p=>[p.id,p]));for(const a of getSeaActuals()){if(!seen.has(`${a.employeeId}:${a.week}`))continue;const p=people.get(a.employeeId);if(!p)continue;const x=ytd.get(`${p.homeCountry}|${p.levelBand}`);if(x)x.hours+=a.actualHours;}
+ const total=(m:Map<string,{hours:number;capacityHours:number}>)=>pct([...m.values()].reduce((s,r)=>s+r.hours,0),[...m.values()].reduce((s,r)=>s+r.capacityHours,0));
+ const opps=scope.opportunities,open=opps.flatMap(o=>o.roles.filter(r=>r.status==='open'&&!r.assignedPersonId).map(r=>({o,r,band:r.bookingStatus??o.winBand})));
+ void filters;return {bench,upcoming,availFte,partTime,opps,open,ytd:{pct:total(ytd),rows:[...ytd.values()]},fc:{pct:total(fc),rows:[...fc.values()]}};
+}
+
 const pct=(h:number,c:number)=>c?Math.round(h/c*1000)/10:0;
+interface Drill { title:string; description:string; rows:{key:string;primary:string;secondary:string;employeeId?:string|undefined;engagementId?:string|undefined}[] }
 
 function Tile({label,value,secondary,onClick}:{label:string;value:string;secondary?:string;onClick:()=>void}){
  return <button type="button" onClick={onClick} className="min-w-0 rounded-md border border-border bg-card px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -35,27 +62,18 @@ export function SeaAlertsDashboard(){
  const v=[seaImportBatches.useVersion(),seaBookingEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaRoleEdits.useVersion(),seaAlertStates.useVersion()];
  const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate(),key=JSON.stringify(seaFilters);
  const scope=useMemo(()=>seaScope(seaFilters),[key,...v.slice(0,5)]);
- const alerts=useMemo(()=>{const ids=new Set(scope.people.map(p=>p.id));return getSeaAlerts(p=>ids.has(p.id));},[scope]);
- const queue=useMemo(()=>getSeaAlertQueue(undefined,Date.now(),alerts.filter(a=>!a.employeeId||scope.people.some(p=>p.id===a.employeeId))),[alerts,v[5]]);
+ const [ready,setReady]=useState(false);useEffect(()=>{const t=setTimeout(()=>setReady(true),30);return()=>clearTimeout(t);},[]);
+ const alerts=useMemo(()=>{if(!ready)return [];const ids=new Set(scope.people.map(p=>p.id));return cachedAlerts(v.slice(0,5).join('.')).filter(a=>!a.employeeId||ids.has(a.employeeId));},[scope,ready]);
+ const queue=useMemo(()=>getSeaAlertQueue(undefined,Date.now(),alerts),[alerts,v[5]]);
  useEffect(()=>{markSeaAlertsSeen(alerts.map(a=>a.id));},[alerts]);
  const [drill,setDrill]=useState<Drill|null>(null);
 
- const stats=useMemo(()=>{
-  const byPerson=new Map<string,typeof scope.bookings>();for(const b of scope.bookings){const l=byPerson.get(b.practitionerId)??[];l.push(b);byPerson.set(b.practitionerId,l);}
-  const now=scope.people.map(p=>({p,c:seaWeeklyCapacity(p,0,byPerson.get(p.id)??[])}));
-  const bench=now.filter(x=>x.c.capacityHours-x.c.leaveHours>0&&x.c.bookedHours===0);
-  const upcoming=scope.people.filter(p=>!bench.some(b=>b.p.id===p.id)).map(p=>{for(let w=1;w<=6;w++){const c=seaWeeklyCapacity(p,w,byPerson.get(p.id)??[]);if(c.capacityHours-c.leaveHours>0&&c.bookedHours===0)return {p,w};}return null;}).filter((x):x is {p:typeof scope.people[number];w:number}=>!!x);
-  const availFte=now.reduce((s,x)=>s+x.c.availabilityFte,0);
-  const partTime=now.filter(x=>x.c.remainingHours>0&&x.c.bookedHours>0);
-  const opps=scope.opportunities,open=opps.flatMap(o=>o.roles.filter(r=>r.status==='open'&&!r.assignedPersonId).map(r=>({o,r,band:r.bookingStatus??o.winBand})));
-  const ytd=getSeaUtilisation('year to date'),fc=getSeaUtilisation('next 12 weeks'),inScope=(r:{country:string;level:string})=>(!seaFilters.country?.length||seaFilters.country.includes(r.country))&&(!seaFilters.level?.length||seaFilters.level.includes(r.level));
-  const sum=(rows:typeof ytd)=>{const f=rows.filter(inScope);return {pct:pct(f.reduce((s,r)=>s+r.hours,0),f.reduce((s,r)=>s+r.capacityHours,0)),rows:f};};
-  return {bench,upcoming,availFte,partTime,opps,open,ytd:sum(ytd),fc:sum(fc)};
- },[scope]);
+ const stats=useMemo(()=>ready?dashboardStats(scope,seaFilters,v.slice(0,5).join('.')+key):null,[scope,ready]);
  const over=alerts.filter(a=>a.ruleId==='overallocated'),overPeople=new Set(over.map(a=>a.employeeId));
  const toSchedule=(employeeId?:string,engagementId?:string)=>void navigate({to:'/sea/master-schedule',search:{seaFilters:{...(employeeId?{employee:[employeeId]}:{}),...(engagementId?{engagement:[engagementId]}:{})}}});
  const people=(list:{p:{id:string;name:string;homeCountry:string;levelBand:string}}[],extra:(i:number)=>string=()=>'')=>list.map((x,i)=>({key:x.p.id,primary:x.p.name,secondary:`${x.p.id} · ${x.p.homeCountry} · ${x.p.levelBand}${extra(i)}`,employeeId:x.p.id}));
 
+ if(!stats)return <LoadingState/>;
  return <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
   <div className="min-w-0 space-y-4 xl:col-span-2">
    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">What to fix today across demand, supply and utilisation.</p><div className="flex flex-wrap gap-2"><SeaScheduleUpload/><SeaMassUpdate/></div></div>
@@ -64,8 +82,8 @@ export function SeaAlertsDashboard(){
     <Tile label="Open roles on Sold work" value={formatNumber(stats.open.filter(x=>x.band==='Sold').length)} secondary="Needs staffing now" onClick={()=>setDrill({title:'Open roles on Sold work',description:'Unfilled roles on Sold projects.',rows:stats.open.filter(x=>x.band==='Sold').map(x=>({key:x.r.id,primary:`${x.r.name} · ${x.o.client}`,secondary:`from ${commencingLabel(x.r.start)}`,engagementId:x.r.engagementId}))})}/>
     <Tile label="On bench now" value={formatNumber(stats.bench.length)} secondary="No booked hours this week" onClick={()=>setDrill({title:'On bench now',description:'Available this week with no booked hours.',rows:people(stats.bench)})}/>
     <Tile label="Upcoming bench (6 weeks)" value={formatNumber(stats.upcoming.length)} secondary="Booked now, free later" onClick={()=>setDrill({title:'Upcoming bench',description:'Booked this week, with an empty week in the next six.',rows:people(stats.upcoming,i=>` · free from week ${stats.upcoming[i]?.w}`)})}/>
-    <Tile label="Utilisation" value={`${formatNumber(stats.ytd.pct)}% YTD`} secondary={`${formatNumber(stats.fc.pct)}% next 12 weeks`} onClick={()=>setDrill({title:'Utilisation by country and level',description:'Actual year to date / forecast next 12 weeks.',rows:stats.ytd.rows.map(r=>{const f=stats.fc.rows.find(x=>x.country===r.country&&x.level===r.level);return {key:`${r.country}${r.level}`,primary:`${r.country} · ${r.level}`,secondary:`${formatNumber(r.utilisationPct||pct(r.hours,r.capacityHours))}% YTD · ${formatNumber(f?pct(f.hours,f.capacityHours):0)}% forecast`};})})}/>
-    <Tile label="Available now" value={`${formatNumber(stats.availFte,{maximumFractionDigits:1})} FTE`} secondary={`${formatNumber(stats.partTime.length)} part-time available`} onClick={()=>setDrill({title:'Available part-time',description:'Partly booked this week with hours remaining.',rows:people(stats.partTime.map(x=>({p:x.p,c:x.c})),i=>` · ${stats.partTime[i]?.c.remainingHours}h free`)})}/>
+    <Tile label="Utilisation" value={`${formatNumber(stats.ytd.pct)}% YTD`} secondary={`${formatNumber(stats.fc.pct)}% next 12 weeks`} onClick={()=>setDrill({title:'Utilisation by country and level',description:'Actual year to date / forecast next 12 weeks.',rows:stats.ytd.rows.map(r=>{const f=stats.fc.rows.find(x=>x.country===r.country&&x.level===r.level);return {key:`${r.country}${r.level}`,primary:`${r.country} · ${r.level}`,secondary:`${formatNumber(pct(r.hours,r.capacityHours))}% YTD · ${formatNumber(f?pct(f.hours,f.capacityHours):0)}% forecast`};})})}/>
+    <Tile label="Available now" value={`${formatNumber(stats.availFte,{maximumFractionDigits:1})} FTE`} secondary={`${formatNumber(stats.partTime.length)} part-time available`} onClick={()=>setDrill({title:'Available part-time',description:'Partly booked this week with hours remaining.',rows:people(stats.partTime,i=>` · ${stats.partTime[i]?.free}h free`)})}/>
     <Tile label="Overallocated" value={formatNumber(overPeople.size)} secondary="People over 40 billable hours" onClick={()=>setDrill({title:'Overallocated people',description:'Billable hours over the weekly threshold, by project and week.',rows:over.map(a=>({key:a.id,primary:`${a.person} · ${a.observed}h`,secondary:`${a.projectNames.join(', ')} · ${commencingLabel(a.weekCommencing)}`,employeeId:a.employeeId,engagementId:a.engagementIds[0]}))})}/>
    </div>
   </div>
