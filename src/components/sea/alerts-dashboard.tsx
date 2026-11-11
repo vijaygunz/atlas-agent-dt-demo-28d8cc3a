@@ -17,7 +17,7 @@ import { seaRoleEdits } from '@/data/sea-opportunities';
 import { seaWeeklyCapacity, SEA_BOOKING_STATUSES } from '@/data/sea-bookings';
 import { getSeaUtilisation } from '@/data/sea-history';
 import { commencingLabel } from '@/data/calendar';
-import { formatDate, formatNumber } from '@/lib/i18n-format';
+import { formatDate, formatNumber } from '@/locales/i18n';
 import { getSeaAlertQueue, seaAlertStates, markSeaAlertsSeen, seaAlertAgeDays, seaAlertFixes, applySeaAlertFix, assignSeaAlert, snoozeSeaAlert, resolveSeaAlert, SEA_TEAMMATES, SEA_FIX_LABEL, type SeaAlertFix } from '@/data/sea-alert-queue';
 import { SeaMassUpdate } from './mass-update';
 import { SeaScheduleUpload } from './schedule-upload';
