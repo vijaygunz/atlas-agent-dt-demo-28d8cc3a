@@ -2,7 +2,7 @@ import { useSearch, useNavigate } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { seaScope, SEA_PAGES, type SeaPage } from '@/data/sea-workspace';
 import { EmptyState } from './standards';
-import { SeaHourCapacity } from './hour-capacity';
+import { SeaCapacityBench } from './capacity-bench';
 import { SeaRolePipeline } from './role-pipeline';
 import { SeaScheduleUpload } from './schedule-upload';
 import { SeaMasterGrid } from './master-grid';
@@ -14,7 +14,7 @@ export function SeaWorkspacePage({page}:{page:SeaPage}) {
  const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate({from:'/sea'}),scope=seaScope(seaFilters);
  const label=SEA_PAGES.find(p=>p.slug===page)?.label??'SEA workspace';
  if(page==='master-schedule')return <SeaMasterGrid/>;
- if(page==='capacity-bench')return <SeaHourCapacity/>;
+ if(page==='capacity-bench')return <SeaCapacityBench/>;
  if(page==='dashboard')return <SeaAlertsDashboard/>;
  if(page==='data')return <section className="space-y-4"><h2 className="font-semibold">Uploads</h2><div className="flex flex-wrap gap-2"><SeaScheduleUpload/><SeaScheduleUpload kind="roles"/></div><SeaUploadHistory/></section>;
  if(page==='pipeline-role-fill')return <><div className="mb-4 flex justify-end"><SeaScheduleUpload kind="roles"/></div><SeaRolePipeline/></>;
