@@ -4,7 +4,7 @@ import { emptySeaSkillFilters, parseSkillList, runSeaSkillSearch, SEA_SKILL_CATA
 beforeEach(() => { switchRegion('SEA'); signIn('sea-scheduler'); seaSkillSearches.set([]); });
 afterEach(() => switchRegion('AP'));
 it('parses pasted lists with optional years', () => {
-  expect(parseSkillList('Python 3\nSAP S/4HANA: 5y; Kafka (2+ yrs), Databricks')).toEqual([{ skill: 'Python', minYears: 3 }, { skill: 'SAP S/4HANA', minYears: 5 }, { skill: 'Kafka', minYears: 2 }, { skill: 'Databricks', minYears: 0 }]);
+  expect(parseSkillList('Python 3\nSAP S/4HANA: 5y; Kafka (2+ yrs), Databricks, IFRS 17, ITIL 4 2')).toEqual([{ skill: 'Python', minYears: 3 }, { skill: 'SAP S/4HANA', minYears: 5 }, { skill: 'Kafka', minYears: 2 }, { skill: 'Databricks', minYears: 0 }, { skill: 'IFRS 17', minYears: 0 }, { skill: 'ITIL 4', minYears: 2 }]);
 });
 it('20-keyword search with years and language returns in under 1 second', () => {
   runSeaSkillSearch(emptySeaSkillFilters()); // build index

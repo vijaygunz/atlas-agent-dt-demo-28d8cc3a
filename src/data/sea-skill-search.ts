@@ -62,6 +62,8 @@ function freeHours(p: SeaPractitioner, list: SeaBooking[], from: number, to: num
 export function parseSkillList(text: string): SkillTerm[] {
   const out: SkillTerm[] = [];
   for (const raw of text.split(/[\n,;]+/)) {
+    const exact = SEA_SKILL_CATALOGUE.find(s => norm(s) === norm(raw));
+    if (exact) { if (!out.some(t => norm(t.skill) === norm(exact))) out.push({ skill: exact, minYears: 0 }); continue; }
     const m = raw.trim().match(/^(.*?)[\s:(-]*(\d+(?:\.\d+)?)\s*\+?\s*(?:y|yr|yrs|years?)?\)?\s*$/i);
     const skill = (m ? m[1]! : raw).trim(), minYears = m ? Number(m[2]) : 0;
     if (!skill) continue;
