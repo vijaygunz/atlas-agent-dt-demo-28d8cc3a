@@ -74,6 +74,7 @@ import { Route as SeaDashboardRouteImport } from './routes/sea.dashboard'
 import { Route as SeaDataRouteImport } from './routes/sea.data'
 import { Route as SeaMasterScheduleRouteImport } from './routes/sea.master-schedule'
 import { Route as SeaOverviewRouteImport } from './routes/sea.overview'
+import { Route as SeaPipelineRouteImport } from './routes/sea.pipeline'
 import { Route as SeaPipelineRoleFillRouteImport } from './routes/sea.pipeline-role-fill'
 import { Route as SeaReportsRouteImport } from './routes/sea.reports'
 import { Route as SeaSkillSearchRouteImport } from './routes/sea.skill-search'
@@ -404,6 +405,11 @@ const SeaOverviewRoute = SeaOverviewRouteImport.update({
   path: '/overview',
   getParentRoute: () => SeaRoute,
 } as any)
+const SeaPipelineRoute = SeaPipelineRouteImport.update({
+  id: '/pipeline',
+  path: '/pipeline',
+  getParentRoute: () => SeaRoute,
+} as any)
 const SeaPipelineRoleFillRoute = SeaPipelineRoleFillRouteImport.update({
   id: '/pipeline-role-fill',
   path: '/pipeline-role-fill',
@@ -488,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/sea/data': typeof SeaDataRoute
   '/sea/master-schedule': typeof SeaMasterScheduleRoute
   '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline': typeof SeaPipelineRoute
   '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
   '/sea/reports': typeof SeaReportsRoute
   '/sea/skill-search': typeof SeaSkillSearchRoute
@@ -558,6 +565,7 @@ export interface FileRoutesByTo {
   '/sea/data': typeof SeaDataRoute
   '/sea/master-schedule': typeof SeaMasterScheduleRoute
   '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline': typeof SeaPipelineRoute
   '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
   '/sea/reports': typeof SeaReportsRoute
   '/sea/skill-search': typeof SeaSkillSearchRoute
@@ -630,6 +638,7 @@ export interface FileRoutesById {
   '/sea/data': typeof SeaDataRoute
   '/sea/master-schedule': typeof SeaMasterScheduleRoute
   '/sea/overview': typeof SeaOverviewRoute
+  '/sea/pipeline': typeof SeaPipelineRoute
   '/sea/pipeline-role-fill': typeof SeaPipelineRoleFillRoute
   '/sea/reports': typeof SeaReportsRoute
   '/sea/skill-search': typeof SeaSkillSearchRoute
@@ -703,6 +712,7 @@ export interface FileRouteTypes {
     | '/sea/data'
     | '/sea/master-schedule'
     | '/sea/overview'
+    | '/sea/pipeline'
     | '/sea/pipeline-role-fill'
     | '/sea/reports'
     | '/sea/skill-search'
@@ -773,6 +783,7 @@ export interface FileRouteTypes {
     | '/sea/data'
     | '/sea/master-schedule'
     | '/sea/overview'
+    | '/sea/pipeline'
     | '/sea/pipeline-role-fill'
     | '/sea/reports'
     | '/sea/skill-search'
@@ -844,6 +855,7 @@ export interface FileRouteTypes {
     | '/sea/data'
     | '/sea/master-schedule'
     | '/sea/overview'
+    | '/sea/pipeline'
     | '/sea/pipeline-role-fill'
     | '/sea/reports'
     | '/sea/skill-search'
@@ -1370,6 +1382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeaOverviewRouteImport
       parentRoute: typeof SeaRoute
     }
+    '/sea/pipeline': {
+      id: '/sea/pipeline'
+      path: '/pipeline'
+      fullPath: '/sea/pipeline'
+      preLoaderRoute: typeof SeaPipelineRouteImport
+      parentRoute: typeof SeaRoute
+    }
     '/sea/pipeline-role-fill': {
       id: '/sea/pipeline-role-fill'
       path: '/pipeline-role-fill'
@@ -1420,6 +1439,7 @@ interface SeaRouteChildren {
   SeaDataRoute: typeof SeaDataRoute
   SeaMasterScheduleRoute: typeof SeaMasterScheduleRoute
   SeaOverviewRoute: typeof SeaOverviewRoute
+  SeaPipelineRoute: typeof SeaPipelineRoute
   SeaPipelineRoleFillRoute: typeof SeaPipelineRoleFillRoute
   SeaReportsRoute: typeof SeaReportsRoute
   SeaSkillSearchRoute: typeof SeaSkillSearchRoute
@@ -1433,6 +1453,7 @@ const SeaRouteChildren: SeaRouteChildren = {
   SeaDataRoute: SeaDataRoute,
   SeaMasterScheduleRoute: SeaMasterScheduleRoute,
   SeaOverviewRoute: SeaOverviewRoute,
+  SeaPipelineRoute: SeaPipelineRoute,
   SeaPipelineRoleFillRoute: SeaPipelineRoleFillRoute,
   SeaReportsRoute: SeaReportsRoute,
   SeaSkillSearchRoute: SeaSkillSearchRoute,
