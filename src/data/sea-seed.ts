@@ -51,7 +51,9 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
   practitioners.forEach((p,i)=>{
     const projects=engagements.filter(e=>e.country===p.country);
     const bench=i%8===0,age=1+Math.floor(i/8)%10;
-    const periods=bench?[{start:-26,end:-age-1} ,{start:2+i%5,end:11}]:[{start:-26,end:11}];
+    // Some booked people roll off within six weeks so upcoming bench is visible.
+    const rollOff=!bench&&i%16===4&&i!==2;
+    const periods=bench?[{start:-26,end:-age-1} ,{start:2+i%5,end:11}]:rollOff?[{start:-26,end:1+Math.floor(i/16)%5}]:[{start:-26,end:11}];
     periods.forEach(({start,end},period)=>{
       {
         const weeklyHours=i===2?32:i%149===0?44:i%43===0?2:i%5===0?24:p.contractedFte*getRegionProfile('SEA').standardWeekHours;
