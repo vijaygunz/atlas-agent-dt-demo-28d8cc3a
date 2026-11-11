@@ -65,7 +65,6 @@ export function SeaAlertsDashboard(){
  const [ready,setReady]=useState(false);useEffect(()=>{const t=setTimeout(()=>setReady(true),30);return()=>clearTimeout(t);},[]);
  const alerts=useMemo(()=>{if(!ready)return [];const ids=new Set(scope.people.map(p=>p.id));return cachedAlerts(v.slice(0,5).join('.')).filter(a=>!a.employeeId||ids.has(a.employeeId));},[scope,ready]);
  const queue=useMemo(()=>getSeaAlertQueue(undefined,Date.now(),alerts),[alerts,v[5]]);
- useEffect(()=>{markSeaAlertsSeen(alerts.map(a=>a.id));},[alerts]);
  const [drill,setDrill]=useState<Drill|null>(null);
 
  const stats=useMemo(()=>ready?dashboardStats(scope,seaFilters,v.slice(0,5).join('.')+key):null,[scope,ready]);
@@ -99,7 +98,8 @@ export function SeaAlertsDashboard(){
 }
 
 function AlertGroup({group,toSchedule}:{group:ReturnType<typeof getSeaAlertQueue>[number];toSchedule:(e?:string,g?:string)=>void}){
- const [open,setOpen]=useState(group.severity==='High'),[limit,setLimit]=useState(10);
+ const [open,setOpen]=useState(group.severity==='High'),[limit,setLimit]=useState(10),visible=open?group.alerts.slice(0,limit):[];
+ useEffect(()=>{if(visible.length)markSeaAlertsSeen(visible.map(a=>a.id));},[visible.map(a=>a.id).join()]);
  return <section className="rounded-md border border-border bg-card" data-rule={group.ruleId}>
   <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium" aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<ChevronDown className="size-4"/>:<ChevronRight className="size-4"/>}<span className="flex-1">{group.name}</span><Badge variant={group.severity==='High'?'destructive':'secondary'}>{group.severity}</Badge><Badge variant="outline">{formatNumber(group.alerts.length)}</Badge></button>
   {open&&<div className="space-y-2 border-t border-border p-2">{group.alerts.slice(0,limit).map(a=><AlertCard key={a.id} alert={a} toSchedule={toSchedule}/>)}{group.alerts.length>limit&&<Button variant="ghost" size="sm" onClick={()=>setLimit(limit+20)}>Show {Math.min(20,group.alerts.length-limit)} more</Button>}</div>}
