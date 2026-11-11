@@ -71,10 +71,10 @@ export function SeaCapacityBench(){
 }
 
 function PersonPanel({row,onClose,toSchedule}:{row:SeaSupplyRow|null;onClose:()=>void;toSchedule:(id:string)=>void}){
- seaRemarkEdits.useVersion();seaRoleEdits.useVersion();
+ seaRemarkEdits.useVersion();const roleVersion=seaRoleEdits.useVersion();
  const id=row?.person.id??'',rem=row?seaRemarks(id):undefined,editable=canEditSeaRemarks(),[draft,setDraft]=useState<Record<string,string>>({});
  useEffect(()=>setDraft({}),[id]);
- const roles=useMemo(()=>row?openRolesFor(row.person):[],[id]);
+ const roles=useMemo(()=>row?openRolesFor(row.person):[],[id,roleVersion]);
  const run=(f:()=>void,msg:string)=>{try{f();toast.success(msg);}catch(e){toast.error(e instanceof Error?e.message:'Action failed');}};
  return <Sheet open={!!row} onOpenChange={o=>!o&&onClose()}><SheetContent className="w-full overflow-y-auto sm:max-w-md">{row&&<>
   <SheetHeader><SheetTitle>{row.person.name}</SheetTitle><SheetDescription>{row.person.id} · {row.person.levelBand} · {row.person.homeCountry} · {formatNumber(row.freeHours)} h free this week</SheetDescription></SheetHeader>
