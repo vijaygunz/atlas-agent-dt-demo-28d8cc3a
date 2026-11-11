@@ -11,7 +11,7 @@ import { getSeaOpportunities } from './sea-opportunities';
 export const SEA_PAGES = [
   {slug:'dashboard',label:'Dashboard & Alerts'}, {slug:'overview',label:'SEA overview',role:'sea-rm-lead'},
   {slug:'master-schedule',label:'Master Schedule'}, {slug:'capacity-bench',label:'Capacity & Bench'},
-  {slug:'pipeline-role-fill',label:'Pipeline & Role fill'}, {slug:'skill-search',label:'Skill Search'},
+  {slug:'pipeline',label:'Pipeline & Role fill'}, {slug:'skill-search',label:'Skill Search'},
   {slug:'utilisation-leakage',label:'Utilisation Leakage'}, {slug:'reports',label:'Reports'},
   {slug:'data',label:'Data'}, {slug:'admin',label:'Admin',role:'sea-admin'},
 ] as const;

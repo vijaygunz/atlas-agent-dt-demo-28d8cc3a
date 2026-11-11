@@ -30,7 +30,7 @@ export function SeaRolePipeline(){
   {selected&&<RoleEditor key={selected.id} role={selected} onClose={()=>setSelected(null)}/>}
  </section>;
 }
-function RoleEditor({role,onClose}:{role:SeaRole;onClose:()=>void}){
+export function RoleEditor({role,onClose}:{role:SeaRole;onClose:()=>void}){
  seaSettingsStore.useVersion();
  const edits=useUnsavedChanges(structuredClone(role)),draft=edits.value,patch=(value:Partial<SeaRole>)=>edits.set({...draft,...value}),recruitment=recruitmentEnabled(),safe=visibleSeaRole(draft);
  const {seaFilters={}}=useSearch({from:'/sea'}),scope=seaScope(seaFilters);

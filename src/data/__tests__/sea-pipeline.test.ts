@@ -1,0 +1,23 @@
+import { beforeEach,afterEach,it,expect } from 'vitest';
+import { switchRegion,signIn } from '../session';
+import { getSeaData } from '../sea-seed';
+import { getSeaOpportunities,seaRoleEdits,seaRoleBatches } from '../sea-opportunities';
+import { seaImportedRoles,seaImportedBands } from '../sea-import-store';
+import { seaBookingEdits,seaChangeHistory } from '../sea-history-store';
+import { seaImportBatches } from '../sea-upload-apply';
+import { getSeaAlerts } from '../sea-alerts';
+import { assignSeaRole,seaRoleCandidates,setSeaWinBand } from '../sea-pipeline';
+const clear=()=>{seaBookingEdits.set([]);seaRoleEdits.set([]);seaRoleBatches.set([]);seaImportedRoles.set([]);seaImportedBands.set([]);seaImportBatches.set([]);seaChangeHistory.set([]);};
+beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');clear();});
+afterEach(()=>{clear();switchRegion('AP');});
+it('assigning creates the booking and clears the role Sold-gap / Overdue alert',()=>{
+ const alert=getSeaAlerts().find(a=>(a.ruleId==='sold-gap'||a.ruleId==='overdue-demand')&&a.roleId);if(!alert?.roleId)throw Error('No role alert');
+ const role=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===alert.roleId)!,c=seaRoleCandidates(role)[0];if(!c)throw Error('No candidate');
+ expect(c.score).toBeGreaterThanOrEqual(60);
+ const {booking}=assignSeaRole(role.id,c.person.employeeId);
+ const saved=getSeaData().allocations.find(b=>b.id===booking.id);expect(saved?.practitionerId).toBe(c.person.employeeId);expect(Object.values(saved!.hoursByWeek).every(h=>h===role.hoursPerWeek)).toBe(true);
+ expect(getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===role.id)?.status).toBe('filled');
+ expect(getSeaAlerts().some(a=>a.roleId===role.id)).toBe(false);
+ expect(()=>assignSeaRole(role.id,c.person.employeeId)).toThrow();
+},90000);
+it('changes win band for many engagements',()=>{const ids=getSeaOpportunities().filter(o=>o.winBand==='Low Win').slice(0,3).map(o=>o.id);setSeaWinBand(ids,'Sold');expect(getSeaOpportunities().filter(o=>ids.includes(o.id)).every(o=>o.winBand==='Sold')).toBe(true);});
