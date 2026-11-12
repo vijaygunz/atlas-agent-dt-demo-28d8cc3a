@@ -40,8 +40,8 @@ it('replacing the person keeps past weeks with the original person',()=>{
  expect(role(id).assignedPersonId).toBe(other.employeeId);
 },90000);
 it('release ends the booking and reopens the role from that date',()=>{
- const {id}=filledRole();applySeaRoleChange(planSeaRoleRelease(role(id),wk(2)));
- const b=getSeaData().allocations.find(b=>b.id.startsWith(`SEA-BK-ROLE-${id}-`))!;
+ const {id,person}=filledRole();applySeaRoleChange(planSeaRoleRelease(role(id),wk(2)));
+ const b=getSeaData().allocations.filter(b=>b.id.startsWith(`SEA-BK-ROLE-${id}-`)&&b.practitionerId===person).at(-1)!;
  expect(b.hoursByWeek[wk(1)]).toBe(8);expect(b.hoursByWeek[wk(2)]).toBeUndefined();
  expect(role(id).status).toBe('open');expect(role(id).start).toBe(wk(2));
 },90000);
