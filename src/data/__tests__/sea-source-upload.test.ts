@@ -1,0 +1,20 @@
+import { beforeEach,afterEach,it,expect } from 'vitest';
+import { switchRegion,signIn } from '../session';
+import { SOURCE_DEFS,sourceSample,sourceMapping,planSourceUpload,applySourceUpload,undoSourceUpload,seaSourceBatches,REFRESH_TARGET } from '../sea-source-upload';
+import { seaSourceRows } from '../sea-source-store';
+import { getSeaData } from '../sea-seed';
+import { getSeaActuals } from '../sea-history';
+beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaSourceRows.set([]);seaSourceBatches.set([]);});
+afterEach(()=>switchRegion('AP'));
+for(const def of SOURCE_DEFS)it(`${def.id} sample validates, applies and reverses exactly`,()=>{
+ const sample=sourceSample(def.id),plan=planSourceUpload(def.id,sample,sourceMapping(def.id,sample.headers));
+ expect(plan.issues).toEqual([]);const before=structuredClone(seaSourceRows.all()),b=applySourceUpload(plan,'sample.xlsx');
+ expect(seaSourceBatches.all()[0]?.source).toBe(def.id);expect(seaSourceRows.all()).toHaveLength(1);
+ undoSourceUpload(b.id);expect(seaSourceRows.all()).toEqual(before);expect(seaSourceBatches.all()[0]?.status).toBe('Undone');
+});
+it('timesheet 20h overrides actuals for the keyed employee/project/week',()=>{const s=sourceSample('actuals'),p=planSourceUpload('actuals',s,sourceMapping('actuals',s.headers));applySourceUpload(p,'actuals.csv');const row=s.rows[0];expect(getSeaActuals().find(r=>r.employeeId===row?.[0]&&r.engagementCode===row?.[1]&&r.week===row?.[2])?.actualHours).toBe(20);},60000);
+it('HR 0.6 FTE and weekdays are consumed by the workforce and restored on undo',()=>{const s=sourceSample('hr'),row=s.rows[0];if(!row)throw Error('sample');row[1]='0.6';row[2]='Mon; Wed; Fri';const before=getSeaData().practitioners.find(p=>p.employeeId===row[0])?.contractedFte;const b=applySourceUpload(planSourceUpload('hr',s,sourceMapping('hr',s.headers)),'hr.csv');expect(getSeaData().practitioners.find(p=>p.employeeId===row[0])?.contractedFte).toBe(0.6);undoSourceUpload(b.id);expect(getSeaData().practitioners.find(p=>p.employeeId===row[0])?.contractedFte).toBe(before);});
+it('leave accepts exactly AL SL PTO',()=>{for(const type of ['AL','SL','PTO']){const s=sourceSample('leave');if(s.rows[0])s.rows[0][3]=type;expect(planSourceUpload('leave',s,sourceMapping('leave',s.headers)).issues).toEqual([]);}const s=sourceSample('leave');if(s.rows[0])s.rows[0][3]='Unknown';expect(planSourceUpload('leave',s,sourceMapping('leave',s.headers)).issues.some(i=>i.column==='Type')).toBe(true);});
+it('rejects more than 2000 rows',()=>{const s=sourceSample('skills');s.rows=Array.from({length:2001},()=>s.rows[0]??[]);expect(()=>planSourceUpload('skills',s,sourceMapping('skills',s.headers))).toThrow('2,000');});
+it('undo expires at exactly 24 hours',()=>{const s=sourceSample('employees'),b=applySourceUpload(planSourceUpload('employees',s,sourceMapping('employees',s.headers)),'people.csv');expect(()=>undoSourceUpload(b.id,b.time+86400000)).toThrow('24 hours');});
+it('prevents an older batch undo from overwriting a later change',()=>{const s=sourceSample('skills'),b=applySourceUpload(planSourceUpload('skills',s,sourceMapping('skills',s.headers)),'first.csv');if(s.rows[0])s.rows[0][2]='4';applySourceUpload(planSourceUpload('skills',s,sourceMapping('skills',s.headers)),'second.csv');expect(()=>undoSourceUpload(b.id)).toThrow('later upload');});
