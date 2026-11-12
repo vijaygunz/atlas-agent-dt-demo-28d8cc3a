@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Settings2,
@@ -294,8 +295,8 @@ export function AppShell({
   }
 
   function switchPersona(id: string) {
-    signIn(id);
-    void navigate({ to: landingForProfile(id) });
+    // Tear down the old screen before the session broadcast so it never re-renders as the new persona.
+    void navigate({ to: landingForProfile(id) }).finally(() => startTransition(() => signIn(id)));
   }
 
   const brand = (
