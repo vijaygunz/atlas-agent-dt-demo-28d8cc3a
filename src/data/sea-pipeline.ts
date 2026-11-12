@@ -59,10 +59,11 @@ export function seaAssignCandidates(role:SeaRole,opts:SeaAssignOptions={},asOf=n
  const out:SeaAssignCandidate[]=[];
  for(const x of pool){if(!ids.has(x.p.employeeId))break;let free=0;for(let w=from;w<=to;w++)free+=seaWeeklyCapacity(x.p,w,by.get(x.p.employeeId)??[],asOf).remainingHours;free=Math.round(free*10)/10;
   if(opts.enoughOnly&&free<needed)continue;const reasons:string[]=[];
-  if(x.gap>0)reasons.push(`Level differs: ${x.p.levelBand} for ${/^[AEIOU]/.test(role.level)?'an':'a'} ${role.level} role`);
+  if(x.gap>0)reasons.push(`Level differs: ${x.p.levelBand} for ${/^[AEIOU]/.test(role.level)?'an':'a'} ${role.level} role (match −${Math.min(100,x.gap*25)}%)`);
   if(free<needed)reasons.push(`Only ${free} h free of ${needed} h needed`);
   if(skills.length&&x.skillPct<50)reasons.push(`Skills: ${x.matched.length} of ${skills.length} required`);
-  out.push({person:x.p,score:x.skillPct,freeHours:free,neededHours:needed,weeks,levelMatch:x.gap===0,skillsMatched:x.matched,levelGap:x.gap,reasons});}
+  const match=Math.max(0,Math.round(x.skillPct*(1-Math.min(1,x.gap*0.25))));
+  out.push({person:x.p,score:match,freeHours:free,neededHours:needed,weeks,levelMatch:x.gap===0,skillsMatched:x.matched,levelGap:x.gap,reasons});}
  return out.sort((a,b)=>a.levelGap-b.levelGap||b.score-a.score||b.freeHours-a.freeHours).slice(0,limit);
 }
 
