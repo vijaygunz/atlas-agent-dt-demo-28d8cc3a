@@ -66,6 +66,7 @@ import { RmReportNavigation } from '@/components/rm/report-navigation';
 import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
 import { CommercialSearch } from './commercial-search';
+import {SeaHelp} from '@/components/sea/walkthrough';
 import {HelpMenu} from './help-menu';
 import {ScenarioResult} from './scenario-result';
 import { SeaFilterBar } from '@/components/sea/filter-bar';
@@ -198,6 +199,8 @@ function NavList({
           <Link
             key={item.to}
             to={item.to}
+            aria-label={item.label}
+            aria-current={active?"page":undefined}
             onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-md border-l-2 px-3 py-2 text-sm font-medium transition-colors",
@@ -303,13 +306,13 @@ export function AppShell({
 
   return (
     <TooltipProvider delayDuration={200}>
-    <div className="app-layout min-h-screen bg-background" data-density={density} data-workspace={seaPath?'SEA':'AP'}>
+    <div className="app-layout min-h-dvh bg-background" data-density={density} data-workspace={seaPath?'SEA':'AP'}>
       {!seaPath&&<RmSubscriptions/>}
       <div className="flex">
         {/* Docked sidebar ≥900px */}
         <aside
           className={cn(
-            "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 min-[900px]:flex print:hidden",
+            "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 min-[900px]:flex print:hidden",
             collapsed ? "w-16" : "w-60",
           )}
         >
@@ -372,7 +375,7 @@ export function AppShell({
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 {seaPath&&<Badge className="hidden bg-workspace text-workspace-foreground sm:inline-flex">SEA workspace</Badge>}
                 {seaPath?<SeaGlobalSearch/>:<CommercialSearch />}
-                {!seaPath&&<HelpMenu />}
+                {seaPath?<SeaHelp/>:<HelpMenu />}
                 {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region)){const viewer=getPersona();void navigate({to:landingForProfile(viewer?.profileId??viewer?.id??'regional-managing-partner')});}}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>
                   <SelectTrigger

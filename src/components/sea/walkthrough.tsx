@@ -1,0 +1,23 @@
+import {useEffect,useState} from 'react';
+import {useNavigate,useSearch,useRouterState} from '@tanstack/react-router';
+import {CircleHelp,Play,RotateCcw,X} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuItem} from '@/components/ui/dropdown-menu';
+import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogAction,AlertDialogCancel} from '@/components/ui/alert-dialog';
+import {seaWalkthrough,SEA_WALKTHROUGH_STEPS,resetSeaDemo,prepareSeaWalkthrough,patchSeaWalkthrough,seaStepComplete,walkthroughPeople} from '@/data/sea-walkthrough';
+import {signIn} from '@/data/session';
+import {seaImportBatches} from '@/data/sea-upload-apply';
+import {seaRoleEdits} from '@/data/sea-opportunities';
+import {leakageFollowUps} from '@/data/sea-leakage';
+import {toast} from 'sonner';
+export function SeaHelp(){const [reset,setReset]=useState(false),[start,setStart]=useState(false);return <><DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Help menu"><CircleHelp className="size-4"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={()=>{setStart(true);setReset(true);}}>SEA walkthrough</DropdownMenuItem><DropdownMenuItem onSelect={()=>{setStart(false);setReset(true);}}>Reset SEA demo</DropdownMenuItem></DropdownMenuContent></DropdownMenu><AlertDialog open={reset} onOpenChange={setReset}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{start?'Start SEA walkthrough?':'Reset SEA demo?'}</AlertDialogTitle><AlertDialogDescription>Restore SEA uploads, hours, roles, leave, holidays, follow-ups and settings in this browser. AP data, language and theme are kept. Mei Ling Tan will be the Scheduler.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={()=>resetSeaDemo(start)}>{start?'Reset and start':'Reset SEA demo'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></>}
+export function SeaWalkthrough(){
+ seaWalkthrough.useVersion();seaImportBatches.useVersion();seaRoleEdits.useVersion();leakageFollowUps.useVersion();
+ const navigate=useNavigate(),path=useRouterState({select:s=>s.location.pathname}),{seaFilters={}}=useSearch({from:'/sea'}),s=seaWalkthrough.all()[0];
+ useEffect(()=>{if(sessionStorage.getItem('atlas-sea-walkthrough-launch')){sessionStorage.removeItem('atlas-sea-walkthrough-launch');prepareSeaWalkthrough();}if(sessionStorage.getItem('atlas-sea-reset-toast')){sessionStorage.removeItem('atlas-sea-reset-toast');toast.success('SEA demo reset');}},[]);
+ useEffect(()=>{if(s?.step===7&&path==='/sea/capacity-bench'&&seaFilters.country?.length)patchSeaWalkthrough({country:true});},[path,JSON.stringify(seaFilters),s?.step]);
+ if(!s)return null;const step=SEA_WALKTHROUGH_STEPS[s.step];if(!step)return null;
+ const open=(index:number)=>{const next=SEA_WALKTHROUGH_STEPS[index];if(!next)return;signIn(index===7?'sea-rm-lead':'sea-scheduler');patchSeaWalkthrough({step:index});const p=walkthroughPeople();const filters=index===2?{employee:[p.over,p.holiday]}:index===3?{employee:[p.paste]}:index===4?{engagement:[p.project],bookingStatus:['High Win']}:index===5?{employee:[p.bench]}:{};void navigate({to:next.route,search:{seaFilters:filters}});};
+ const complete=seaStepComplete(s.step);
+ return <aside aria-label="SEA walkthrough" className="mb-4 space-y-2 border-y border-primary py-3"><div className="flex flex-wrap items-center gap-2"><h2 className="mr-auto text-sm font-semibold">SEA walkthrough · {s.step+1} of 8 · {step.title}</h2><Button size="icon" variant="ghost" aria-label="Exit SEA walkthrough" onClick={()=>seaWalkthrough.set([])}><X className="size-4"/></Button></div><p className="text-xs">{step.copy}</p>{s.step===3&&<code className="block whitespace-pre text-xs">12{'\t'}14{'\t'}16</code>}<div className="flex flex-wrap items-center gap-2"><Button size="sm" variant="outline" disabled={s.step===0} onClick={()=>open(s.step-1)}>Back</Button><Button size="sm" variant="outline" onClick={()=>open(s.step)}>Open this step</Button><Button size="sm" disabled={!complete} onClick={()=>s.step===7?seaWalkthrough.set([]):open(s.step+1)}><Play className="size-3.5"/>{s.step===7?'Finish':'Next'}</Button><span role="status" className="text-xs text-muted-foreground">{complete?'Step complete':'Complete the action to continue'}</span><Button size="sm" variant="ghost" onClick={()=>resetSeaDemo(true)}><RotateCcw className="size-3.5"/>Restart</Button></div></aside>;
+}

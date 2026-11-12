@@ -74,7 +74,7 @@ export function SeaCapacityBench(){
 
 function PersonPanel({row,onClose,toSchedule}:{row:SeaSupplyRow|null;onClose:()=>void;toSchedule:(id:string)=>void}){
  seaRemarkEdits.useVersion();const roleVersion=seaRoleEdits.useVersion();
- const id=row?.person.id??'',rem=row?seaRemarks(id):undefined,editable=canEditSeaRemarks(),[draft,setDraft]=useState<Record<string,string>>({});
+ const id=row?.person.id??'',rem=row?seaRemarks(id):undefined,editable=canEditSeaRemarks(),[soldOnly,setSoldOnly]=useState(false),[draft,setDraft]=useState<Record<string,string>>({});
  useEffect(()=>setDraft({}),[id]);
  const roles=useMemo(()=>row?openRolesFor(row.person):[],[id,roleVersion]);
  const run=(f:()=>void,msg:string)=>{try{f();toast.success(msg);}catch(e){toast.error(e instanceof Error?e.message:'Action failed');}};
@@ -86,7 +86,7 @@ function PersonPanel({row,onClose,toSchedule}:{row:SeaSupplyRow|null;onClose:()=
     {rem&&!editable&&<p className="text-xs text-muted-foreground">Only the Scheduler and SEA RM Lead can edit remarks.</p>}
     {seaRemarkHistory(id).length>0&&<details className="text-xs"><summary className="cursor-pointer font-medium">Remark history ({seaRemarkHistory(id).length})</summary><ul className="mt-1 space-y-1">{seaRemarkHistory(id).map(h=><li key={h.id} className="border-l-2 border-border pl-2"><span className="font-medium">{h.field}</span> · {h.user} · {new Date(h.time).toLocaleString()}<br/><span className="text-muted-foreground line-through">{h.before||'—'}</span> → {h.after||'—'}</li>)}</ul></details>}
    </section>
-   <section className="space-y-2"><h3 className="font-semibold">Propose to an open role</h3><ul className="divide-y divide-border rounded border border-border text-xs">{roles.map(x=><li key={x.role.id} className="flex items-center justify-between gap-2 p-2"><div className="min-w-0"><p className="truncate font-medium">{x.role.name} · {x.client}</p><p className="text-muted-foreground">{x.role.level} · {x.winBand} · from {commencingLabel(x.role.start)} · {x.role.hoursPerWeek} h/wk</p></div>{x.role.proposedPersonId===id?<Badge variant="secondary">Proposed</Badge>:<Button size="sm" variant="outline" onClick={()=>run(()=>proposeToRole(x.role.id,id),`${row.person.name} proposed`)}>Propose</Button>}</li>)}{!roles.length&&<li className="p-2 text-muted-foreground">No open roles.</li>}</ul></section>
+   <section className="space-y-2"><h3 className="font-semibold">Propose to an open role</h3><Button variant="outline" size="sm" aria-pressed={soldOnly} onClick={()=>setSoldOnly(!soldOnly)}>Sold projects</Button><ul className="divide-y divide-border rounded border border-border text-xs">{roles.filter(x=>!soldOnly||x.winBand==='Sold').map(x=><li key={x.role.id} className="flex items-center justify-between gap-2 p-2"><div className="min-w-0"><p className="truncate font-medium">{x.role.name} · {x.client}</p><p className="text-muted-foreground">{x.role.level} · {x.winBand} · from {commencingLabel(x.role.start)} · {x.role.hoursPerWeek} h/wk</p></div>{x.role.proposedPersonId===id?<Badge variant="secondary">Proposed</Badge>:<Button size="sm" variant="outline" onClick={()=>run(()=>proposeToRole(x.role.id,id),`${row.person.name} proposed`)}>Propose</Button>}</li>)}{!roles.length&&<li className="p-2 text-muted-foreground">No open roles.</li>}</ul></section>
   </div></>}
  </SheetContent></Sheet>;
 }
