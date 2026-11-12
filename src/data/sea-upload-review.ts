@@ -3,11 +3,11 @@ import { createLocalList } from './local-store';
 import { getSeaData } from './sea-seed';
 import { getSeaOpportunities } from './sea-opportunities';
 import { getPersona } from './session';
-import { auditEvents } from './store';
+import { auditEvents } from './seed';
 import { validateUploadSheet, weekFromHeader, type UploadSheet, type UploadMapping, type UploadIssue, type UploadMode } from './sea-schedule-upload';
 import { planSeaUpload, applySeaUpload, validateRoleUpload } from './sea-upload-apply';
 import { planSourceUpload, applySourceUpload, SOURCE_DEFS } from './sea-source-upload';
-import { seaSourceRows, type SeaSource } from './sea-source-store';
+import type { SeaSource } from './sea-source-store';
 import { seaLevel, seaLevelText } from './sea-levels';
 
 export type ReviewKind='schedule'|'roles'|SeaSource;
@@ -79,7 +79,7 @@ export function approveUploadDraft(d:UploadDraft){
  const r=reviewDraft(d);if(r.errors)throw Error('Fix all errors before approving.');
  const sheet=draftSheet(d),approver=getPersona()?.name??'SEA Scheduler',name=d.filename;let id:string;
  if(d.kind==='schedule'||d.kind==='roles')id=applySeaUpload(planSeaUpload(sheet,d.mapping,d.mode,d.kind),name,(Date.now()-d.started)/1000).id;
- else{const plan=planSourceUpload(d.kind,sheet,d.mapping);id=applySourceUpload(plan,name).id;seaSourceRows.useVersion;}
+ else{const plan=planSourceUpload(d.kind,sheet,d.mapping);id=applySourceUpload(plan,name).id;}
  auditEvents.push({id:rid(),timestamp:new Date().toISOString(),agent:approver,action:'SEA upload approved',dataAccessed:[`sea.${d.kind}`],outcome:`${reviewLabel(d.kind)} upload "${name}" (${d.rows.length} rows) approved by ${approver}; batch ${id}. Uploaded by ${d.user}.`,humanOverride:false});
  discardUploadDraft(d.id);return id;
 }
