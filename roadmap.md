@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Audit all ten SEA screens against SEA standards; fix shared accessibility, states, definitions, refresh and performance failures.
+- [ ] Add Help > SEA walkthrough, region-only reset and eight action-checked workflows; replay under eight minutes and verify reset.
+
 - [x] Build SEA Data: seven source templates and checked upload/preview/apply flows, unified source/schedule/role batches, refresh target/status, conflict-checked 24-hour undo and five safe flat reporting CSVs. All seven Excel templates applied in the Scheduler UI, seven Uploads entries/OK statuses, ZIP contents and persisted undo confirmed; 26 source/calendar/report tests and locale coverage pass. Added missing Pipeline/Capacity/overview/Admin exports and Master Schedule CSV. Browser-local prototype; employee/project uploads update existing records; CV filename metadata only (CV document storage not included); new translations use English fallback.
 
 - [x] Apply shared collision-aware message placement and nested-dialog scrolling to every guided scenario step. Reproduced pricing step 3 obstruction before the fix; same check passes after. All nine entry highlights checked at 712px and 1280px; pricing upload/preview/create checked with 390px/712px/1280px resizing and demand readback. Eight scenario regression tests and build pass; not every later step was replayed in this positioning pass.
