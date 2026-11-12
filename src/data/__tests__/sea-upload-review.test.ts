@@ -1,0 +1,34 @@
+import { beforeEach,afterEach,it,expect } from 'vitest';
+import { switchRegion,signIn } from '../session';
+import { getSeaData } from '../sea-seed';
+import { seaBookingEdits,seaChangeHistory } from '../sea-history-store';
+import { seaImportBatches,undoSeaUpload } from '../sea-upload-apply';
+import { sampleUploadSheets,autoUploadMapping } from '../sea-schedule-upload';
+import { createUploadDraft,reviewDraft,approveUploadDraft,saveUploadDraft,seaUploadDrafts,draftTotals } from '../sea-upload-review';
+import { sourceSample,sourceMapping,seaSourceBatches } from '../sea-source-upload';
+const clear=()=>{seaBookingEdits.set([]);seaImportBatches.set([]);seaChangeHistory.set([]);seaUploadDrafts.set([]);seaSourceBatches.set([]);};
+beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');clear();});
+afterEach(()=>{clear();switchRegion('AP');});
+it('a file with 3 errors is fixed in the review grid; nothing applies until approve',()=>{
+ const sheet=structuredClone(sampleUploadSheets()[0]!),orig=structuredClone(sheet.rows);
+ sheet.rows[0]![9]='-1';sheet.rows[1]![2]='SEA-999999';sheet.rows[2]![7]='Maybe';
+ let d=createUploadDraft('schedule','three-errors.csv',sheet,autoUploadMapping(sheet.headers));
+ expect(reviewDraft(d).errors).toBe(3);
+ expect(()=>approveUploadDraft(d)).toThrow();
+ d=saveUploadDraft(d);expect(seaUploadDrafts.all()).toHaveLength(1);
+ expect(seaBookingEdits.all()).toHaveLength(0);expect(seaImportBatches.all()).toHaveLength(0);
+ const fix=(r:number,c:number)=>{d={...d,rows:d.rows.map((x,i)=>i===r?{...x,cells:x.cells.map((v,j)=>j===c?orig[r]![c]!:v)}:x)};};
+ fix(0,9);expect(reviewDraft(d).errors).toBe(2);fix(1,2);fix(2,7);
+ expect(reviewDraft(d).errors).toBe(0);expect(reviewDraft(d).outcomes.filter(o=>o.kind!=='No change').length).toBeGreaterThan(0);
+ const totals=draftTotals(d);expect(totals.people).toBeGreaterThan(0);expect(totals.hoursAdded).toBeGreaterThan(0);
+ const id=approveUploadDraft(d);
+ expect(seaImportBatches.all()[0]?.id).toBe(id);expect(seaBookingEdits.all().length).toBeGreaterThan(0);expect(seaUploadDrafts.all()).toHaveLength(0);
+ const emp=orig[0]![2]!;expect(getSeaData().allocations.some(b=>b.practitionerId===emp&&b.id&&Object.values(b.hoursByWeek).includes(Number(orig[0]![9])))).toBe(true);
+ undoSeaUpload(id);expect(seaImportBatches.all()[0]?.undone).toBe(true);
+},120000);
+it('source uploads also wait for approval',()=>{
+ const s=sourceSample('actuals');let d=createUploadDraft('actuals','actuals.csv',s,sourceMapping('actuals',s.headers));
+ expect(reviewDraft(d).errors).toBe(0);expect(seaSourceBatches.all()).toHaveLength(0);
+ d={...d,rows:d.rows.map(r=>({...r,cells:r.cells.map((v,j)=>j===3?'999':v)}))};expect(reviewDraft(d).errors).toBe(1);
+ d={...d,rows:d.rows.map(r=>({...r,cells:r.cells.map((v,j)=>j===3?'30':v)}))};approveUploadDraft(d);expect(seaSourceBatches.all()).toHaveLength(1);
+});
