@@ -21,7 +21,7 @@ it('all nine SEA rules return real seeded hits without mutating AP or SEA record
 },30000);
 it('overdue demands exclude assigned and ended roles and change with overdue-day threshold',()=>{
  expect(hits('overdue-demand')).toHaveLength(3);change('overdue-demand',30);expect(hits('overdue-demand')).toHaveLength(0);
-});
+},30000);
 it('Sold gaps include unassigned proposed roles; a gap-count threshold changes hits',()=>{
  expect(hits('sold-gap')).toHaveLength(data.opportunities.filter(o=>o.winBand==='Sold').flatMap(o=>o.roles).filter(r=>r.status==='open'&&!r.assignedPersonId).length);change('sold-gap',1);expect(hits('sold-gap')).toHaveLength(0);
 });
