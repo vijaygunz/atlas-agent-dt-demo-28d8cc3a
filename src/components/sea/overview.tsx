@@ -50,7 +50,7 @@ export function SeaOverview() {
     const alerts = alertCache.value.filter(a => !a.employeeId || ids.has(a.employeeId));
     return { s, ids, rows: supplyCache.rows, alerts };
   }, [ready, fkey, v]);
-  useEffect(() => { if (d) markSeaAlertsSeen(d.alerts.map(a => a.id)); }, [d]);
+  useEffect(() => { if (!d) return; const t = setTimeout(() => markSeaAlertsSeen(d.alerts.map(a => a.id)), 1500); return () => clearTimeout(t); }, [d]);
   const view = useMemo(() => {
     if (!d) return null;
     const a = actualSeries(d.ids, split), f = forecastSeries(d.rows, split), age = (x: SeaAlert) => seaAlertAgeDays(x);
@@ -60,7 +60,7 @@ export function SeaOverview() {
     return { a, f, keys, n, util: utilisationChart(a, f, ['All', ...keys]), dvs: demandVsSupply(d.s.bookings as never, d.s.opportunities as never, f), matrix: benchMatrix(d.rows), leak: leakageTrend(d.ids), alertRows: alertsByTypeAge(d.alerts, age),
       spark: { util: allA ? allA.hours.map((h, i) => allA.cap[i] ? h / allA.cap[i]! * 100 : 0) : [], fc: allF ? allF.booked.map((b, i) => allF.usable[i] ? b / allF.usable[i]! * 100 : 0) : [], bench: allF ? allF.bench.map((b, i) => allF.heads[i] ? b / allF.heads[i]! * 100 : 0) : [], fte: allF ? allF.free.map(x => x / 40) : [],
         roles: (d.s.opportunities as { winBand: string; roles: { status: string; start: string }[] }[]).filter(o => o.winBand === 'Sold').flatMap(o => o.roles).filter(r => r.status === 'open').reduce((acc, r) => { const i = Math.max(0, Math.min(11, Math.floor((Date.parse(r.start) - Date.parse(f.weeks[0]!)) / 604800000))); acc[i]!++; return acc; }, Array(12).fill(0) as number[]),
-        alerts: ALERT_AGE_BANDS.map(b => d.alerts.filter(x => alertsByTypeAge([x], age)[0]?.[b] === 1).length) } };
+        alerts: (() => { const rows = alertsByTypeAge(d.alerts, age) as Record<string, unknown>[]; return ALERT_AGE_BANDS.map(b => rows.reduce((t, r) => t + (Number(r[b]) || 0), 0)); })() } };
   }, [d, split]);
   if (!view) return <LoadingState/>;
   const { n } = view, lines = split && ['All', ...view.keys];

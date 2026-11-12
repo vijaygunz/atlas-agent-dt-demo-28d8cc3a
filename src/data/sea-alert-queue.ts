@@ -22,12 +22,14 @@ export function assignSeaAlert(a:SeaAlert,assignee:string){if(!SEA_TEAMMATES.inc
 export function snoozeSeaAlert(a:SeaAlert,days:number,now=Date.now()){if(!(days>0))throw Error('Choose a snooze length.');upsert(a.id,{snoozedUntil:now+days*86400000});audit('SEA alert snoozed',`${a.kind}: ${a.text} Snoozed ${days} day(s).`);}
 export function resolveSeaAlert(a:SeaAlert,reason:string,now=Date.now()){const r=reason.trim();if(!r)throw Error('Enter a reason to resolve this alert.');upsert(a.id,{resolved:{reason:r,by:actor(),time:now}});audit('SEA alert resolved',`${a.kind}: ${a.text} Reason: ${r}.`);}
 
+let idxSrc:unknown=null,idx=new Map<string,SeaAlertState>();
+function stateIndex(){const all=seaAlertStates.all();if(all!==idxSrc){idxSrc=all;idx=new Map(all.map(s=>[s.id,s]));}return idx;}
 /** Records first-seen time so card age survives reloads. Role alerts age from the role start instead. */
 export function seaAlertAgeDays(a:SeaAlert,now=Date.now()){
  if(a.ruleId==='overdue-demand')return a.observed;
- const s=seaAlertStates.all().find(x=>x.id===a.id);return s?Math.max(0,Math.floor((now-s.firstSeen)/86400000)):0;
+ const s=stateIndex().get(a.id);return s?Math.max(0,Math.floor((now-s.firstSeen)/86400000)):0;
 }
-export function markSeaAlertsSeen(ids:string[],now=Date.now()){const all=seaAlertStates.all(),known=new Set(all.map(s=>s.id)),fresh=ids.filter(id=>!known.has(id));if(fresh.length)seaAlertStates.set([...all,...fresh.map(id=>({id,firstSeen:now}))]);}
+export function markSeaAlertsSeen(ids:string[],now=Date.now()){const all=seaAlertStates.all(),known=stateIndex(),fresh=ids.filter(id=>!known.has(id));if(fresh.length)seaAlertStates.set([...all,...fresh.map(id=>({id,firstSeen:now}))]);}
 
 export interface SeaAlertGroup { ruleId:SeaAlert['ruleId']; name:string; severity:SeaAlert['severity']; alerts:SeaAlert[] }
 /** Open alerts (not resolved, not snoozed) grouped by rule, High severity first, then by size. */
