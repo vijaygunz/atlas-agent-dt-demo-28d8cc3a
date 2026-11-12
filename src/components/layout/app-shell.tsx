@@ -38,6 +38,7 @@ import { NotificationCentre } from "@/components/collab/notification-centre";
 import { DemoMode } from "@/components/layout/demo-mode";
 import { OpenAsks } from "@/components/collab/open-asks";
 import { AskAtlas } from "@/components/layout/ask-atlas";
+import { SeaAskAtlas } from '@/components/sea/ask-atlas';
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -375,6 +376,7 @@ export function AppShell({
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
                 {seaPath&&<Badge className="hidden bg-workspace text-workspace-foreground sm:inline-flex">SEA workspace</Badge>}
                 {seaPath?<SeaGlobalSearch/>:<CommercialSearch />}
+                {seaPath&&<SeaAskAtlas/>}
                 {seaPath?<SeaHelp/>:<HelpMenu />}
                 {hasBothWorkspaces(session)&&<WorkspaceSwitch compact value={getActiveRegion()} onChange={region=>{if(switchSignedInWorkspace(region)){const viewer=getPersona();void navigate({to:landingForProfile(viewer?.profileId??viewer?.id??'regional-managing-partner')});}}}/>}
                 <Select value={session?.profileId??session?.id ?? "practice-manager"} onValueChange={switchPersona}>

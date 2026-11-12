@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,9 +26,11 @@ function Toggle({ items, value, onChange, label }: { items: { id: string; name: 
   return <fieldset className="min-w-0"><legend className="mb-1 text-xs font-medium">{label}</legend><div className="flex flex-wrap gap-1">{items.map(i => { const on = value.includes(i.id); return <button key={i.id} type="button" aria-pressed={on} onClick={() => onChange(on ? value.filter(x => x !== i.id) : [...value, i.id])} className={cn('rounded border px-2 py-0.5 text-xs', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:bg-muted')}>{i.name}</button>; })}</div></fieldset>;
 }
 export function SeaSkillSearch() {
+  const {skillQuery}=useSearch({from:'/sea/skill-search'});
   const [f, setF] = useState<SeaSkillFilters>(emptySeaSkillFilters), [draft, setDraft] = useState(''), [paste, setPaste] = useState(''), [name, setName] = useState('');
   const [ran, setRan] = useState<SeaSkillFilters | null>(null), [ready, setReady] = useState(false);
   seaSkillSearches.useVersion();
+  useEffect(()=>{if(skillQuery){const next={...emptySeaSkillFilters(),...skillQuery};setF(next);setRan(next);}},[JSON.stringify(skillQuery)]);
   useEffect(() => { const t = setTimeout(() => setReady(true), 30); return () => clearTimeout(t); }, []);
   const out = useMemo(() => ready && ran ? runSeaSkillSearch(ran) : null, [ran, ready]);
   const set = (p: Partial<SeaSkillFilters>) => setF(x => ({ ...x, ...p }));
@@ -50,7 +53,7 @@ export function SeaSkillSearch() {
           <Toggle label="Offering" items={workforceOfferings.map(o => ({ id: o.id, name: o.name }))} value={f.offerings} onChange={offerings => set({ offerings })}/>
         </div>
         <div className="flex flex-wrap items-end gap-2 text-xs"><div><Label htmlFor="sk-from" className="text-xs">Free from</Label><Input id="sk-from" type="date" className="h-8" value={f.from} onChange={e => set({ from: e.target.value })}/></div><div><Label htmlFor="sk-to" className="text-xs">to</Label><Input id="sk-to" type="date" className="h-8" value={f.to} onChange={e => set({ to: e.target.value })}/></div><div><Label htmlFor="sk-hrs" className="text-xs">Minimum free hours in range</Label><Input id="sk-hrs" type="number" min={0} step={4} className="h-8 w-28" value={f.minFreeHours} onChange={e => set({ minFreeHours: Math.max(0, Number(e.target.value) || 0) })}/></div>
-          <Button className="ml-auto" onClick={() => setRan(structuredClone(f))}><Search className="size-4"/>Search</Button><Button variant="outline" onClick={() => { setF(emptySeaSkillFilters()); setRan(null); }}>Reset</Button></div>
+          {f.minWeeklyFreeHours!==undefined&&<div><Label htmlFor="sk-weekly" className="text-xs">Minimum free hours every week</Label><Input id="sk-weekly" type="number" min={0} step={0.5} className="h-8 w-28" value={f.minWeeklyFreeHours} onChange={e=>set({minWeeklyFreeHours:Math.max(0,Number(e.target.value)||0)})}/></div>}<Button className="ml-auto" onClick={() => setRan(structuredClone(f))}><Search className="size-4"/>Search</Button><Button variant="outline" onClick={() => { setF(emptySeaSkillFilters()); setRan(null); }}>Reset</Button></div>
       </div>
       <aside className="space-y-2 rounded-md border border-border bg-card p-3"><h2 className="text-sm font-semibold">Saved searches</h2><div className="flex gap-1"><Input aria-label="Search name" placeholder="Name this search" className="h-8 text-xs" value={name} onChange={e => setName(e.target.value)}/><Button size="sm" disabled={!f.terms.length} onClick={() => { saveSeaSkillSearch(name, f); setName(''); toast.success('Search saved'); }}><Save className="size-4"/>Save</Button></div>
         {!saved.length ? <p className="text-xs text-muted-foreground">Saved searches appear here so you can re-run them.</p> : <ul className="space-y-1">{saved.map(s => <li key={s.id} className="flex items-center gap-1 text-xs"><span className="min-w-0 flex-1 truncate" title={s.name}>{s.name} <span className="text-muted-foreground">· {s.filters.terms.length} skills</span></span><Button size="icon" variant="ghost" className="size-7" aria-label={`Re-run ${s.name}`} onClick={() => { setF({...structuredClone(s.filters),levels:s.filters.levels.map(seaLevel)}); setRan({...structuredClone(s.filters),levels:s.filters.levels.map(seaLevel)}); }}><Play className="size-3.5"/></Button><Button size="icon" variant="ghost" className="size-7" aria-label={`Delete ${s.name}`} onClick={() => seaSkillSearches.set(saved.filter(x => x.id !== s.id))}><Trash2 className="size-3.5"/></Button></li>)}</ul>}</aside>

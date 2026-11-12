@@ -43,11 +43,13 @@ function defaultValue(kind: PeriodKind) {
 }
 
 export function SeaReports() {
+  const linked=useSearch({from:'/sea/reports'});
   const { seaFilters = {} } = useSearch({ from: '/sea' });
   const sourceVersion=seaSourceRows.useVersion();const v1 = seaImportBatches.useVersion(), v2 = seaSettingsStore.useVersion(); seaReportSchedules.useVersion(); seaSentReports.useVersion();
   const [report, setReport] = useState<SeaReportId>('utilisation'), [kind, setKind] = useState<PeriodKind>('period'), [value, setValue] = useState(() => defaultValue('period'));
   const [custom, setCustom] = useState({ from: '', to: '' }), [dim, setDim] = useState<SeaReportDim>('country'), [drill, setDrill] = useState<DrillStep[]>([]);
   const [result, setResult] = useState<ReportResult | null>(null), [scheduleOpen, setScheduleOpen] = useState(false), [preview, setPreview] = useState<{ title: string; when: string; rangeLabel: string; recipients: SentRecipient[] } | null>(null);
+  useEffect(()=>{if(linked.reportRange){setKind('custom');setCustom(linked.reportRange);setReport(linked.reportId??'utilisation');setDim(linked.reportDim??'country');}},[JSON.stringify(linked)]);
   const range = useMemo(() => periodRange(kind, value, custom), [kind, value, custom.from, custom.to, v2]);
   const fKey = JSON.stringify(seaFilters);
   useEffect(() => { setDrill([]); }, [report, fKey, range.from, range.to]);

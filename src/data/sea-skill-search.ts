@@ -20,7 +20,7 @@ export interface SkillTerm { skill: string; minYears: number }
 export interface SeaSkillFilters {
   terms: SkillTerm[]; mode: SkillMatchMode; atLeast: number;
   levels: string[]; languages: string[]; countries: string[]; offerings: string[];
-  from: string; to: string; minFreeHours: number;
+  from: string; to: string; minFreeHours: number; minWeeklyFreeHours?: number;
 }
 export const emptySeaSkillFilters = (): SeaSkillFilters => ({ terms: [], mode: 'any', atLeast: 2, levels: [], languages: [], countries: [], offerings: [], from: weekAt(0).startDate, to: weekAt(3).startDate, minFreeHours: 0 });
 
@@ -94,6 +94,7 @@ export function runSeaSkillSearch(f: SeaSkillFilters): { results: SeaSkillResult
     if (matched.length < need) continue;
     const free = freeHours(p, byPerson.get(p.employeeId) ?? byPerson.get(p.id) ?? [], wFrom, wTo);
     if (free < f.minFreeHours) continue;
+    if (f.minWeeklyFreeHours && Array.from({length:wTo-wFrom+1},(_,i)=>seaWeeklyCapacity(p,wFrom+i,byPerson.get(p.employeeId)??byPerson.get(p.id)??[]).remainingHours).some(h=>h<(f.minWeeklyFreeHours??0))) continue;
     const weeks = wTo - wFrom + 1;
     const why = [terms.length ? `Matches ${matched.length} of ${terms.length} skills` : 'No skills requested',
       matched.length ? `strongest ${[...matched].sort((a, b) => b.years - a.years).slice(0, 2).map(m => `${m.skill} (${m.years} yrs)`).join(', ')}` : '',
