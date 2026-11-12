@@ -4,6 +4,7 @@ import { seaWeeklyCapacity } from './sea-bookings';
 import { seaSupplyRows, seaRemarks } from './sea-capacity-bench';
 import { seaSkillProfile, SEA_SKILL_CATALOGUE } from './sea-skill-search';
 import { getSeaAlerts } from './sea-alerts';
+import { getOpenSeaAlerts } from './sea-alert-queue';
 import { currentFyPeriod, periodRange, runSeaReport } from './sea-reports';
 import { seaAskPlanSchema, type SeaAskEvidence } from './sea-ask-contract';
 import { executeSeaAsk } from './sea-ask';
@@ -20,9 +21,9 @@ export function personSnapshot(id:string,now=new Date()){
  const d=getSeaData(),person=d.practitioners.find(p=>p.id===id);if(!person)return null;
  const bookings=d.allocations.filter(b=>b.practitionerId===person.id),weeks=Array.from({length:6},(_,w)=>({date:weekAt(w,now).startDate,...seaWeeklyCapacity(person,w,bookings,now)}));
  const cur=currentFyPeriod(now.toISOString().slice(0,10)),range=periodRange('period',`${cur.fy}|${cur.n}`),filters={employee:[id]},report=runSeaReport('utilisation',range,filters,'employee',[],now),ytd=runSeaReport('utilisation',{from:cur.fy,to:now.toISOString().slice(0,10),label:'Year to date'},filters,'employee',[],now);
- const bench=seaSupplyRows([person],bookings,now)[0],profile=seaSkillProfile(id),alerts=getSeaAlerts(p=>p.id===id,{asOf:now}).filter(a=>a.employeeId===id);
+ const bench=seaSupplyRows([person],bookings,now)[0],profile=seaSkillProfile(id),alerts=getOpenSeaAlerts(p=>p.id===id,now.getTime(),getSeaAlerts(p=>p.id===id,{asOf:now})).filter(a=>a.employeeId===id);
  const skills=[...(profile?.skills??[])].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([skill,years])=>({skill:SEA_SKILL_CATALOGUE.find(s=>s.toLowerCase()===skill)??skill,years}));
- const current=weeks[0],summary=current?`[[${id}]] has ${current.bookedHours}h booked and ${current.remainingHours}h free this week. ${bench?.onBench?`On bench for ${bench.benchAge} completed weeks.`:'Currently booked.'} ${alerts.length} alert occurrences in the forecast window.`:'Schedule unavailable.';
+ const current=weeks[0],summary=current?`[[${id}]] has ${current.bookedHours}h booked and ${current.remainingHours}h free this week. ${bench?.onBench?`On bench for ${bench.benchAge} completed weeks.`:'Currently booked.'} ${alerts.length} open alerts in the 12-week window.`:'Schedule unavailable.';
  const evidence:SeaAskEvidence={answer:summary,tables:[{title:'Next six weeks',columns:['Week','Booked h','Free h','Leave h','Public holiday h'],rows:weeks.map(w=>[w.date,w.bookedHours,w.remainingHours,w.leaveHours,w.days.reduce((s,d)=>s+Math.min(d.patternHours,d.holidayHours),0)])}],sources:[{page:'master-schedule',filters:{seaFilters:filters},detail:'Complete person schedule'}],asOf:new Date().toLocaleString('en-SG'),tools:['person_schedule','utilisation','bench','alerts']};
  return {person,weeks,bookings:bookings.filter(b=>weeks.some(w=>w.lines.some(l=>l.booking.id===b.id))),bench,skills,languages:profile?.languages??person.languageSkills,remarks:seaRemarks(id),alerts,report,ytd,summary,evidence};
 }
@@ -31,7 +32,7 @@ export function quickEvidence(label:string,filters:SeaFilters={},now=new Date())
  const tool=label==="Today's alerts"||label==='Top 3 risks'?'alerts':label==='What changed this week?'?'change_history':'utilisation';
  const e=executeSeaAsk(seaAskPlanSchema.parse({tool}),filters,now);
  if(tool==='alerts'){
-  const ids=new Set(seaScope(filters).people.map(p=>p.id)),alerts=getSeaAlerts(p=>ids.has(p.id),{asOf:now}).filter(a=>!filters.engagement?.length||a.engagementIds.some(id=>filters.engagement?.includes(id))),types=new Map<string,number>();for(const a of alerts)types.set(a.kind,(types.get(a.kind)??0)+1);
+  const ids=new Set(seaScope(filters).people.map(p=>p.id)),alerts=getOpenSeaAlerts(p=>ids.has(p.id),now.getTime(),getSeaAlerts(p=>ids.has(p.id),{asOf:now})).filter(a=>!filters.engagement?.length||a.engagementIds.some(id=>filters.engagement?.includes(id))),types=new Map<string,number>();for(const a of alerts)types.set(a.kind,(types.get(a.kind)??0)+1);
   e.tables=[{title:'Counts by type',columns:['Type','Occurrences'],rows:[...types]}, {title:label==='Top 3 risks'?'Top 3 risks':'Five most urgent',columns:['Rule','Severity','Person','Observed','Threshold','Week'],rows:alerts.slice(0,label==='Top 3 risks'?3:5).map(a=>[a.kind,a.severity,a.employeeId?`[[${a.employeeId}]]`:'Unfilled role',a.observed,a.threshold,a.weekCommencing])}];
  }
  if(tool==='change_history'){
