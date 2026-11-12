@@ -26,6 +26,8 @@ describe('SEA assign panel search', () => {
     expect(performance.now() - t).toBeLessThan(1000);
     expect(byId.map(x => x.person.employeeId)).toContain(sm.employeeId);
     expect(byName.map(x => x.person.employeeId)).toContain(sm.employeeId);
-    expect(byId.find(x => x.person.employeeId === sm.employeeId)!.reasons).toContain('Level differs: Senior Manager for an Intern role');
+    expect(byId.find(x => x.person.employeeId === sm.employeeId)!.reasons.some(r=>r.startsWith('Level differs: Senior Manager for an Intern role'))).toBe(true);
+    const smHit=byId.find(x => x.person.employeeId === sm.employeeId)!;
+    expect(smHit.score).toBeLessThanOrEqual(25);
   });
 });
