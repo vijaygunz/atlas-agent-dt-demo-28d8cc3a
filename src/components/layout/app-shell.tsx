@@ -69,6 +69,7 @@ import { LanguageSettings } from '@/components/language-settings';
 import { DensitySettings, usePresentationPreference } from './presentation-settings';
 import { CommercialSearch } from './commercial-search';
 import {SeaHelp} from '@/components/sea/walkthrough';
+import {SeaDemoMode} from '@/components/sea/data-size';
 import {HelpMenu} from './help-menu';
 import {ScenarioResult} from './scenario-result';
 import { SeaFilterBar } from '@/components/sea/filter-bar';
@@ -425,6 +426,7 @@ export function AppShell({
                 </Tooltip>}
 
                 {session && getActiveRegion()==='AP' && <DemoMode />}
+                {session && getActiveRegion()==='SEA' && <SeaDemoMode />}
 
                 {session && <NotificationCentre personaId={session.id} pendingApprovals={session.id === "practitioner" ? 0 : pending} />}
 

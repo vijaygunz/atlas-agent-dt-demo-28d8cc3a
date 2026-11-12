@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SeaAdminLeave } from './admin-leave';
+import { SeaDataSizeSetting } from './data-size';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -25,6 +26,7 @@ export function SeaAdminPage(){
   {error&&<ErrorPanel what="Settings were not saved." where={error} fix="Correct the highlighted setting in SEA Admin and save again. Your unsaved changes are still here."/>}
   {batch&&!edits.dirty&&<UndoToast savedAt={batch.savedAt} onUndo={()=>{try{undoSeaSettingsBatch(batch.id);edits.reset(structuredClone(getSeaSettings()));setMessage('Saved batch undone.');setError('');}catch(e){setError(e instanceof Error?e.message:'Undo failed.');}}}/>}
   {message&&<p role="status" className="text-sm">{message}</p>}
+  <section className="border-t border-border pt-4"><SeaDataSizeSetting/></section>
   <section className="space-y-3 border-t border-border pt-4"><h2 className="font-semibold">Region settings & alert thresholds</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{numberFields.map(([key,label])=><div key={key} className="space-y-1 text-xs"><div className="flex items-center justify-between"><label htmlFor={`sea-setting-${key}`}>{label}</label><MetricInfo label={label} definition={`SEA ${label.toLowerCase()} setting.`} threshold={`${draft.profile[key]} ${key.includes('Hours')?'h':key.includes('Pct')?'%':'weeks'}`} calculation="Configured region value; shared SEA selectors read this setting after saving."/></div><Input id={`sea-setting-${key}`} type="number" aria-label={label} className="text-right tabular-nums" value={draft.profile[key]} min={1} onChange={e=>setDraft({...draft,profile:{...draft.profile,[key]:Number(e.target.value)}})}/></div>)}</div></section>
   <section className="space-y-3 border-t border-border pt-4"><h2 className="font-semibold">Win band mapping</h2><div className="grid grid-cols-2 gap-4 md:grid-cols-4">{Object.entries(draft.profile.winBands).map(([band,value])=><label key={band} className="space-y-1 text-xs"><span>{band} probability %</span><Input aria-label={`${band} probability %`} type="number" min={0} max={100} value={value} onChange={e=>setDraft({...draft,profile:{...draft.profile,winBands:{...draft.profile.winBands,[band]:Number(e.target.value)}}})}/></label>)}</div></section>
   <section className="space-y-3 border-t border-border pt-4"><h2 className="font-semibold">Activity types</h2><Textarea aria-label="Activity types" value={draft.activityTypes.join('\n')} onChange={e=>setDraft({...draft,activityTypes:e.target.value.split('\n')})}/></section>
