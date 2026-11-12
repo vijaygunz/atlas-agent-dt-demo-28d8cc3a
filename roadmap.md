@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add SEA leadership/weekly briefings, current-page summaries, editable never-sent drafts and PDF/text export; reconcile headline numbers to overview.
+
 - [x] Add SEA Ask Atlas top-bar drawer/Ctrl+K, ten read-only selector tools, anonymous AI requests, linked sources, role starters, audit and deterministic fallback. Three tests pass; live AI and fallback return one Vietnam SAP BTP match (minimum 32h/week) and Thailand 81.4% actual / 82.3% forecast, with people/project shortfalls reconciling to Reports. Source links pre-fill Skill Search and Reports; tablet drawer checked with no page errors. Uses supported TanStack backend/Lovable AI rather than Edge Functions; role restrictions remain prototype-only and new copy uses English fallback.
 
 - [x] Rename SEA Graduate to Intern across seed, role/person labels, ordered filters/matrices, templates, imports and snapshot exports; AP catalogue unchanged. Legacy employee CSV applied with a warning and read back as Intern in Master Schedule; 24 targeted tests pass.
