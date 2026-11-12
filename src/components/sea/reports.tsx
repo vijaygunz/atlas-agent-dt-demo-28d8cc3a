@@ -62,7 +62,7 @@ export function SeaReports() {
   const canDrill = drill.length < DIMS.length - 1 && !(dim === 'project' && report === 'availability');
   const exportCols: ExportColumn<ReportRow>[] = result ? [{ label: DIMS.find(d => d.id === dim)!.label, value: r => r.label }, ...result.columns.map(c => ({ label: c.unit ? `${c.label} (${c.unit})` : c.label, value: (r: ReportRow) => r.values[c.key] ?? '' }))] : [];
   return <div className="space-y-4">
-    {result&&<SummarisePage page="/sea/reports" filters={seaFilters} lines={reportSummary(result)}/>}
+    {result&&<SummarisePage page="/sea/reports" filters={seaFilters} lines={reportSummary(result)} reportRange={range}/>}
     <div role="tablist" aria-label="Standard reports" className="flex flex-wrap gap-1">{SEA_REPORTS.map(r => <Button key={r.id} size="sm" role="tab" aria-selected={report === r.id} variant={report === r.id ? 'default' : 'outline'} onClick={() => setReport(r.id)}>{r.label}</Button>)}</div>
     <p className="text-xs text-muted-foreground">{meta.purpose} Uses the global filters above.</p>
     <div className="flex flex-wrap items-end gap-2">

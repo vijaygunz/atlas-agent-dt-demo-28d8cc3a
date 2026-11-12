@@ -22,7 +22,7 @@ export function SeaAskAtlas(){
  const starters=SEA_STARTERS[role],bottom=useRef<HTMLDivElement>(null);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(v=>!v);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
  useEffect(()=>{bottom.current?.scrollIntoView({block:'end'});},[answers,busy]);
- useEffect(()=>{const show=(e:Event)=>{const request=(e as CustomEvent<SummaryRequest>).detail;setBrief(buildPageSummary(request.page,request.filters,request.lines));setOpen(true);};window.addEventListener('sea-page-summary',show);return()=>window.removeEventListener('sea-page-summary',show);},[]);
+ useEffect(()=>{const show=(e:Event)=>{const request=(e as CustomEvent<SummaryRequest>).detail,b=buildPageSummary(request.page,request.filters,request.lines);if(request.reportRange)for(const s of b.sections)for(const l of s.lines)l.search.reportRange=request.reportRange;setBrief(b);setOpen(true);};window.addEventListener('sea-page-summary',show);return()=>window.removeEventListener('sea-page-summary',show);},[]);
  function generateBrief(kind:'weekly'|'leadership'){setBusy(true);setOpen(true);setTimeout(()=>{try{const b=buildSeaBriefing(kind,seaFilters);setBrief(b);logSeaAsk(b.title,{answer:'',tables:[],sources:[{page:'overview',filters:{seaFilters},detail:b.scope}],asOf:b.asOf,tools:['overview','utilisation','alerts','change_history']},'deterministic briefing');}finally{setBusy(false);}},30);}
  async function submit(value:string){if(busy||!value.trim())return;setBusy(true);setQuestion('');
   if(role==='SEA RM Lead'&&/weekly sea update|leadership brief/i.test(value)){generateBrief(/leadership/i.test(value)?'leadership':'weekly');return;}
