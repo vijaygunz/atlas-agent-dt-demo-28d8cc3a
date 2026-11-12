@@ -1,3 +1,5 @@
+// Scale test (3,000): these assertions pin full-dataset counts.
+localStorage.setItem('atlas-sea-data-size','scale');
 import { afterEach,beforeEach,expect,it } from 'vitest';
 import { getSeaAlerts } from '../sea-alerts';
 import { SEA_ALERT_IDS,seedSeaAlertRules } from '../sea-alert-rules';

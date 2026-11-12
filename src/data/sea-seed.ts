@@ -32,7 +32,7 @@ export function getSeaDataSize():SeaDataSize{try{return typeof window!=='undefin
 /** Stores the choice and reloads, so every SEA cache rebuilds from the chosen dataset. */
 export function setSeaDataSize(size:SeaDataSize,reload=true){try{window.localStorage.setItem(SEA_DATA_SIZE_KEY,size);}catch{/* storage unavailable */}if(reload&&typeof window!=='undefined'&&typeof window.location?.reload==='function')window.location.reload();}
 /** Baseline records (docs/data-baseline.md) that Demo must keep with their exact bookings. */
-export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100005','SEA-100008','SEA-100073','SEA-100081','SEA-100150','SEA-100231','SEA-102405'];
+export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100003','SEA-100005','SEA-100008','SEA-100073','SEA-100081','SEA-100150','SEA-100231','SEA-102405'];
 export const SEA_NAMED_ENGAGEMENTS=['SEA-ENG-1042','SEA-ENG-1060','SEA-ENG-1107'];
 /** Engagements carrying seeded role exceptions (overdue, imminent High Win starts). */
 const NAMED_INDEX=new Set(SEA_NAMED_PEOPLE.map(id=>Number(id.slice(4))-100001));

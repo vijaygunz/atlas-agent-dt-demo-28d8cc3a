@@ -20,7 +20,7 @@ export const SEA_WALKTHROUGH_STEPS=[
 /** Fixed baseline IDs so Demo (500) and Scale test (3,000) walk through the same people and project. */
 export function walkthroughPeople(){const d=getSeaData(),has=(id:string)=>d.practitioners.some(p=>p.employeeId===id)?id:'';return {over:has('SEA-100150'),holiday:has('SEA-100008'),paste:has('SEA-100005'),bench:has('SEA-100081'),project:d.allocations.some(b=>b.engagementId==='SEA-ENG-1060'&&b.bookingStatus==='High Win')?'SEA-ENG-1060':d.allocations.find(b=>b.bookingStatus==='High Win'&&Object.values(b.hoursByWeek).some(h=>h>0))?.engagementId??''};}
 export function prepareSeaWalkthrough(){
- const d=getSeaData(),p=d.practitioners[7],over=d.practitioners[149],bench=d.practitioners[80];
+ const d=getSeaData(),find=(id:string)=>d.practitioners.find(x=>x.employeeId===id),p=find('SEA-100008'),over=find('SEA-100150'),bench=find('SEA-100081');
  const settings=structuredClone(getSeaSettings()),date=weekAt(1).startDate;
  if(p)settings.holidays.push({id:'sea-walkthrough-holiday',country:'SG',date,name:'Fictional half-day public holiday',hours:4});
  seaSettingsStore.set([settings]);
