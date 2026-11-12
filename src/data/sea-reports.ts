@@ -69,15 +69,15 @@ export function currentFyPeriod(asOf = iso(new Date())) {
 /* ---------- Per-person-week facts ---------- */
 interface Line { project: string; projectLabel: string; hours: number; actual: number | null; band: string; activity: string }
 interface PersonWeek { capacity: number; leave: number; lines: Line[]; past: boolean; country: string; level: string }
-let ctx: { key: string; snaps: Map<string, { capacity: number; country: string; level: string; lines: Map<string, number> }>; actuals: Map<string, number>; codeToEng: Map<string, { id: string; name: string }>; engById: Map<string, { code: string; name: string }>; bookings: Map<string, SeaBooking[]>; pw: Map<string, PersonWeek> } | null = null;
+let ctx: { key: string; snaps: Map<string, { capacity: number; country: string; level: string; lines: Map<string, number> }>; actuals: Map<string, number>; actCodes: Map<string, string[]>; codeToEng: Map<string, { id: string; name: string }>; engById: Map<string, { code: string; name: string }>; bookings: Map<string, SeaBooking[]>; pw: Map<string, PersonWeek> } | null = null;
 function context(asOf: Date) {
   const d = getSeaData(), h = getSeaHistory(), actuals = getSeaActuals(), key = `${d.allocations.length}:${actuals.length}:${h.asOf}:${iso(asOf)}`;
   if (ctx?.key === key) return ctx;
   const snaps = new Map<string, { capacity: number; country: string; level: string; lines: Map<string, number> }>();
   for (const s of h.snapshots) { if (s.capturedWeek !== s.week) continue; const k = `${s.employeeId}:${s.week}`; const e = snaps.get(k) ?? { capacity: s.capacityHours, country: s.country, level: s.level, lines: new Map() }; if (s.engagementCode && s.forecastHours) e.lines.set(s.engagementCode, (e.lines.get(s.engagementCode) ?? 0) + s.forecastHours); snaps.set(k, e); }
-  const act = new Map<string, number>(); for (const a of actuals) act.set(`${a.employeeId}:${a.engagementCode}:${a.week}`, a.actualHours);
+  const act = new Map<string, number>(), actCodes = new Map<string, string[]>(); for (const a of actuals) { act.set(`${a.employeeId}:${a.engagementCode}:${a.week}`, a.actualHours); const k = `${a.employeeId}:${a.week}`; actCodes.set(k, [...(actCodes.get(k) ?? []), a.engagementCode]); }
   const bookings = new Map<string, SeaBooking[]>(); for (const b of d.allocations) bookings.set(b.practitionerId, [...(bookings.get(b.practitionerId) ?? []), b]);
-  ctx = { key, snaps, actuals: act, codeToEng: new Map(d.engagements.map(e => [(e as { engagementCode?: string }).engagementCode ?? e.id, { id: e.id, name: e.name }])), engById: new Map(d.engagements.map(e => [e.id, { code: (e as { engagementCode?: string }).engagementCode ?? e.id, name: e.name }])), bookings, pw: new Map() };
+  ctx = { key, snaps, actuals: act, actCodes, codeToEng: new Map(d.engagements.map(e => [(e as { engagementCode?: string }).engagementCode ?? e.id, { id: e.id, name: e.name }])), engById: new Map(d.engagements.map(e => [e.id, { code: (e as { engagementCode?: string }).engagementCode ?? e.id, name: e.name }])), bookings, pw: new Map() };
   return ctx;
 }
 function personWeek(c: NonNullable<typeof ctx>, p: SeaPractitioner, week: string, asOf: Date): PersonWeek {
@@ -87,7 +87,7 @@ function personWeek(c: NonNullable<typeof ctx>, p: SeaPractitioner, week: string
   if (snap) {
     out = { past: true, capacity: snap.capacity, leave: 0, country: snap.country, level: snap.level, lines: [...snap.lines].map(([code, hours]) => { const e = c.codeToEng.get(code); return { project: e?.id ?? code, projectLabel: e?.name ?? code, hours, actual: c.actuals.get(`${p.employeeId}:${code}:${week}`) ?? 0, band: 'Sold', activity: 'Billable' }; }) };
     // timesheet hours on engagements with no forecast still count as actuals
-    for (const [code, e] of c.codeToEng) { if (snap.lines.has(code)) continue; const a = c.actuals.get(`${p.employeeId}:${code}:${week}`); if (a) out.lines.push({ project: e.id, projectLabel: e.name, hours: 0, actual: a, band: 'Sold', activity: 'Billable' }); }
+    for (const code of c.actCodes.get(`${p.employeeId}:${week}`) ?? []) { const e = c.codeToEng.get(code); if (!e || snap.lines.has(code)) continue; const a = c.actuals.get(`${p.employeeId}:${code}:${week}`); if (a) out.lines.push({ project: e.id, projectLabel: e.name, hours: 0, actual: a, band: 'Sold', activity: 'Billable' }); }
   } else {
     const idx = Math.round((Date.parse(week) - Date.parse(current)) / (7 * DAY)), w = seaWeeklyCapacity(p, idx, c.bookings.get(p.id) ?? [], asOf);
     out = { past: week < current, capacity: w.capacityHours, leave: w.leaveHours, country: p.homeCountry, level: p.levelBand, lines: w.lines.filter(l => l.hours > 0).map(l => ({ project: l.booking.engagementId, projectLabel: c.engById.get(l.booking.engagementId)?.name ?? l.booking.engagementId, hours: l.hours, actual: null, band: l.booking.bookingStatus ?? 'Sold', activity: l.booking.activityType ?? 'Billable' })) };
