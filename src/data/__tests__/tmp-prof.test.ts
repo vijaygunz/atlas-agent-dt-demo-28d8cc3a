@@ -1,0 +1,10 @@
+import { it } from 'vitest';
+import { switchRegion, signIn } from '../session';
+import { getSeaData } from '../sea-seed';
+import { getSeaHistory } from '../sea-history';
+import { runSeaReport, relativeRange } from '../sea-reports';
+it('prof', () => { switchRegion('SEA'); signIn('sea-scheduler');
+  let t=performance.now(); getSeaData(); console.log('seed', performance.now()-t); t=performance.now(); getSeaHistory(); console.log('hist', performance.now()-t);
+  t=performance.now(); runSeaReport('forecast-actual', relativeRange('previous-week'), {}, 'country'); console.log('fa', performance.now()-t);
+  t=performance.now(); runSeaReport('utilisation', relativeRange('current-week'), {}, 'country'); console.log('util cur', performance.now()-t);
+}, 300000);
