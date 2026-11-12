@@ -23,7 +23,7 @@ export function undoSeaSettingsBatch(id:string,now=Date.now()) {
  if(!canAccessSeaAdmin())throw Error('SEA Admin only.');
  const batch=seaSettingsBatches.all().find(b=>b.id===id);
  if(!batch||batch.undone||!canUndoBatch(batch.savedAt,now))throw Error('This saved batch is no longer undoable.');
- if(JSON.stringify(getSeaSettings())!==JSON.stringify(batch.after))throw Error('Settings changed after this batch. Undo the latest batch first.');
+ if(Object.keys(batch.after).some(key=>JSON.stringify(getSeaSettings()[key as keyof SeaSettings])!==JSON.stringify(batch.after[key as keyof SeaSettings])))throw Error('Settings changed after this batch. Undo the latest batch first.');
  seaSettingsStore.set([structuredClone(batch.before)]);
  seaSettingsBatches.set(seaSettingsBatches.all().map(b=>b.id===id?{...b,undone:true}:b));
  const who=getPersona()?.name??'SEA Admin',when=new Date(now).toISOString(),auditId=crypto.randomUUID();

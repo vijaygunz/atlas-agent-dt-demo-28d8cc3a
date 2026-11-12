@@ -508,3 +508,6 @@ body:has(.app-layout[data-workspace="SEA"]) :focus-visible { outline:2px solid v
  body:has(.app-layout[data-workspace="SEA"]) button:not([role="gridcell"]),body:has(.app-layout[data-workspace="SEA"]) [role="combobox"],.app-layout[data-workspace="SEA"] nav a {min-height:44px;min-width:44px;}
  body:has(.app-layout[data-workspace="SEA"]) [role="checkbox"] {min-height:24px;min-width:24px;}
 }
+
+.dark .app-layout[data-workspace="SEA"] { --destructive:oklch(0.49 0.18 27); --destructive-foreground:oklch(0.98 0 0); }
+.dark .app-layout[data-workspace="SEA"] .text-primary:not(.bg-primary) { color:var(--ring); }

@@ -89,7 +89,7 @@ export function seaRemarkHistory(employeeId:string){return canViewSeaField('Prac
 
 /** Open SEA roles a person could be proposed to: matching level first, then earliest start. */
 export function openRolesFor(person:SeaPractitioner){
- return getSeaOpportunities().flatMap(o=>o.roles.filter(r=>r.status==='open'&&!r.assignedPersonId).map(r=>({role:r,client:o.client,winBand:r.bookingStatus??o.winBand}))).sort((a,b)=>Number(b.role.level===person.levelBand)-Number(a.role.level===person.levelBand)||a.role.start.localeCompare(b.role.start)).slice(0,25);
+ return getSeaOpportunities().flatMap(o=>o.roles.filter(r=>r.status==='open'&&!r.assignedPersonId).map(r=>({role:r,client:o.client,winBand:r.bookingStatus??o.winBand}))).sort((a,b)=>Number(b.winBand==='Sold')-Number(a.winBand==='Sold')||Number(b.role.level===person.levelBand)-Number(a.role.level===person.levelBand)||a.role.start.localeCompare(b.role.start)).slice(0,25);
 }
 export function proposeToRole(roleId:string,employeeId:string){
  const role=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===roleId);if(!role)throw Error('Role not found.');
