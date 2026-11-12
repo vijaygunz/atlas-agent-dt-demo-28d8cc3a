@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Rename SEA Graduate to Intern across data, imports, filters, labels and exports; preserve AP and warn on legacy uploads.
+- [x] Rename SEA Graduate to Intern across seed, role/person labels, ordered filters/matrices, templates, imports and snapshot exports; AP catalogue unchanged. Legacy employee CSV applied with a warning and read back as Intern in Master Schedule; 24 targeted tests pass.
 - [ ] Audit all ten SEA screens against SEA standards; fix shared accessibility, states, definitions, refresh and performance failures.
 - [ ] Add Help > SEA walkthrough, region-only reset and eight action-checked workflows; replay under eight minutes and verify reset.
 
