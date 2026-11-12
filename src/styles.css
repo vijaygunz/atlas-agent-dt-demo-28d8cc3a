@@ -496,3 +496,18 @@ html[lang="th"] :is(p, h1, h2, h3, h4, label, button, [role="tab"], [data-slot="
 
 /* Public holiday overlays retain underlying booking and availability colours. */
 .holiday-pattern { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklch, var(--muted-foreground) 16%, transparent) 5px 7px); }
+
+/* SEA keyboard/touch/contrast rules also cover Radix portals through body scope. */
+body:has(.app-layout[data-workspace="SEA"]) { --sea-over:oklch(0.44 0.17 27); --sea-good:oklch(0.39 0.1 150); --sea-partial:oklch(0.42 0.085 75); --sea-low:oklch(0.43 0 0); }
+.dark body:has(.app-layout[data-workspace="SEA"]) { --sea-over:oklch(0.8 0.1 27); --sea-good:oklch(0.82 0.1 150); --sea-partial:oklch(0.85 0.1 75); --sea-low:oklch(0.8 0 0); }
+.app-layout[data-workspace="SEA"] { --input:oklch(0.58 0 0); }
+.dark .app-layout[data-workspace="SEA"] { --input:oklch(0.64 0 0); }
+body:has(.app-layout[data-workspace="SEA"]) :focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.app-layout[data-workspace="SEA"] h1,.app-layout[data-workspace="SEA"] h2,.app-layout[data-workspace="SEA"] h3,.app-layout[data-workspace="SEA"] h4 {letter-spacing:0;}
+@media (max-width:767px) {
+ body:has(.app-layout[data-workspace="SEA"]) button:not([role="gridcell"]),body:has(.app-layout[data-workspace="SEA"]) [role="combobox"],.app-layout[data-workspace="SEA"] nav a {min-height:44px;min-width:44px;}
+ body:has(.app-layout[data-workspace="SEA"]) [role="checkbox"] {min-height:24px;min-width:24px;}
+}
+
+.dark .app-layout[data-workspace="SEA"] { --destructive:oklch(0.49 0.18 27); --destructive-foreground:oklch(0.98 0 0); }
+.dark .app-layout[data-workspace="SEA"] .text-primary:not(.bg-primary) { color:var(--ring); }

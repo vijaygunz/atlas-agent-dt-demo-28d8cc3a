@@ -59,8 +59,13 @@ export function seaCapacityDays(p:Practitioner,week:number,from=new Date(),profi
   });
   return days;
 }
-export function seaWeeklyCapacity(p:Practitioner,week:number,bookings:readonly (Allocation|SeaBooking)[],from=new Date(),profiles=seaHoursProfiles.all()) {
-  const dailyHours=getRegionProfile('SEA').fullDayLeaveHours,days=seaCapacityDays(p,week,from,profiles);
+let weekCapacityCache=new WeakMap<Practitioner,Map<string,ReturnType<typeof computeSeaWeeklyCapacity>>>();
+export function seaWeeklyCapacity(p:Practitioner,week:number,bookings:readonly (Allocation|SeaBooking)[],from=new Date(),profiles=seaHoursProfiles.all()){
+ const days=seaCapacityDays(p,week,from,profiles);const key=JSON.stringify([days,bookings.filter(b=>b.practitionerId===p.id).map(b=>[b.id,seaBookingWeekHours(b,week,from),(b as SeaBooking).hoursByDay,(b as SeaBooking).bookingStatus,(b as SeaBooking).activityType])]);
+ const cache=weekCapacityCache.get(p)??new Map<string,ReturnType<typeof computeSeaWeeklyCapacity>>();weekCapacityCache.set(p,cache);const hit=cache.get(key);if(hit)return hit;const result=computeSeaWeeklyCapacity(p,week,bookings,from,profiles,days);if(cache.size>100)cache.clear();cache.set(key,result);return result;
+}
+function computeSeaWeeklyCapacity(p:Practitioner,week:number,bookings:readonly (Allocation|SeaBooking)[],from=new Date(),profiles=seaHoursProfiles.all(),days=seaCapacityDays(p,week,from,profiles)) {
+  const dailyHours=getRegionProfile('SEA').fullDayLeaveHours;
   const lines=bookings.filter(a=>a.practitionerId===p.id).map(a=>{
     const daily=seaBookingDailyHours(a as SeaBooking,week,p,from,days);
     return {booking:a as SeaBooking,hours:round(daily.reduce((s,d)=>s+d.bookedHours,0)),daily,removedHours:round(daily.reduce((s,d)=>s+d.removedHours,0))};
