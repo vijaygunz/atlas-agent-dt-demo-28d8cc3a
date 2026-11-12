@@ -1,0 +1,12 @@
+import {it,expect,beforeEach,afterEach} from 'vitest';
+import {seaResetKeys,prepareSeaWalkthrough,walkthroughPeople,seaStepComplete,seaWalkthrough} from '../sea-walkthrough';
+import {signIn,switchRegion} from '../session';
+import {seaSettingsStore} from '../sea-settings';
+import {seaBookingEdits} from '../sea-history-store';
+import {getSeaAlerts} from '../sea-alerts';
+import {applySeaAlertFix} from '../sea-alert-queue';
+import {getSeaData} from '../sea-seed';
+import {seaSupplyRows} from '../sea-capacity-bench';
+beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaSettingsStore.set([]);seaBookingEdits.set([]);});afterEach(()=>switchRegion('AP'));
+it('SEA reset clears every SEA store and preserves AP, session, language and theme',()=>{expect(seaResetKeys(['atlas-sea-import-batches','atlas-sea-source-rows','atlas-sea-settings','atlas-sea-leakage-followups','atlas-session','atlas-language-choices','atlas-theme','atlas-allocations'])).toEqual(['atlas-sea-import-batches','atlas-sea-source-rows','atlas-sea-settings','atlas-sea-leakage-followups']);});
+it('walkthrough seeds fixable overallocation, half-holiday clash and more than four weeks bench',()=>{prepareSeaWalkthrough();const p=walkthroughPeople(),d=getSeaData(),alerts=getSeaAlerts();const over=alerts.find(a=>a.employeeId===p.over&&a.ruleId==='overallocated'&&a.week===0),holiday=alerts.find(a=>a.employeeId===p.holiday&&a.ruleId==='leave-holiday');expect(over?.observed).toBeGreaterThan(40);expect(holiday).toBeDefined();const person=d.practitioners.find(x=>x.employeeId===p.bench);if(!person||!over||!holiday)throw Error('missing walkthrough example');expect(seaSupplyRows([person],d.allocations.filter(b=>b.practitionerId===person.id))[0]?.benchAge).toBeGreaterThan(4);applySeaAlertFix(over,'reduce-40');applySeaAlertFix(holiday,'clear-holiday');expect(seaStepComplete(2)).toBe(true);expect(seaWalkthrough.all()[0]?.step).toBe(0);},60000);
