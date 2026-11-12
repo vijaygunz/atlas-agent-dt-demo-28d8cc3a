@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useMemo, useState } from 'react';
 import { useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -28,7 +29,7 @@ import { cn } from '@/lib/utils';
 const d=(s:string)=>s?formatDate(s,{day:'numeric',month:'short',year:'2-digit'}):'—';
 
 export function SeaPipeline(){
- const v=[seaSettingsStore.useVersion(),seaRoleEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion()].join('.');
+ const v=[seaSourceRows.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion()].join('.');
  const {seaFilters={}}=useSearch({from:'/sea'}),key=JSON.stringify(seaFilters);
  const scope=useMemo(()=>seaScope(seaFilters),[key,v]);
  const [bands,setBands]=useState<SeaBookingStatus[]>([]),[history,setHistory]=useState(false),[open,setOpen]=useState<Set<string>>(new Set()),[picked,setPicked]=useState<Set<string>>(new Set()),[bulkBand,setBulkBand]=useState<SeaBookingStatus>('Sold'),[assign,setAssign]=useState<SeaRole|null>(null),[edit,setEdit]=useState<SeaRole|null>(null);

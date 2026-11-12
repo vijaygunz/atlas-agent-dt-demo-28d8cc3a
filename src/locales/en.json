@@ -3636,5 +3636,6 @@
   "copy_125a0b4f94f2f5c6": "A source row changed after preview. Validate again.",
   "copy_91aa22a0b6f747a5": "Undo is available once, for 24 hours.",
   "copy_b70c165f8e9b23e8": "An affected row changed. Undo the later upload first.",
-  "copy_40ae81b2ab482183": "Data uploads and refresh · Atlas SEA"
+  "copy_40ae81b2ab482183": "Data uploads and refresh · Atlas SEA",
+  "copy_eb6b42f54c42d283": "CSV"
 }

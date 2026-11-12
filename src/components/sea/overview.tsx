@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -35,7 +36,7 @@ function Panel({ title, onOpen, children, actions }: { title: string; onOpen: ()
   return <section className="rounded-md border border-border bg-card p-3"><div className="mb-2 flex flex-wrap items-center gap-2"><h2 className="mr-auto text-sm font-semibold">{title}</h2>{actions}<Button size="sm" variant="ghost" onClick={onOpen}>Open<ArrowUpRight className="size-3.5"/></Button></div>{children}</section>;
 }
 export function SeaOverview() {
-  const v = [seaBookingEdits.useVersion(), seaImportBatches.useVersion(), seaDayLeave.useVersion(), seaSettingsStore.useVersion(), seaRoleEdits.useVersion()].join('.');
+  const v = [seaSourceRows.useVersion(),seaBookingEdits.useVersion(), seaImportBatches.useVersion(), seaDayLeave.useVersion(), seaSettingsStore.useVersion(), seaRoleEdits.useVersion()].join('.');
   seaAlertStates.useVersion();
   const { seaFilters = {} } = useSearch({ from: '/sea' }), navigate = useNavigate(), fkey = JSON.stringify(seaFilters);
   const [split, setSplit] = useState<SplitBy>('country'), [ready, setReady] = useState(false);

@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -26,7 +27,7 @@ const STATUS_CLASS:Record<WeekStatus,string>={Sold:'sea-status-sold','High Win':
 let cache:{key:string;rows:SeaSupplyRow[]}|null=null;
 
 export function SeaCapacityBench(){
- const v=[seaBookingEdits.useVersion(),seaImportBatches.useVersion(),seaDayLeave.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion()].join('.');
+ const v=[seaSourceRows.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion(),seaDayLeave.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion()].join('.');
  seaRemarkEdits.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate(),key=JSON.stringify(seaFilters)+v;
  const [ready,setReady]=useState(false);useEffect(()=>{const t=setTimeout(()=>setReady(true),30);return()=>clearTimeout(t);},[]);

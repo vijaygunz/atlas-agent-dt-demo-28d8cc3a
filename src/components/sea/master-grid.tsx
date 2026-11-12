@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useMemo,useRef,useState,useEffect } from 'react';
 import { useSearch,useNavigate } from '@tanstack/react-router';
 import { useVirtualizer } from '@tanstack/react-virtual';
@@ -28,8 +29,8 @@ import { overlayGridBookings } from '@/data/sea-grid-edit';
 const patterns:Record<string,string>={'Sold':'sold','High Win':'high','Medium Win':'medium','Low Win':'low','No booking':'none'};
 const hours=(n:number)=>`${formatNumber(n,{maximumFractionDigits:1})} h`;
 export function SeaMasterGrid(){
- const bookingsVersion=seaBookingEdits.useVersion(),settingsVersion=seaSettingsStore.useVersion(),leaveVersion=seaDayLeave.useVersion(),profilesVersion=seaHoursProfiles.useVersion(),roleVersion=seaRoleEdits.useVersion(),importVersion=seaImportedRoles.useVersion();seaChangeHistory.useVersion();seaGridViews.useVersion();
- const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate({from:'/sea'}),filterKey=JSON.stringify(seaFilters),scope=useMemo(()=>seaScope(seaFilters),[filterKey,bookingsVersion,roleVersion,importVersion]);
+ const sourceVersion=seaSourceRows.useVersion(),bookingsVersion=seaBookingEdits.useVersion(),settingsVersion=seaSettingsStore.useVersion(),leaveVersion=seaDayLeave.useVersion(),profilesVersion=seaHoursProfiles.useVersion(),roleVersion=seaRoleEdits.useVersion(),importVersion=seaImportedRoles.useVersion();seaChangeHistory.useVersion();seaGridViews.useVersion();
+ const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate({from:'/sea'}),filterKey=JSON.stringify(seaFilters),scope=useMemo(()=>seaScope(seaFilters),[filterKey,bookingsVersion,roleVersion,importVersion,sourceVersion]);
  const [group,setGroup]=useState<GridGrouping>('none'),[zoom,setZoom]=useState<'week'|'day'>('week'),[week,setWeek]=useState(weekAt(0).startDate),[history,setHistory]=useState(false),[expanded,setExpanded]=useState<Set<string>>(new Set()),[query,setQuery]=useState(''),[focused,setFocused]=useState(''),[viewName,setViewName]=useState(''),[busy,setBusy]=useState(false);
  const ref=useRef<HTMLDivElement>(null),user=getPersona()?.profileId??'',weeks=gridWeeks(history),columns=zoom==='week'?weeks.map(w=>({week:w.startDate,label:commencingLabel(w.startDate),day:undefined as number|undefined,past:w.index<0})):['Mon','Tue','Wed','Thu','Fri'].map((label,day)=>({week,label,day,past:false}));
  const [draftRows,setDraftRows]=useState<import('@/data/sea-grid-edit').GridDraft[]>([]);
@@ -38,7 +39,7 @@ export function SeaMasterGrid(){
  const virtual=useVirtualizer({count:rows.length,getScrollElement:()=>ref.current,estimateSize:()=>36,overscan:4,scrollMargin:40});
  const editor=useGridEditor(rows,columns,p=>{virtual.scrollToIndex(p.row,{align:'auto'});requestAnimationFrame(()=>{requestAnimationFrame(()=>{ref.current?.querySelector<HTMLElement>(`[data-grid-row="${p.row}"][data-grid-col="${p.col}"]`)?.focus();});});},key=>setExpanded(prev=>new Set([...prev,key])));
  useEffect(()=>setDraftRows(editor.draft.value),[editor.draft.value]);
- const cache=useMemo(()=>new Map<string,ReturnType<typeof gridCell>>(),[bookingsVersion,settingsVersion,leaveVersion,profilesVersion,draftRows]);
+ const cache=useMemo(()=>new Map<string,ReturnType<typeof gridCell>>(),[bookingsVersion,settingsVersion,leaveVersion,profilesVersion,draftRows,sourceVersion]);
  const cell=(row:Exclude<GridRow,{kind:'group'}>,date:string,day?:number)=>{const key=`${row.person.employeeId}:${row.bookings.map(b=>b.id).join(',')}:${date}:${day??'w'}`;let h=cache.get(key);if(!h){h=gridCell(row.person,row.bookings,date,day);cache.set(key,h);}return h;};
  const toggle=(key:string)=>setExpanded(prev=>{const next=new Set(prev);if(next.has(key))next.delete(key);else next.add(key);return next;});
  const jump=()=>{const q=query.trim().toLowerCase(),index=rows.findIndex(r=>r.kind==='person'&&(r.person.name.toLowerCase().includes(q)||r.person.employeeId.toLowerCase().includes(q)));if(index<0){toast.error('No matching person');return;}virtual.scrollToIndex(index,{align:'center'});setFocused(rows[index]?.key??'');};

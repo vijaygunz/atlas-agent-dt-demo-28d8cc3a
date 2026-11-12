@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearch, useNavigate, Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -59,7 +60,7 @@ function Tile({label,value,secondary,onClick}:{label:string;value:string;seconda
 }
 
 export function SeaAlertsDashboard(){
- const v=[seaImportBatches.useVersion(),seaBookingEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaRoleEdits.useVersion(),seaAlertStates.useVersion()];
+ const v=[seaImportBatches.useVersion(),seaBookingEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaRoleEdits.useVersion()+seaSourceRows.useVersion(),seaAlertStates.useVersion()];
  const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate(),key=JSON.stringify(seaFilters);
  const scope=useMemo(()=>seaScope(seaFilters),[key,...v.slice(0,5)]);
  const [ready,setReady]=useState(false);useEffect(()=>{const t=setTimeout(()=>setReady(true),30);return()=>clearTimeout(t);},[]);
