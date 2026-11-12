@@ -7,3 +7,4 @@ test('probe',async()=>{switchRegion('SEA');
  const {getSeaAlerts}=await import('../sea-alerts');const t2=performance.now();const a=getSeaAlerts();console.log('alerts',performance.now()-t2,a.length,JSON.stringify(cnt(a,x=>x.ruleId)));
  const ov=a.filter(x=>x.ruleId==='overlap').slice(0,3);console.log(JSON.stringify(ov));
 },120000);
+test('soft',async()=>{const {getSeaAlerts}=await import('../sea-alerts');console.log('SOFT',getSeaAlerts().filter(a=>a.ruleId==='multiple-soft').map(a=>a.employeeId).join(' '));});

@@ -47,7 +47,7 @@ export function generateSeaData(asOf=new Date(),size:SeaDataSize=getSeaDataSize(
 function demoSubset(full:SeaDataset):SeaDataset{
   const byPerson=new Map<string,Set<string>>();for(const b of full.allocations){const s=byPerson.get(b.practitionerId)??new Set<string>();s.add(b.engagementId);byPerson.set(b.practitionerId,s);}
   const E=new Set<string>([...SEA_NAMED_ENGAGEMENTS,...EXCEPTION_ENGAGEMENTS]);
-  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;for(let k=0;k<6;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
+  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;for(let k=0;k<7;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
   const keep=new Set<string>();
   const add=(id:string)=>{if(keep.has(id))return;keep.add(id);for(const e of byPerson.get(id)??[])E.add(e);};
   SEA_NAMED_PEOPLE.forEach(add);
@@ -115,7 +115,7 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
           const e=projects[(i+j*3)%projects.length];if(!e)continue;
           const hours=i===2?(j===0?24:8):weeklyHours/projectCount;
           // Extra concurrent lines are usually Sold, so "multiple soft bookings" stays a genuine exception; baseline people keep their original mix.
-          const bookingStatus=i===2?'Sold':j>0&&i%6!==0&&!NAMED_INDEX.has(i)?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
+          const bookingStatus=i===2?'Sold':j>0&&i%12!==0&&!NAMED_INDEX.has(i)?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
           const activityType=i===2?(j===0?'Billable':'Training'):SEA_ACTIVITIES[(i+j)%SEA_ACTIVITIES.length]??'Billable';
           const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weeks.get(start+w)??'',hours]));
           allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',engagementCode:e.engagementCode??e.id,role:p.levelBand,activityType,bookingStatus,hoursByWeek,remarks:'Fictional SEA planning booking',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*getRegionProfile('SEA').standardWeekHours)*100,status:bookingStatus==='Sold'?'confirmed':'soft-hold',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
