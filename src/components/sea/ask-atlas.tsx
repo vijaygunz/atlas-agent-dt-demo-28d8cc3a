@@ -24,7 +24,7 @@ export function SeaAskAtlas(){
    const safe=anonymiseSeaQuestion(value);
    // Familiar questions use exact parser constraints; AI chooses tools for other phrasing.
    if(!plan){const selected=await ask({data:{question:safe,role,filters:seaFilters}});plan=selected.plan;mode=selected.mode;}
-   if(plan){evidence=executeSeaAsk(plan,seaFilters);const explained=await ask({data:{question:safe,role,filters:seaFilters,evidence:JSON.stringify(evidence)}});mode=explained.mode;intro=explained.intro;followups=explained.followups.length===3?explained.followups:plan.tool==='search_people'?['Which open roles need these skills?','What are the alerts in Vietnam?','Explain weekly free hours.']:plan.tool==='utilisation'?['Compare utilisation by country this period.','Show Thailand leakage this period.','What are the top risks in Thailand?']:starters;}
+   if(plan){evidence=executeSeaAsk(plan,seaFilters);const effectiveFilters=evidence.sources[0]?.filters['seaFilters']??seaFilters;const explained=await ask({data:{question:safe,role,filters:effectiveFilters as typeof seaFilters,evidence:JSON.stringify(evidence)}});mode=explained.mode;intro=explained.intro;followups=explained.followups.length===3?explained.followups:plan.tool==='search_people'?['Which open roles need these skills?','What are the alerts in Vietnam?','Explain weekly free hours.']:plan.tool==='utilisation'?['Compare utilisation by country this period.','Show Thailand leakage this period.','What are the top risks in Thailand?']:starters;}
   }catch{if(plan){try{evidence=executeSeaAsk(plan,seaFilters);}catch{evidence.answer='This data is not available in the current view.';}}}
   finally{logSeaAsk(value,evidence,mode);setAnswers(a=>[...a,{question:value,evidence,intro,mode,followups}]);setBusy(false);}
  }
