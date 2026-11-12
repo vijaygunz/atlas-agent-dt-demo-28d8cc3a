@@ -35,6 +35,7 @@ export function setSeaDataSize(size:SeaDataSize,reload=true){try{window.localSto
 export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100005','SEA-100008','SEA-100025','SEA-100044','SEA-100073','SEA-100081','SEA-100105','SEA-100150','SEA-100185','SEA-100219','SEA-100231','SEA-100299','SEA-100448','SEA-102209','SEA-102405','SEA-102509'];
 export const SEA_NAMED_ENGAGEMENTS=['SEA-ENG-1042','SEA-ENG-1060','SEA-ENG-1107'];
 /** Engagements carrying seeded role exceptions (overdue, imminent High Win starts). */
+const NAMED_INDEX=new Set(SEA_NAMED_PEOPLE.map(id=>Number(id.slice(4))-100001));
 const EXCEPTION_ENGAGEMENTS=[9,33,57,5,17,29].map(i=>`SEA-ENG-${1042+i}`);
 export function generateSeaData(asOf=new Date(),size:SeaDataSize=getSeaDataSize()):SeaDataset {
   const full=generateFullSeaData(asOf);
@@ -46,7 +47,7 @@ export function generateSeaData(asOf=new Date(),size:SeaDataSize=getSeaDataSize(
 function demoSubset(full:SeaDataset):SeaDataset{
   const byPerson=new Map<string,Set<string>>();for(const b of full.allocations){const s=byPerson.get(b.practitionerId)??new Set<string>();s.add(b.engagementId);byPerson.set(b.practitionerId,s);}
   const E=new Set<string>([...SEA_NAMED_ENGAGEMENTS,...EXCEPTION_ENGAGEMENTS]);
-  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;for(let k=0;k<8;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
+  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;for(let k=0;k<6;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
   const keep=new Set<string>();
   const add=(id:string)=>{if(keep.has(id))return;keep.add(id);for(const e of byPerson.get(id)??[])E.add(e);};
   SEA_NAMED_PEOPLE.forEach(add);
@@ -113,7 +114,8 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
         for(let j=0;j<projectCount;j++){
           const e=projects[(i+j*3)%projects.length];if(!e)continue;
           const hours=i===2?(j===0?24:8):weeklyHours/projectCount;
-          const bookingStatus=i===2?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
+          // Extra concurrent lines are usually Sold, so "multiple soft bookings" stays a genuine exception; baseline people keep their original mix.
+          const bookingStatus=i===2?'Sold':j>0&&i%6!==0&&!NAMED_INDEX.has(i)?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
           const activityType=i===2?(j===0?'Billable':'Training'):SEA_ACTIVITIES[(i+j)%SEA_ACTIVITIES.length]??'Billable';
           const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weeks.get(start+w)??'',hours]));
           allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',engagementCode:e.engagementCode??e.id,role:p.levelBand,activityType,bookingStatus,hoursByWeek,remarks:'Fictional SEA planning booking',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*getRegionProfile('SEA').standardWeekHours)*100,status:bookingStatus==='Sold'?'confirmed':'soft-hold',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
