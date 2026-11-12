@@ -1,3 +1,4 @@
+import { seaLevel } from './sea-levels';
 /** SEA-only browser-local history. No AP arrays or hosted records are changed. */
 import { createLocalList } from './local-store';
 import { generateSeaData, getSeaData, type SeaDataset, type SeaPractitioner } from './sea-seed';
@@ -68,7 +69,7 @@ export function getSeaHistory(){
   return history;
 }
 export function getSeaActuals(){const merged=new Map(getSeaHistory().actuals.map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r]));for(const r of seaActualEdits.all())merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);for(const row of seaSourceRows.all().filter(r=>r.source==='actuals')){const v=row.values,r={employeeId:v['Employee ID']??'',engagementCode:v['Engagement Code']??'',week:v['Week']??'',actualHours:Number(v['Actual Hours'])};merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);}return [...merged.values()];}
-export function getSeaForecastSnapshots(){return [...getSeaHistory().snapshots,...seaForecastSnapshots.all()];}
+export function getSeaForecastSnapshots(){return [...getSeaHistory().snapshots,...seaForecastSnapshots.all().map(r=>({...r,level:seaLevel(r.level)}))];}
 export function saveSeaActuals(rows:SeaTimesheetActual[]){
   requireEditor();const d=getSeaData();const ids=new Set(d.practitioners.map(p=>p.employeeId)),codes=new Set(d.engagements.map(e=>e.engagementCode));
   for(const r of rows)if(!ids.has(r.employeeId)||!codes.has(r.engagementCode)||!validDate(r.week)||new Date(r.week).getUTCDay()!==1||!Number.isFinite(r.actualHours)||r.actualHours<0)throw Error('Check employee, engagement, Monday week and non-negative actual hours.');

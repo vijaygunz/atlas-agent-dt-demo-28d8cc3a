@@ -1,3 +1,4 @@
+import { seaLevel, seaLevelText } from './sea-levels';
 import { getRegionProfile } from '@/config/regions';
 import { getSeaData } from './sea-seed';
 import { getSeaSettings, SEA_ROLES } from './sea-settings';
@@ -29,7 +30,7 @@ export function getSeaOpportunities(){
   const roles=new Map(o.roles.map(r=>[r.id,r]));
   for(const edit of imported){if(edit.value?.opportunityId===o.id)roles.set(edit.id,edit.value);else roles.delete(edit.id);}
   const winBand=bands.get(o.id)??o.winBand;
-  return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:[...roles.values()].map(r=>overrides.get(r.id)??r)};
+  return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:[...roles.values()].map(r=>{const role=overrides.get(r.id)??r;return {...role,level:seaLevel(role.level),name:seaLevelText(role.name),preferredLevel:role.preferredLevel?seaLevel(role.preferredLevel):undefined};})};
  });
 }
 export function countSeaDemand(opportunities=getSeaOpportunities()) {

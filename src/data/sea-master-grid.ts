@@ -1,3 +1,4 @@
+import { seaLevelOrder } from './sea-levels';
 import { createLocalList } from './local-store';
 import { seaWeeklyCapacity,type SeaBooking } from './sea-bookings';
 import { seaChangeHistory,type SeaChange } from './sea-history-store';
@@ -15,7 +16,7 @@ export function gridRows(people:SeaPractitioner[],bookings:SeaBooking[],roles:Se
  const buckets=new Map<string,{person:SeaPractitioner;bookings:SeaBooking[]}[]>();
  for(const person of people){const lines=byPerson.get(person.employeeId)??[],groups=group==='engagement'?[...new Set(lines.map(b=>b.engagementId))]:[group==='country'?person.homeCountry:group==='level'?person.levelBand:''];if(!groups.length)groups.push('Unassigned');for(const g of groups){const list=buckets.get(g)??[];list.push({person,bookings:group==='engagement'?lines.filter(b=>b.engagementId===g):lines});buckets.set(g,list);}}
  const result:GridRow[]=[];
- for(const [g,list] of [...buckets].sort(([a],[b])=>a.localeCompare(b))){if(group!=='none')result.push({key:`group:${g}`,kind:'group',label:group==='engagement'?engagementNames.get(g)??g:g});for(const {person,bookings:lines} of list){const key=`${g}:${person.employeeId}`;result.push({key,kind:'person',person,bookings:lines,group:g});if(expanded.has(key)){for(const b of lines)result.push({key:`${key}:${b.id}`,kind:'booking',person,bookings:[b],booking:b,group:g});if(history)for(const r of roles.filter(r=>r.status==='ended'&&r.assignedPersonId===person.employeeId&&(group!=='engagement'||r.engagementId===g)))result.push({key:`${key}:ended:${r.id}`,kind:'ended',person,bookings:[],role:r,group:g});}}}
+ for(const [g,list] of [...buckets].sort(([a],[b])=>group==='level'?seaLevelOrder(a,b):a.localeCompare(b))){if(group!=='none')result.push({key:`group:${g}`,kind:'group',label:group==='engagement'?engagementNames.get(g)??g:g});for(const {person,bookings:lines} of list){const key=`${g}:${person.employeeId}`;result.push({key,kind:'person',person,bookings:lines,group:g});if(expanded.has(key)){for(const b of lines)result.push({key:`${key}:${b.id}`,kind:'booking',person,bookings:[b],booking:b,group:g});if(history)for(const r of roles.filter(r=>r.status==='ended'&&r.assignedPersonId===person.employeeId&&(group!=='engagement'||r.engagementId===g)))result.push({key:`${key}:ended:${r.id}`,kind:'ended',person,bookings:[],role:r,group:g});}}}
  return result;
 }
 export function gridCell(person:SeaPractitioner,bookings:SeaBooking[],week:string,day?:number,asOf=new Date()){

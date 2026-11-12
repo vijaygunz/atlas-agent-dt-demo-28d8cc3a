@@ -1,3 +1,4 @@
+import { SEA_LEVELS, seaLevel } from './sea-levels';
 import { getSeaData } from './sea-seed';
 import { getPersona } from './session';
 import { createLocalList } from './local-store';
@@ -27,7 +28,7 @@ export function parseSeaFilters(value:unknown):SeaFilters {
   if(typeof value==='string'){try{value=JSON.parse(value);}catch{return {};}}
   if(!value||typeof value!=='object')return {};
   const result:SeaFilters={};
-  for(const key of SEA_FILTER_KEYS){const raw=(value as Record<string,unknown>)[key];if(Array.isArray(raw)){const values=[...new Set(raw.filter((v):v is string=>typeof v==='string'))];if(values.length)result[key]=values;}}
+  for(const key of SEA_FILTER_KEYS){const raw=(value as Record<string,unknown>)[key];if(Array.isArray(raw)){const values=[...new Set(raw.filter((v):v is string=>typeof v==='string'))];if(values.length)result[key]=key==='level'?values.map(seaLevel):values;}}
   return result;
 }
 export const seaSavedFilters=createLocalList<{id:string;user:string;name:string;filters:SeaFilters}>('atlas-sea-saved-filters');
@@ -53,7 +54,7 @@ export function seaFilterOptions() {
   const d=getSeaData();const option=(value:string,label=value)=>({value,label,group:''});
   return {
     country:[...new Set(d.practitioners.map(p=>p.homeCountry))].map(v=>option(v)),
-    level:[...new Set(d.practitioners.map(p=>p.levelBand))].map(v=>option(v)),
+    level:SEA_LEVELS.map(v=>option(v)),
     offering:[...new Set(d.practitioners.map(p=>p.offeringId))].map(v=>option(v,seaOffering(v))),
     employee:d.practitioners.map(p=>option(p.id,`${p.name} · ${p.id}`)),
     engagement:d.engagements.map(e=>option(e.id,`${e.engagementCode} · ${e.name}`)),
