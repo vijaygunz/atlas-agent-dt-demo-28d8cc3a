@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearch, useNavigate } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -18,7 +19,7 @@ import { seaSettingsStore } from '@/data/sea-settings';
 import { commencingLabel, weekAt } from '@/data/calendar';
 import { formatNumber } from '@/locales/i18n';
 import { seaSupplyRows, supplyTotals, inTile, benchMatrix, benchAges, SUPPLY_DEFINITIONS, SEA_BENCH_OVER_WEEKS, PARTIAL_PCT, seaRemarks, seaRemarkHistory, saveSeaRemark, canEditSeaRemarks, seaRemarkEdits, REMARK_FIELDS, openRolesFor, proposeToRole, type SeaSupplyRow, type SupplyTile, type WeekStatus } from '@/data/sea-capacity-bench';
-import { EmptyState, LoadingState, VirtualList } from './standards';
+import { EmptyState, LoadingState, VirtualList, ExportMenu } from './standards';
 import { cn } from '@/lib/utils';
 
 const TILES:SupplyTile[]=['available','part-time','bench','bench-over','upcoming','partial'];
@@ -26,7 +27,7 @@ const STATUS_CLASS:Record<WeekStatus,string>={Sold:'sea-status-sold','High Win':
 let cache:{key:string;rows:SeaSupplyRow[]}|null=null;
 
 export function SeaCapacityBench(){
- const v=[seaBookingEdits.useVersion(),seaImportBatches.useVersion(),seaDayLeave.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion()].join('.');
+ const v=[seaSourceRows.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion(),seaDayLeave.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion()].join('.');
  seaRemarkEdits.useVersion();
  const {seaFilters={}}=useSearch({from:'/sea'}),navigate=useNavigate(),key=JSON.stringify(seaFilters)+v;
  const [ready,setReady]=useState(false);useEffect(()=>{const t=setTimeout(()=>setReady(true),30);return()=>clearTimeout(t);},[]);
@@ -45,6 +46,7 @@ export function SeaCapacityBench(){
   <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6" data-testid="sea-supply-tiles">{TILES.map(t=>{const d=SUPPLY_DEFINITIONS[t],value=totals[t];return <button key={t} type="button" aria-pressed={tile===t} onClick={()=>{setTile(tile===t?null:t);setTab(t==='upcoming'?'upcoming':t==='partial'||t==='part-time'?'partial':t==='available'?'partial':'current');}} className={cn('min-w-0 rounded-md border bg-card px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',tile===t?'border-primary ring-1 ring-primary':'border-border')}>
    <span className="block text-xs text-muted-foreground">{d.label}</span><span className="block text-xl font-semibold tabular-nums">{formatNumber(value,{maximumFractionDigits:1})}<span className="ml-1 text-xs font-normal">{t==='available'?'FTE':'people'}</span></span><span className="mt-1 block text-[11px] leading-snug text-muted-foreground">{d.definition}</span></button>;})}</div>
   {tile&&<div className="flex items-center gap-2 text-xs"><Badge variant="secondary">Filtered: {SUPPLY_DEFINITIONS[tile].label} · {formatNumber(list.length)} people</Badge><Button size="sm" variant="ghost" onClick={()=>setTile(null)}><X className="size-3.5"/>Clear</Button></div>}
+  <div className="flex justify-end"><ExportMenu rows={tab==='current'?benchRows:tab==='upcoming'?upcoming:tab==='partial'?partial:list} filename={`atlas-sea-capacity-${tab}`} columns={[{label:'Name',value:r=>r.person.name},{label:'Employee ID',value:r=>r.person.employeeId},{label:'Level',value:r=>r.person.levelBand},{label:'Country',value:r=>r.person.homeCountry},{label:'Bench age weeks',value:r=>r.benchAge},{label:'Booked hours',value:r=>r.bookedHours},{label:'Free hours',value:r=>r.freeHours},...Array.from({length:12},(_,i)=>({label:commencingLabel(weekAt(i).startDate),value:(r:SeaSupplyRow)=>r.weeks[i]?.freeHours??0}))]}/></div>
   <Tabs value={tab} onValueChange={setTab}>
    <TabsList className="flex h-auto flex-wrap justify-start"><TabsTrigger value="current">Current bench</TabsTrigger><TabsTrigger value="upcoming">Upcoming bench</TabsTrigger><TabsTrigger value="status">Booking status</TabsTrigger><TabsTrigger value="matrix">Bench % by level and country</TabsTrigger><TabsTrigger value="partial">Partial availability</TabsTrigger></TabsList>
    <TabsContent value="current" className="space-y-3">
@@ -58,7 +60,7 @@ export function SeaCapacityBench(){
    </TabsContent>
    <TabsContent value="matrix" className="space-y-3">
     <p className="text-xs text-muted-foreground">Bench % = people on bench now ÷ total people in the cell × 100. Click a cell to list its bench.</p>
-    <div className="overflow-x-auto"><table className="text-xs"><thead><tr><th className="p-2 text-left">Level</th>{matrix.countries.map(c=><th key={c} className="p-2 text-center">{c}</th>)}</tr></thead><tbody>{matrix.levels.map(l=><tr key={l}><th className="p-2 text-left">{l}</th>{matrix.countries.map(c=>{const x=matrix.cells.find(m=>m.level===l&&m.country===c)!;return <td key={c} className="p-0.5"><button type="button" disabled={!x.heads} onClick={()=>setCell({level:l,country:c})} className="h-10 w-20 rounded tabular-nums disabled:opacity-40" style={{background:`color-mix(in oklab, var(--color-destructive) ${Math.min(80,x.pct*2)}%, var(--color-card))`}} aria-label={`${l} ${c}: ${x.pct}% bench, ${x.bench} of ${x.heads}`}>{x.heads?`${formatNumber(x.pct)}%`:'—'}<span className="block text-[10px] text-muted-foreground">{x.bench}/{x.heads}</span></button></td>;})}</tr>)}</tbody></table></div>
+    <ExportMenu rows={matrix.cells} filename="atlas-sea-bench-matrix" columns={[{label:'Level',value:r=>r.level},{label:'Country',value:r=>r.country},{label:'People',value:r=>r.heads},{label:'On bench',value:r=>r.bench},{label:'Bench %',value:r=>r.pct}]}/><div className="overflow-x-auto"><table className="text-xs"><thead><tr><th className="p-2 text-left">Level</th>{matrix.countries.map(c=><th key={c} className="p-2 text-center">{c}</th>)}</tr></thead><tbody>{matrix.levels.map(l=><tr key={l}><th className="p-2 text-left">{l}</th>{matrix.countries.map(c=>{const x=matrix.cells.find(m=>m.level===l&&m.country===c)!;return <td key={c} className="p-0.5"><button type="button" disabled={!x.heads} onClick={()=>setCell({level:l,country:c})} className="h-10 w-20 rounded tabular-nums disabled:opacity-40" style={{background:`color-mix(in oklab, var(--color-destructive) ${Math.min(80,x.pct*2)}%, var(--color-card))`}} aria-label={`${l} ${c}: ${x.pct}% bench, ${x.bench} of ${x.heads}`}>{x.heads?`${formatNumber(x.pct)}%`:'—'}<span className="block text-[10px] text-muted-foreground">{x.bench}/{x.heads}</span></button></td>;})}</tr>)}</tbody></table></div>
     {cell&&<div className="space-y-2"><h3 className="text-sm font-semibold">{cell.level} · {cell.country}: {cellPeople.length} on bench <Button size="sm" variant="ghost" onClick={()=>setCell(null)}><X className="size-3.5"/></Button></h3><ul className="divide-y divide-border rounded border border-border text-xs">{cellPeople.map(r=><li key={r.person.id} className="flex items-center justify-between p-2">{name(r)}<span>{r.benchAge} wk</span>{actions(r)}</li>)}{!cellPeople.length&&<li className="p-2 text-muted-foreground">Nobody on bench here.</li>}</ul></div>}
    </TabsContent>
    <TabsContent value="partial" className="space-y-2">

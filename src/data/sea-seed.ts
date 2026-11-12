@@ -4,6 +4,7 @@ import { weekAt } from './calendar';
 import type { SeaOpportunity, SeaPractitionerRemarks, SeaRoleStatus } from './sea-role-types';
 import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, type SeaBooking } from './sea-bookings';
 import { seaBookingEdits, seaTransfers } from './sea-history-store';
+import { seaSourceRows } from './sea-source-store';
 import { workforceOrgPath, subOfferings } from './workforce-org';
 import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Engagement, type Practitioner, type WorkingDay } from './types';
 
@@ -91,9 +92,23 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
   return {practitioners,engagements,allocations,opportunities};
 }
 let cached:SeaDataset|undefined;
+let sourceBase:Pick<SeaDataset,'practitioners'|'engagements'>|undefined;
+let appliedSources:ReturnType<typeof seaSourceRows.all>|undefined;
 let appliedBookingEdits:ReturnType<typeof seaBookingEdits.all>|undefined;
 export function getSeaData():SeaDataset {
   cached??=generateSeaData();
+  const sources=seaSourceRows.all();
+  if(sources!==appliedSources){
+    sourceBase??=structuredClone({practitioners:cached.practitioners,engagements:cached.engagements});
+    cached.practitioners=structuredClone(sourceBase.practitioners);cached.engagements=structuredClone(sourceBase.engagements);
+    for(const row of sources){const v=row.values,p=cached.practitioners.find(p=>p.employeeId===v['Employee ID']);
+      if(row.source==='employees'&&p)Object.assign(p,{name:v['Name'],country:v['Country'],homeCountry:v['Country'],office:v['Office'],city:v['Office'],entity:v['Entity'],levelBand:v['Level'],grade:v['Level']==='Graduate'?'Analyst':v['Level']});
+      if(row.source==='hr'&&p){const fte=Number(v['Contracted FTE']);Object.assign(p,{contractedFte:fte,baseFTE:fte,workingDays:(v['Working Days']??'').split(/[;,]/).map(d=>d.trim()),startDate:v['Start Date'],leavingDate:v['Leaving Date']||undefined,employmentType:v['Employment Type']});}
+      if(row.source==='skills'&&p){const skill=v['Skill']??'';if(!p.skills.includes(skill))p.skills.push(skill);p.languageSkills=[...new Set([...p.languageSkills,...(v['Languages']??'').split(/[;,]/).map(s=>s.trim()).filter(Boolean)])];}
+      if(row.source==='engagements'){const e=cached.engagements.find(e=>e.engagementCode===v['Engagement Code']);if(e)Object.assign(e,{name:v['Project Name'],client:v['Client'],country:v['Country'],startDate:v['Start Date'],endDate:v['End Date']});}
+    }
+    appliedSources=sources;
+  }
   const edits=seaBookingEdits.all();
   if(edits!==appliedBookingEdits)for(const edit of edits){
     const index=cached.allocations.findIndex(a=>a.id===edit.id);

@@ -1,8 +1,9 @@
 import { createLocalList } from './local-store';
+import { seaSourceRows } from './sea-source-store';
 import { REGION_PROFILES, registerRegionProfileOverride, type RegionProfile } from '@/config/regions';
 import { getPersona } from './session';
 import { auditEvents } from './seed';
-import { seedHolidays, validHoliday, registerSeaCalendar, type PublicHoliday } from './admin-calendar';
+import { seedHolidays, validHoliday, registerSeaCalendar, type HolidayCountry, type PublicHoliday } from './admin-calendar';
 import {canUndoBatch} from '@/components/sea/standard-rules';
 import { SEA_ACTIVITIES, SEA_LEAVE_TYPES, registerSeaLeave, type SeaDayLeave } from './sea-bookings';
 import { seedSeaAlertRules, validSeaAlertRule, DEFAULT_SEA_ALERT_THRESHOLDS, type SeaAlertRule } from './sea-alert-rules';
@@ -40,8 +41,10 @@ export function getSeaSettings(): SeaSettings {
   return saved?{...saved,restrictedFields:{'Practitioner remarks':[...SEA_ROLES],...saved.restrictedFields}}:defaults;
 }
 registerRegionProfileOverride(region=>region==='SEA'?seaSettingsStore.all()[0]?.profile:undefined);
-registerSeaCalendar(()=>getSeaSettings());
-registerSeaLeave(()=>getSeaSettings().leave??[]);
+let sourceCalendarCache:{settings:SeaSettings;rows:ReturnType<typeof seaSourceRows.all>;value:SeaSettings}|undefined;
+registerSeaCalendar(()=>{const s=getSeaSettings(),rows=seaSourceRows.all();if(sourceCalendarCache?.settings===s&&sourceCalendarCache.rows===rows)return sourceCalendarCache.value;const codes:Record<string,HolidayCountry>={Singapore:'SG',Malaysia:'MY',Indonesia:'ID',Thailand:'TH',Vietnam:'VN',Philippines:'PH'},holidays=new Map(s.holidays.map(h=>[`${h.country}:${h.date}`,h]));for(const r of seaSourceRows.all().filter(r=>r.source==='holidays')){const v=r.values,country=codes[v['Country']??'']??'TH',date=v['Date']??'';holidays.set(`${country}:${date}`,{id:r.id,country,date,name:v['Name']??'',hours:Number(v['Hours'])});}const value={...s,holidays:[...holidays.values()]};sourceCalendarCache={settings:s,rows,value};return value;});
+let sourceLeaveCache:{settings:SeaSettings;rows:ReturnType<typeof seaSourceRows.all>;leave:SeaDayLeave[]}|undefined;
+registerSeaLeave(()=>{const settings=getSeaSettings(),rows=seaSourceRows.all();if(sourceLeaveCache?.settings===settings&&sourceLeaveCache.rows===rows)return sourceLeaveCache.leave;const types:Record<string,SeaDayLeave['type']>={AL:'Annual',SL:'Sick',PTO:'PTO'},leave=new Map((getSeaSettings().leave??[]).map(l=>[`${l.employeeId}:${l.date}:${l.type}`,l]));for(const r of seaSourceRows.all().filter(r=>r.source==='leave')){const v=r.values,l:SeaDayLeave={id:r.id,employeeId:v['Employee ID']??'',date:v['Date']??'',hours:Number(v['Hours']),type:types[v['Type']??'AL']??'Annual',status:(v['Status']??'approved') as 'approved'|'pending'|'rejected'};leave.set(`${l.employeeId}:${l.date}:${l.type}`,l);}const result=[...leave.values()];sourceLeaveCache={settings,rows,leave:result};return result;});
 export function canAccessSeaAdmin() { return getPersona()?.profileId === 'sea-admin'; }
 export function saveSeaSettings(next:SeaSettings) {
   if (!canAccessSeaAdmin()) throw Error('SEA Admin only.');

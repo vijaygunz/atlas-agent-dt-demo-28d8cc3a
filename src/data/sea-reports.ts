@@ -7,6 +7,7 @@ import { startOfWeek, commencingLabel } from './calendar';
 import { createLocalList } from './local-store';
 import { getPersona } from './session';
 import { auditEvents } from './seed';
+import { seaSourceRows } from './sea-source-store';
 import { getSeaData, type SeaPractitioner } from './sea-seed';
 import { getSeaActuals, getSeaHistory } from './sea-history';
 import { seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
@@ -69,10 +70,12 @@ export function currentFyPeriod(asOf = iso(new Date())) {
 /* ---------- Per-person-week facts ---------- */
 interface Line { project: string; projectLabel: string; hours: number; actual: number | null; band: string; activity: string }
 interface PersonWeek { capacity: number; leave: number; lines: Line[]; past: boolean; country: string; level: string }
+let reportSources:ReturnType<typeof seaSourceRows.all>|undefined;
 let ctx: { key: string; snaps: Map<string, { capacity: number; country: string; level: string; lines: Map<string, number> }>; actuals: Map<string, number>; actCodes: Map<string, string[]>; codeToEng: Map<string, { id: string; name: string }>; engById: Map<string, { code: string; name: string }>; bookings: Map<string, SeaBooking[]>; pw: Map<string, PersonWeek> } | null = null;
 function context(asOf: Date) {
   const d = getSeaData(), h = getSeaHistory(), actuals = getSeaActuals(), key = `${d.allocations.length}:${actuals.length}:${h.asOf}:${iso(asOf)}`;
-  if (ctx?.key === key) return ctx;
+  if (ctx?.key === key&&reportSources===seaSourceRows.all()) return ctx;
+  reportSources=seaSourceRows.all();
   const snaps = new Map<string, { capacity: number; country: string; level: string; lines: Map<string, number> }>();
   for (const s of h.snapshots) { if (s.capturedWeek !== s.week) continue; const k = `${s.employeeId}:${s.week}`; const e = snaps.get(k) ?? { capacity: s.capacityHours, country: s.country, level: s.level, lines: new Map() }; if (s.engagementCode && s.forecastHours) e.lines.set(s.engagementCode, (e.lines.get(s.engagementCode) ?? 0) + s.forecastHours); snaps.set(k, e); }
   const act = new Map<string, number>(), actCodes = new Map<string, string[]>(); for (const a of actuals) { act.set(`${a.employeeId}:${a.engagementCode}:${a.week}`, a.actualHours); const k = `${a.employeeId}:${a.week}`; actCodes.set(k, [...(actCodes.get(k) ?? []), a.engagementCode]); }

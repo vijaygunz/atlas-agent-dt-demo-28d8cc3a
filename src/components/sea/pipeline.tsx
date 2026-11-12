@@ -1,3 +1,4 @@
+import { seaSourceRows } from '@/data/sea-source-store';
 import { useMemo, useState } from 'react';
 import { useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -20,7 +21,7 @@ import { SEA_BOOKING_STATUSES, type SeaBookingStatus } from '@/data/sea-bookings
 import type { SeaRole } from '@/data/sea-role-types';
 import { seaEngagementRows, seaRoleCandidates, assignSeaRole, setSeaWinBand, isHistoryRole, rolesFlaggedForHiring } from '@/data/sea-pipeline';
 import { formatDate, formatNumber } from '@/locales/i18n';
-import { EmptyState, StatusChip } from './standards';
+import { EmptyState, StatusChip, ExportMenu } from './standards';
 import { RoleEditor } from './role-pipeline';
 import { SeaScheduleUpload } from './schedule-upload';
 import { cn } from '@/lib/utils';
@@ -28,7 +29,7 @@ import { cn } from '@/lib/utils';
 const d=(s:string)=>s?formatDate(s,{day:'numeric',month:'short',year:'2-digit'}):'—';
 
 export function SeaPipeline(){
- const v=[seaSettingsStore.useVersion(),seaRoleEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion()].join('.');
+ const v=[seaSourceRows.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion()].join('.');
  const {seaFilters={}}=useSearch({from:'/sea'}),key=JSON.stringify(seaFilters);
  const scope=useMemo(()=>seaScope(seaFilters),[key,v]);
  const [bands,setBands]=useState<SeaBookingStatus[]>([]),[history,setHistory]=useState(false),[open,setOpen]=useState<Set<string>>(new Set()),[picked,setPicked]=useState<Set<string>>(new Set()),[bulkBand,setBulkBand]=useState<SeaBookingStatus>('Sold'),[assign,setAssign]=useState<SeaRole|null>(null),[edit,setEdit]=useState<SeaRole|null>(null);
@@ -45,7 +46,7 @@ export function SeaPipeline(){
    <div className="rounded-md border-2 border-sea-over bg-card px-3 py-2"><span className="block text-xs font-medium">Open roles on Sold projects</span><span className="block text-xl font-semibold tabular-nums">{formatNumber(all.filter(r=>r.winBand==='Sold').reduce((s,r)=>s+r.openRoles,0))}</span>{recruitment&&<span className="text-xs">{formatNumber(rolesFlaggedForHiring(scope.opportunities as never))} roles flagged for hiring</span>}</div></div>
   <div className="flex flex-wrap items-center gap-2">
    <span className="text-xs text-muted-foreground">Win band:</span>{SEA_BOOKING_STATUSES.map(b=><button key={b} type="button" onClick={()=>setBands(bands.includes(b)?bands.filter(x=>x!==b):[...bands,b])} aria-pressed={bands.includes(b)} className={cn('rounded-full',!bands.includes(b)&&bands.length>0&&'opacity-50')}><StatusChip status={b}/></button>)}{bands.length>0&&<Button size="sm" variant="ghost" onClick={()=>setBands([])}>Clear</Button>}
-   <label className="ml-auto flex items-center gap-2 text-xs"><Switch checked={history} onCheckedChange={setHistory} aria-label="Show history"/>Show history</label><SeaScheduleUpload kind="roles"/>
+   <label className="ml-auto flex items-center gap-2 text-xs"><Switch checked={history} onCheckedChange={setHistory} aria-label="Show history"/>Show history</label><SeaScheduleUpload kind="roles"/><ExportMenu rows={rows.flatMap(r=>r.opportunity.roles.filter(role=>history||!isHistoryRole(role)).map(role=>({r,role})))} filename="atlas-sea-pipeline" columns={[{label:'Code',value:x=>x.r.code},{label:'Project',value:x=>x.r.name},{label:'Win band',value:x=>x.r.winBand},{label:'Role',value:x=>x.role.name},{label:'Level',value:x=>x.role.level},{label:'Status',value:x=>x.role.status},{label:'Start',value:x=>d(x.role.start)},{label:'End',value:x=>d(x.role.end)},{label:'Hours per week',value:x=>x.role.hoursPerWeek}]}/>
   </div>
   {picked.size>0&&<div role="region" aria-label="Change win band" className="sticky top-2 z-10 flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-2 text-sm shadow"><span>{picked.size} engagement{picked.size>1?'s':''} selected</span><Select value={bulkBand} onValueChange={x=>setBulkBand(x as SeaBookingStatus)}><SelectTrigger className="w-36" aria-label="New win band"><SelectValue/></SelectTrigger><SelectContent>{SEA_BOOKING_STATUSES.map(b=><SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent></Select><Button size="sm" onClick={()=>run(()=>{setSeaWinBand([...picked],bulkBand);setPicked(new Set());},`Win band set to ${bulkBand}`)}>Change win band</Button><Button size="sm" variant="ghost" onClick={()=>setPicked(new Set())}>Cancel</Button></div>}
   {!rows.length?<EmptyState message="No engagements match these filters."/>:<div className="overflow-x-auto"><div className="min-w-[1000px]">

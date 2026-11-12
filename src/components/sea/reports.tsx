@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { commencingLabel, startOfWeek } from '@/data/calendar';
+import { seaSourceRows } from '@/data/sea-source-store';
 import { seaSettingsStore } from '@/data/sea-settings';
 import { seaImportBatches } from '@/data/sea-upload-apply';
 import {
@@ -43,14 +44,14 @@ function defaultValue(kind: PeriodKind) {
 
 export function SeaReports() {
   const { seaFilters = {} } = useSearch({ from: '/sea' });
-  const v1 = seaImportBatches.useVersion(), v2 = seaSettingsStore.useVersion(); seaReportSchedules.useVersion(); seaSentReports.useVersion();
+  const sourceVersion=seaSourceRows.useVersion();const v1 = seaImportBatches.useVersion(), v2 = seaSettingsStore.useVersion(); seaReportSchedules.useVersion(); seaSentReports.useVersion();
   const [report, setReport] = useState<SeaReportId>('utilisation'), [kind, setKind] = useState<PeriodKind>('period'), [value, setValue] = useState(() => defaultValue('period'));
   const [custom, setCustom] = useState({ from: '', to: '' }), [dim, setDim] = useState<SeaReportDim>('country'), [drill, setDrill] = useState<DrillStep[]>([]);
   const [result, setResult] = useState<ReportResult | null>(null), [scheduleOpen, setScheduleOpen] = useState(false), [preview, setPreview] = useState<{ title: string; when: string; rangeLabel: string; recipients: SentRecipient[] } | null>(null);
   const range = useMemo(() => periodRange(kind, value, custom), [kind, value, custom.from, custom.to, v2]);
   const fKey = JSON.stringify(seaFilters);
   useEffect(() => { setDrill([]); }, [report, fKey, range.from, range.to]);
-  useEffect(() => { setResult(null); const t = setTimeout(() => setResult(runSeaReport(report, range, seaFilters, dim, drill)), 30); return () => clearTimeout(t); }, [report, range.from, range.to, dim, JSON.stringify(drill), fKey, v1]);
+  useEffect(() => { setResult(null); const t = setTimeout(() => setResult(runSeaReport(report, range, seaFilters, dim, drill)), 30); return () => clearTimeout(t); }, [report, range.from, range.to, dim, JSON.stringify(drill), fKey, v1,sourceVersion]);
   useEffect(() => { const run = () => { const added = processDueReportRuns(); if (added.length) toast.success(`${added.length} scheduled report run${added.length > 1 ? 's' : ''} added to Sent reports`); }; const t = setTimeout(run, 500), i = setInterval(run, 60000); return () => { clearTimeout(t); clearInterval(i); }; }, []);
   const meta = SEA_REPORTS.find(r => r.id === report)!;
   const drillInto = (row: ReportRow) => { const next = [...drill, { dim, key: row.key, label: row.label }], used = new Set(next.map(s => s.dim)); setDrill(next); setDim(DIMS.find(d => !used.has(d.id))?.id ?? dim); };
