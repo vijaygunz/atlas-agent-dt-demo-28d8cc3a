@@ -295,8 +295,8 @@ export function AppShell({
   }
 
   function switchPersona(id: string) {
-    // Tear down the old screen before the session broadcast so it never re-renders as the new persona.
-    void navigate({ to: landingForProfile(id) }).finally(() => startTransition(() => signIn(id)));
+    // Session must change first (route guards read it); the transition lets React drop the old screen instead of re-rendering it eagerly.
+    startTransition(() => { signIn(id); void navigate({ to: landingForProfile(id) }); });
   }
 
   const brand = (
