@@ -3831,5 +3831,13 @@
   "copy_255d786e7c0b7e3c": "Templates, review drafts, upload history and eligible undo",
   "copy_6566838d1d932634": "Person profile · Atlas SEA",
   "copy_ca8d03bc19bd49ad": "Person profile",
-  "copy_adc1b9cc68b46560": "Select all ({{value0}})"
+  "copy_adc1b9cc68b46560": "Select all ({{value0}})",
+  "copy_d119a8306e26105f": "Weeks: ",
+  "copy_0db6a0a3bbfd6e3b": "Data size",
+  "copy_28bfeeca3d4d6a2a": "Demo keeps every baseline person, project and edge case. Scale test loads the full 3,000-person set from the same seed.",
+  "copy_5077a2b6b7cc9d06": "Loading ",
+  "copy_0c979e9e5f541a19": "Loading SEA data · ",
+  "copy_dee82cf50f327f84": " open",
+  "copy_4ec4131d55846525": "Demo (500)",
+  "copy_7917d2525feaac4e": "Scale test (3,000)"
 }
