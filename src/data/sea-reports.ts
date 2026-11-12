@@ -143,10 +143,10 @@ function columns(report: SeaReportId): ReportColumn[] {
 function derive(report: SeaReportId, m: Record<string, number>, n: { pairs: number; people: number; weeks: number }): Record<string, number | null> {
   const pct = (a: number, b: number) => b > 0 ? r1(a / b * 100) : null, v: Record<string, number | null> = {};
   for (const [k, x] of Object.entries(m)) v[k] = r1(x);
-  if (report === 'utilisation') { v.actualPct = pct(m.actual ?? 0, m.capacityPast ?? 0); v.forecastPct = pct(m.forecast ?? 0, m.capacity ?? 0); if (!m.capacity) { v.capacity = null; v.actualPct = null; v.forecastPct = null; } }
-  if (report === 'forecast-actual') { v.variance = r1((m.actual ?? 0) - (m.forecast ?? 0)); v.variancePct = pct((m.actual ?? 0) - (m.forecast ?? 0), m.forecast ?? 0); }
-  if (report === 'assignments') v.assignments = n.pairs;
-  if (report === 'availability') { const std = getRegionProfile('SEA').standardWeekHours || 40; v.fte = n.weeks ? r1((m.free ?? 0) / std / n.weeks) : 0; v.people = n.people; v.benchPct = pct(m.bench ?? 0, n.people * n.weeks); }
+  if (report === 'utilisation') { v['actualPct'] = pct(m['actual'] ?? 0, m['capacityPast'] ?? 0); v['forecastPct'] = pct(m['forecast'] ?? 0, m['capacity'] ?? 0); if (!m['capacity']) { v['capacity'] = null; v['actualPct'] = null; v['forecastPct'] = null; } }
+  if (report === 'forecast-actual') { v['variance'] = r1((m['actual'] ?? 0) - (m['forecast'] ?? 0)); v['variancePct'] = pct((m['actual'] ?? 0) - (m['forecast'] ?? 0), m['forecast'] ?? 0); }
+  if (report === 'assignments') v['assignments'] = n.pairs;
+  if (report === 'availability') { const std = getRegionProfile('SEA').standardWeekHours || 40; v['fte'] = n.weeks ? r1((m['free'] ?? 0) / std / n.weeks) : 0; v['people'] = n.people; v['benchPct'] = pct(m['bench'] ?? 0, n.people * n.weeks); }
   return v;
 }
 function periodKey(week: string, range: ReportRange) { return rangeWeeks(range).length > 13 ? week.slice(0, 7) : week; }

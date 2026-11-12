@@ -82,7 +82,7 @@ export function SeaReports() {
   </div>;
 }
 
-function ReportTable({ result, onDrill, compact }: { result: ReportResult | { columns: ReportColumn[]; rows: ReportRow[]; total: ReportRow; dim?: SeaReportDim }; onDrill?: (r: ReportRow) => void; compact?: boolean }) {
+function ReportTable({ result, onDrill, compact }: { result: ReportResult | { columns: ReportColumn[]; rows: ReportRow[]; total: ReportRow; dim?: SeaReportDim }; onDrill?: ((r: ReportRow) => void) | undefined; compact?: boolean }) {
   const shown = result.rows.slice(0, compact ? 10 : 500);
   return <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[640px] text-xs">
     <thead><tr className="border-b border-border bg-muted/40"><th className="px-2 py-2 text-left font-medium">{DIMS.find(d => d.id === result.dim)?.label ?? 'Group'}</th>{result.columns.map(c => <th key={c.key} className="px-2 py-2 text-right font-medium">{c.label}</th>)}</tr></thead>

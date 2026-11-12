@@ -28,6 +28,6 @@ it('scheduled weekly utilisation report previews one email per recipient and rec
 it('drill-down rows add up to the parent total', () => {
   const range = relativeRange('previous-week'), top = runSeaReport('forecast-actual', range, {}, 'country');
   const sg = top.rows.find(r => r.key === 'Singapore')!, down = runSeaReport('forecast-actual', range, {}, 'employee', [{ dim: 'country', key: 'Singapore', label: 'Singapore' }]);
-  expect(down.total.values.forecast).toBeCloseTo(sg.values.forecast!, 0);
+  expect(down.total.values['forecast']).toBeCloseTo(sg.values['forecast']!, 0);
   const t0 = performance.now(); runSeaReport('availability', periodRange('fy', fyStartFor(new Date().toISOString().slice(0, 10))), {}, 'country'); console.log('fy availability ms', Math.round(performance.now() - t0));
 }, 60000);
