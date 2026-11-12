@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add SEA leadership/weekly briefings, current-page summaries, editable never-sent drafts and PDF/text export; reconcile headline numbers to overview.
+- [x] Add SEA leadership/weekly briefings, five/six-line current-page summaries on Dashboard, Capacity, Pipeline and Reports, editable partner/practitioner drafts and PDF/text export. Three briefing tests plus three Ask tests pass; live Thailand brief matches overview headlines, period figures match Reports, four summary buttons and copy/edit flows verified. PDF is one page with 14 source links; mail opens only the user's mail app, never sends. Unavailable historic count changes are explicitly not estimated; existing overview includes region-wide unassigned-role risks, labelled in the brief. English fallback for new copy.
 
 - [x] Add SEA Ask Atlas top-bar drawer/Ctrl+K, ten read-only selector tools, anonymous AI requests, linked sources, role starters, audit and deterministic fallback. Three tests pass; live AI and fallback return one Vietnam SAP BTP match (minimum 32h/week) and Thailand 81.4% actual / 82.3% forecast, with people/project shortfalls reconciling to Reports. Source links pre-fill Skill Search and Reports; tablet drawer checked with no page errors. Uses supported TanStack backend/Lovable AI rather than Edge Functions; role restrictions remain prototype-only and new copy uses English fallback.
 
