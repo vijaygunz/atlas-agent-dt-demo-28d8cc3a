@@ -17,7 +17,7 @@ import { UploadReviewDialog } from './upload-review';
 import { seaUploadDrafts,discardUploadDraft,reviewLabel,type UploadDraft } from '@/data/sea-upload-review';
 import { toast } from 'sonner';
 import { getRefreshRuns,getSeededUploads,REFRESH_SOURCES } from '@/data/sea-refresh-history';
-const time=(n:number)=>formatDate(new Date(n),{dateStyle:'medium',timeStyle:'short'});
+const time=(n:number)=>formatDate(new Date(n),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Singapore'})+' SGT';
 export function SeaDataArea(){
  seaSourceBatches.useVersion();seaImportBatches.useVersion();seaSourceRows.useVersion();seaUploadDrafts.useVersion();
  const drafts=seaUploadDrafts.all(),[resume,setResume]=useState<UploadDraft|null>(null);
