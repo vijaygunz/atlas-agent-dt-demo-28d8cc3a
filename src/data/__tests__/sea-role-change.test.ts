@@ -14,8 +14,8 @@ afterEach(()=>{clear();switchRegion('AP');});
 const now=startOfWeek(new Date()).toISOString().slice(0,10),wk=(n:number)=>new Date(Date.parse(now)+n*604800000).toISOString().slice(0,10);
 const role=(id:string)=>getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===id)!;
 function filledRole(){
- const r=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.status==='open'&&r.hoursPerWeek===8&&!r.assignedPersonId)!;
- saveSeaRole({...r,start:wk(-3),end:wk(4),bookingStatus:'Sold'});
+ const r=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.status==='open'&&!r.assignedPersonId)!;
+ saveSeaRole({...r,hoursPerWeek:8,start:wk(-3),end:wk(4),bookingStatus:'Sold'});
  const p=getSeaData().practitioners.find(p=>p.levelBand===r.level&&p.status==='active')!;
  assignSeaRole(r.id,p.employeeId);return {id:r.id,person:p.employeeId};
 }
