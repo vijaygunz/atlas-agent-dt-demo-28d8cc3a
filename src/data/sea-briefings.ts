@@ -16,7 +16,12 @@ export interface BriefLine {text:string;page:BriefPage;search:{seaFilters:SeaFil
 export interface SeaBriefing {title:string;scope:string;asOf:string;sections:{title:string;lines:BriefLine[]}[];numbers?:OverviewNumbers}
 export function scopeLabel(f:SeaFilters){return Object.entries(f).filter(([,v])=>v?.length).map(([k,v])=>`${k}: ${v?.join(', ')}`).join(' · ')||'All SEA';}
 export function briefingText(b:SeaBriefing){return [b.title,b.scope,`Data as of ${b.asOf}`,...b.sections.flatMap(s=>[s.title,...s.lines.map(l=>l.text)])].join('\n');}
+const briefCache=new Map<string,SeaBriefing>();
 export function buildSeaBriefing(kind:'weekly'|'leadership',filters:SeaFilters={},now=new Date()):SeaBriefing{
+ const key=`${kind}|${JSON.stringify(filters)}|${now.toISOString().slice(0,13)}|${seaChangeHistory.all().length}`;const hit=briefCache.get(key);if(hit)return hit;
+ const b=buildSeaBriefingRaw(kind,filters,now);if(briefCache.size>20)briefCache.clear();briefCache.set(key,b);return b;
+}
+function buildSeaBriefingRaw(kind:'weekly'|'leadership',filters:SeaFilters,now:Date):SeaBriefing{
  const s=seaScope(filters),ids=new Set(s.people.map(p=>p.id)),rows=seaSupplyRows(s.people,s.bookings,now),alerts=getSeaAlerts(undefined,{asOf:now}).filter(a=>!a.employeeId||ids.has(a.employeeId));
  const n=overviewNumbers(rows,actualSeries(ids,'country'),forecastSeries(rows,'country'),s.opportunities,alerts,a=>seaAlertAgeDays(a,now.getTime()),'country');
  const cur=currentFyPeriod(now.toISOString().slice(0,10)),range=periodRange('period',`${cur.fy}|${cur.n}`),previous=periodRange('custom','',{from:new Date(Date.parse(range.from)-28*86400000).toISOString().slice(0,10),to:new Date(Date.parse(range.from)-86400000).toISOString().slice(0,10)});
@@ -38,4 +43,5 @@ export function buildPageSummary(page:BriefPage,filters:SeaFilters,texts:string[
 export function reportSummary(r:ReportResult){return [`${r.range.label} · ${r.dim} · ${r.rows.length} visible groups.`,...r.columns.slice(0,4).map(c=>`${c.label}: ${r.total.values[c.key]??'not available'}${c.unit?` ${c.unit}`:''}.`),'Totals reflect the selected report, date range, filters and drill-down.'];}
 export function practitionerDraft(filters:SeaFilters){const s=seaScope(filters),ids=new Set(s.people.map(p=>p.employeeId)),drafts=draftFollowUps(leakageRows(leakageRange('period'),ids));return drafts.map(d=>({id:d.employeeId,name:d.name,subject:d.subject,body:d.body}));}
 export function partnerDraft(b:SeaBriefing){return {subject:`${b.title} · SEA`,body:`Dear Partners,\n\n${briefingText(b)}\n\nSuggested actions are for review, not confirmed staffing decisions.\n\nKind regards,\n${getPersona()?.name??'SEA Scheduling'}`};}
-export function summariseChangesNames(text:string){for(const p of getSeaData().practitioners)text=text.replaceAll(`[[${p.id}]]`,p.name);return text;}
+let nameMap:Map<string,string>|null=null,nameSrc:unknown=null;
+export function summariseChangesNames(text:string){if(!text.includes('[['))return text;const list=getSeaData().practitioners;if(!nameMap||nameSrc!==list){nameMap=new Map(list.map(p=>[p.id,p.name]));nameSrc=list;}const m=nameMap;return text.replace(/\[\[(.*?)\]\]/g,(all,id:string)=>m.get(id)??all);}
