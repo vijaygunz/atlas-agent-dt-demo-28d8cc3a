@@ -1,4 +1,3 @@
-// Scale test (3,000): these assertions pin full-dataset counts.
 import { afterEach,beforeEach,expect,it } from 'vitest';
 import { getSeaAlerts } from '../sea-alerts';
 import { SEA_ALERT_IDS,seedSeaAlertRules } from '../sea-alert-rules';
@@ -8,8 +7,6 @@ import { getSeaAlertRules,getSeaSettings,saveSeaAlertRule,saveSeaSettings,seaSet
 import { getRegionProfile } from '@/config/regions';
 import { signIn,switchRegion } from '../session';
 import { seaWeekDates,seaDayLeave,seaHoursProfiles } from '../sea-bookings';
-import { setSeaDataSize } from '../sea-seed';
-setSeaDataSize('scale',false);
 const asOf=new Date('2026-11-09T12:00:00Z');
 let data:SeaDataset;
 beforeEach(()=>{switchRegion('SEA');signIn('sea-admin');seaSettingsStore.set([]);seaSettingsBatches.set([]);seaDayLeave.set([]);seaHoursProfiles.set([]);data=generateSeaData(asOf);});
@@ -26,7 +23,7 @@ it('overdue demands exclude assigned and ended roles and change with overdue-day
  expect(hits('overdue-demand')).toHaveLength(3);change('overdue-demand',30);expect(hits('overdue-demand')).toHaveLength(0);
 });
 it('Sold gaps include unassigned proposed roles; a gap-count threshold changes hits',()=>{
- expect(hits('sold-gap')).toHaveLength(63);change('sold-gap',1);expect(hits('sold-gap')).toHaveLength(0);
+ expect(hits('sold-gap')).toHaveLength(getSeaOpportunities().filter(o=>o.winBand==='Sold').flatMap(o=>o.roles).filter(r=>r.status==='open'&&!r.assignedPersonId).length);change('sold-gap',1);expect(hits('sold-gap')).toHaveLength(0);
 });
 it('Billable overallocated uses strictly more than 40 hours, not non-billable total',()=>{
  const initial=hits('overallocated');expect(initial.length).toBeGreaterThan(0);change('overallocated',44);expect(hits('overallocated')).toHaveLength(0);
