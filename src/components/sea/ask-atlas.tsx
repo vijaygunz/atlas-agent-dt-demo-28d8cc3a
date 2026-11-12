@@ -34,6 +34,7 @@ export function SeaAskAtlas(){
  function findRole(){if(!snapshot)return;const rows=openRolesFor(snapshot.person);addQuick(`Roles for ${snapshot.person.name}`,{answer:`${rows.length} open roles, prioritised by level and Sold status. Review fit in Pipeline before proposing.`,tables:[{title:'Potential open roles',columns:['Project','Role','Level','h/week','Win band'],rows:rows.map(x=>[`[[${x.role.engagementId}]]`,x.role.name,x.role.level,x.role.hoursPerWeek,x.winBand])}],sources:[{page:'pipeline',detail:'Open roles by person level',filters:{seaFilters:{level:[snapshot.person.levelBand]}}}],asOf:new Date().toLocaleString('en-SG'),tools:['open_roles']});}
  async function submit(value:string){if(busy||!value.trim())return;setBusy(true);setQuestion('');
   if(role==='SEA RM Lead'&&/weekly sea update|leadership brief/i.test(value)){generateBrief(/leadership/i.test(value)?'leadership':'weekly');return;}
+  setSnapshot(null);setBrief(null);
   let mode='off',intro='',followups=[...starters],plan=parseSeaAsk(value),evidence:SeaAskEvidence={answer:'This data is not available. Try a question about people, schedules, utilisation, alerts, or open roles.',tables:[],sources:[],asOf:'No source was read.',tools:[]};
   try{
    const safe=anonymiseSeaQuestion(value);
