@@ -64,7 +64,7 @@ export function SeaOverview() {
   }, [d, split]);
   if (!view) return <LoadingState/>;
   const { n } = view, lines = split && ['All', ...view.keys];
-  const cellPct = (c: { pct: number }) => `color-mix(in oklab, var(--sea-over) ${Math.min(100, c.pct * 2)}%, transparent)`;
+  const cellPct = (c: { pct: number }) => `color-mix(in oklab, var(--sea-over) ${Math.min(24, c.pct / 2)}%, transparent)`;
   return <div className="space-y-4">
     <section aria-label="Summary" className="rounded-md border border-border bg-card p-3"><h2 className="mb-1 text-sm font-semibold">How SEA is doing</h2><ul className="list-disc space-y-0.5 pl-5 text-sm">{overviewSummary(n).map(s => <li key={s}>{s}</li>)}</ul></section>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
