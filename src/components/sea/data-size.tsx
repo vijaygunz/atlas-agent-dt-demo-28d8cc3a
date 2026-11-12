@@ -14,7 +14,7 @@ export function SeaDataSizeSetting({ compact = false }: { compact?: boolean }) {
     if (size === current || switching) return;
     setSwitching(size);
     // Let the loading state paint before the reload starts rebuilding data.
-    window.setTimeout(() => setSeaDataSize(size), 50);
+    window.setTimeout(() => setSeaDataSize(size), 400);
   };
   return <div className="space-y-2" aria-busy={!!switching}>
     {!compact && <h2 className="font-semibold">Data size</h2>}
