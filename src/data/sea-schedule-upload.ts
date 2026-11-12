@@ -1,3 +1,4 @@
+import { SEA_LEVELS, seaLevel, SEA_LEVEL_WARNING } from './sea-levels';
 import { getSeaData,type SeaDataset } from './sea-seed';
 import { getSeaSettings } from './sea-settings';
 import { seaCapacityDays,SEA_BOOKING_STATUSES } from './sea-bookings';
@@ -48,6 +49,8 @@ export function validateUploadSheet(sheet:UploadSheet,mapping:UploadMapping,asOf
   if(!activities.includes(value('Activity Type')))add('Error',r,index('Activity Type'),value('Activity Type'),'Choose an activity type configured in SEA Admin.');
   if(!(SEA_BOOKING_STATUSES as readonly string[]).includes(value('Booking Status')))add('Error',r,index('Booking Status'),value('Booking Status'),'Use Sold, High Win, Medium Win or Low Win.');
   if(p&&value('Practitioner Name')&&normal(value('Practitioner Name'))!==normal(p.name))add('Warning',r,index('Practitioner Name'),value('Practitioner Name'),`Use ${p.name}, matching the Employee ID.`);
+  if(value('Level')){const level=seaLevel(value('Level'));if(level!==value('Level'))add('Warning',r,index('Level'),'Intern',SEA_LEVEL_WARNING);if(!(SEA_LEVELS as readonly string[]).includes(level))add('Error',r,index('Level'),value('Level'),'Use '+SEA_LEVELS.join(', ')+'.');}
+  if(/\bGraduate\b/i.test(value('Role')))add('Warning',r,index('Role'),'Intern',SEA_LEVEL_WARNING);
   let cells=weeks;
   if(range){
    const start=value('Start Date'),end=value('End Date');

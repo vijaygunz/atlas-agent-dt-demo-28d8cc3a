@@ -1,3 +1,4 @@
+import { seaLevelOrder } from './sea-levels';
 /** SEA Capacity & Bench: hour-based supply selectors over shared SEA weekly capacity; remarks overlay with history. */
 import { getRegionProfile } from '@/config/regions';
 import { benchAgeBand, BENCH_AGE_BANDS } from './definitions';
@@ -61,7 +62,7 @@ export function supplyTotals(rows:readonly SeaSupplyRow[]){
  return {available:Math.round(rows.reduce((s,r)=>s+r.freeHours,0)/std*10)/10,'part-time':count('part-time'),bench:count('bench'),'bench-over':count('bench-over'),upcoming:count('upcoming'),partial:count('partial')} as Record<SupplyTile,number>;
 }
 export function benchMatrix(rows:readonly SeaSupplyRow[]){
- const levels=[...new Set(rows.map(r=>r.person.levelBand))].sort(),countries=[...new Set(rows.map(r=>r.person.homeCountry))].sort();
+ const levels=[...new Set(rows.map(r=>r.person.levelBand))].sort(seaLevelOrder),countries=[...new Set(rows.map(r=>r.person.homeCountry))].sort();
  const cells=levels.flatMap(level=>countries.map(country=>{const heads=rows.filter(r=>r.person.levelBand===level&&r.person.homeCountry===country),bench=heads.filter(r=>r.onBench);return {level,country,heads:heads.length,bench:bench.length,pct:heads.length?Math.round(bench.length/heads.length*1000)/10:0,people:bench.map(r=>r.person.id)};}));
  return {levels,countries,cells};
 }

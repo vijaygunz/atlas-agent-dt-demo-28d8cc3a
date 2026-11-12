@@ -8,13 +8,13 @@ import { Label } from '@/components/ui/label';
 import { X, Search, Save, Play, Trash2 } from 'lucide-react';
 import { formatNumber } from '@/locales/i18n';
 import { SEA_COUNTRIES } from '@/config/regions';
-import { GRADES } from '@/data/types';
+import { SEA_LEVELS, seaLevel } from '@/data/sea-levels';
 import { workforceOfferings } from '@/data/workforce-org';
 import { emptySeaSkillFilters, parseSkillList, runSeaSkillSearch, SEA_LANGUAGES, SEA_SKILL_CATALOGUE, saveSeaSkillSearch, seaSkillSearches, type SeaSkillFilters, type SeaSkillResult } from '@/data/sea-skill-search';
 import { EmptyState, ExportMenu, LoadingState, type ExportColumn } from './standards';
 import { cn } from '@/lib/utils';
 
-const LEVELS = ['Graduate', ...GRADES];
+const LEVELS = SEA_LEVELS;
 const EXPORT: ExportColumn<SeaSkillResult>[] = [
   { label: 'Name', value: r => r.person.name }, { label: 'Employee ID', value: r => r.person.employeeId }, { label: 'Level', value: r => r.person.levelBand ?? r.person.grade },
   { label: 'Country', value: r => r.person.country }, { label: 'Offering', value: r => r.offering }, { label: 'Languages', value: r => r.languages.join(', ') },
@@ -53,7 +53,7 @@ export function SeaSkillSearch() {
           <Button className="ml-auto" onClick={() => setRan(structuredClone(f))}><Search className="size-4"/>Search</Button><Button variant="outline" onClick={() => { setF(emptySeaSkillFilters()); setRan(null); }}>Reset</Button></div>
       </div>
       <aside className="space-y-2 rounded-md border border-border bg-card p-3"><h2 className="text-sm font-semibold">Saved searches</h2><div className="flex gap-1"><Input aria-label="Search name" placeholder="Name this search" className="h-8 text-xs" value={name} onChange={e => setName(e.target.value)}/><Button size="sm" disabled={!f.terms.length} onClick={() => { saveSeaSkillSearch(name, f); setName(''); toast.success('Search saved'); }}><Save className="size-4"/>Save</Button></div>
-        {!saved.length ? <p className="text-xs text-muted-foreground">Saved searches appear here so you can re-run them.</p> : <ul className="space-y-1">{saved.map(s => <li key={s.id} className="flex items-center gap-1 text-xs"><span className="min-w-0 flex-1 truncate" title={s.name}>{s.name} <span className="text-muted-foreground">· {s.filters.terms.length} skills</span></span><Button size="icon" variant="ghost" className="size-7" aria-label={`Re-run ${s.name}`} onClick={() => { setF(structuredClone(s.filters)); setRan(structuredClone(s.filters)); }}><Play className="size-3.5"/></Button><Button size="icon" variant="ghost" className="size-7" aria-label={`Delete ${s.name}`} onClick={() => seaSkillSearches.set(saved.filter(x => x.id !== s.id))}><Trash2 className="size-3.5"/></Button></li>)}</ul>}</aside>
+        {!saved.length ? <p className="text-xs text-muted-foreground">Saved searches appear here so you can re-run them.</p> : <ul className="space-y-1">{saved.map(s => <li key={s.id} className="flex items-center gap-1 text-xs"><span className="min-w-0 flex-1 truncate" title={s.name}>{s.name} <span className="text-muted-foreground">· {s.filters.terms.length} skills</span></span><Button size="icon" variant="ghost" className="size-7" aria-label={`Re-run ${s.name}`} onClick={() => { setF({...structuredClone(s.filters),levels:s.filters.levels.map(seaLevel)}); setRan({...structuredClone(s.filters),levels:s.filters.levels.map(seaLevel)}); }}><Play className="size-3.5"/></Button><Button size="icon" variant="ghost" className="size-7" aria-label={`Delete ${s.name}`} onClick={() => seaSkillSearches.set(saved.filter(x => x.id !== s.id))}><Trash2 className="size-3.5"/></Button></li>)}</ul>}</aside>
     </section>
     {!ran ? <EmptyState title="Start a search" message="Add skills, choose filters, then select Search."/> : !out ? <LoadingState/> : !out.results.length ? <EmptyState message="No one matches. Try Any skill, lower minimum years, or widen the date range."/> : <section aria-label="Skill search results">
       <p role="status" className="mb-2 text-xs text-muted-foreground">{formatNumber(out.results.length)} people of {formatNumber(out.scanned)} · searched in {formatNumber(Math.round(out.ms))} ms{out.results.length > 200 ? ' · showing the top 200 (export includes all)' : ''}</p>

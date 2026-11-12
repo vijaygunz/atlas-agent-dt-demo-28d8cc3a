@@ -1,3 +1,4 @@
+import { seaLevel } from './sea-levels';
 /**
  * SEA Skill Search: bulk keyword search for proposals/BD credentials.
  * Reuses the Talent Search skill catalogue and saved-search store; skill years and
@@ -41,7 +42,7 @@ function getIndex() {
   const byPerson = new Map<string, SeaBooking[]>();
   for (const b of d.allocations) { const l = byPerson.get(b.practitionerId) ?? []; l.push(b); byPerson.set(b.practitionerId, l); }
   const rows = d.practitioners.filter(p => p.status !== 'left').map(p => {
-    const h = hash(p.employeeId), max = MAX_YEARS[p.levelBand === 'Graduate' ? 'Analyst' : p.grade] ?? 5;
+    const h = hash(p.employeeId), max = MAX_YEARS[p.levelBand === 'Intern' ? 'Analyst' : p.grade] ?? 5;
     const skills = new Map<string, number>();
     const add = (s: string, base: number, salt: number) => { if (!skills.has(norm(s))) skills.set(norm(s), Math.max(0.5, Math.min(max, Math.round((base - ((h >>> salt) % 4)) * 2) / 2))); };
     p.skills.forEach((s, i) => add(s, max, i));
@@ -84,7 +85,7 @@ export function runSeaSkillSearch(f: SeaSkillFilters): { results: SeaSkillResult
   const results: SeaSkillResult[] = [];
   for (const r of rows) {
     const p = r.person;
-    if (f.levels.length && !f.levels.includes(p.grade) && !f.levels.includes(p.levelBand ?? '')) continue;
+    if (f.levels.length && !f.levels.map(seaLevel).includes(p.levelBand)) continue;
     if (f.countries.length && !f.countries.includes(p.country)) continue;
     if (f.offerings.length && !f.offerings.includes(p.offeringId ?? '')) continue;
     if (langs.length && !langs.every(l => r.languages.some(x => norm(x) === l))) continue;
