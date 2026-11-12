@@ -7,7 +7,7 @@ import { getSeaAlertRules } from './sea-settings';
 import { seaBookingWeekHours, seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
 import type { SeaAlertRule, SeaAlertRuleId } from './sea-alert-rules';
 import type { Practitioner } from './types';
-import { seaBookingEdits, seaTransfers, seaHistoryCacheKeys } from './sea-history-store';
+import { seaBookingEdits, seaTransfers } from './sea-history-store';
 import { seaSourceRows } from './sea-source-store';
 import { seaRoleEdits } from './sea-opportunities';
 import { seaImportedRoles, seaImportedBands } from './sea-import-store';
@@ -25,7 +25,7 @@ export interface SeaAlert {
 export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{asOf?:Date;data?:SeaDataset;rules?:SeaAlertRule[]}={}):SeaAlert[]{
  if(options.data||options.rules)return computeSeaAlerts(filter,options);
  const asOf=options.asOf??new Date(),day=asOf.toISOString().slice(0,10);
- const deps=[seaSourceRows.all(),seaBookingEdits.all(),seaTransfers.all(),seaRoleEdits.all(),seaImportedRoles.all(),seaImportedBands.all(),seaSettingsStore.all(),seaHistoryCacheKeys()];
+ const deps=[seaSourceRows.all(),seaBookingEdits.all(),seaTransfers.all(),seaRoleEdits.all(),seaImportedRoles.all(),seaImportedBands.all(),seaSettingsStore.all()];
  if(!regionCache||regionCache.day!==day||deps.some((d,i)=>d!==regionCache!.deps[i])){
    const value=computeSeaAlerts(()=>true,{asOf});
    regionCache={deps,day,value,people:new Map(getSeaData().practitioners.map(p=>[p.employeeId,p]))};
