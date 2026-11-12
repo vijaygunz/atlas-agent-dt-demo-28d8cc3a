@@ -108,12 +108,15 @@ function computeSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{asO
 export function mergeSeaAlerts(raw:readonly SeaAlert[]):SeaAlert[]{
  const groups=new Map<string,SeaAlert>();
  for(const a of raw){
-   const subject=a.employeeId??a.roleId??a.id,engKey=[...a.engagementIds].sort().join('+'),key=`${a.ruleId}|${subject}|${engKey}`;
+   // Day/week capacity checks merge per person across their concurrent engagements; others stay per engagement set.
+   const perPerson=a.ruleId==='overlap'||a.ruleId==='leave-holiday';
+   const subject=a.employeeId??a.roleId??a.id,engKey=perPerson?'':[...a.engagementIds].sort().join('+'),key=`${a.ruleId}|${subject}|${engKey}`;
    const occ={week:a.week,weekCommencing:a.weekCommencing,...(a.date?{date:a.date}:{})};
    const g=groups.get(key);
    if(!g){groups.set(key,{...a,id:`sea-alert-${a.ruleId}-${subject}${engKey?`-${engKey}`:''}`,occurrences:[occ],weeks:[a.weekCommencing]});continue;}
    if(!g.occurrences.some(o=>o.week===occ.week&&o.date===occ.date))g.occurrences.push(occ);
    if(!g.weeks.includes(a.weekCommencing))g.weeks.push(a.weekCommencing);
+   for(const id of a.engagementIds)if(!g.engagementIds.includes(id)){g.engagementIds=[...g.engagementIds,id];g.projectNames=[...g.projectNames,a.projectNames[a.engagementIds.indexOf(id)]??'Project not recorded'];}
    if(a.week<g.week){g.week=a.week;g.weekCommencing=a.weekCommencing;}
    if(a.observed>g.observed){g.observed=a.observed;g.text=a.text;}
    if(!a.date)delete g.date;
