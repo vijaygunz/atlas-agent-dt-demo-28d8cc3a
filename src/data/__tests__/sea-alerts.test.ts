@@ -1,5 +1,4 @@
 // Scale test (3,000): these assertions pin full-dataset counts.
-localStorage.setItem('atlas-sea-data-size','scale');
 import { afterEach,beforeEach,expect,it } from 'vitest';
 import { getSeaAlerts } from '../sea-alerts';
 import { SEA_ALERT_IDS,seedSeaAlertRules } from '../sea-alert-rules';
@@ -9,6 +8,8 @@ import { getSeaAlertRules,getSeaSettings,saveSeaAlertRule,saveSeaSettings,seaSet
 import { getRegionProfile } from '@/config/regions';
 import { signIn,switchRegion } from '../session';
 import { seaWeekDates,seaDayLeave,seaHoursProfiles } from '../sea-bookings';
+import { setSeaDataSize } from '../sea-seed';
+setSeaDataSize('scale',false);
 const asOf=new Date('2026-11-09T12:00:00Z');
 let data:SeaDataset;
 beforeEach(()=>{switchRegion('SEA');signIn('sea-admin');seaSettingsStore.set([]);seaSettingsBatches.set([]);seaDayLeave.set([]);seaHoursProfiles.set([]);data=generateSeaData(asOf);});
