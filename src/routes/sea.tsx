@@ -6,6 +6,7 @@ import { getPersona, landingForProfile, useSession } from '@/data/session';
 import { PageHeader, ExportMenu, ShortcutSheet, LoadingState, ErrorPanel } from '@/components/sea/standards';
 import { seaScope, seaOffering } from '@/data/sea-workspace';
 import { seaSettingsStore } from '@/data/sea-settings';
+import { seaSourceRows } from '@/data/sea-source-store';
 export const Route=createFileRoute('/sea')({
  ssr:false,
  validateSearch:(search:Record<string,unknown>):{seaFilters?:SeaFilters}=>search['seaFilters']===undefined?{}:{seaFilters:parseSeaFilters(search['seaFilters'])},

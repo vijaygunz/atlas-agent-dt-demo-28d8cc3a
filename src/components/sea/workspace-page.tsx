@@ -11,7 +11,7 @@ import { SeaPipeline } from './pipeline';
 import { SeaScheduleUpload } from './schedule-upload';
 import { SeaMasterGrid } from './master-grid';
 import { SeaAlertsDashboard } from './alerts-dashboard';
-import { SeaUploadHistory } from './upload-results';
+import { SeaDataArea } from './data-area';
 import { seaImportBatches } from '@/data/sea-upload-apply';
 export function SeaWorkspacePage({page}:{page:SeaPage}) {
  seaImportBatches.useVersion();
@@ -20,7 +20,7 @@ export function SeaWorkspacePage({page}:{page:SeaPage}) {
  if(page==='master-schedule')return <SeaMasterGrid/>;
  if(page==='capacity-bench')return <SeaCapacityBench/>;
  if(page==='dashboard')return <SeaAlertsDashboard/>;
- if(page==='data')return <section className="space-y-4"><h2 className="font-semibold">Uploads</h2><div className="flex flex-wrap gap-2"><SeaScheduleUpload/><SeaScheduleUpload kind="roles"/></div><SeaUploadHistory/></section>;
+ if(page==='data')return <SeaDataArea/>;
  if(page==='pipeline')return <SeaPipeline/>;
  if(page==='skill-search')return <SeaSkillSearch/>;
  if(page==='overview')return <SeaOverview/>;
