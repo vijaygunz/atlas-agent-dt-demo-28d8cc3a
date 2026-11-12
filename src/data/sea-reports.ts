@@ -80,8 +80,8 @@ function context(asOf: Date) {
   ctx = { key, snaps, actuals: act, codeToEng: new Map(d.engagements.map(e => [(e as { engagementCode?: string }).engagementCode ?? e.id, { id: e.id, name: e.name }])), engById: new Map(d.engagements.map(e => [e.id, { code: (e as { engagementCode?: string }).engagementCode ?? e.id, name: e.name }])), bookings, pw: new Map() };
   return ctx;
 }
-function personWeek(p: SeaPractitioner, week: string, asOf: Date): PersonWeek {
-  const c = context(asOf), k = `${p.id}:${week}`, hit = c.pw.get(k); if (hit) return hit;
+function personWeek(c: NonNullable<typeof ctx>, p: SeaPractitioner, week: string, asOf: Date): PersonWeek {
+  const k = `${p.id}:${week}`, hit = c.pw.get(k); if (hit) return hit;
   const current = iso(startOfWeek(asOf)); let out: PersonWeek;
   const snap = week < current ? c.snaps.get(`${p.employeeId}:${week}`) : undefined;
   if (snap) {
@@ -100,11 +100,11 @@ const UNASSIGNED = 'Not project-specific';
 function facts(report: SeaReportId, range: ReportRange, filters: SeaFilters, asOf: Date): Fact[] {
   const scope = seaScope(filters), weeks = rangeWeeks(range), projectOk = (id: string) => !filters.engagement?.length || filters.engagement.includes(id), out: Fact[] = [];
   const bandOk = (b: string) => !filters.bookingStatus?.length || filters.bookingStatus.includes(b), actOk = (a: string) => !filters.activityType?.length || filters.activityType.includes(a);
-  const current = iso(startOfWeek(asOf)), probs = getRegionProfile('SEA').winBands;
+  const current = iso(startOfWeek(asOf)), probs = getRegionProfile('SEA').winBands, c = context(asOf);
   for (const p of scope.people as SeaPractitioner[]) {
     const base = { offering: seaOffering(p.offeringId), employee: p.id, employeeLabel: `${p.name} · ${p.id}` };
     for (const week of weeks) {
-      const pw = personWeek(p, week, asOf), lines = pw.lines.filter(l => projectOk(l.project) && bandOk(l.band) && actOk(l.activity)), f = (project: string, projectLabel: string, m: Record<string, number>, pair?: string) => out.push({ ...base, country: pw.country, project, projectLabel, week, m, ...(pair ? { pair } : {}) });
+      const pw = personWeek(c, p, week, asOf), lines = pw.lines.filter(l => projectOk(l.project) && bandOk(l.band) && actOk(l.activity)), f = (project: string, projectLabel: string, m: Record<string, number>, pair?: string) => out.push({ ...base, country: pw.country, project, projectLabel, week, m, ...(pair ? { pair } : {}) });
       const booked = pw.lines.reduce((s, l) => s + l.hours, 0);
       if (report === 'utilisation') {
         f('', UNASSIGNED, { capacity: pw.capacity, capacityPast: pw.past ? pw.capacity : 0 });
@@ -126,7 +126,7 @@ function facts(report: SeaReportId, range: ReportRange, filters: SeaFilters, asO
     if (r.status !== 'open' || !projectOk(r.engagementId)) continue;
     const band = r.bookingStatus ?? o.winBand; if (!bandOk(band)) continue;
     if (filters.level?.length && !filters.level.includes(r.level)) continue;
-    const eng = context(asOf).engById.get(r.engagementId);
+    const eng = c.engById.get(r.engagementId);
     for (const week of weeks) { if (addDays(week, 6) < r.start || week > r.end) continue;
       out.push({ country: o.country ?? '—', offering: '—', employee: '', employeeLabel: 'Open role (unassigned)', project: r.engagementId, projectLabel: eng?.name ?? o.name, week, m: { [`band:${band}`]: r.hoursPerWeek, total: r.hoursPerWeek, weighted: r.hoursPerWeek * (probs[band] ?? 0) / 100, open: r.hoursPerWeek } }); }
   }
