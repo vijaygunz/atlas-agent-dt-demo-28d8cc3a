@@ -12,18 +12,26 @@ import { askAtlasSeaAI } from '@/lib/sea-ask.functions';
 import { buildSeaBriefing,buildPageSummary,type SeaBriefing } from '@/data/sea-briefings';
 import { BriefingPanel } from './briefing-panel';
 import type { SummaryRequest } from './briefing-controls';
+import { QuickEnquiries, PersonSnapshotCard } from './quick-enquiries';
+import { personSnapshot, quickEvidence, uploadHelp, type PersonSnapshot } from '@/data/sea-quick-ask';
+import { openRolesFor } from '@/data/sea-capacity-bench';
 
 interface Answer {question:string;evidence:SeaAskEvidence;intro:string;mode:string;followups:string[]}
 const destinations:Record<string,'/sea/skill-search'|'/sea/reports'|'/sea/master-schedule'|'/sea/capacity-bench'|'/sea/pipeline'|'/sea/dashboard'|'/sea/data'>={'skill-search':'/sea/skill-search',reports:'/sea/reports','master-schedule':'/sea/master-schedule','capacity-bench':'/sea/capacity-bench',pipeline:'/sea/pipeline',dashboard:'/sea/dashboard',data:'/sea/data'};
 export function SeaAskAtlas(){
  const [open,setOpen]=useState(false),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[answers,setAnswers]=useState<Answer[]>([]);
  const [brief,setBrief]=useState<SeaBriefing|null>(null);
+ const [snapshot,setSnapshot]=useState<PersonSnapshot|null>(null),[snapshotSummary,setSnapshotSummary]=useState('');
  const {seaFilters={}}=useSearch({from:'/sea'}),ask=useServerFn(askAtlasSeaAI),persona=getPersona(),role=persona?.role==='SEA RM Lead'?'SEA RM Lead':persona?.role==='SEA Admin'?'SEA Admin':'Scheduler';
  const starters=SEA_STARTERS[role],bottom=useRef<HTMLDivElement>(null);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(v=>!v);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
  useEffect(()=>{bottom.current?.scrollIntoView({block:'end'});},[answers,busy]);
  useEffect(()=>{const show=(e:Event)=>{const request=(e as CustomEvent<SummaryRequest>).detail,b=buildPageSummary(request.page,request.filters,request.lines);if(request.reportRange)for(const s of b.sections)for(const l of s.lines)l.search.reportRange=request.reportRange;setBrief(b);setOpen(true);};window.addEventListener('sea-page-summary',show);return()=>window.removeEventListener('sea-page-summary',show);},[]);
  function generateBrief(kind:'weekly'|'leadership'){setBusy(true);setOpen(true);setTimeout(()=>{try{const b=buildSeaBriefing(kind,seaFilters);setBrief(b);logSeaAsk(b.title,{answer:'',tables:[],sources:[{page:'overview',filters:{seaFilters},detail:b.scope}],asOf:b.asOf,tools:['overview','utilisation','alerts','change_history']},'deterministic briefing');}finally{setBusy(false);}},30);}
+ function addQuick(label:string,evidence:SeaAskEvidence){logSeaAsk(label,evidence,'deterministic quick enquiry');setAnswers(a=>[...a,{question:label,evidence,intro:'',mode:'deterministic',followups:[...starters]}]);}
+ function runQuick(label:string){setSnapshot(null);setBrief(null);if(label==='Leadership brief'){generateBrief('leadership');return;}setBusy(true);setTimeout(()=>{try{addQuick(label,label==='Upload help'?uploadHelp():quickEvidence(label,seaFilters));}finally{setBusy(false);}},30);}
+ async function showPerson(id:string){setBusy(true);setBrief(null);setSnapshot(null);setTimeout(()=>{const s=personSnapshot(id);if(!s){setBusy(false);return;}setSnapshot(s);setSnapshotSummary(resolveSeaNames(s.summary));logSeaAsk(`Person snapshot [[${id}]]`,s.evidence,'selector snapshot');setBusy(false);void ask({data:{question:`Write a two-line person snapshot for [[${id}]] using only supplied facts.`,role,filters:{employee:[id]},evidence:JSON.stringify(s.evidence)}}).then(r=>{if(r.intro)setSnapshotSummary(resolveSeaNames(r.intro));}).catch(()=>{});},30);}
+ function findRole(){if(!snapshot)return;const rows=openRolesFor(snapshot.person);addQuick(`Roles for ${snapshot.person.name}`,{answer:`${rows.length} open roles, prioritised by level and Sold status. Review fit in Pipeline before proposing.`,tables:[{title:'Potential open roles',columns:['Project','Role','Level','h/week','Win band'],rows:rows.map(x=>[`[[${x.role.engagementId}]]`,x.role.name,x.role.level,x.role.hoursPerWeek,x.winBand])}],sources:[{page:'pipeline',detail:'Open roles by person level',filters:{seaFilters:{level:[snapshot.person.levelBand]}}}],asOf:new Date().toLocaleString('en-SG'),tools:['open_roles']});}
  async function submit(value:string){if(busy||!value.trim())return;setBusy(true);setQuestion('');
   if(role==='SEA RM Lead'&&/weekly sea update|leadership brief/i.test(value)){generateBrief(/leadership/i.test(value)?'leadership':'weekly');return;}
   let mode='off',intro='',followups=[...starters],plan=parseSeaAsk(value),evidence:SeaAskEvidence={answer:'This data is not available. Try a question about people, schedules, utilisation, alerts, or open roles.',tables:[],sources:[],asOf:'No source was read.',tools:[]};
@@ -38,7 +46,9 @@ export function SeaAskAtlas(){
  return <><Button variant="outline" size="sm" aria-label="Ask Atlas SEA" title="Ask Atlas · Ctrl+K" onClick={()=>setOpen(true)} className="h-9 shrink-0 gap-1"><MessageSquare className="size-4"/><span className="hidden md:inline">Ask Atlas</span></Button>
  <Sheet open={open} onOpenChange={setOpen}><SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-[620px]">
   <SheetHeader className="border-b border-border p-4 pr-10"><SheetTitle>Ask Atlas · SEA</SheetTitle><SheetDescription>Read-only · SEA data</SheetDescription></SheetHeader>
+  <div className="border-b border-border p-3"><QuickEnquiries role={role} busy={busy} onPick={runQuick} onPerson={id=>void showPerson(id)} onQuestion={setQuestion}/></div>
   <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+  {snapshot&&<PersonSnapshotCard snapshot={snapshot} summary={snapshotSummary} onClose={()=>setOpen(false)} onFindRole={findRole}/>}
   {role==='SEA RM Lead'&&<div className="flex gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>generateBrief('weekly')}>Weekly SEA update</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>generateBrief('leadership')}>Leadership brief</Button></div>}
   {brief&&<BriefingPanel key={brief.title+brief.asOf+brief.scope} brief={brief} filters={seaFilters}/>}
   {!answers.length&&<div className="space-y-2"><h2 className="text-sm font-medium">Ask a question</h2>{starters.map(q=><Button key={q} variant="outline" className="h-auto w-full justify-start whitespace-normal py-2 text-left text-xs" onClick={()=>void submit(q)}>{q}</Button>)}</div>}
