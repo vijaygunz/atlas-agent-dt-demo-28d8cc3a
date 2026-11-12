@@ -8,6 +8,7 @@ import { weekAt } from './calendar';
 import { createLocalList } from './local-store';
 import { getPersonaId } from './session';
 import { getSeaData, type SeaPractitioner } from './sea-seed';
+import { seaSourceRows } from './sea-source-store';
 import { seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
 import { SEARCH_SKILLS } from './talent-search';
 import { workforceOfferings } from './workforce-org';
@@ -32,9 +33,11 @@ const norm = (s: string) => s.trim().toLowerCase();
 
 export interface SeaSkillProfile { person: SeaPractitioner; skills: Map<string, number>; languages: string[] }
 let index: { data: unknown; rows: SeaSkillProfile[]; byPerson: Map<string, SeaBooking[]> } | null = null;
+let indexedSources:ReturnType<typeof seaSourceRows.all>|undefined;
 function getIndex() {
   const d = getSeaData();
-  if (index?.data === d) return index;
+  if (index?.data === d&&indexedSources===seaSourceRows.all()) return index;
+  indexedSources=seaSourceRows.all();freeCache.clear();
   const byPerson = new Map<string, SeaBooking[]>();
   for (const b of d.allocations) { const l = byPerson.get(b.practitionerId) ?? []; l.push(b); byPerson.set(b.practitionerId, l); }
   const rows = d.practitioners.filter(p => p.status !== 'left').map(p => {
@@ -46,6 +49,7 @@ function getIndex() {
     for (let i = 0; i < 4 + (h % 4); i++) add(SEA_SKILL_CATALOGUE[(h >>> i * 3) % SEA_SKILL_CATALOGUE.length]!, Math.max(1, max - 2 - i), 9 + i);
     const local = LOCAL[p.country] ?? [], languages = ['English', ...local.filter((_, i) => i === 0 || (h >>> (11 + i)) % 3 === 0)];
     if (h % 9 === 0) languages.push(['Japanese', 'Korean', 'Cantonese'][h % 3]!);
+    for(const r of seaSourceRows.all().filter(r=>r.source==='skills'&&r.values['Employee ID']===p.employeeId)){skills.set(norm(r.values['Skill']??''),Number(r.values['Years']));for(const l of (r.values['Languages']??'').split(/[;,]/).map(s=>s.trim()).filter(Boolean))if(!languages.includes(l))languages.push(l);}
     return { person: p, skills, languages };
   });
   index = { data: d, rows, byPerson };

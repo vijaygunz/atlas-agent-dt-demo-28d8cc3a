@@ -6,6 +6,7 @@ import { startOfWeek, weekAt } from './calendar';
 import { getPersona } from './session';
 import { seaBookingEdits, seaChangeHistory, seaTransfers, recordSeaChange, type SeaChangeSource, type SeaTransfer } from './sea-history-store';
 import { getSeaSettings } from './sea-settings';
+import { seaSourceRows } from './sea-source-store';
 
 export interface SeaTimesheetActual { employeeId:string; engagementCode:string; week:string; actualHours:number }
 export interface SeaForecastSnapshot {
@@ -66,7 +67,7 @@ export function getSeaHistory(){
   }
   return history;
 }
-export function getSeaActuals(){const merged=new Map(getSeaHistory().actuals.map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r]));for(const r of seaActualEdits.all())merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);return [...merged.values()];}
+export function getSeaActuals(){const merged=new Map(getSeaHistory().actuals.map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r]));for(const r of seaActualEdits.all())merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);for(const row of seaSourceRows.all().filter(r=>r.source==='actuals')){const v=row.values,r={employeeId:v['Employee ID']??'',engagementCode:v['Engagement Code']??'',week:v['Week']??'',actualHours:Number(v['Actual Hours'])};merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);}return [...merged.values()];}
 export function getSeaForecastSnapshots(){return [...getSeaHistory().snapshots,...seaForecastSnapshots.all()];}
 export function saveSeaActuals(rows:SeaTimesheetActual[]){
   requireEditor();const d=getSeaData();const ids=new Set(d.practitioners.map(p=>p.employeeId)),codes=new Set(d.engagements.map(e=>e.engagementCode));
