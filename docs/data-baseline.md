@@ -241,3 +241,21 @@ It also adds these engagements: **ENG-SCENARIO-BANK "Bank A · delivery programm
 5. **Several Ask Atlas pills give the same utilisation summary** in the no-AI fallback: Who's free?, Project summary, Compare countries and Leadership brief all start with the FY27 P6 utilisation sentence.
 6. **SEA has no transfers or leavers** in the seed data.
 7. **Cantonese and Korean show in the language filter, but nobody speaks them.**
+
+---
+
+## 4. After the SEA lightening (Demo is now the default)
+Checked on 12 Nov 2026 against sections 1.1–1.4. AP sections are unchanged (Lisa still sees 67 people).
+
+| Item | Demo (500) | Scale test (3,000) |
+|---|---|---|
+| People / engagements | 479 / 60 | 3,000 / 250 |
+| Open alerts (dashboard queue = overview tile = summary) | 131 | 450 |
+| Alerts by rule (Demo) | Overdue 23 · Sold gaps 19 · Overallocated 3 · Bench no firm 3 · Extended bench 39 · Multiple soft 25 · High-win starts 7 · Overlapping 11 · Leave/holiday clash 3 | — |
+
+- Every skill, sub-offering, level, country, activity type and win band from 1.2 is still present. Spoken languages are present except Cantonese and Korean, which had no speakers before either.
+- The named people (SEA-100001, -100002, -100003, -100005, -100008, -100073, -100081, -100150, -100231, -102405 Ha Vy Pham) keep identical bookings. ENG-26-1042, -1060 and -1107 are kept.
+- The SAP BTP in Vietnam starter still returns only Ha Vy Pham, with the Skill Search link.
+- All the edge cases are kept: part-time, 3-project people, under 4h a week, bench ages 1 to 10 weeks, over 40 billable hours, part-day leave and contractors. Transfers and leavers stay at 0.
+- Alerts are now one per person or role, per rule and engagement, listing all affected weeks. The old 31,874 came mostly from tiny rounding remainders (e.g. 40.00000005h) counted as overlaps on every day and week.
+- In both sizes, extra concurrent bookings are now mostly Sold, so "multiple soft bookings" is a real exception. The named people keep their original mix.
