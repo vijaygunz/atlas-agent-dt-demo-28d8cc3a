@@ -41,7 +41,7 @@ it('replacing the person keeps past weeks with the original person',()=>{
 },90000);
 it('release ends the booking and reopens the role from that date',()=>{
  const {id}=filledRole();applySeaRoleChange(planSeaRoleRelease(role(id),wk(2)));
- const b=getSeaData().allocations.find(b=>b.id.startsWith(`SEA-BK-ROLE-${id}-`))!;console.log('REL',b?.hoursByWeek,wk(1));
+ const b=getSeaData().allocations.find(b=>b.id.startsWith(`SEA-BK-ROLE-${id}-`))!;
  expect(b.hoursByWeek[wk(1)]).toBe(8);expect(b.hoursByWeek[wk(2)]).toBeUndefined();
  expect(role(id).status).toBe('open');expect(role(id).start).toBe(wk(2));
 },90000);

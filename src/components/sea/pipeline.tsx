@@ -24,6 +24,7 @@ import { seaEngagementRows, seaAssignCandidates, seaNearbyLevels, assignSeaRole,
 import { formatDate, formatNumber } from '@/locales/i18n';
 import { EmptyState, StatusChip, ExportMenu } from './standards';
 import { RoleEditor } from './role-pipeline';
+import { RoleChangePanel } from './role-change-panel';
 import { SeaScheduleUpload } from './schedule-upload';
 import { cn } from '@/lib/utils';
 
@@ -33,7 +34,7 @@ export function SeaPipeline(){
  const v=[seaSourceRows.useVersion(),seaSettingsStore.useVersion(),seaRoleEdits.useVersion(),seaImportedRoles.useVersion(),seaImportedBands.useVersion(),seaBookingEdits.useVersion(),seaImportBatches.useVersion()].join('.');
  const {seaFilters={}}=useSearch({from:'/sea'}),key=JSON.stringify(seaFilters);
  const scope=useMemo(()=>seaScope(seaFilters),[key,v]);
- const [bands,setBands]=useState<SeaBookingStatus[]>([]),[history,setHistory]=useState(false),[open,setOpen]=useState<Set<string>>(new Set()),[picked,setPicked]=useState<Set<string>>(new Set()),[bulkBand,setBulkBand]=useState<SeaBookingStatus>('Sold'),[assign,setAssign]=useState<SeaRole|null>(null),[edit,setEdit]=useState<SeaRole|null>(null);
+ const [bands,setBands]=useState<SeaBookingStatus[]>([]),[history,setHistory]=useState(false),[open,setOpen]=useState<Set<string>>(new Set()),[picked,setPicked]=useState<Set<string>>(new Set()),[bulkBand,setBulkBand]=useState<SeaBookingStatus>('Sold'),[assign,setAssign]=useState<SeaRole|null>(null),[edit,setEdit]=useState<SeaRole|null>(null),[change,setChange]=useState<{role:SeaRole;mode:'edit'|'release';replaceWith?:string}|null>(null),[replace,setReplace]=useState<SeaRole|null>(null);
  const all=useMemo(()=>seaEngagementRows(scope.opportunities as never),[scope]);
  const rows=all.filter(r=>!bands.length||bands.includes(r.winBand)).sort((a,b)=>Number(b.soldGap)-Number(a.soldGap)||a.start.localeCompare(b.start));
  const people=useMemo(()=>new Map(getSeaData().practitioners.map(p=>[p.employeeId,p])),[v]);
@@ -58,28 +59,30 @@ export function SeaPipeline(){
      <span className="font-medium">{role.name}</span><span>{role.level}</span><span className="tabular-nums">{role.hoursPerWeek} h/wk</span><span>{d(role.start)} – {d(role.end)}</span><Badge variant={isOpen?'destructive':'secondary'} className="w-fit">{role.status}</Badge>
      <span className="truncate">{role.assignedPersonId?person(role.assignedPersonId):role.proposedPersonId?<span className="text-muted-foreground">Proposed: {person(role.proposedPersonId)}</span>:'—'}</span><span>{safe.fulfilmentChannel??'—'}{recruitment&&role.recruitmentStatus?<span className="block text-muted-foreground">{role.recruitmentStatus}</span>:null}</span>
      <Input aria-label={`Remarks for ${role.name}`} defaultValue={role.remarks} className="h-7 text-xs" onBlur={e=>{if(e.target.value!==role.remarks)run(()=>saveSeaRole({...role,remarks:e.target.value}),'Remarks saved');}}/>
-     <span className="flex gap-1">{isOpen&&<Button size="sm" className="h-7" onClick={()=>setAssign(role)}>Assign</Button>}<Button size="sm" variant="ghost" className="h-7" onClick={()=>setEdit(role)}>Details</Button></span></div>;})}</div>}
+     <span className="flex flex-wrap gap-1">{isOpen&&<Button size="sm" className="h-7" onClick={()=>setAssign(role)}>Assign</Button>}{role.status==='ended'?<Button size="sm" variant="ghost" className="h-7" onClick={()=>setEdit(role)}>View</Button>:<Button size="sm" variant="outline" className="h-7" onClick={()=>isOpen?setEdit(role):setChange({role,mode:'edit'})}>Edit</Button>}{!isOpen&&role.status!=='ended'&&role.assignedPersonId&&<><Button size="sm" variant="outline" className="h-7" onClick={()=>setReplace(role)}>Replace person</Button><Button size="sm" variant="outline" className="h-7" onClick={()=>setChange({role,mode:'release'})}>Release</Button></>}</span></div>;})}</div>}
    </div>;})}
   </div></div>}
   <AssignPanel role={assign} onClose={()=>setAssign(null)} onDone={()=>setAssign(null)}/>
+  <AssignPanel role={replace} onClose={()=>setReplace(null)} onDone={()=>setReplace(null)} onPick={c=>{const r=replace;setReplace(null);if(r)setChange({role:r,mode:'edit',replaceWith:c.person.employeeId});}}/>
+  {change&&<RoleChangePanel key={change.role.id+change.mode+(change.replaceWith??'')} role={change.role} mode={change.mode} replaceWith={change.replaceWith} onClose={()=>setChange(null)}/>}
   {edit&&<RoleEditor key={edit.id} role={edit} onClose={()=>setEdit(null)}/>}
  </section>;
 }
 
-function AssignPanel({role,onClose,onDone}:{role:SeaRole|null;onClose:()=>void;onDone:()=>void}){
- return <Sheet open={!!role} onOpenChange={o=>!o&&onClose()}><SheetContent className="w-full overflow-y-auto sm:max-w-lg" onOpenAutoFocus={e=>{e.preventDefault();document.getElementById('sea-assign-search')?.focus();}}>{role&&<AssignBody key={role.id} role={role} onDone={onDone}/>}</SheetContent></Sheet>;
+function AssignPanel({role,onClose,onDone,onPick}:{role:SeaRole|null;onClose:()=>void;onDone:()=>void;onPick?:(c:SeaAssignCandidate)=>void}){
+ return <Sheet open={!!role} onOpenChange={o=>!o&&onClose()}><SheetContent className="w-full overflow-y-auto sm:max-w-lg" onOpenAutoFocus={e=>{e.preventDefault();document.getElementById('sea-assign-search')?.focus();}}>{role&&<AssignBody key={role.id} role={role} onDone={onDone} onPick={onPick}/>}</SheetContent></Sheet>;
 }
 
-function AssignBody({role,onDone}:{role:SeaRole;onDone:()=>void}){
+function AssignBody({role,onDone,onPick}:{role:SeaRole;onDone:()=>void;onPick?:((c:SeaAssignCandidate)=>void)|undefined}){
  const [query,setQuery]=useState(''),[country,setCountry]=useState('all'),[levelMode,setLevelMode]=useState<'near'|'all'>('near'),[enough,setEnough]=useState(false),[active,setActive]=useState(0),[confirm,setConfirm]=useState<SeaAssignCandidate|null>(null),[busy,setBusy]=useState(false);
  const near=useMemo(()=>seaNearbyLevels(role.level),[role.level]);
  const candidates=useMemo(()=>seaAssignCandidates(role,{query,country:country==='all'?undefined:country,levels:levelMode==='near'?near:undefined,enoughOnly:enough}),[role,query,country,levelMode,enough,near]);
  const idx=Math.min(active,Math.max(0,candidates.length-1));
- const assign=(c:SeaAssignCandidate)=>{setBusy(true);try{assignSeaRole(role.id,c.person.employeeId);toast.success(`${c.person.name} booked — undo from Dashboard & Alerts or Data`);onDone();}catch(e){toast.error(e instanceof Error?e.message:'Assign failed');}setBusy(false);setConfirm(null);};
+ const assign=(c:SeaAssignCandidate)=>{if(onPick){onPick(c);return;}setBusy(true);try{assignSeaRole(role.id,c.person.employeeId);toast.success(`${c.person.name} booked — undo from Dashboard & Alerts or Data`);onDone();}catch(e){toast.error(e instanceof Error?e.message:'Assign failed');}setBusy(false);setConfirm(null);};
  const onKey=(e:React.KeyboardEvent)=>{if(confirm)return;if(e.key==='ArrowDown'){e.preventDefault();setActive(Math.min(idx+1,candidates.length-1));}else if(e.key==='ArrowUp'){e.preventDefault();setActive(Math.max(idx-1,0));}else if(e.key==='Enter'&&candidates[idx]){e.preventDefault();setConfirm(candidates[idx]!);}};
  useEffect(()=>{document.getElementById(`sea-cand-${idx}`)?.scrollIntoView({block:'nearest'});},[idx]);
  return <>
-  <SheetHeader><SheetTitle>Assign: {role.name}</SheetTitle><SheetDescription>{role.level} · {role.hoursPerWeek} h/wk · {d(role.start)} – {d(role.end)}. Ranked by level, then skills, then free hours in the role's weeks.</SheetDescription></SheetHeader>
+  <SheetHeader><SheetTitle>{onPick?'Replace person':'Assign'}: {role.name}</SheetTitle><SheetDescription>{role.level} · {role.hoursPerWeek} h/wk · {d(role.start)} – {d(role.end)}. Ranked by level, then skills, then free hours in the role's weeks.</SheetDescription></SheetHeader>
   <div className="mt-3 space-y-2" onKeyDown={onKey}>
    <Input id="sea-assign-search" value={query} onChange={e=>{setQuery(e.target.value);setActive(0);}} placeholder="Search by name or employee ID" aria-label="Search by name or employee ID" role="combobox" aria-expanded aria-controls="sea-assign-list" aria-activedescendant={candidates.length?`sea-cand-${idx}`:undefined}/>
    <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -88,7 +91,7 @@ function AssignBody({role,onDone}:{role:SeaRole;onDone:()=>void}){
     <label className="flex items-center gap-1.5"><Switch checked={enough} onCheckedChange={v=>{setEnough(v);setActive(0);}} aria-label="Enough free hours only"/>Enough free hours only</label>
    </div>
    {query&&<p className="text-xs text-muted-foreground">Searching all SEA people{country!=='all'?` in ${country}`:''}; the level filter is ignored while searching.</p>}
-   {confirm&&<div role="alertdialog" aria-label="Confirm assignment" className="rounded border border-primary bg-muted p-2 text-xs"><p>Assign <b>{confirm.person.name}</b> ({confirm.person.employeeId}) to {role.name}?{confirm.reasons.length?` Note: ${confirm.reasons.join('; ')}.`:''}</p><div className="mt-2 flex gap-2"><Button size="sm" autoFocus disabled={busy} onClick={()=>assign(confirm)}>Confirm assign</Button><Button size="sm" variant="outline" onClick={()=>{setConfirm(null);document.getElementById('sea-assign-search')?.focus();}}>Cancel</Button></div></div>}
+   {confirm&&<div role="alertdialog" aria-label="Confirm assignment" className="rounded border border-primary bg-muted p-2 text-xs"><p>Assign <b>{confirm.person.name}</b> ({confirm.person.employeeId}) to {role.name}?{confirm.reasons.length?` Note: ${confirm.reasons.join('; ')}.`:''}</p><div className="mt-2 flex gap-2"><Button size="sm" autoFocus disabled={busy} onClick={()=>assign(confirm)}>{onPick?'Choose this person':'Confirm assign'}</Button><Button size="sm" variant="outline" onClick={()=>{setConfirm(null);document.getElementById('sea-assign-search')?.focus();}}>Cancel</Button></div></div>}
    <ul id="sea-assign-list" role="listbox" className="divide-y divide-border rounded border border-border text-xs" aria-label="Candidates">{candidates.map((c,n)=>{const ready=c.freeHours>=c.neededHours;return <li key={c.person.id} id={`sea-cand-${n}`} role="option" aria-selected={n===idx} onMouseEnter={()=>setActive(n)} className={cn('flex items-start justify-between gap-2 p-2',n===idx&&'bg-accent')}><div className="min-w-0"><p className="font-medium">{c.person.name} <span className="font-normal text-muted-foreground">{c.person.employeeId}</span></p><p className="text-muted-foreground">{c.person.levelBand}{c.levelMatch?' (level match)':''} · {c.person.homeCountry} · {seaOffering(c.person.offeringId)}</p><p>Skills {c.score}% · {c.skillsMatched.slice(0,3).join(', ')||'—'}</p><p className={ready?'':'text-sea-over'}>{formatNumber(c.freeHours)} h free of {formatNumber(c.neededHours)} h needed over {c.weeks} wk</p>{c.reasons.length>0&&<p className="mt-0.5 text-sea-over">{c.reasons.join(' · ')}</p>}</div>
    <Button size="sm" tabIndex={-1} disabled={busy} variant={ready&&!c.reasons.length?'default':'outline'} onClick={()=>{setActive(n);setConfirm(c);}}>Assign</Button></li>;})}{!candidates.length&&<li className="p-3 text-muted-foreground">{query?`No SEA person matches "${query}".`:'No candidates match these filters.'}</li>}</ul>
    <p className="text-[11px] text-muted-foreground">↑ ↓ to move · Enter to assign (asks to confirm)</p>
