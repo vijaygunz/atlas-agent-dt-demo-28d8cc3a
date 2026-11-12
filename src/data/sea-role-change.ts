@@ -3,11 +3,11 @@ import { getSeaData } from './sea-seed';
 import { getSeaOpportunities, saveSeaRole } from './sea-opportunities';
 import { startOfWeek } from './calendar';
 import { gridEditPlan, refreshGridDates, dateShift, type GridDraft } from './sea-grid-edit';
-import { applySeaUpload, undoSeaUpload, seaImportBatches, type UploadPlan } from './sea-upload-apply';
+import { applySeaUpload, undoSeaUpload, type UploadPlan } from './sea-upload-apply';
 import { getRegionProfile } from '@/config/regions';
 import type { SeaBooking } from './sea-bookings';
 import type { SeaRole } from './sea-role-types';
-import { createLocalStore } from './local-store';
+import { createLocalList } from './local-store';
 
 const monday=(d:string|Date)=>startOfWeek(new Date(d)).toISOString().slice(0,10);
 const roleWeeks=(start:string,end:string)=>{const out:string[]=[];for(let w=monday(start);w<=monday(end);w=dateShift(w,1))out.push(w);return out;};
@@ -65,7 +65,7 @@ export function planSeaRoleRelease(before:SeaRole,date:string,asOf=new Date()):S
  const after:SeaRole={...before,status:'open',assignedPersonId:undefined,proposedPersonId:undefined,start:date<before.start?before.start:date};
  return finish('release',before,after,drafts,asOf);
 }
-const roleUndo=createLocalStore<{id:string;before:SeaRole}>('atlas-sea-role-change-undo');
+const roleUndo=createLocalList<{id:string;before:SeaRole}>('atlas-sea-role-change-undo');
 const labels={edit:'Role edited',replace:'Person replaced',release:'Role released'};
 export function applySeaRoleChange(c:SeaRoleChange){
  const name=`${labels[c.kind]} · ${c.before.name}`;
@@ -79,4 +79,3 @@ export function undoSeaRoleChange(batchId:string,now=Date.now()){
  const rec=roleUndo.all().find(x=>x.id===batchId);undoSeaUpload(batchId,now);
  if(rec){saveSeaRole(rec.before);roleUndo.set(roleUndo.all().filter(x=>x.id!==batchId));}
 }
-export const seaRoleChangeBatches=()=>seaImportBatches.all();
