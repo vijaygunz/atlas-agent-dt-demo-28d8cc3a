@@ -16,7 +16,7 @@ describe('SEA actuals and continuity',()=>{
     for(const r of h.snapshots)if(r.week<'2026-11-09')forecast.set(`${r.employeeId}:${r.week}`,(forecast.get(`${r.employeeId}:${r.week}`)??0)+r.forecastHours);
     for(const r of h.actuals)actual.set(`${r.employeeId}:${r.week}`,(actual.get(`${r.employeeId}:${r.week}`)??0)+r.actualHours);
     expect(new Set(h.actuals.filter(r=>r.week<'2026-11-09').map(r=>r.week)).size).toBe(26);
-    expect(forecast.size).toBe(3000*26);
+    expect(forecast.size).toBe(getSeaData().practitioners.length*26);
     const below=[...forecast].filter(([key,hours])=>hours-(actual.get(key)??0)>=3.99).length/forecast.size;
     expect(below).toBeGreaterThan(0.079);expect(below).toBeLessThan(0.081);
     expect(d.practitioners.every(p=>p.employeeId===p.id)).toBe(true);
@@ -55,7 +55,7 @@ describe('SEA actuals and continuity',()=>{
     for(const period of ['year to date','period to date','week to date','next 12 weeks'] as const){const result=getSeaUtilisation(period);expect(result.rows.length).toBeGreaterThan(6);expect(result.rows.every(r=>r.capacityHours>=0&&Number.isFinite(r.utilisationPct))).toBe(true);}
     expect(getSeaUtilisation('year to date').partialCoverage).toBe(true);
     const result=getSeaUtilisation('next 12 weeks');const total=result.rows.reduce((s,r)=>s+r.hours,0);
-    expect(total).toBeGreaterThan(0);expect(getSeaActuals().length).toBeGreaterThan(78000);
+    expect(total).toBeGreaterThan(0);expect(getSeaActuals().length).toBeGreaterThan(getSeaData().practitioners.length*26);
   },30000);
   it('uses actual hours rather than forecast in week-to-date utilisation',()=>{
     getSeaHistory();const p=getSeaData().practitioners[2],e=getSeaData().engagements.find(e=>e.country==='Singapore');if(!p||!e?.engagementCode)throw Error('Missing actual example');

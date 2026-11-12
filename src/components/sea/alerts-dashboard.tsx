@@ -116,6 +116,7 @@ function AlertCard({alert:a,toSchedule}:{alert:SeaAlert;toSchedule:(e?:string,g?
  return <article className="rounded border border-border p-3 text-sm" data-testid="sea-exception-card" data-alert-id={a.id}>
   <p className="text-xs font-medium text-muted-foreground">{a.person??'Open role'}{a.projectNames.length?` · ${a.projectNames.join(', ')}`:''} · {a.date?commencingLabel(a.date):commencingLabel(a.weekCommencing)}</p>
   <p className="mt-1">{a.text}</p>
+  {(a.weeks?.length??0)>1&&<p className="mt-1 text-xs text-muted-foreground">Weeks: {a.weeks.map(w=>commencingLabel(w)).join(', ')}</p>}
   <p className="mt-1 text-xs text-muted-foreground">Age {age} day{age===1?'':'s'}{state?.assignee?` · Assigned to ${state.assignee}`:''}</p>
   <div className="mt-2 flex flex-wrap gap-1.5">
    {seaAlertFixes(a).map(k=><Button key={k} size="sm" disabled={busy} onClick={()=>fix(k)}>{SEA_FIX_LABEL[k]}</Button>)}

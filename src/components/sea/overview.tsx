@@ -11,7 +11,8 @@ import { seaRoleEdits } from '@/data/sea-opportunities';
 import { seaDayLeave, SEA_BOOKING_STATUSES } from '@/data/sea-bookings';
 import { seaSettingsStore } from '@/data/sea-settings';
 import { seaSupplyRows, type SeaSupplyRow } from '@/data/sea-capacity-bench';
-import { getSeaAlerts, type SeaAlert } from '@/data/sea-alerts';
+import { type SeaAlert } from '@/data/sea-alerts';
+import { getOpenSeaAlerts } from '@/data/sea-alert-queue';
 import { seaAlertAgeDays, seaAlertStates, markSeaAlertsSeen } from '@/data/sea-alert-queue';
 import { leakageTrend } from '@/data/sea-leakage';
 import { commencingLabel } from '@/data/calendar';
@@ -46,7 +47,7 @@ export function SeaOverview() {
     if (!ready) return null;
     const s = seaScope(seaFilters), ids = new Set(s.people.map(p => p.id));
     if (supplyCache?.key !== fkey + v) supplyCache = { key: fkey + v, rows: seaSupplyRows(s.people as never, s.bookings as never) };
-    if (alertCache?.key !== v) alertCache = { key: v, value: getSeaAlerts() };
+    const ak = v + ':' + seaAlertStates.all().length; if (alertCache?.key !== ak) alertCache = { key: ak, value: getOpenSeaAlerts() };
     const alerts = alertCache.value.filter(a => !a.employeeId || ids.has(a.employeeId));
     return { s, ids, rows: supplyCache.rows, alerts };
   }, [ready, fkey, v]);

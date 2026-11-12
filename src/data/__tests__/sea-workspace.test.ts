@@ -1,9 +1,12 @@
+// Scale test (3,000): these assertions pin full-dataset counts.
 import {afterEach,expect,it} from 'vitest';
 import {canAccessSeaPage,parseSeaFilters,seaScope} from '../sea-workspace';
 import {signIn,switchRegion} from '../session';
 import {getSeaSettings,saveSeaSettings,seaSettingsStore,seaChanges} from '../sea-settings';
 import {getRegionProfile,REGION_PROFILES} from '@/config/regions';
 import {getHolidays,getCalendarSettings} from '../admin-calendar';
+import { setSeaDataSize } from '../sea-seed';
+setSeaDataSize('scale',false);
 afterEach(()=>{seaSettingsStore.set([]);seaChanges.set([]);switchRegion('AP');});
 it('allows SEA Admin only into SEA Admin',()=>{expect(canAccessSeaPage('admin','sea-admin')).toBe(true);expect(canAccessSeaPage('admin','sea-rm-lead')).toBe(false);expect(canAccessSeaPage('admin','sea-scheduler')).toBe(false);});
 it('allows RM Lead only into overview',()=>{expect(canAccessSeaPage('overview','sea-rm-lead')).toBe(true);expect(canAccessSeaPage('overview','sea-scheduler')).toBe(false);});

@@ -1,3 +1,4 @@
+// Scale test (3,000): these assertions pin full-dataset counts.
 import { afterEach, describe, expect, it } from 'vitest';
 import { generateSeaData } from '../sea-seed';
 import { allocations, engagements, opportunities, practitioners } from '../seed';
@@ -6,6 +7,8 @@ import { getActiveRegion, SEA_COUNTRIES, setActiveRegion } from '@/config/region
 import { getCapacityByWeek } from '../selectors';
 import { currentRole, canAccessAdmin } from '../admin-policy';
 import { isPersistenceEnabled } from '../remote/sync';
+import { setSeaDataSize } from '../sea-seed';
+setSeaDataSize('scale',false);
 const asOf=new Date('2026-11-09T12:00:00Z');
 afterEach(()=>switchRegion('AP'));
 describe('isolated SEA seed',()=>{

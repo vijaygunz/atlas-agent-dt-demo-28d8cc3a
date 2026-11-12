@@ -1,3 +1,4 @@
+// Scale test (3,000): these assertions pin full-dataset counts.
 import { afterEach, expect, it } from 'vitest';
 import { getSeaOpportunities, countSeaDemand, fulfilmentChannels, visibleSeaRole, saveSeaRole, seaRoleEdits, seaRoleBatches, practitionerRemarks } from '../sea-opportunities';
 import { getSeaSettings, saveSeaSettings, seaSettingsStore } from '../sea-settings';
@@ -5,6 +6,8 @@ import { signIn, switchRegion } from '../session';
 import { seaScope } from '../sea-workspace';
 import { getRegionProfile } from '@/config/regions';
 import { allocations } from '../seed';
+import { setSeaDataSize } from '../sea-seed';
+setSeaDataSize('scale',false);
 afterEach(()=>{seaRoleEdits.set([]);seaRoleBatches.set([]);seaSettingsStore.set([]);switchRegion('AP');});
 function admin(){switchRegion('SEA');signIn('sea-admin');}
 function toggle(on:boolean){admin();const s=structuredClone(getSeaSettings());s.profile.features.recruitmentFields=on;saveSeaSettings(s);}

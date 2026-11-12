@@ -17,9 +17,10 @@ export const SEA_WALKTHROUGH_STEPS=[
  {title:'Draft two follow-ups',route:'/sea/utilisation-leakage',copy:'Select rows for two different people, choose Draft follow-up, review the numbers and Copy each draft. Atlas never sends an email.'},
  {title:'Wei Ting Lim · SEA overview',route:'/sea/overview',copy:'Read the overview as Wei Ting Lim. Choose a country in the bench matrix to open Capacity & Bench with that country selected.'},
 ] as const;
-export function walkthroughPeople(){const d=getSeaData();return {over:d.practitioners[149]?.employeeId??'',holiday:d.practitioners[7]?.employeeId??'',paste:d.practitioners[4]?.employeeId??'',bench:d.practitioners[80]?.employeeId??'',project:d.allocations.find(b=>b.bookingStatus==='High Win'&&Object.values(b.hoursByWeek).some(h=>h>0))?.engagementId??''};}
+/** Fixed baseline IDs so Demo (500) and Scale test (3,000) walk through the same people and project. */
+export function walkthroughPeople(){const d=getSeaData(),has=(id:string)=>d.practitioners.some(p=>p.employeeId===id)?id:'';return {over:has('SEA-100150'),holiday:has('SEA-100008'),paste:has('SEA-100005'),bench:has('SEA-100081'),project:d.allocations.some(b=>b.engagementId==='SEA-ENG-1060'&&b.bookingStatus==='High Win')?'SEA-ENG-1060':d.allocations.find(b=>b.bookingStatus==='High Win'&&Object.values(b.hoursByWeek).some(h=>h>0))?.engagementId??''};}
 export function prepareSeaWalkthrough(){
- const d=getSeaData(),p=d.practitioners[7],over=d.practitioners[149],bench=d.practitioners[80];
+ const d=getSeaData(),find=(id:string)=>d.practitioners.find(x=>x.employeeId===id),p=find('SEA-100008'),over=find('SEA-100150'),bench=find('SEA-100081');
  const settings=structuredClone(getSeaSettings()),date=weekAt(1).startDate;
  if(p)settings.holidays.push({id:'sea-walkthrough-holiday',country:'SG',date,name:'Fictional half-day public holiday',hours:4});
  seaSettingsStore.set([settings]);

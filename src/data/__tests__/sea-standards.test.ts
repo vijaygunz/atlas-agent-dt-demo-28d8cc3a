@@ -1,8 +1,11 @@
+// Scale test (3,000): these assertions pin full-dataset counts.
 import {afterEach,expect,it} from 'vitest';
 import {utilisationTone,canUndoBatch,SAVED_UNDO_MS,csvText} from '@/components/sea/standard-rules';
 import {seaScope} from '../sea-workspace';
 import {getSeaSettings,saveSeaSettings,undoSeaSettingsBatch,seaSettingsStore,seaSettingsBatches,seaChanges} from '../sea-settings';
 import {switchRegion,signIn} from '../session';
+import { setSeaDataSize } from '../sea-seed';
+setSeaDataSize('scale',false);
 afterEach(()=>{seaSettingsStore.set([]);seaSettingsBatches.set([]);seaChanges.set([]);switchRegion('AP');});
 it('marks over 100% as over-capacity',()=>{expect(utilisationTone(100.01)).toBe('over');});
 it('marks 80–100% as well booked',()=>{expect(utilisationTone(80)).toBe('good');expect(utilisationTone(100)).toBe('good');});

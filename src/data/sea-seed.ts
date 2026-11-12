@@ -24,7 +24,57 @@ const families=[['Tan','Lim','Nair','Rahman','Ng','Goh','Chua','Ong','Koh','Teo'
 /** Unique per country: given index i%26 with family offset by i/26 gives 676 distinct pairs (above the largest country target). */
 const seaName=(c:number,i:number,used:Set<string>)=>{const g=names[c]??[],f=families[c]??[];for(let k=0;k<f.length*2;k++){const fam=k<f.length?f[(Math.floor(i/g.length)+i+k)%f.length]:families[(c+1)%families.length]?.[(i+k)%f.length];const n=`${g[i%g.length]} ${fam}`;if(!used.has(n)){used.add(n);return n;}}throw Error('SEA name pool exhausted');};
 
-export function generateSeaData(asOf=new Date()):SeaDataset {
+/** Demo (≈500, default) or Scale test (3,000). Both come from the same fixed generator; Demo is a deterministic subset. */
+export type SeaDataSize='demo'|'scale';
+export const SEA_DATA_SIZE_KEY='atlas-sea-data-size';
+export const SEA_DATA_SIZES:{id:SeaDataSize;label:string}[]=[{id:'demo',label:'Demo (500)'},{id:'scale',label:'Scale test (3,000)'}];
+let sizeOverride:SeaDataSize|null=null;
+export function getSeaDataSize():SeaDataSize{if(sizeOverride)return sizeOverride;try{return typeof window!=='undefined'&&window.localStorage.getItem(SEA_DATA_SIZE_KEY)==='scale'?'scale':'demo';}catch{return 'demo';}}
+/** Stores the choice and reloads, so every SEA cache rebuilds from the chosen dataset. */
+export function setSeaDataSize(size:SeaDataSize,reload=true){sizeOverride=reload?null:size;try{window.localStorage.setItem(SEA_DATA_SIZE_KEY,size);}catch{/* storage unavailable */}if(reload&&typeof window!=='undefined'&&typeof window.location?.reload==='function')window.location.reload();}
+/** Baseline records (docs/data-baseline.md) that Demo must keep with their exact bookings. */
+export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100003','SEA-100005','SEA-100008','SEA-100073','SEA-100081','SEA-100150','SEA-100231','SEA-102405'];
+export const SEA_NAMED_ENGAGEMENTS=['SEA-ENG-1042','SEA-ENG-1060','SEA-ENG-1107'];
+/** Engagements carrying seeded role exceptions (overdue, imminent High Win starts). */
+const NAMED_INDEX=new Set(SEA_NAMED_PEOPLE.map(id=>Number(id.slice(4))-100001));
+const EXCEPTION_ENGAGEMENTS=[9,33,57,5,17,29].map(i=>`SEA-ENG-${1042+i}`);
+export function generateSeaData(asOf=new Date(),size:SeaDataSize=getSeaDataSize()):SeaDataset {
+  const full=generateFullSeaData(asOf);
+  return size==='scale'?full:demoSubset(full);
+}
+/** Picks ≈500 people and ≈50–60 engagements. Engagements per country follow a step-3 progression, matching
+ * how bookings pick projects, so single- and multi-project people stay in proportion. People are kept only
+ * with every booking intact; stride sampling keeps level/offering/skill mix proportional. */
+function demoSubset(full:SeaDataset):SeaDataset{
+  const byPerson=new Map<string,Set<string>>();for(const b of full.allocations){const s=byPerson.get(b.practitionerId)??new Set<string>();s.add(b.engagementId);byPerson.set(b.practitionerId,s);}
+  const E=new Set<string>([...SEA_NAMED_ENGAGEMENTS,...EXCEPTION_ENGAGEMENTS]);
+  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;const count=country==='Thailand'||country==='Philippines'?6:7;for(let k=0;k<count;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
+  const keep=new Set<string>();
+  const add=(id:string)=>{if(keep.has(id))return;keep.add(id);for(const e of byPerson.get(id)??[])E.add(e);};
+  SEA_NAMED_PEOPLE.forEach(add);
+  const fits=(id:string)=>[...(byPerson.get(id)??[])].every(e=>E.has(e));
+  SEA_COUNTRIES.forEach((country,c)=>{
+    const quota=Math.round((targets[c]??0)/6),eligible=full.practitioners.filter(p=>p.country===country&&fits(p.id)),have=[...keep].filter(id=>full.practitioners.find(p=>p.id===id)?.country===country).length;
+    const need=Math.max(0,quota-have);for(let k=0;k<need&&k<eligible.length;k++){const p=eligible[Math.floor(k*eligible.length/need)];if(p)keep.add(p.id);}
+  });
+  // Coverage: every seed value still appears, and every bench age 1–10 weeks is represented.
+  const index=(p:SeaPractitioner)=>Number(p.employeeId.slice(4))-100001;
+  const kept=()=>full.practitioners.filter(p=>keep.has(p.id));
+  const ensure=(has:(p:SeaPractitioner)=>boolean)=>{if(!kept().some(has)){const p=full.practitioners.find(p=>has(p)&&fits(p.id))??full.practitioners.find(has);if(p)add(p.id);}};
+  for(const v of new Set(full.practitioners.flatMap(p=>p.skills)))ensure(p=>p.skills.includes(v));
+  for(const v of new Set(full.practitioners.map(p=>p.subOfferingId)))ensure(p=>p.subOfferingId===v);
+  for(const v of new Set(full.practitioners.map(p=>p.levelBand)))ensure(p=>p.levelBand===v);
+  for(const v of [0.6,0.8])ensure(p=>p.contractedFte===v);
+  ensure(p=>p.employmentType==='contractor');ensure(p=>index(p)%43===0&&index(p)%8!==0);for(const i of [24,104,184,298,447])ensure(p=>index(p)===i);ensure(p=>!!p.seaLeaveByDay);
+  for(let age=1;age<=10;age++)ensure(p=>{const i=index(p);return i%8===0&&1+Math.floor(i/8)%10===age;});
+  const people=kept(),ids=new Set(people.map(p=>p.id));
+  const engagements=full.engagements.filter(e=>E.has(e.id));
+  // Role holders outside the subset move to a kept person of the same country and level; named engagements keep theirs.
+  const swap=(id:string|undefined,country:string,level:string)=>!id||ids.has(id)?id:(people.find(p=>p.country===country&&p.levelBand===level)??people.find(p=>p.country===country))?.id;
+  const opportunities=full.opportunities.filter(o=>o.roles.some(r=>E.has(r.engagementId))).map(o=>({...o,roles:o.roles.map(r=>({...r,assignedPersonId:swap(r.assignedPersonId,o.country,r.level),proposedPersonId:swap(r.proposedPersonId,o.country,r.level)}))}));
+  return {practitioners:people,engagements,allocations:full.allocations.filter(b=>ids.has(b.practitionerId)),opportunities};
+}
+function generateFullSeaData(asOf=new Date()):SeaDataset {
   const practitioners:SeaPractitioner[]=[],engagements:Engagement[]=[],allocations:SeaBooking[]=[],opportunities:SeaOpportunity[]=[];
   const weeks=new Map(Array.from({length:67},(_,i)=>[i-26,weekAt(i-26,asOf).startDate]));
   let serial=100000;const usedNames=new Set<string>();
@@ -65,7 +115,8 @@ export function generateSeaData(asOf=new Date()):SeaDataset {
         for(let j=0;j<projectCount;j++){
           const e=projects[(i+j*3)%projects.length];if(!e)continue;
           const hours=i===2?(j===0?24:8):weeklyHours/projectCount;
-          const bookingStatus=i===2?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
+          // Extra concurrent lines are usually Sold, so "multiple soft bookings" stays a genuine exception; baseline people keep their original mix.
+          const bookingStatus=i===2?'Sold':j>0&&i%12!==0&&!NAMED_INDEX.has(i)?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
           const activityType=i===2?(j===0?'Billable':'Training'):SEA_ACTIVITIES[(i+j)%SEA_ACTIVITIES.length]??'Billable';
           const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weeks.get(start+w)??'',hours]));
           allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',engagementCode:e.engagementCode??e.id,role:p.levelBand,activityType,bookingStatus,hoursByWeek,remarks:'Fictional SEA planning booking',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*getRegionProfile('SEA').standardWeekHours)*100,status:bookingStatus==='Sold'?'confirmed':'soft-hold',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
