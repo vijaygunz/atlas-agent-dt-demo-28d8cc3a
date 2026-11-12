@@ -68,3 +68,10 @@ it('raises one alert per subject, rule and engagement; a few dozen to about a hu
   for (const r of SEA_ALERT_IDS) expect(alerts.filter(a => a.ruleId === r).length).toBeGreaterThanOrEqual(2);
   for (const a of alerts) expect(a.week).toBeLessThan(12);
 }, 60000);
+
+it('the SAP BTP in Vietnam starter still returns Ha Vy Pham with a Skill Search link', async () => {
+  const { parseSeaAsk, executeSeaAsk } = await import('../sea-ask');
+  const ev = executeSeaAsk(parseSeaAsk('Who has SAP BTP and is free 16h a week in December in Vietnam?')!);
+  expect(ev.tables[0]?.rows.map(r => r[0])).toContain('[[SEA-102405]]');
+  expect(ev.sources[0]?.page).toBe('skill-search');
+}, 60000);
