@@ -9,16 +9,23 @@ import { getPersona } from '@/data/session';
 import { SEA_STARTERS, anonymiseSeaQuestion, resolveSeaNames, parseSeaAsk, executeSeaAsk, logSeaAsk } from '@/data/sea-ask';
 import type { SeaAskEvidence } from '@/data/sea-ask-contract';
 import { askAtlasSeaAI } from '@/lib/sea-ask.functions';
+import { buildSeaBriefing,buildPageSummary,type SeaBriefing } from '@/data/sea-briefings';
+import { BriefingPanel } from './briefing-panel';
+import type { SummaryRequest } from './briefing-controls';
 
 interface Answer {question:string;evidence:SeaAskEvidence;intro:string;mode:string;followups:string[]}
 const destinations:Record<string,'/sea/skill-search'|'/sea/reports'|'/sea/master-schedule'|'/sea/capacity-bench'|'/sea/pipeline'|'/sea/dashboard'|'/sea/data'>={'skill-search':'/sea/skill-search',reports:'/sea/reports','master-schedule':'/sea/master-schedule','capacity-bench':'/sea/capacity-bench',pipeline:'/sea/pipeline',dashboard:'/sea/dashboard',data:'/sea/data'};
 export function SeaAskAtlas(){
  const [open,setOpen]=useState(false),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[answers,setAnswers]=useState<Answer[]>([]);
+ const [brief,setBrief]=useState<SeaBriefing|null>(null);
  const {seaFilters={}}=useSearch({from:'/sea'}),ask=useServerFn(askAtlasSeaAI),persona=getPersona(),role=persona?.role==='SEA RM Lead'?'SEA RM Lead':persona?.role==='SEA Admin'?'SEA Admin':'Scheduler';
  const starters=SEA_STARTERS[role],bottom=useRef<HTMLDivElement>(null);
  useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setOpen(v=>!v);}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[]);
  useEffect(()=>{bottom.current?.scrollIntoView({block:'end'});},[answers,busy]);
+ useEffect(()=>{const show=(e:Event)=>{const request=(e as CustomEvent<SummaryRequest>).detail,b=buildPageSummary(request.page,request.filters,request.lines);if(request.reportRange)for(const s of b.sections)for(const l of s.lines)l.search.reportRange=request.reportRange;setBrief(b);setOpen(true);};window.addEventListener('sea-page-summary',show);return()=>window.removeEventListener('sea-page-summary',show);},[]);
+ function generateBrief(kind:'weekly'|'leadership'){setBusy(true);setOpen(true);setTimeout(()=>{try{const b=buildSeaBriefing(kind,seaFilters);setBrief(b);logSeaAsk(b.title,{answer:'',tables:[],sources:[{page:'overview',filters:{seaFilters},detail:b.scope}],asOf:b.asOf,tools:['overview','utilisation','alerts','change_history']},'deterministic briefing');}finally{setBusy(false);}},30);}
  async function submit(value:string){if(busy||!value.trim())return;setBusy(true);setQuestion('');
+  if(role==='SEA RM Lead'&&/weekly sea update|leadership brief/i.test(value)){generateBrief(/leadership/i.test(value)?'leadership':'weekly');return;}
   let mode='off',intro='',followups=[...starters],plan=parseSeaAsk(value),evidence:SeaAskEvidence={answer:'This data is not available. Try a question about people, schedules, utilisation, alerts, or open roles.',tables:[],sources:[],asOf:'No source was read.',tools:[]};
   try{
    const safe=anonymiseSeaQuestion(value);
@@ -32,6 +39,8 @@ export function SeaAskAtlas(){
  <Sheet open={open} onOpenChange={setOpen}><SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-[620px]">
   <SheetHeader className="border-b border-border p-4 pr-10"><SheetTitle>Ask Atlas · SEA</SheetTitle><SheetDescription>Read-only · SEA data</SheetDescription></SheetHeader>
   <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+  {role==='SEA RM Lead'&&<div className="flex gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>generateBrief('weekly')}>Weekly SEA update</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>generateBrief('leadership')}>Leadership brief</Button></div>}
+  {brief&&<BriefingPanel key={brief.title+brief.asOf+brief.scope} brief={brief} filters={seaFilters}/>}
   {!answers.length&&<div className="space-y-2"><h2 className="text-sm font-medium">Ask a question</h2>{starters.map(q=><Button key={q} variant="outline" className="h-auto w-full justify-start whitespace-normal py-2 text-left text-xs" onClick={()=>void submit(q)}>{q}</Button>)}</div>}
   {answers.map((a,i)=><section key={i} className="space-y-3 border-b border-border pb-4"><p className="text-sm font-semibold">{a.question}</p>{a.mode==='off'&&<p className="text-xs text-muted-foreground">AI answers are off in this environment</p>}{a.intro&&<p className="text-sm">{resolveSeaNames(a.intro)}</p>}<p className="text-sm">{resolveSeaNames(a.evidence.answer)}</p>
    {a.evidence.tables.map((t,j)=><div key={j}><h3 className="mb-1 text-xs font-semibold">{resolveSeaNames(t.title)}</h3><div className="max-h-80 overflow-auto"><table className="w-full text-xs"><thead className="sticky top-0 bg-muted"><tr>{t.columns.map(c=><th key={c} className="whitespace-nowrap p-2 text-left font-medium">{c}</th>)}</tr></thead><tbody>{t.rows.map((r,k)=><tr key={k} className="border-b border-border">{r.map((c,l)=><td key={l} className={`p-2 ${typeof c==='number'?'text-right tabular-nums':''}`}>{typeof c==='string'?resolveSeaNames(c):c??'Not available'}</td>)}</tr>)}</tbody></table>{!t.rows.length&&<p className="py-3 text-xs text-muted-foreground">No matching records.</p>}</div></div>)}

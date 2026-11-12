@@ -1,5 +1,6 @@
 import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
+import { SummarisePage } from './briefing-controls';
 import { SEA_COUNTRIES } from '@/config/regions';
 import { useSearch } from '@tanstack/react-router';
 import { toast } from 'sonner';
@@ -44,6 +45,7 @@ export function SeaPipeline(){
  const person=(id?:string)=>{const p=id?people.get(id):undefined;return p?`${p.name} · ${p.levelBand} · ${seaOffering(p.offeringId)} · ${p.homeCountry}`:'';};
  const cols='28px 24px minmax(110px,0.8fr) minmax(200px,1.6fr) 110px 80px 80px 60px 70px 110px';
  return <section className="space-y-4">
+  <SummarisePage page="/sea/pipeline" filters={seaFilters} lines={[`${rows.length} projects shown${bands.length?` · ${bands.join(', ')}`:' · all win bands'}.`,`${rows.reduce((s,r)=>s+r.openRoles,0)} open roles across these projects.`,`${rows.filter(r=>r.winBand==='Sold').reduce((s,r)=>s+r.openRoles,0)} open roles on Sold projects.`,`${rows.reduce((s,r)=>s+r.roles,0)} total roles; history ${history?'included':'hidden'}.`,`${Math.round(rows.reduce((s,r)=>s+r.weightedHours,0)*10)/10} h probability-weighted demand.`]}/>
   <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" data-testid="sea-pipeline-bands">{SEA_BOOKING_STATUSES.map(b=>{const r=all.filter(x=>x.winBand===b),openRoles=r.reduce((s,x)=>s+x.openRoles,0);return <button key={b} type="button" aria-pressed={bands.includes(b)} onClick={()=>setBands(bands.includes(b)?bands.filter(x=>x!==b):[...bands,b])} className={cn('rounded-md border bg-card px-3 py-2 text-left hover:bg-accent',bands.includes(b)?'border-primary ring-1 ring-primary':'border-border')}><span className="block text-xs text-muted-foreground">{b}</span><span className="block text-xl font-semibold tabular-nums">{formatNumber(r.length)} <span className="text-xs font-normal">projects</span></span><span className="text-xs">{formatNumber(openRoles)} open roles</span></button>;})}
    <div className="rounded-md border-2 border-sea-over bg-card px-3 py-2"><span className="block text-xs font-medium">Open roles on Sold projects</span><span className="block text-xl font-semibold tabular-nums">{formatNumber(all.filter(r=>r.winBand==='Sold').reduce((s,r)=>s+r.openRoles,0))}</span>{recruitment&&<span className="text-xs">{formatNumber(rolesFlaggedForHiring(scope.opportunities as never))} roles flagged for hiring</span>}</div></div>
   <div className="flex flex-wrap items-center gap-2">

@@ -21,6 +21,7 @@ import { formatNumber } from '@/locales/i18n';
 import { seaSupplyRows, supplyTotals, inTile, benchMatrix, benchAges, SUPPLY_DEFINITIONS, SEA_BENCH_OVER_WEEKS, PARTIAL_PCT, seaRemarks, seaRemarkHistory, saveSeaRemark, canEditSeaRemarks, seaRemarkEdits, REMARK_FIELDS, openRolesFor, proposeToRole, type SeaSupplyRow, type SupplyTile, type WeekStatus } from '@/data/sea-capacity-bench';
 import { EmptyState, LoadingState, VirtualList, ExportMenu } from './standards';
 import { cn } from '@/lib/utils';
+import { SummarisePage } from './briefing-controls';
 
 const TILES:SupplyTile[]=['available','part-time','bench','bench-over','upcoming','partial'];
 const STATUS_CLASS:Record<WeekStatus,string>={Sold:'sea-status-sold','High Win':'sea-status-high','Medium/Low Win':'sea-status-medium','No booking':'bg-muted text-muted-foreground'};
@@ -43,6 +44,7 @@ export function SeaCapacityBench(){
  const matrix=benchMatrix(list),cellPeople=cell?list.filter(r=>r.onBench&&r.person.levelBand===cell.level&&r.person.homeCountry===cell.country):[];
  const over=SEA_BENCH_OVER_WEEKS();
  return <section className="space-y-4">
+  <SummarisePage page="/sea/capacity-bench" filters={seaFilters} lines={[`${rows.length} people in the selected scope.`,`${totals.available} FTE available now; ${totals['part-time']} people available part-time.`,`${totals.bench} people on bench; ${totals['bench-over']} on extended bench.`,`${totals.upcoming} people approaching bench; ${totals.partial} with partial availability.`,`${tab} view${tile?` · ${SUPPLY_DEFINITIONS[tile].label}`:''}: ${(tab==='current'?benchRows:tab==='upcoming'?upcoming:tab==='partial'?partial:list).length} people shown.`]}/>
   <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6" data-testid="sea-supply-tiles">{TILES.map(t=>{const d=SUPPLY_DEFINITIONS[t],value=totals[t];return <button key={t} type="button" aria-pressed={tile===t} onClick={()=>{setTile(tile===t?null:t);setTab(t==='upcoming'?'upcoming':t==='partial'||t==='part-time'?'partial':t==='available'?'partial':'current');}} className={cn('min-w-0 rounded-md border bg-card px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',tile===t?'border-primary ring-1 ring-primary':'border-border')}>
    <span className="block text-xs text-muted-foreground">{d.label}</span><span className="block text-xl font-semibold tabular-nums">{formatNumber(value,{maximumFractionDigits:1})}<span className="ml-1 text-xs font-normal">{t==='available'?'FTE':'people'}</span></span><span className="mt-1 block text-[11px] leading-snug text-muted-foreground">{d.definition}</span></button>;})}</div>
   {tile&&<div className="flex items-center gap-2 text-xs"><Badge variant="secondary">Filtered: {SUPPLY_DEFINITIONS[tile].label} · {formatNumber(list.length)} people</Badge><Button size="sm" variant="ghost" onClick={()=>setTile(null)}><X className="size-3.5"/>Clear</Button></div>}
