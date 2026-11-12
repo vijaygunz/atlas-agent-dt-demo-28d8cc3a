@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,10 +16,10 @@ const ROW=36;
 export function UploadReviewDialog({draft:initial,onClose,onApproved}:{draft:UploadDraft;onClose:()=>void;onApproved?:(batchId:string)=>void}){
  const [draft,setDraft]=useState(initial),[filter,setFilter]=useState<Filter>('All'),[confirm,setConfirm]=useState<ApprovalTotals|null>(null),[error,setError]=useState('');
  const deferred=useDeferredValue(draft),review=useMemo(()=>reviewDraft(deferred),[deferred]);
- const scroller=useRef<HTMLDivElement>(null);
+ const [scrollEl,setScrollEl]=useState<HTMLDivElement|null>(null);
  const edited=(n:number)=>{const r=draft.rows[n];return !!r&&(!r.original||r.cells.some((c,i)=>c!==r.original?.[i]));};
  const visible=useMemo(()=>draft.rows.map((_,n)=>n).filter(n=>{const l=review.byRow.get(n)??[];return filter==='All'||filter==='Errors'&&l.some(i=>i.severity==='Error')||filter==='Warnings'&&l.some(i=>i.severity==='Warning')||filter==='Changed by me'&&edited(n);}),[draft,review,filter]);
- const virtual=useVirtualizer({count:visible.length,getScrollElement:()=>scroller.current,estimateSize:()=>ROW,overscan:8});
+ const virtual=useVirtualizer({count:visible.length,getScrollElement:()=>scrollEl,estimateSize:()=>ROW,overscan:8});
  const setRows=(fn:(rows:UploadDraft['rows'])=>UploadDraft['rows'])=>setDraft(d=>({...d,rows:fn(d.rows)}));
  const setCell=(n:number,c:number,v:string)=>setRows(rows=>rows.map((r,i)=>i===n?{...r,cells:r.cells.map((x,j)=>j===c?v:x)}:r));
  const focus=(pos:number,c:number)=>{const n=visible[pos];if(n===undefined)return;virtual.scrollToIndex(pos);requestAnimationFrame(()=>(document.querySelector(`[data-cell="${n}:${c}"]`) as HTMLInputElement|null)?.focus());};
@@ -43,7 +43,7 @@ export function UploadReviewDialog({draft:initial,onClose,onApproved}:{draft:Upl
   <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter rows">{(['All','Errors','Warnings','Changed by me'] as Filter[]).map(f=><Button key={f} size="sm" variant={filter===f?'default':'outline'} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</Button>)}<Button size="sm" variant="outline" className="ml-auto" onClick={addRow}><Plus className="size-4"/>Add row</Button></div>
   {review.general.length>0&&<ul role="alert" className="rounded border border-destructive p-2 text-xs text-destructive">{review.general.map((i,n)=><li key={n}>{i.fix}</li>)}</ul>}
   {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-  <div ref={scroller} className="overflow-auto rounded border border-border" style={{height:`min(55vh, ${Math.max(3,visible.length)*ROW+44}px)`}}>
+  <div ref={setScrollEl} className="overflow-auto rounded border border-border" style={{height:`min(55vh, ${Math.max(3,visible.length)*ROW+44}px)`}}>
    <div style={{minWidth:width}} role="grid" aria-label="Upload rows" aria-rowcount={visible.length+1}>
     <div role="row" className="sticky top-0 z-10 grid h-9 items-center gap-1 border-b border-border bg-muted px-1 text-xs font-medium" style={{gridTemplateColumns:cols}}><span role="columnheader">Row</span><span role="columnheader">Outcome</span>{draft.headers.map(h=><span role="columnheader" key={h} className="truncate" title={h}>{h}</span>)}<span role="columnheader">Issues</span><span/></div>
     <div style={{height:virtual.getTotalSize(),position:'relative'}}>
