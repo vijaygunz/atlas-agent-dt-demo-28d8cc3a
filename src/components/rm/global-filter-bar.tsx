@@ -15,7 +15,11 @@ import { Popover,PopoverContent,PopoverTrigger } from '@/components/ui/popover';
 import { usePresentationPreference } from '@/components/layout/presentation-settings';
 import { workforceOfferings } from '@/data/workforce-org';
 import { engagements } from '@/data/seed';
-function filterOptions():Record<FilterKey,FilterOption[]>{
+let optionCache:{key:string;value:Record<FilterKey,FilterOption[]>}|null=null;
+function filterOptions(version:unknown):Record<FilterKey,FilterOption[]>{
+ const key=`${String(version)}:${getApWorkforce().length}`;if(optionCache?.key===key)return optionCache.value;const value=buildFilterOptions();optionCache={key,value};return value;
+}
+function buildFilterOptions():Record<FilterKey,FilterOption[]>{
  const roster=getApWorkforce();const groups=getSkillGroups();
  const defs:Record<FilterKey,FilterOption[]>={engagementCode:engagements.flatMap(e=>e.engagementCode?[{value:e.engagementCode,label:`${e.engagementCode} · ${e.name}`,group:e.client}]:[]),opportunityCode:engagements.flatMap(e=>e.opportunityCode?[{value:e.opportunityCode,label:`${e.opportunityCode} · ${e.name}`,group:e.client}]:[]),portfolio:[],offering:[],subOffering:[],country:[],city:[],levelBand:[],levelGroup:[],rm:[],podLeader:[{value:'pod-leader',label:'Partner · GenAI + Databricks',group:'Pod leaders'}],skillGroup:groups.map(g=>({value:g.id,label:g.name,group:'Skill groupings'})),skill:groups.flatMap(g=>g.skills.map(s=>({value:s,label:s,group:g.name}))),employment:['permanent','contractor','secondee'].map(v=>({value:v,label:v,group:'Employment'})),fte:['1','0.8','0.6','0.4'].map(v=>({value:v,label:`${v} FTE`,group:'Contracted capacity'})),status:['active','starting','leaving'].map(v=>({value:v,label:v,group:'Workforce status'})),perf:['<50%','50–74%','75–89%','90%+'].map(v=>({value:v,label:v,group:'Estimated YTD utilisation · restricted'})),benchAge:['1–2 weeks','3–4 weeks','5–8 weeks','9+ weeks'].map(v=>({value:v,label:v,group:'Consecutive available weeks'}))};
  roster.forEach(p=>{defs.portfolio.push({value:p.offeringPortfolioId,label:p.offeringPortfolio,group:'Offering Portfolios'});defs.offering.push({value:p.offeringId,label:workforceOfferings.find(o=>o.id===p.offeringId)?.name??p.offeringId,group:p.offeringPortfolio});defs.subOffering.push({value:p.subOfferingId,label:p.subOffering,group:p.offeringPortfolio});defs.country.push({value:p.country,label:p.country,group:'Asia Pacific'});defs.city.push({value:p.city,label:p.city,group:p.country});defs.levelBand.push({value:p.levelBand,label:p.levelBand,group:p.levelGroup});defs.levelGroup.push({value:p.levelGroup,label:p.levelGroup,group:'Level groups'});defs.rm.push({value:p.resourceManager,label:p.resourceManager,group:'HR resource managers'});});
@@ -26,7 +30,7 @@ function filterOptions():Record<FilterKey,FilterOption[]>{
 export function GlobalFilterBar(){
  usePolicyVersion(); const v=useRmViewing();const taxonomy=useTaxonomyVersion();savedFilterSets.useVersion();
  const search=useSearch({from:'__root__'});const navigate=useNavigate();
- const filters=parseGlobalFilters(search.rmFilters);const options=useMemo(()=>filterOptions(),[taxonomy]);
+ const filters=parseGlobalFilters(search.rmFilters);const options=useMemo(()=>filterOptions(taxonomy),[taxonomy]);
  const [open,setOpen]=useState(false);const [name,setName]=useState('');const [appliedUser,setAppliedUser]=useState('');
  const [expanded,setExpanded]=usePresentationPreference('filters-open',false);
  const [draft,setDraft]=useState<GlobalFilters>(filters);
