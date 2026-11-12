@@ -40,7 +40,7 @@ export function seaRoleCandidates(role:SeaRole,limit=20,asOf=new Date()):SeaCand
   .sort((a,b)=>Number(b.freeHours>=b.neededHours)-Number(a.freeHours>=a.neededHours)||b.score-a.score||b.freeHours-a.freeHours).slice(0,limit);
 }
 
-export interface SeaAssignOptions {query?:string;country?:string;levels?:string[];enoughOnly?:boolean;limit?:number}
+export interface SeaAssignOptions {query?:string|undefined;country?:string|undefined;levels?:string[]|undefined;enoughOnly?:boolean|undefined;limit?:number|undefined}
 export interface SeaAssignCandidate extends SeaCandidate {levelGap:number;reasons:string[]}
 /** Levels within one step of the role's level, in SEA order. */
 export function seaNearbyLevels(level:string){const i=SEA_LEVELS.findIndex(l=>l===seaLevel(level));return i<0?[level]:SEA_LEVELS.slice(Math.max(0,i-1),i+2) as string[];}
