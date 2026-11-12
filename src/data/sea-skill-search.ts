@@ -57,6 +57,7 @@ function getIndex() {
   return index;
 }
 const freeCache = new Map<string, number>();
+export function seaSkillProfile(employeeId:string) { return getIndex().rows.find(r=>r.person.employeeId===employeeId); }
 const weekOffset = (date: string) => Math.floor((Date.parse(date) - Date.parse(weekAt(0).startDate)) / 604800000);
 function freeHours(p: SeaPractitioner, list: SeaBooking[], from: number, to: number) {
   let total = 0;
