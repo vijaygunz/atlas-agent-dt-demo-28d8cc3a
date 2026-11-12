@@ -1,3 +1,4 @@
+import { SEA_LEVELS, seaLevel } from './sea-levels';
 /** SEA Pipeline & Role fill: engagement rows over SEA opportunities, Role Fill matchScore shown in hours, and one-click assignment. */
 import { getRegionProfile } from '@/config/regions';
 import { startOfWeek, weekAt } from './calendar';
@@ -37,6 +38,32 @@ export function seaRoleCandidates(role:SeaRole,limit=20,asOf=new Date()):SeaCand
  return pool.map(({p,score})=>{let free=0;for(let w=from;w<=to;w++)free+=seaWeeklyCapacity(p,w,by.get(p.employeeId)??[],asOf).remainingHours;
   return {person:p,score:Math.min(100,score),freeHours:Math.round(free*10)/10,neededHours:needed,weeks,levelMatch:p.levelBand===role.level,skillsMatched:(req?.skills??[]).filter(s=>p.skills.includes(s))};})
   .sort((a,b)=>Number(b.freeHours>=b.neededHours)-Number(a.freeHours>=a.neededHours)||b.score-a.score||b.freeHours-a.freeHours).slice(0,limit);
+}
+
+export interface SeaAssignOptions {query?:string;country?:string;levels?:string[];enoughOnly?:boolean;limit?:number}
+export interface SeaAssignCandidate extends SeaCandidate {levelGap:number;reasons:string[]}
+/** Levels within one step of the role's level, in SEA order. */
+export function seaNearbyLevels(level:string){const i=SEA_LEVELS.findIndex(l=>l===seaLevel(level));return i<0?[level]:SEA_LEVELS.slice(Math.max(0,i-1),i+2) as string[];}
+/** Assign panel search across every active SEA person. Rank: level distance, then skills, then free hours. Search hits keep poor fits, with reasons. */
+export function seaAssignCandidates(role:SeaRole,opts:SeaAssignOptions={},asOf=new Date()):SeaAssignCandidate[]{
+ const data=getSeaData(),o=getSeaOpportunities().find(x=>x.id===role.opportunityId),req=o?.requiredRoles[0],skills=req?.skills??[];
+ const q=(opts.query??'').trim().toLowerCase(),levels=opts.levels?.length?new Set(opts.levels):null,ri=SEA_LEVELS.findIndex(l=>l===seaLevel(role.level));
+ const today=asOf.toISOString().slice(0,10);
+ const pool=data.practitioners.filter(p=>p.status!=='left'&&!(p.leavingDate&&p.leavingDate<today)&&(!opts.country||p.homeCountry===opts.country)&&(q?(p.name.toLowerCase().includes(q)||p.employeeId.toLowerCase().includes(q)):!levels||levels.has(p.levelBand)))
+  .map(p=>{const pi=SEA_LEVELS.findIndex(l=>l===seaLevel(p.levelBand)),matched=skills.filter(s=>p.skills.includes(s));return {p,gap:ri<0||pi<0?9:Math.abs(pi-ri),matched,skillPct:skills.length?Math.round(matched.length/skills.length*100):100};})
+  .sort((a,b)=>a.gap-b.gap||b.skillPct-a.skillPct||a.p.name.localeCompare(b.p.name));
+ const base=startOfWeek(asOf).getTime(),from=Math.max(0,Math.round((startOfWeek(new Date(role.start)).getTime()-base)/604800000)),to=Math.min(getRegionProfile('SEA').forecastWeeks-1,Math.round((startOfWeek(new Date(role.end)).getTime()-base)/604800000));
+ const weeks=Math.max(0,to-from+1),needed=role.hoursPerWeek*weeks,limit=opts.limit??50;
+ const ids=new Set(pool.slice(0,opts.enoughOnly?400:limit*3).map(x=>x.p.employeeId)),by=new Map<string,SeaBooking[]>();
+ for(const b of data.allocations)if(ids.has(b.practitionerId)){const l=by.get(b.practitionerId);if(l)l.push(b);else by.set(b.practitionerId,[b]);}
+ const out:SeaAssignCandidate[]=[];
+ for(const x of pool){if(!ids.has(x.p.employeeId))break;let free=0;for(let w=from;w<=to;w++)free+=seaWeeklyCapacity(x.p,w,by.get(x.p.employeeId)??[],asOf).remainingHours;free=Math.round(free*10)/10;
+  if(opts.enoughOnly&&free<needed)continue;const reasons:string[]=[];
+  if(x.gap>0)reasons.push(`Level differs: ${x.p.levelBand} for ${/^[AEIOU]/.test(role.level)?'an':'a'} ${role.level} role`);
+  if(free<needed)reasons.push(`Only ${free} h free of ${needed} h needed`);
+  if(skills.length&&x.skillPct<50)reasons.push(`Skills: ${x.matched.length} of ${skills.length} required`);
+  out.push({person:x.p,score:x.skillPct,freeHours:free,neededHours:needed,weeks,levelMatch:x.gap===0,skillsMatched:x.matched,levelGap:x.gap,reasons});}
+ return out.sort((a,b)=>a.levelGap-b.levelGap||b.score-a.score||b.freeHours-a.freeHours).slice(0,limit);
 }
 
 /** Creates the booking (shared upload batch: history, alerts, 24h undo) then marks the role filled. */
