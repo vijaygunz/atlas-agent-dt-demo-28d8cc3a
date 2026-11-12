@@ -20,7 +20,7 @@ import { formatDate, formatNumber } from '@/locales/i18n';
 import { getSeaAlertQueue, seaAlertStates, markSeaAlertsSeen, seaAlertAgeDays, seaAlertFixes, applySeaAlertFix, assignSeaAlert, snoozeSeaAlert, resolveSeaAlert, SEA_TEAMMATES, SEA_FIX_LABEL, type SeaAlertFix } from '@/data/sea-alert-queue';
 import { SeaMassUpdate } from './mass-update';
 import { SeaScheduleUpload } from './schedule-upload';
-import { LoadingState } from './standards';
+import { LoadingState,ExportMenu } from './standards';
 import { getSeaHistory, getSeaActuals } from '@/data/sea-history';
 import { startOfWeek } from '@/data/calendar';
 import type { SeaFilters } from '@/data/sea-workspace';
@@ -75,7 +75,7 @@ export function SeaAlertsDashboard(){
  if(!stats)return <LoadingState/>;
  return <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
   <div className="min-w-0 space-y-4 xl:col-span-2">
-   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">What to fix today across demand, supply and utilisation.</p><div className="flex flex-wrap gap-2"><SeaScheduleUpload/><SeaMassUpdate/></div></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">What to fix today across demand, supply and utilisation.</p><div className="flex flex-wrap gap-2"><SeaScheduleUpload/><SeaMassUpdate/><ExportMenu rows={queue.flatMap(g=>g.alerts)} filename="atlas-sea-alerts" columns={[{label:'Person',value:a=>a.person??'Open role'},{label:'Projects',value:a=>a.projectNames.join('; ')},{label:'Week',value:a=>commencingLabel(a.weekCommencing)},{label:'Exception',value:a=>a.text},{label:'Age days',value:a=>seaAlertAgeDays(a)}]}/></div></div>
    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" data-testid="sea-stat-strip">
     {SEA_BOOKING_STATUSES.map(band=>{const projects=stats.opps.filter(o=>o.winBand===band),roles=stats.open.filter(x=>x.band===band);return <Tile key={band} label={`Demand · ${band}`} value={`${formatNumber(projects.length)} projects`} secondary={`${formatNumber(roles.length)} open roles`} onClick={()=>setDrill({title:`${band} open roles`,description:`${projects.length} projects, ${roles.length} open roles.`,rows:roles.map(x=>({key:x.r.id,primary:`${x.r.name} · ${x.o.client}`,secondary:`${x.r.level??''} · from ${commencingLabel(x.r.start)} · ${x.r.hoursPerWeek??''}h/wk`,engagementId:x.r.engagementId}))})}/>;})}
     <Tile label="Open roles on Sold work" value={formatNumber(stats.open.filter(x=>x.band==='Sold').length)} secondary="Needs staffing now" onClick={()=>setDrill({title:'Open roles on Sold work',description:'Unfilled roles on Sold projects.',rows:stats.open.filter(x=>x.band==='Sold').map(x=>({key:x.r.id,primary:`${x.r.name} · ${x.o.client}`,secondary:`from ${commencingLabel(x.r.start)}`,engagementId:x.r.engagementId}))})}/>
