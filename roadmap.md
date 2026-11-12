@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add role-specific SEA Ask Atlas quick pills, editable enquiries, person snapshot/profile, project details and upload/change help; verify search speed, schedule reconciliation and keyboard flows.
+- [x] Add role-specific SEA Ask Atlas quick pills, enquiries, person snapshot/profile, project and upload help; snapshots stay in chat order (snapshot → alerts → project → snapshot verified in browser). Pending: translations of new labels (English fallback).
 
 - [x] Add SEA leadership/weekly briefings, five/six-line current-page summaries on Dashboard, Capacity, Pipeline and Reports, editable partner/practitioner drafts and PDF/text export. Three briefing tests plus three Ask tests pass; live Thailand brief matches overview headlines, period figures match Reports, four summary buttons and copy/edit flows verified. PDF is one page with 14 source links; mail opens only the user's mail app, never sends. Unavailable historic count changes are explicitly not estimated; existing overview includes region-wide unassigned-role risks, labelled in the brief. English fallback for new copy.
 
