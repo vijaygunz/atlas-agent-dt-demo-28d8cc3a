@@ -12,6 +12,7 @@ import { seaSourceRows } from './sea-source-store';
 import { seaRoleEdits } from './sea-opportunities';
 import { seaImportedRoles, seaImportedBands } from './sea-import-store';
 import { seaSettingsStore } from './sea-settings';
+import { holidayStore } from './admin-calendar';
 
 /** Region-wide alerts memoised per data snapshot and day; filtered callers reuse it so 180k capacity checks run once. */
 let regionCache:{deps:unknown[];day:string;value:SeaAlert[];people:Map<string,Practitioner>}|null=null;
@@ -25,7 +26,7 @@ export interface SeaAlert {
 export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{asOf?:Date;data?:SeaDataset;rules?:SeaAlertRule[]}={}):SeaAlert[]{
  if(options.data||options.rules)return computeSeaAlerts(filter,options);
  const asOf=options.asOf??new Date(),day=asOf.toISOString().slice(0,10);
- const deps=[seaSourceRows.all(),seaBookingEdits.all(),seaTransfers.all(),seaRoleEdits.all(),seaImportedRoles.all(),seaImportedBands.all(),seaSettingsStore.all()];
+ const deps=[seaSourceRows.all(),seaBookingEdits.all(),seaTransfers.all(),seaRoleEdits.all(),seaImportedRoles.all(),seaImportedBands.all(),seaSettingsStore.all(),holidayStore.all()];
  if(!regionCache||regionCache.day!==day||deps.some((d,i)=>d!==regionCache!.deps[i])){
    const value=computeSeaAlerts(()=>true,{asOf});
    regionCache={deps,day,value,people:new Map(getSeaData().practitioners.map(p=>[p.employeeId,p]))};
