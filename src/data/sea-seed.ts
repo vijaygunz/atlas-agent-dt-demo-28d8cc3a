@@ -64,7 +64,7 @@ function demoSubset(full:SeaDataset):SeaDataset{
   for(const v of new Set(full.practitioners.map(p=>p.subOfferingId)))ensure(p=>p.subOfferingId===v);
   for(const v of new Set(full.practitioners.map(p=>p.levelBand)))ensure(p=>p.levelBand===v);
   for(const v of [0.6,0.8])ensure(p=>p.contractedFte===v);
-  ensure(p=>p.employmentType==='contractor');ensure(p=>index(p)%43===0&&index(p)%8!==0);ensure(p=>[24,104,184].includes(index(p)));ensure(p=>!!p.seaLeaveByDay);
+  ensure(p=>p.employmentType==='contractor');ensure(p=>index(p)%43===0&&index(p)%8!==0);for(const i of [24,104,184,298,447])ensure(p=>index(p)===i);ensure(p=>!!p.seaLeaveByDay);
   for(let age=1;age<=10;age++)ensure(p=>{const i=index(p);return i%8===0&&1+Math.floor(i/8)%10===age;});
   const people=kept(),ids=new Set(people.map(p=>p.id));
   const engagements=full.engagements.filter(e=>E.has(e.id));
