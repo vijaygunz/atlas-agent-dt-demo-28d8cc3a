@@ -36,10 +36,17 @@ export function seaBookingWeekHours(a:Allocation,week:number,from=new Date()) {
   if(dates.some(({date})=>Object.prototype.hasOwnProperty.call(b.hoursByDay??{},date)))return round(dates.reduce((s,{date})=>s+(b.hoursByDay?.[date]??0),0));
   return b.hoursByWeek?b.hoursByWeek[dates[0]?.date??'']??0:a.hoursPerWeek??0;
 }
+/** Indexes approved leave by person; rebuilt only when either leave source array changes. */
+const NO_LEAVE:SeaDayLeave[]=[];
+let leaveIndex:{a:unknown;b:unknown;byPerson:Map<string,SeaDayLeave[]>}|null=null;
+function approvedLeaveFor(id:string){
+  const a=seaDayLeave.all(),read=leaveReader?.()??[],b=read.length?read:NO_LEAVE;
+  if(!leaveIndex||leaveIndex.a!==a||leaveIndex.b!==b){const entries=new Map([...a,...b].map(l=>[l.id,l]));const byPerson=new Map<string,SeaDayLeave[]>();for(const l of entries.values())if((l.status??'approved')==='approved')byPerson.set(l.employeeId,[...(byPerson.get(l.employeeId)??[]),l]);leaveIndex={a,b,byPerson};}
+  return leaveIndex.byPerson.get(id)??[];
+}
 export function seaCapacityDays(p:Practitioner,week:number,from=new Date(),profiles=seaHoursProfiles.all()) {
   const profile=getRegionProfile('SEA'),dates=seaWeekDates(week,from),dailyHours=profile.fullDayLeaveHours;
-  const entries=new Map([...seaDayLeave.all(),...(leaveReader?.()??[])].map(l=>[l.id,l]));
-  const personLeave=[...entries.values()].filter(l=>l.employeeId===p.id&&(l.status??'approved')==='approved');
+  const personLeave=approvedLeaveFor(p.id);
   const days=dates.map(({date,day})=>{
     const effective=profiles.find(r=>r.practitionerId===p.id&&r.start<=date&&r.end>=date);
     const holidayRecord=holidayOn(p.homeCountry||p.country,date),holiday=!!holidayRecord,holidayHours=holidayRecord?.hours??(holiday?8:0),employed=date>=p.startDate&&(!p.leavingDate||date<=p.leavingDate)&&(!p.contractEndDate||date<=p.contractEndDate)&&(p.status!=='left'||!!p.leavingDate);

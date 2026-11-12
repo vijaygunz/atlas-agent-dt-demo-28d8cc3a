@@ -5,6 +5,7 @@ import { EmptyState } from './standards';
 import { SeaCapacityBench } from './capacity-bench';
 import { SeaOverview } from './overview';
 import { SeaLeakage } from './leakage';
+import { SeaReports } from './reports';
 import { SeaSkillSearch } from './skill-search';
 import { SeaPipeline } from './pipeline';
 import { SeaScheduleUpload } from './schedule-upload';
@@ -24,5 +25,6 @@ export function SeaWorkspacePage({page}:{page:SeaPage}) {
  if(page==='skill-search')return <SeaSkillSearch/>;
  if(page==='overview')return <SeaOverview/>;
  if(page==='utilisation-leakage')return <SeaLeakage/>;
+ if(page==='reports')return <SeaReports/>;
  return <EmptyState title={scope.people.length?`${label} — coming next`:'No matching people'} message={scope.people.length?'This module is not yet available. Your selected filters and saved sets remain ready.':'No people match these filters. Reset the filters or choose a different selection.'} action={!scope.people.length?<Button variant="outline" onClick={()=>void navigate({search:prev=>({...prev,seaFilters:{}}),replace:true})}>Reset filters</Button>:undefined}/>;
 }
