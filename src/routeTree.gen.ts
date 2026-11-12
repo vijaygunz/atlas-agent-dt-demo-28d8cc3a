@@ -79,6 +79,7 @@ import { Route as SeaPipelineRoleFillRouteImport } from './routes/sea.pipeline-r
 import { Route as SeaReportsRouteImport } from './routes/sea.reports'
 import { Route as SeaSkillSearchRouteImport } from './routes/sea.skill-search'
 import { Route as SeaUtilisationLeakageRouteImport } from './routes/sea.utilisation-leakage'
+import { Route as SeaPeopleIdRouteImport } from './routes/sea.people.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -430,6 +431,11 @@ const SeaUtilisationLeakageRoute = SeaUtilisationLeakageRouteImport.update({
   path: '/utilisation-leakage',
   getParentRoute: () => SeaRoute,
 } as any)
+const SeaPeopleIdRoute = SeaPeopleIdRouteImport.update({
+  id: '/people/$id',
+  path: '/people/$id',
+  getParentRoute: () => SeaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -502,6 +508,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/sea-dashboard/': typeof SeaDashboardIndexRoute
   '/sea-overview/': typeof SeaOverviewIndexRoute
+  '/sea/people/$id': typeof SeaPeopleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -573,6 +580,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/sea-dashboard': typeof SeaDashboardIndexRoute
   '/sea-overview': typeof SeaOverviewIndexRoute
+  '/sea/people/$id': typeof SeaPeopleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -646,6 +654,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/sea-dashboard_/': typeof SeaDashboardIndexRoute
   '/sea-overview_/': typeof SeaOverviewIndexRoute
+  '/sea/people/$id': typeof SeaPeopleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -720,6 +729,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/sea-dashboard/'
     | '/sea-overview/'
+    | '/sea/people/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -791,6 +801,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/sea-dashboard'
     | '/sea-overview'
+    | '/sea/people/$id'
   id:
     | '__root__'
     | '/'
@@ -863,6 +874,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/sea-dashboard_/'
     | '/sea-overview_/'
+    | '/sea/people/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1417,6 +1429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeaUtilisationLeakageRouteImport
       parentRoute: typeof SeaRoute
     }
+    '/sea/people/$id': {
+      id: '/sea/people/$id'
+      path: '/people/$id'
+      fullPath: '/sea/people/$id'
+      preLoaderRoute: typeof SeaPeopleIdRouteImport
+      parentRoute: typeof SeaRoute
+    }
   }
 }
 
@@ -1444,6 +1463,7 @@ interface SeaRouteChildren {
   SeaReportsRoute: typeof SeaReportsRoute
   SeaSkillSearchRoute: typeof SeaSkillSearchRoute
   SeaUtilisationLeakageRoute: typeof SeaUtilisationLeakageRoute
+  SeaPeopleIdRoute: typeof SeaPeopleIdRoute
 }
 
 const SeaRouteChildren: SeaRouteChildren = {
@@ -1458,6 +1478,7 @@ const SeaRouteChildren: SeaRouteChildren = {
   SeaReportsRoute: SeaReportsRoute,
   SeaSkillSearchRoute: SeaSkillSearchRoute,
   SeaUtilisationLeakageRoute: SeaUtilisationLeakageRoute,
+  SeaPeopleIdRoute: SeaPeopleIdRoute,
 }
 
 const SeaRouteWithChildren = SeaRoute._addFileChildren(SeaRouteChildren)
