@@ -60,9 +60,9 @@ export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{
      const patternTotal=cap.days.reduce((s,d)=>s+d.patternHours,0);
      for(const day of cap.days){
        let daily=0,estimated=false;const dailyIds:string[]=[];
-       for(const {booking,hours:weekly} of cap.lines){
-         const explicit=cap.days.some(d=>Object.prototype.hasOwnProperty.call(booking.hoursByDay??{},d.date));
-         const h=cap.lines.find(l=>l.booking.id===booking.id)?.daily.find(d=>d.date===day.date)?.bookedHours??0;
+       for(const line of cap.lines){
+         const booking=line.booking,explicit=cap.days.some(d=>Object.prototype.hasOwnProperty.call(booking.hoursByDay??{},d.date));
+         const h=line.daily.find(d=>d.date===day.date)?.bookedHours??0;
          daily+=h;if(h>0){dailyIds.push(booking.engagementId);estimated ||= !explicit;}
        }
        const details={...identity,engagementIds:[...new Set(dailyIds)],date:day.date,estimated};
