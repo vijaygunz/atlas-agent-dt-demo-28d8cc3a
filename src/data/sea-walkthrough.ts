@@ -9,7 +9,7 @@ import { weekAt } from './calendar';
 export const seaWalkthrough=createLocalList<{id:string;step:number;started:number;paste:boolean;undo:boolean;redo:boolean;country:boolean}>('atlas-sea-walkthrough');
 export const SEA_WALKTHROUGH_STEPS=[
  {title:'Mei Ling Tan · Scheduler',route:'/sea/dashboard',copy:'Mei Ling Tan is signed in to SEA. The same filters follow every page.'},
- {title:'Upload and repair the sample',route:'/sea/data',copy:'Open Source uploads, choose Upload project schedule, then Use walkthrough sample. Validate, change the highlighted −1 to 16 h, validate again, preview and apply.'},
+ {title:'Upload and repair the sample',route:'/sea/data',copy:'Open Source uploads, choose Upload project schedule, then Use walkthrough sample. Choose Review upload, change the red −1 cell to 16 in the grid, then Approve and upload.'},
  {title:'Fix two schedule exceptions',route:'/sea/dashboard',copy:'Choose Reduce to 40h on the overallocation. Then remove hours on the public holiday. Both fixes update Master Schedule and record reversible batches.'},
  {title:'Paste, save, undo and redo hours',route:'/sea/master-schedule',copy:'Expand the person, select the first forecast cell on a booking line and paste 12\t14\t16 from Excel. Save, Undo saved batch, then Redo saved batch.'},
  {title:'Change High Win bookings to Sold',route:'/sea/master-schedule',copy:'Open Mass update. The project and High Win status are selected. Next → Preview changes → Apply mass update.'},
