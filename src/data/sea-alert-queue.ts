@@ -42,6 +42,8 @@ export function getSeaAlertQueue(filter?:Parameters<typeof getSeaAlerts>[0],now=
  return [...groups.values()].sort((x,y)=>rank[x.severity]-rank[y.severity]||order.indexOf(x.ruleId)-order.indexOf(y.ruleId));
 }
 
+/** The single open-alert count: not resolved, not snoozed, inside the forecast window. Every page reads this. */
+export function getOpenSeaAlerts(filter?:Parameters<typeof getSeaAlerts>[0],now=Date.now(),alerts=getSeaAlerts(filter)):SeaAlert[]{return getSeaAlertQueue(filter,now,alerts).flatMap(g=>g.alerts);}
 export type SeaAlertFix='reduce-40'|'fit-capacity'|'clear-holiday';
 export function seaAlertFixes(a:SeaAlert):SeaAlertFix[]{
  if(a.ruleId==='overallocated')return ['reduce-40'];
@@ -54,24 +56,33 @@ const half=(n:number)=>Math.max(0,Math.floor(n*2)/2);
 /** Plans the fix as grid-edit drafts, so it shares validation, change history, alert refresh and 24-hour undo. */
 export function planSeaAlertFix(a:SeaAlert,fix:SeaAlertFix,asOf=new Date()):GridDraft[]{
  const data=getSeaData(),p=data.practitioners.find(x=>x.employeeId===a.employeeId);if(!p)throw Error('This alert has no person to fix.');
- const bookings=data.allocations.filter(b=>b.practitionerId===p.employeeId),cap=seaWeeklyCapacity(p,a.week,bookings,asOf),week=weekAt(a.week,asOf).startDate;
- const cells:{cell:EditCell;hours:number}[]=[];
+ const bookings=data.allocations.filter(b=>b.practitionerId===p.employeeId),cells:{cell:EditCell;hours:number}[]=[];
+ // A merged alert lists every affected week/day; the fix covers all of them in one reversible batch.
+ const occ=a.occurrences?.length?a.occurrences:[{week:a.week,weekCommencing:a.weekCommencing,date:a.date}];
+ const targets=fix==='clear-holiday'?occ.filter(o=>o.date):[...new Map(occ.map(o=>[o.week,{...o,date:undefined}])).values()];
+ if(fix==='clear-holiday'&&!targets.length)throw Error('This alert has no date.');
+ for(const t of targets)cells.push(...fixCells(p,bookings,t.week,t.date,fix,a,asOf));
+ if(!cells.length)throw Error('Nothing to change; the schedule already fits.');
+ let drafts:GridDraft[]=[];for(const c of cells)drafts=stageGridCells(drafts,[c.cell],String(c.hours),asOf);return drafts;
+}
+function fixCells(p:Parameters<typeof seaWeeklyCapacity>[0],bookings:SeaBooking[],weekNo:number,date:string|undefined,fix:SeaAlertFix,a:SeaAlert,asOf:Date){
+ const cap=seaWeeklyCapacity(p,weekNo,bookings,asOf),week=weekAt(weekNo,asOf).startDate,cells:{cell:EditCell;hours:number}[]=[];
  if(fix==='clear-holiday'){
-  if(!a.date)throw Error('This alert has no date.');
+  if(!date)return cells;
+  const a={date};
   const day=cap.days.find(d=>d.date===a.date);if(!day)throw Error('Day not found.');
   let excess=cap.lines.reduce((s,l)=>s+(l.daily.find(d=>d.date===a.date)?.bookedHours??0),0)-day.availableHours;
   const dayIndex=Math.round((Date.parse(a.date)-Date.parse(week))/86400000);
   for(const l of [...cap.lines].sort((x,y)=>(x.booking.bookingStatus==='Sold'?1:0)-(y.booking.bookingStatus==='Sold'?1:0))){if(excess<=0)break;const h=l.daily.find(d=>d.date===a.date)?.bookedHours??0;if(h<=0)continue;const cut=Math.min(h,excess);cells.push({cell:{booking:l.booking,week,day:dayIndex},hours:half(h-cut)});excess-=cut;}
  } else {
   const billableOnly=fix==='reduce-40',lines=cap.lines.filter(l=>!billableOnly||l.booking.activityType==='Billable');
-  const target=billableOnly?a.threshold:cap.capacityHours-cap.leaveHours;
+  const target=billableOnly?a.threshold:cap.capacityHours-cap.leaveHours;if(lines.reduce((s,l)=>s+l.hours,0)-target<=0.01)return cells;
   let excess=lines.reduce((s,l)=>s+l.hours,0)-target;
   // Trim least-certain, then largest bookings first so Sold work is protected.
   const order=[...lines].sort((x,y)=>(x.booking.bookingStatus==='Sold'?1:0)-(y.booking.bookingStatus==='Sold'?1:0)||y.hours-x.hours);
   for(const l of order){if(excess<=0)break;const cut=Math.min(l.hours,Math.ceil(excess*2)/2);cells.push({cell:{booking:l.booking,week},hours:half(l.hours-cut)});excess-=cut;}
  }
- if(!cells.length)throw Error('Nothing to change; the schedule already fits.');
- let drafts:GridDraft[]=[];for(const c of cells)drafts=stageGridCells(drafts,[c.cell],String(c.hours),asOf);return drafts;
+ return cells;
 }
 export const SEA_FIX_LABEL:Record<SeaAlertFix,string>={'reduce-40':'Reduce to 40h','fit-capacity':'Reduce to available hours','clear-holiday':'Remove hours on the holiday'};
 export function applySeaAlertFix(a:SeaAlert,fix:SeaAlertFix,asOf=new Date()):ImportBatch{
