@@ -32,7 +32,7 @@ export function getSeaDataSize():SeaDataSize{try{return typeof window!=='undefin
 /** Stores the choice and reloads, so every SEA cache rebuilds from the chosen dataset. */
 export function setSeaDataSize(size:SeaDataSize,reload=true){try{window.localStorage.setItem(SEA_DATA_SIZE_KEY,size);}catch{/* storage unavailable */}if(reload&&typeof window!=='undefined'&&typeof window.location?.reload==='function')window.location.reload();}
 /** Baseline records (docs/data-baseline.md) that Demo must keep with their exact bookings. */
-export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100005','SEA-100008','SEA-100025','SEA-100044','SEA-100073','SEA-100081','SEA-100105','SEA-100150','SEA-100185','SEA-100219','SEA-100231','SEA-100299','SEA-100448','SEA-102209','SEA-102405','SEA-102509'];
+export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100005','SEA-100008','SEA-100073','SEA-100081','SEA-100150','SEA-100231','SEA-102405'];
 export const SEA_NAMED_ENGAGEMENTS=['SEA-ENG-1042','SEA-ENG-1060','SEA-ENG-1107'];
 /** Engagements carrying seeded role exceptions (overdue, imminent High Win starts). */
 const NAMED_INDEX=new Set(SEA_NAMED_PEOPLE.map(id=>Number(id.slice(4))-100001));
@@ -64,7 +64,7 @@ function demoSubset(full:SeaDataset):SeaDataset{
   for(const v of new Set(full.practitioners.map(p=>p.subOfferingId)))ensure(p=>p.subOfferingId===v);
   for(const v of new Set(full.practitioners.map(p=>p.levelBand)))ensure(p=>p.levelBand===v);
   for(const v of [0.6,0.8])ensure(p=>p.contractedFte===v);
-  ensure(p=>p.employmentType==='contractor');ensure(p=>!!p.seaLeaveByDay);
+  ensure(p=>p.employmentType==='contractor');ensure(p=>index(p)%43===0&&index(p)%8!==0);ensure(p=>[24,104,184].includes(index(p)));ensure(p=>!!p.seaLeaveByDay);
   for(let age=1;age<=10;age++)ensure(p=>{const i=index(p);return i%8===0&&1+Math.floor(i/8)%10===age;});
   const people=kept(),ids=new Set(people.map(p=>p.id));
   const engagements=full.engagements.filter(e=>E.has(e.id));
