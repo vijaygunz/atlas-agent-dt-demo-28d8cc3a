@@ -48,7 +48,7 @@ export function generateSeaData(asOf=new Date(),size:SeaDataSize=getSeaDataSize(
 function demoSubset(full:SeaDataset):SeaDataset{
   const byPerson=new Map<string,Set<string>>();for(const b of full.allocations){const s=byPerson.get(b.practitionerId)??new Set<string>();s.add(b.engagementId);byPerson.set(b.practitionerId,s);}
   const E=new Set<string>([...SEA_NAMED_ENGAGEMENTS,...EXCEPTION_ENGAGEMENTS]);
-  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;for(let k=0;k<7;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
+  SEA_COUNTRIES.forEach((country,c)=>{const local=full.engagements.filter(e=>e.country===country);const start=country==='Philippines'?1:0;const count=country==='Thailand'||country==='Philippines'?6:7;for(let k=0;k<count;k++){const e=local[(start+k*3)%local.length];if(e)E.add(e.id);}void c;});
   const keep=new Set<string>();
   const add=(id:string)=>{if(keep.has(id))return;keep.add(id);for(const e of byPerson.get(id)??[])E.add(e);};
   SEA_NAMED_PEOPLE.forEach(add);

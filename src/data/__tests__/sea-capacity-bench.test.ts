@@ -6,7 +6,7 @@ beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaRemarkEdits.set([
 afterEach(()=>{seaRemarkEdits.set([]);switchRegion('AP');});
 it('Available Now is free hours ÷ 40 (FTE); part-time is a head count of partly booked people',()=>{
  const d=getSeaData(),rows=seaSupplyRows(d.practitioners.slice(0,400),d.allocations),t=supplyTotals(rows);
- expect(t.available).toBeCloseTo(rows.reduce((s,r)=>s+r.freeHours,0)/40,1);
+ expect(t.available).toBe(Math.round(rows.reduce((s,r)=>s+r.freeHours,0)/40*10)/10);
  expect(t['part-time']).toBe(rows.filter(r=>r.bookedHours>0&&r.freeHours>0).length);
  expect(rows.filter(r=>inTile(r,'partial')).every(r=>!r.onBench&&r.allocationPct<=80)).toBe(true);
  expect(rows.filter(r=>inTile(r,'bench-over')).every(r=>r.onBench&&r.benchAge>4)).toBe(true);
