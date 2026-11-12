@@ -3846,5 +3846,6 @@
   "copy_691f3702f59b62fc": "Employees and engagements",
   "copy_a87f27e5599304e1": "SEA-100342 leave of 9h on one day exceeds the 8h working day; capped at 8h",
   "copy_4f11f059ebd369c2": "SEA-100518 leave status \"Pending HR\" not recognised; treated as Approved",
-  "copy_711f3b8cba0c2eeb": "Project schedules"
+  "copy_711f3b8cba0c2eeb": "Project schedules",
+  "copy_6631284b28978a87": "Last refreshed {{value0}} SGT"
 }
