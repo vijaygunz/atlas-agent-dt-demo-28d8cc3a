@@ -17,7 +17,7 @@ const SGT=8*3600000,H=3600000,DAY=24*H;
 export function refreshSlots(now=Date.now()):[number,number]{
  const dayStart=Math.floor((now+SGT)/DAY)*DAY-SGT;
  const slots=[dayStart-DAY+6*H,dayStart-DAY+12*H,dayStart+6*H,dayStart+12*H].filter(t=>t<=now);
- return [slots[slots.length-2],slots[slots.length-1]];
+ return [slots[slots.length-2]!,slots[slots.length-1]!];
 }
 const LEAVE_WARNINGS:RefreshWarning[]=[
  {row:214,column:'Hours',message:'SEA-100342 leave of 9h on one day exceeds the 8h working day; capped at 8h'},
