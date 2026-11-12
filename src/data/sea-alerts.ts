@@ -7,6 +7,16 @@ import { getSeaAlertRules } from './sea-settings';
 import { seaBookingWeekHours, seaWeeklyCapacity, type SeaBooking } from './sea-bookings';
 import type { SeaAlertRule, SeaAlertRuleId } from './sea-alert-rules';
 import type { Practitioner } from './types';
+import { seaBookingEdits, seaTransfers } from './sea-history-store';
+import { seaSourceRows } from './sea-source-store';
+import { seaRoleEdits } from './sea-opportunities';
+import { seaImportedRoles, seaImportedBands } from './sea-import-store';
+import { seaSettingsStore } from './sea-settings';
+import { holidayStore } from './admin-calendar';
+
+/** Region-wide alerts memoised per data snapshot and day; filtered callers reuse it so 180k capacity checks run once. */
+let regionCache:{deps:unknown[];day:string;value:SeaAlert[];people:Map<string,Practitioner>}|null=null;
+
 
 export interface SeaAlert {
  id:string;ruleId:SeaAlertRuleId;kind:string;severity:SeaAlertRule['severity'];text:string;action:string;
@@ -14,6 +24,17 @@ export interface SeaAlert {
  roleId?:string;date?:string;observed:number;threshold:number;estimated?:boolean;historyLimited?:boolean;
 }
 export function getSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{asOf?:Date;data?:SeaDataset;rules?:SeaAlertRule[]}={}):SeaAlert[]{
+ if(options.data||options.rules)return computeSeaAlerts(filter,options);
+ const asOf=options.asOf??new Date(),day=asOf.toISOString().slice(0,10);
+ const deps=[seaSourceRows.all(),seaBookingEdits.all(),seaTransfers.all(),seaRoleEdits.all(),seaImportedRoles.all(),seaImportedBands.all(),seaSettingsStore.all(),holidayStore.all()];
+ if(!regionCache||regionCache.day!==day||deps.some((d,i)=>d!==regionCache!.deps[i])){
+   const value=computeSeaAlerts(()=>true,{asOf});
+   regionCache={deps,day,value,people:new Map(getSeaData().practitioners.map(p=>[p.employeeId,p]))};
+ }
+ const {value,people}=regionCache;
+ return value.filter(a=>{if(!a.employeeId)return true;const p=people.get(a.employeeId);return !!p&&filter(p);});
+}
+function computeSeaAlerts(filter:(p:Practitioner)=>boolean=()=>true,options:{asOf?:Date;data?:SeaDataset;rules?:SeaAlertRule[]}={}):SeaAlert[]{
  const asOf=options.asOf??new Date(),data=options.data??{...getSeaData(),opportunities:getSeaOpportunities()},rules=options.rules??getSeaAlertRules();
  const today=asOf.toISOString().slice(0,10),base=startOfWeek(asOf).getTime(),out:SeaAlert[]=[];
  const active=new Map(rules.filter(r=>r.enabled).map(r=>[r.id,r]));

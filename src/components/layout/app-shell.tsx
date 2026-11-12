@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Settings2,
@@ -294,8 +295,8 @@ export function AppShell({
   }
 
   function switchPersona(id: string) {
-    signIn(id);
-    void navigate({ to: landingForProfile(id) });
+    // Session must change first (route guards read it); the transition lets React drop the old screen instead of re-rendering it eagerly.
+    startTransition(() => { signIn(id); void navigate({ to: landingForProfile(id) }); });
   }
 
   const brand = (
