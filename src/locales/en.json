@@ -3847,5 +3847,11 @@
   "copy_a87f27e5599304e1": "SEA-100342 leave of 9h on one day exceeds the 8h working day; capped at 8h",
   "copy_4f11f059ebd369c2": "SEA-100518 leave status \"Pending HR\" not recognised; treated as Approved",
   "copy_711f3b8cba0c2eeb": "Project schedules",
-  "copy_6631284b28978a87": "Last refreshed {{value0}} SGT"
+  "copy_6631284b28978a87": "Last refreshed {{value0}} SGT",
+  "copy_cdc6bedd2b1a06c9": "Hide quick prompts",
+  "copy_7bc78283db2c85b8": "Show quick prompts",
+  "copy_e07cc67ee3ff5f3a": "Shrink chat",
+  "copy_f97d5dc4a85cdb50": "Expand chat",
+  "copy_c96915e1f5ac5821": "Close Ask Atlas",
+  "copy_276295751cd2346d": "Open Ask Atlas"
 }
