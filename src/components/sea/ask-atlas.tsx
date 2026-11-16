@@ -62,5 +62,6 @@ export function SeaAskAtlas(){
    <div className="flex flex-col gap-1">{a.followups.map(q=><Button key={q} disabled={busy} variant="ghost" className="h-auto justify-start whitespace-normal px-0 py-1 text-left text-xs text-primary" onClick={()=>void submit(q)}>{resolveSeaNames(q)}</Button>)}</div>
   </section>)}{brief&&<BriefingPanel key={brief.title+brief.asOf+brief.scope} brief={brief} filters={seaFilters}/>}{busy&&<p role="status" className="flex items-center gap-2 text-xs"><Loader2 className="size-4 animate-spin"/>Reading SEA data…</p>}</div>
   <form className="flex items-end gap-2 border-t border-border p-3" onSubmit={e=>{e.preventDefault();void submit(question);}}><Textarea autoFocus aria-label="SEA question" placeholder="Ask about SEA people, projects or hours…" value={question} onChange={e=>setQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void submit(question);}}} className="min-h-12 resize-none text-sm"/><Button type="submit" size="icon" disabled={busy||!question.trim()} aria-label="Send SEA question"><Send className="size-4"/></Button></form>
- </SheetContent></Sheet></>;
+  </div>}</>;
+ return <><Button variant="outline" size="sm" aria-label="Open Ask Atlas" title="Ask Atlas · Ctrl+K" onClick={()=>setOpen(true)} className="h-9 shrink-0 gap-1"><MessageSquare className="size-4"/><span className="hidden md:inline">Ask Atlas</span></Button>{mounted&&createPortal(panel,document.body)}</>;
 }
