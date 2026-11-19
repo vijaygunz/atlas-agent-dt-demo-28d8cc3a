@@ -9,10 +9,10 @@ import { seaBookingEdits, seaChangeHistory, seaTransfers, recordSeaChange, type 
 import { getSeaSettings } from './sea-settings';
 import { seaSourceRows } from './sea-source-store';
 
-export interface SeaTimesheetActual { employeeId:string; engagementCode:string; week:string; actualHours:number; activityType?:string; hoursByDay?:Record<string,number> }
+export interface SeaTimesheetActual { employeeId:string; engagementCode:string; week:string; actualHours:number; activityType?:string; activityHours?:Record<string,number>; hoursByDay?:Record<string,number> }
 export interface SeaForecastSnapshot {
   id:string; capturedWeek:string; capturedAt:string; employeeId:string; engagementCode:string;
-  week:string; forecastHours:number; capacityHours:number; country:string; level:string;
+  week:string; forecastHours:number; capacityHours:number; country:string; level:string; activityHours?:Record<string,number>;
 }
 export interface SeaHistorySeed { actuals:SeaTimesheetActual[]; snapshots:SeaForecastSnapshot[]; transfers:SeaTransfer[]; asOf:string }
 export const seaActualEdits=createLocalList<SeaTimesheetActual>('atlas-sea-actuals');
@@ -28,7 +28,7 @@ function byPerson(data:SeaDataset){const map=new Map<string,SeaBooking[]>();for(
 /** Generate once, separately from the fast roster seed. Historical snapshots never read later booking edits. */
 export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySeed {
   const snapshots:SeaForecastSnapshot[]=[],actuals:SeaTimesheetActual[]=[],bookings=byPerson(data);
-  const personWeeks:{key:string;total:number;rows:SeaForecastSnapshot[];activities:Map<string,string>;days:Map<string,Record<string,number>>}[]=[];
+  const personWeeks:{key:string;total:number;rows:SeaForecastSnapshot[];activities:Map<string,Record<string,number>>;days:Map<string,Record<string,number>>}[]=[];
   const targets:Record<string,number>={Analyst:0.89,Consultant:0.87,'Senior Consultant':0.84,Manager:0.76,'Senior Manager':0.65,Director:0.58};
   for(let offset=-26;offset<=0;offset++){
     const week=weekAt(offset,asOf).startDate;
@@ -37,16 +37,17 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
       const total=capacity.bookedHours;
       // Only historical planning snapshots are profiled; live bookings stay intact.
       const factor=offset<0&&total?Math.min(1,capacity.capacityHours*(targets[p.levelBand]??0.85)/total):1;
-      const totals=new Map<string,number>(),activities=new Map<string,string>(),days=new Map<string,Record<string,number>>();
+      const totals=new Map<string,number>(),activities=new Map<string,Record<string,number>>(),days=new Map<string,Record<string,number>>();
       for(const line of capacity.lines){
         const code=line.booking.engagementCode;
-        totals.set(code,(totals.get(code)??0)+line.hours*factor);activities.set(code,line.booking.activityType);
+        totals.set(code,(totals.get(code)??0)+line.hours*factor);
+        const activity=activities.get(code)??{};activity[line.booking.activityType]=(activity[line.booking.activityType]??0)+line.hours*factor;activities.set(code,activity);
         const dates=days.get(code)??{};
         for(const day of line.daily)dates[day.date]=(dates[day.date]??0)+(day.removalReason?0:day.bookedHours*factor);
         days.set(code,dates);
       }
       if(!totals.size)totals.set('',0);
-      const rows=[...totals].map(([engagementCode,forecastHours]):SeaForecastSnapshot=>({id:`${week}:${p.employeeId}:${engagementCode}:${week}`,capturedWeek:week,capturedAt:`${week}T00:00:00Z`,employeeId:p.employeeId,engagementCode,week,forecastHours:round(forecastHours),capacityHours:capacity.capacityHours,country:p.homeCountry,level:p.levelBand}));
+      const rows=[...totals].map(([engagementCode,forecastHours]):SeaForecastSnapshot=>({id:`${week}:${p.employeeId}:${engagementCode}:${week}`,capturedWeek:week,capturedAt:`${week}T00:00:00Z`,employeeId:p.employeeId,engagementCode,week,forecastHours:round(forecastHours),capacityHours:capacity.capacityHours,country:p.homeCountry,level:p.levelBand,activityHours:activities.get(engagementCode)??{}}));
       snapshots.push(...rows);
       if(offset<0)personWeeks.push({key:`${p.employeeId}:${week}`,total:rows.reduce((n,r)=>n+r.forecastHours,0),rows,activities,days});
     }
@@ -55,7 +56,7 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
   for(const pw of personWeeks){
     const delta=selected.has(pw.key)?-(4+hash(pw.key)%13):((hash(pw.key)%7)-3);
     const total=Math.max(0,pw.total+Math.min(pw.total,delta)),factor=pw.total?total/pw.total:0;
-    for(const r of pw.rows){const hoursByDay=Object.fromEntries(Object.entries(pw.days.get(r.engagementCode)??{}).map(([date,hours])=>[date,round(hours*factor)]));actuals.push({employeeId:r.employeeId,engagementCode:r.engagementCode,week:r.week,actualHours:round(Object.values(hoursByDay).reduce((n,h)=>n+h,0)),activityType:pw.activities.get(r.engagementCode)??'Billable',hoursByDay});}
+    for(const r of pw.rows){const hoursByDay=Object.fromEntries(Object.entries(pw.days.get(r.engagementCode)??{}).map(([date,hours])=>[date,round(hours*factor)])),actualHours=round(Object.values(hoursByDay).reduce((n,h)=>n+h,0)),entries=Object.entries(pw.activities.get(r.engagementCode)??{});const activityHours=Object.fromEntries(entries.map(([activity,h])=>[activity,round(h*factor)]));const last=entries.at(-1)?.[0];if(last)activityHours[last]=round(actualHours-Object.entries(activityHours).filter(([key])=>key!==last).reduce((n,[,h])=>n+h,0));actuals.push({employeeId:r.employeeId,engagementCode:r.engagementCode,week:r.week,actualHours,...(entries.length===1?{activityType:entries[0]?.[0]??'Billable'}:{}),activityHours,hoursByDay});}
   }
   const p=data.practitioners.find(p=>p.employeeId==='SEA-100003');
   const transfers:SeaTransfer[]=p?[{id:'sea-transfer-example',employeeId:p.employeeId,fromEntity:p.entity,toEntity:p.entity,fromOffice:p.office,toOffice:'Singapore · East office',fromCountry:p.homeCountry,toCountry:p.homeCountry,date:weekAt(-8,asOf).startDate}]:[];

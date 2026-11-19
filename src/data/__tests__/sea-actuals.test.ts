@@ -37,3 +37,7 @@ it('typical engaged grade utilisation stays within the requested bands',()=>{
  const ranges=seaActualRanges(now),d=getSeaData(),report=runSeaReport('utilisation',ranges.ytd,{},'employee',[],now),bands:[string,number,number][]=[['Consultant',78,90],['Senior Consultant',75,88],['Manager',65,80],['Senior Manager',50,70]];
  for(const [level,min,max] of bands){const values=report.rows.filter(r=>d.practitioners.find(p=>p.id===r.key)?.levelBand===level).map(r=>r.values['actualPct']??0).filter(v=>v>40).sort((a,b)=>a-b),median=values[Math.floor(values.length/2)];expect(median).toBeGreaterThanOrEqual(min);expect(median).toBeLessThanOrEqual(max);}
 },60000);
+it('preserves billable and training actuals when two bookings share one project',()=>{
+ const d=generateSeaData(now,'demo'),person=d.practitioners.find(p=>p.id==='SEA-100003'),bookings=d.allocations.filter(b=>b.practitionerId===person?.id);const first=bookings[0],second=bookings[1];if(!person||!first||!second)throw Error('Missing activity fixture');second.engagementCode=first.engagementCode;second.engagementId=first.engagementId;
+ const h=generateSeaHistory(d,now),rows=h.actuals.filter(a=>a.employeeId===person.id&&a.engagementCode===first.engagementCode);expect(rows.some(a=>(a.activityHours?.['Billable']??0)>0&&(a.activityHours?.['Training']??0)>0)).toBe(true);for(const row of rows)expect(Object.values(row.activityHours??{}).reduce((n,h)=>n+h,0)).toBeCloseTo(row.actualHours,2);
+},60000);

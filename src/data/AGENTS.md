@@ -19,4 +19,4 @@
 - SEA alerts merge raw week/day hits into one alert per rule × person/role × engagement set with every affected week, only inside the forecast window and compared at 0.01h; every page counts open alerts via getOpenSeaAlerts so totals match.
 - Workforce retirement deletes seed identities before bookings/history generation; shared persistence cleanup removes their dependent records and supported level catalogues reject reintroduction. Replenishment uses new IDs so retired identities never return.
 
-- SEA timesheet history rolls through the last completed week; activity-tagged daily actuals share immutable profiled historical snapshots. Atlas and overview reuse Reports fiscal periods, and missing actual rows remain null rather than zero.
+- SEA timesheet history rolls through the last completed week; activity-tagged daily actuals share immutable profiled historical snapshots, preserving multiple activities on one employee/project/week. Atlas and overview reuse Reports fiscal periods, and missing actual rows remain null rather than zero.
