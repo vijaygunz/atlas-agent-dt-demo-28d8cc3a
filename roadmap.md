@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Recheck every displayed SAP/Banking match and project destination in SEA/AP across desktop/phone and light/dark; verify industry thresholds, Atlas and Excel, correcting failures.
+
 - [x] Add shared project/industry-based SEA and AP search explanations, SEA industry minimum years, two-line More/Less project links, Atlas and Excel parity. 25 targeted tests passed; browser verified SAP/Banking searches, exact Excel text, SEA/AP CV anchors, industry threshold and Atlas answers, with no page errors. AP records unchanged; existing non-English catalogue gaps remain (English fallback).
 
 - [x] Build SEA Demo-cohort CV profiles with deterministic level-matched detailed projects, snapshot details, shared 12-week schedule/Reports actuals, masked interests/remarks and PDF/copy actions. All 500 people's weekly totals and project counts pass tests; browser confirms Atlas profile links, PDF/copy, Reports 80h/50%, schedule 278.4h booked/185.6h free, Scale extras unchanged and AP Lisa 67. Desktop/phone light/dark pass without page errors. New labels use English fallback; existing regional-profile regression has a missing role-fill fixture outside this change.
