@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add SEA Ask Atlas Clear, per-answer links, greeting/pills/input reset, fade and one-second flash, five-second Undo, Ctrl+Shift+L and content-free audit. Eight targeted tests passed; 712px/1280px browser checks restored two answers, person search, question draft and person snapshot with no errors. Existing non-English catalogue gaps remain; new labels use English fallback.
+
 - [ ] Remove SEA Training activities and bookings, seed mixed 12-week forecasts, add editable Master Schedule level order and column sorting/reset; verify derived metrics and AP preservation.
 
 - [x] Seed rolling 26 completed SEA weeks with activity-tagged daily actuals and eight-percent 4–16h deficits. Atlas person/project/country/leadership summaries share Reports periods, null missing-data states and last-week-end labels; stale saved dates and same-count edit caches are corrected. Desktop/phone light/dark checks matched person 123h / 76.9% in Reports; 49 targeted tests passed across runs, including grade bands, coverage, holiday zeros, leakage reconciliation and unchanged AP seed.

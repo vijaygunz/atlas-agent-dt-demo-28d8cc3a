@@ -15,8 +15,11 @@ function BookingStatus({status}:{status:string}){const value:SeaStatus|undefined
 
 const icons=[UserRound,Users,Bell,Briefcase,History,Upload];
 const leadIcons=[UserRound,TrendingUp,TriangleAlert,Globe,FileText];
-export function QuickEnquiries({role,busy,onPick,onPerson,onQuestion}:{role:string;busy:boolean;onPick:(label:string)=>void;onPerson:(id:string)=>void;onQuestion:(q:string)=>void}){
- const [last,setLast]=useState(''),[form,setForm]=useState(''),[query,setQuery]=useState(''),[selected,setSelected]=useState(-1);
+export interface QuickEnquiryState {last:string;form:string;query:string;selected:number}
+export const emptyQuickEnquiry=():QuickEnquiryState=>({last:'',form:'',query:'',selected:-1});
+export function QuickEnquiries({role,busy,onPick,onPerson,onQuestion,state,onStateChange}:{role:string;busy:boolean;onPick:(label:string)=>void;onPerson:(id:string)=>void;onQuestion:(q:string)=>void;state:QuickEnquiryState;onStateChange:React.Dispatch<React.SetStateAction<QuickEnquiryState>>}){
+ const {last,form,query,selected}=state;
+ const setLast=(last:string)=>onStateChange(s=>({...s,last})),setForm=(form:string)=>onStateChange(s=>({...s,form})),setQuery=(query:string)=>onStateChange(s=>({...s,query})),setSelected=(value:number|((n:number)=>number))=>onStateChange(s=>({...s,selected:typeof value==='function'?value(s.selected):value}));
  const lead=role==='SEA RM Lead',labels=lead?LEAD_PILLS:SCHEDULER_PILLS,ordered=last?[last,...labels.filter(l=>l!==last)]:labels;
  const people=searchSeaPeople(query),projects=getSeaData().engagements.filter(e=>!query||`${e.engagementCode} ${e.name}`.toLowerCase().includes(query.toLowerCase())).slice(0,20);
  function pick(label:string){setLast(label);setQuery('');setSelected(-1);if(['Person snapshot',"Who's free?",'Project summary'].includes(label)){setForm(label);return;}setForm('');onPick(label);}

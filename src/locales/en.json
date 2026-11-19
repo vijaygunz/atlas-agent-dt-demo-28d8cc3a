@@ -3864,5 +3864,13 @@
   "copy_2625a48fc0c50b22": "Sort by {{value0}}",
   "copy_a91444708229b8ec": "Reset sort",
   "copy_cab01ced13af2ced": "Include each supported level exactly once in the Master Schedule level order.",
-  "copy_c9b94fe7de2f442a": "Choose supported SEA activity types."
+  "copy_c9b94fe7de2f442a": "Choose supported SEA activity types.",
+  "copy_0f02760af26b890f": "Start a new session",
+  "copy_cffdba22adf299e8": "New session",
+  "copy_23429bd9ba98dd51": "Hello, ",
+  "copy_54d732f7bcd26205": ". What would you like to know?",
+  "copy_57839ffed64e1d9c": "Clear and start new session",
+  "copy_9a246daec25772bb": "Session cleared.",
+  "copy_4301d31dc438d0a3": "Ask Atlas session cleared",
+  "copy_6846ff2c48bb7672": "New SEA Ask Atlas session started"
 }
