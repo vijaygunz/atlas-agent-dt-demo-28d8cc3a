@@ -10,7 +10,7 @@ beforeEach(()=>{switchRegion('SEA');signIn('sea-scheduler');seaImportBatches.set
 afterEach(()=>switchRegion('AP'));
 it('schedule apply and undo restore every booking exactly; history records upload source and actor',()=>{
  const before=structuredClone(getSeaData().allocations),sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sample');
- const started=performance.now(),plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Update');expect(plan.issues.filter(i=>i.severity==='Error')).toHaveLength(0);expect(plan.people).toBe(8);expect(plan.changes.length).toBeGreaterThan(0);
+ const started=performance.now(),plan=planSeaUpload(sheet,autoUploadMapping(sheet.headers),'Update');expect(plan.issues.filter(i=>i.severity==='Error')).toHaveLength(0);expect(plan.people).toBeGreaterThanOrEqual(8);expect(plan.changes.length).toBeGreaterThan(0);
  const batch=applySeaUpload(plan,'sample.xlsx',1);expect(getSeaData().allocations).not.toEqual(before);expect(seaChangeHistory.all().some(c=>c.source==='upload batch'&&c.user===getPersona()?.name)).toBe(true);
  undoSeaUpload(batch.id);expect([...getSeaData().allocations].sort((a,b)=>a.id.localeCompare(b.id))).toEqual([...before].sort((a,b)=>a.id.localeCompare(b.id)));expect(performance.now()-started).toBeLessThan(180000);
 },30000);

@@ -12,7 +12,7 @@ afterEach(()=>switchRegion('AP'));
 it('Vietnam SAP BTP December requires 16h in every week and Skill Search reproduces the table',()=>{
  const p=parseSeaAsk('Who has SAP BTP and is free 16h a week in December in Vietnam?',now);expect(p).toMatchObject({tool:'search_people',country:'Vietnam',from:'2026-12-01',to:'2026-12-31',minWeeklyHours:16});if(!p)throw Error('Missing plan');
  const e=executeSeaAsk(p,{},now),query=e.sources[0]?.filters['skillQuery'] as SeaSkillFilters;
- expect(query.minWeeklyFreeHours).toBe(16);expect(e.tables[0]?.rows).toEqual([]);expect(e.tables[0]?.rows.every(r=>r[2]==='Vietnam'&&Number(r[4])>=16)).toBe(true);
+ expect(query.minWeeklyFreeHours).toBe(16);expect(e.tables[0]?.rows.length).toBeGreaterThan(0);expect(e.tables[0]?.rows.every(r=>r[2]==='Vietnam'&&Number(r[4])>=16)).toBe(true);
  expect(runSeaSkillSearch(query).results.length).toBe(Number(e.answer.match(/^\d+/)?.[0]));
 },30000);
 it('Thailand utilisation and main contributors exactly reconcile with Reports without writes',()=>{

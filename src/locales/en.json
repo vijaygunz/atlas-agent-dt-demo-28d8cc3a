@@ -3858,5 +3858,11 @@
   "copy_08fb4b32bfd775a2": "{{value0}}h actual · {{value1}}% actual utilisation",
   "copy_9d088034017b7476": "Forecast ",
   "copy_d8182c8f20031604": "Actuals as of ",
-  "copy_7dcb43813198d5f4": "Open actuals in Reports"
+  "copy_7dcb43813198d5f4": "Open actuals in Reports",
+  "copy_dd35aeb1e939aa1f": "Master Schedule level order",
+  "copy_7b7696d695773c8a": "Move {{value0}} {{value1}}",
+  "copy_2625a48fc0c50b22": "Sort by {{value0}}",
+  "copy_a91444708229b8ec": "Reset sort",
+  "copy_cab01ced13af2ced": "Include each supported level exactly once in the Master Schedule level order.",
+  "copy_c9b94fe7de2f442a": "Choose supported SEA activity types."
 }

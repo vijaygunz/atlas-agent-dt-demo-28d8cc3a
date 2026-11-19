@@ -2,7 +2,7 @@
 import { getRegionProfile, SEA_COUNTRIES } from '@/config/regions';
 import { weekAt } from './calendar';
 import type { SeaOpportunity, SeaPractitionerRemarks, SeaRoleStatus } from './sea-role-types';
-import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, type SeaBooking } from './sea-bookings';
+import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, isRemovedSeaActivity, type SeaBooking } from './sea-bookings';
 import { seaBookingEdits, seaTransfers } from './sea-history-store';
 import { seaLevel, seaLevelText } from './sea-levels';
 import { isRetiredEmployee, registerRetiredName, cleanWorkforceList } from './workforce-retirement';
@@ -127,7 +127,9 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
           const hours=i===2?(j===0?24:8):weeklyHours/projectCount;
           // Extra concurrent lines are usually Sold, so "multiple soft bookings" stays a genuine exception; baseline people keep their original mix.
           const bookingStatus=i===2?'Sold':j>0&&i%12!==0&&!NAMED_INDEX.has(i)?'Sold':SEA_BOOKING_STATUSES[(i+j)%4]??'Sold';
-          const activityType=i===2?(j===0?'Billable':'Training'):SEA_ACTIVITIES[(i+j)%SEA_ACTIVITIES.length]??'Billable';
+          // Keep the historical activity assignment stable when deleting the retired lines.
+          if(i===2&&j===1||(i!==2&&(i+j)%5===1))continue;
+          const activityType=i===2?'Billable':['Billable','','Firm initiative','Business development','Proposal support'][(i+j)%5]??'Billable';
           const hoursByWeek=Object.fromEntries(Array.from({length:end-start+1},(_,w)=>[weeks.get(start+w)??'',hours]));
           allocations.push({id:`SEA-BK-${p.id}-${period}-${j}`,region:'SEA',engagementCode:e.engagementCode??e.id,role:p.levelBand,activityType,bookingStatus,hoursByWeek,remarks:'Fictional SEA planning booking',practitionerId:p.id,engagementId:e.id,startWeek:start,endWeek:end,percent:hours/(p.contractedFte*getRegionProfile('SEA').standardWeekHours)*100,status:bookingStatus==='Sold'?'confirmed':'soft-hold',hours:hours*(end-start+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
         }
@@ -153,7 +155,38 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
     const p=practitioners.find(p=>p.id===`SEA-${100001+i}`);if(!p)continue;
     for(const b of allocations.filter(b=>b.practitionerId===p.id))b.activityType='Billable';
   }
-  return {practitioners,engagements,allocations,opportunities};
+  // Forecast cohorts are interleaved by name inside every country × level, not clustered by ID.
+  // Historical lines remain intact (except the deleted activity); forward planning uses separate lines.
+  const forecastStart=weekAt(0,asOf).startDate;
+  const exceptions=new Set([...SEA_NAMED_PEOPLE,...[24,104,184,298,447].map(i=>`SEA-${100001+i}`)]);
+  const history=allocations.filter(b=>b.startWeek<0&&!exceptions.has(b.practitionerId)).map(b=>{
+    const hoursByWeek=Object.fromEntries(Object.entries(b.hoursByWeek).filter(([date])=>date<forecastStart));
+    return {...b,endWeek:Math.min(-1,b.endWeek),hoursByWeek,hours:(b.hoursPerWeek??0)*(Math.min(-1,b.endWeek)-b.startWeek+1)};
+  });
+  const buckets=new Map<string,SeaPractitioner[]>();
+  for(const p of practitioners){const key=`${p.country}:${p.levelBand}`;const list=buckets.get(key)??[];list.push(p);buckets.set(key,list);}
+  const forecast:SeaBooking[]=[];
+  const historicalProjects=new Map<string,string[]>();for(const b of history){const ids=historicalProjects.get(b.practitionerId)??[];if(!ids.includes(b.engagementId))ids.push(b.engagementId);historicalProjects.set(b.practitionerId,ids);}
+  for(const b of allocations)if(exceptions.has(b.practitionerId))forecast.push(b);
+  for(const people of buckets.values()){
+    people.sort((a,b)=>a.name.localeCompare(b.name));
+    people.forEach((p,index)=>{
+      if(exceptions.has(p.id))return;
+      const slot=(4+(index*7)+SEA_COUNTRIES.findIndex(country=>country===p.country)*3)%20,kind=slot<11?'full':slot<14?'partial':slot<16?'rolloff':slot<18?'tentative':'free';
+      if(kind==='free')return;
+      const serial=Number(p.employeeId.slice(4)),projects=engagements.filter(e=>e.country===p.country);
+      const weekly=kind==='partial'?8+(serial%5)*4:32+(serial%3)*4;
+      const total=Math.min(p.contractedFte*40,weekly),end=kind==='rolloff'?2+serial%7:11;
+      const status=kind==='tentative'?(serial%2?'High Win':'Medium Win'):'Sold';
+      const count=kind==='tentative'?(index%20===0?2:1):serial%7===0?2:1;
+      for(let j=0;j<count;j++){
+        const existing=historicalProjects.get(p.id)??[],e=projects.find(e=>e.id===existing[j%existing.length])??projects[(serial+j*3)%projects.length];if(!e)continue;
+        const hours=total/count,hoursByWeek=Object.fromEntries(Array.from({length:end+1},(_,w)=>[weekAt(w,asOf).startDate,hours]));
+        forecast.push({id:`SEA-FC-${p.id}-${j}`,region:'SEA',practitionerId:p.id,engagementId:e.id,engagementCode:e.engagementCode??e.id,role:p.levelBand,activityType:kind==='partial'&&j===1?SEA_ACTIVITIES[1+serial%3]??'Firm initiative':'Billable',bookingStatus:status,hoursByWeek,remarks:'Fictional SEA forecast booking',startWeek:0,endWeek:end,percent:hours/(p.contractedFte*40)*100,status:status==='Sold'?'confirmed':'soft-hold',hours:hours*(end+1),hoursPerWeek:hours,billRate:160,costRate:85,workstreamCode:e.workstreams?.[0]?.code??'',crossBorder:false,chips:[]});
+      }
+    });
+  }
+  return {practitioners,engagements,allocations:[...history,...forecast],opportunities};
 }
 let cached:SeaDataset|undefined;
 let sourceBase:Pick<SeaDataset,'practitioners'|'engagements'>|undefined;
@@ -187,5 +220,6 @@ export function getSeaData():SeaDataset {
     if(p)Object.assign(p,{entity:transfer.toEntity,office:transfer.toOffice,city:transfer.toOffice,country:transfer.toCountry,homeCountry:transfer.toCountry});
   }
   for(const b of cached.allocations)b.role=seaLevelText(b.role);
+  if(cached.allocations.some(b=>isRemovedSeaActivity(b.activityType)))cached.allocations=cached.allocations.filter(b=>!isRemovedSeaActivity(b.activityType));
   return cached;
 }

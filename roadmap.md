@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Remove SEA Training activities and bookings, seed mixed 12-week forecasts, add editable Master Schedule level order and column sorting/reset; verify derived metrics and AP preservation.
+
 - [x] Seed rolling 26 completed SEA weeks with activity-tagged daily actuals and eight-percent 4–16h deficits. Atlas person/project/country/leadership summaries share Reports periods, null missing-data states and last-week-end labels; stale saved dates and same-count edit caches are corrected. Desktop/phone light/dark checks matched person 123h / 76.9% in Reports; 49 targeted tests passed across runs, including grade bands, coverage, holiday zeros, leakage reconciliation and unchanged AP seed.
 
 - [x] Remove the retired workforce level and dependent records across AP/SEA; SEA has 3,000 unique people with 253 new Analyst/Consultant identities. Generator, saved-list cleanup, upload, role, capacity, alert, history, Ask and AP regression suites passed. Browser verified 3,000-person schedule, six-level Skill Search, empty removed-level Ask result and AP dashboard with no errors. Existing non-English catalogue gaps remain outside this change.

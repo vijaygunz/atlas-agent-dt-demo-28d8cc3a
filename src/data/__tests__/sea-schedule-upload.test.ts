@@ -25,7 +25,7 @@ it('remembers corrected mapping and rejects end-before-start, unknown activity a
  const row=sheet.rows[0];if(!row)throw Error('Missing row');row[6]='Unknown';row[7]='Maybe';row[9]='2020-01-01';expect(validateUploadSheet(sheet,map).filter(i=>i.severity==='Error')).toHaveLength(3);
 });
 it('warns for over 40 billable hours, mismatched name, leave/holiday, leaving dates and exceeded part-time pattern',()=>{
- const sheet=sampleUploadSheets()[0];if(!sheet)throw Error('Missing sheet');sheet.rows=sheet.rows.slice(0,1);const row=sheet.rows[0];if(!row)throw Error('Missing row');
+ const sheet=sampleUploadSheets(new Date('2026-11-09'))[0];if(!sheet)throw Error('Missing sheet');sheet.rows=sheet.rows.slice(0,1);const row=sheet.rows[0];if(!row)throw Error('Missing row');
  const data=structuredClone(getSeaData()),p=data.practitioners.find(p=>p.employeeId===row[2]);if(!p)throw Error('Missing person');p.contractedFte=0.6;p.workingDays=['Mon','Wed','Fri'];p.leavingDate='2026-11-10';p.onLeave=[{startWeek:0,endWeek:0,type:'Annual'}];row[3]='Wrong name';row[9]='48';
  const issues=validateUploadSheet(sheet,autoUploadMapping(sheet.headers),new Date('2026-11-09'),data);
  expect(issues.filter(i=>i.severity==='Error')).toHaveLength(0);expect(issues.some(i=>i.fix.includes('40'))).toBe(true);expect(issues.some(i=>i.fix.includes('matching'))).toBe(true);expect(issues.some(i=>i.fix.includes('clash'))).toBe(true);expect(issues.some(i=>i.fix.includes('leaving'))).toBe(true);expect(issues.some(i=>i.fix.includes('part-time'))).toBe(true);

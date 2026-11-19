@@ -11,8 +11,8 @@ afterEach(()=>switchRegion('AP'));
 it('finds the last of 3000 people by name or ID in under one second',()=>{
  const p=getSeaData().practitioners.at(-1);if(!p)throw Error('Missing person');const start=performance.now();expect(searchSeaPeople(p.name).some(x=>x.id===p.id)).toBe(true);expect(searchSeaPeople(p.employeeId)[0]?.id).toBe(p.id);expect(performance.now()-start).toBeLessThan(1000);
 });
-it('six snapshot weeks exactly match Master Schedule including 32h booked and 8h free',()=>{
- const p=getSeaData().practitioners.find(p=>p.employeeId==='SEA-100003');if(!p)throw Error('Missing person');const before=JSON.stringify([seaBookingEdits.all(),seaChangeHistory.all()]),s=personSnapshot(p.id,now);if(!s)throw Error('No snapshot');expect(s.weeks).toHaveLength(6);expect(s.weeks[0]?.bookedHours).toBe(32);expect(s.weeks[0]?.remainingHours).toBe(8);
+it('six snapshot weeks exactly match Master Schedule after retired activity removal',()=>{
+ const p=getSeaData().practitioners.find(p=>p.employeeId==='SEA-100003');if(!p)throw Error('Missing person');const before=JSON.stringify([seaBookingEdits.all(),seaChangeHistory.all()]),s=personSnapshot(p.id,now);if(!s)throw Error('No snapshot');expect(s.weeks).toHaveLength(6);
  for(const w of s.weeks){const c=gridCell(p,getSeaData().allocations.filter(b=>b.practitionerId===p.id),w.date,undefined,now);expect(w.bookedHours).toBe(c.booked);expect(w.remainingHours).toBe(c.remaining);}
  expect(JSON.stringify([seaBookingEdits.all(),seaChangeHistory.all()])).toBe(before);expect(JSON.stringify(s.evidence)).not.toContain(p.name);expect(JSON.stringify(s.evidence)).not.toContain('preferences');
 },30000);

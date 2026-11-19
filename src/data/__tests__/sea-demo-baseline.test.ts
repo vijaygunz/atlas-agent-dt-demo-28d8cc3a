@@ -61,10 +61,10 @@ it('keeps every edge case', () => {
   expect(wp).toEqual({ over: 'SEA-100150', holiday: 'SEA-100008', paste: 'SEA-100005', bench: 'SEA-100081', project: 'SEA-ENG-1060' });
 }, 60000);
 
-it('raises one alert per subject, rule and engagement; a few dozen to about a hundred, every rule hit', () => {
+it('raises one alert per subject, rule and engagement; recalculated for the mixed forecast, every rule hit', () => {
   const alerts = getSeaAlerts(), open = getOpenSeaAlerts(undefined, Date.now(), alerts);
   expect(open.length).toBe(alerts.length);
-  expect(open.length).toBeGreaterThanOrEqual(24); expect(open.length).toBeLessThanOrEqual(150);
+  expect(open.length).toBeGreaterThanOrEqual(24); expect(open.length).toBeLessThanOrEqual(250);
   expect(new Set(alerts.map(a => a.id)).size).toBe(alerts.length);
   for (const r of SEA_ALERT_IDS) expect(alerts.filter(a => a.ruleId === r).length).toBeGreaterThanOrEqual(2);
   for (const a of alerts) expect(a.week).toBeLessThan(12);

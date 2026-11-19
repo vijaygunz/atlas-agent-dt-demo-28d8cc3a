@@ -5,7 +5,9 @@ import { workingDaysOn } from './workforce-patterns';
 import { holidayOn } from './admin-calendar';
 import { createLocalList } from './local-store';
 
-export const SEA_ACTIVITIES = ['Billable','Training','Firm initiative','Business development','Proposal support'] as const;
+export const SEA_ACTIVITIES = ['Billable','Firm initiative','Business development','Proposal support'] as const;
+/** Retired SEA activity: also blocks stale browser settings and upload overlays. AP is untouched. */
+export const isRemovedSeaActivity=(activity:string)=>/^training$/i.test(activity.trim());
 export const SEA_BOOKING_STATUSES = ['Sold','High Win','Medium Win','Low Win'] as const;
 export type SeaBookingStatus = typeof SEA_BOOKING_STATUSES[number];
 export interface SeaBooking extends Allocation {
@@ -92,7 +94,7 @@ export function seaBookingDailyHours(b:SeaBooking,week:number,p:Practitioner,fro
 }
 export function validateSeaBooking(b:SeaBooking,activities:readonly string[]=SEA_ACTIVITIES) {
   if(!b.engagementCode.trim()||!b.role.trim())throw Error('Booking needs an engagement code and role.');
-  if(!activities.includes(b.activityType))throw Error('Choose an activity type configured in SEA Admin.');
+  if(isRemovedSeaActivity(b.activityType)||!activities.includes(b.activityType))throw Error('Choose an activity type configured in SEA Admin.');
   if(!SEA_BOOKING_STATUSES.includes(b.bookingStatus))throw Error('Choose Sold, High Win, Medium Win or Low Win.');
   if(b.endWeek<b.startWeek)throw Error('Booking end must be on or after its start.');
   for(const [date,hours] of Object.entries({...b.hoursByWeek,...b.hoursByDay})) {

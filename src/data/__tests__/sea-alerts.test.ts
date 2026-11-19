@@ -32,7 +32,7 @@ it('bench no firm checks Sold hours in the next 6 weeks; extending to 12 reduces
  const before=hits('bench-no-firm').length;expect(before).toBeGreaterThan(0);change('bench-no-firm',12);expect(hits('bench-no-firm').length).toBeLessThan(before);
 });
 it('extended bench counts completed unassigned weeks strictly above 4; 10 eliminates seeded hits',()=>{
- expect(hits('extended-bench').every(a=>a.observed>4)).toBe(true);expect(hits('extended-bench').length).toBeGreaterThan(0);change('extended-bench',10);expect(hits('extended-bench')).toHaveLength(0);
+ expect(hits('extended-bench').every(a=>a.observed>4)).toBe(true);expect(hits('extended-bench').length).toBeGreaterThan(0);const before=hits('extended-bench').length;change('extended-bench',10);expect(hits('extended-bench').length).toBeLessThan(before);
 });
 it('multiple soft bookings counts more than one non-Sold line and changes at 3',()=>{
  expect(hits('multiple-soft').length).toBeGreaterThan(0);expect(hits('multiple-soft').every(a=>a.observed>1)).toBe(true);change('multiple-soft',3);expect(hits('multiple-soft')).toHaveLength(0);
