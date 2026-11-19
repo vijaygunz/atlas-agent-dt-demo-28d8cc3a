@@ -30,6 +30,10 @@ it('a person with no bookings has twelve empty weeks and all usable hours free',
 it('public holidays are not mistaken for a project roll-off date',()=>{
  const p=getSeaData().practitioners.find(p=>p.id==='SEA-100003');if(!p)throw Error('Missing walkthrough person');const schedule=seaCvSchedule(p,now);expect(schedule.weeks.some(w=>w.cell.holiday)).toBe(true);expect(schedule.rollOff).toBeNull();
 });
+it('daily booking patterns drive the next roll-off, just like Master Schedule',()=>{
+ const d=getSeaData(),p=d.practitioners.find(p=>p.id==='SEA-100003'),base=d.allocations.find(b=>b.practitionerId===p?.id);if(!p||!base)throw Error('Missing booking');
+ const booking={...base,hoursByWeek:{},hoursByDay:{'2026-11-16':8,'2026-11-17':8,'2026-11-23':4},startWeek:0,endWeek:11};expect(seaCvSchedule(p,now,[booking]).rollOff).toBe('2026-11-23');
+});
 it('actual YTD and period numbers match the same person in Reports',()=>{
  const s=personSnapshot('SEA-100003',now);if(!s)throw Error('No walkthrough person');expect(s.ytd.total.values).toEqual(runSeaReport('utilisation',s.actuals.ranges.ytd,{employee:[s.person.id]},'employee',[],now).total.values);expect(s.report.total.values).toEqual(runSeaReport('utilisation',s.actuals.ranges.period,{employee:[s.person.id]},'employee',[],now).total.values);expect(s.ytd.total.values['actual']).toBeGreaterThan(0);
 });

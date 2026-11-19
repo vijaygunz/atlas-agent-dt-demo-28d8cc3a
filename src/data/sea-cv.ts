@@ -1,7 +1,7 @@
 import { generateSeaData, getSeaData, type SeaPractitioner } from './sea-seed';
 import { seaSkillProfile, SEA_SKILL_CATALOGUE, offeringName } from './sea-skill-search';
 import { gridCell, gridWeeks } from './sea-master-grid';
-import { seaWeeklyCapacity } from './sea-bookings';
+import { seaWeeklyCapacity, seaBookingWeekHours } from './sea-bookings';
 import { getPersona } from './session';
 import { auditEvents } from './seed';
 
@@ -28,7 +28,7 @@ let demoIds:Set<string>|undefined;
 export function isSeaCvPerson(id:string){demoIds??=new Set(generateSeaData(new Date(),'demo').practitioners.map(p=>p.id));return demoIds.has(id);}
 const cvCache=new Map<string,{key:string;value:SeaCv}>();
 export function buildSeaCv(p:SeaPractitioner,now=new Date()):SeaCv {
- const skillProfile=seaSkillProfile(p.employeeId),key=JSON.stringify([p.levelBand,p.skills,p.startDate,p.homeCountry,p.offeringId,[...(skillProfile?.skills??[])],skillProfile?.languages,date(now)]);
+ const skillProfile=seaSkillProfile(p.employeeId),key=JSON.stringify([p.levelBand,p.skills,p.certs,p.startDate,p.homeCountry,p.city,p.offeringId,p.industry,p.industryPreference,p.travelPreference,p.workPreference,[...(skillProfile?.skills??[])],skillProfile?.languages,date(now)]);
  const cached=cvCache.get(p.id);if(cached?.key===key)return cached.value;
  const h=hash(p.id),[min,max]=PROJECT_COUNTS[p.levelBand]??[3,5],count=min+h%(max-min+1);
  const skillGroup=(name:string):SkillGroup=>/bank|insurance|health|retail|energy|industry|government|telco/i.test(name)?'Industry':/sap|azure|aws|salesforce|servicenow|power bi|tableau|jira|excel|mulesoft|databricks/i.test(name)?'Tools':/python|java|cloud|data|cyber|sql|kubernetes|api|engineering|integration/i.test(name)?'Technical':'Functional';
@@ -55,7 +55,7 @@ export function seaCvSchedule(p:SeaPractitioner,now=new Date(),bookings=getSeaDa
  const weeks=gridWeeks(false,now).map(w=>({date:w.startDate,cell:gridCell(p,bookings,w.startDate,undefined,now),capacity:seaWeeklyCapacity(p,w.index,bookings,now)}));
  const lines=bookings.filter(b=>weeks.some(w=>w.capacity.lines.some(l=>l.booking.id===b.id))).map(booking=>({booking,name:getSeaData().engagements.find(e=>e.id===booking.engagementId)?.name??booking.engagementCode,hours:weeks.map(w=>w.capacity.lines.find(l=>l.booking.id===booking.id)?.hours??0),cells:weeks.map(w=>gridCell(p,[booking],w.date,undefined,now))}));
  const totalBooked=weeks.reduce((n,w)=>n+w.cell.booked,0),capacity=weeks.reduce((n,w)=>n+w.cell.capacity,0),free=weeks.reduce((n,w)=>n+w.cell.remaining,0),empty=weeks.filter(w=>w.cell.booked===0).length;
- const planned=(index:number)=>bookings.reduce((n,b)=>n+(b.hoursByWeek[weeks[index]?.date??'']??0),0);
+ const planned=(index:number)=>bookings.reduce((n,b)=>n+seaBookingWeekHours(b,index,now),0);
  const drop=weeks.find((_,i)=>i>0&&planned(i)<planned(i-1));
  const firstFree=weeks.find(w=>w.cell.booked===0&&w.cell.capacity>0);
  return {weeks,lines,totalBooked,free,empty,average:capacity?totalBooked/capacity*100:0,rollOff:drop?.date??null,availability:weeks[0]?.cell.booked===0?'Free':firstFree?`Free from ${firstFree.date}`:(weeks[0]?.cell.remaining??0)>0?'Partly free':'Engaged'};
