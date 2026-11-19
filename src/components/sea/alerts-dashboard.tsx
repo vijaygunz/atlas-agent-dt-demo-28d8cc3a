@@ -95,7 +95,7 @@ export function SeaAlertsDashboard(){
   </div>
   <RecentActivity/>
   <Sheet open={!!drill} onOpenChange={o=>!o&&setDrill(null)}><SheetContent className="w-full overflow-y-auto sm:max-w-md"><SheetHeader><SheetTitle>{drill?.title}</SheetTitle><SheetDescription>{drill?.description}</SheetDescription></SheetHeader>
-   <ul className="mt-4 divide-y divide-border">{drill?.rows.slice(0,300).map(r=><li key={r.key} className="flex items-center justify-between gap-2 py-2 text-sm"><div className="min-w-0"><p className="truncate font-medium">{r.primary}</p><p className="truncate text-xs text-muted-foreground">{r.secondary}</p></div>{(r.employeeId||r.engagementId)&&<Button size="sm" variant="outline" onClick={()=>{setDrill(null);toSchedule(r.employeeId,r.employeeId?undefined:r.engagementId);}}>Open</Button>}</li>)}{drill&&!drill.rows.length&&<li className="py-4 text-sm text-muted-foreground">Nothing in this group.</li>}</ul>
+   <ul className="mt-4 divide-y divide-border">{drill?.rows.slice(0,300).map(r=><li key={r.key} className="flex items-center justify-between gap-2 py-2 text-sm"><div className="min-w-0"><p className="truncate font-medium">{r.employeeId?<Link to="/sea/people/$id" params={{id:r.employeeId}} onClick={()=>setDrill(null)} className="text-primary hover:underline">{r.primary}</Link>:r.primary}</p><p className="truncate text-xs text-muted-foreground">{r.secondary}</p></div>{(r.employeeId||r.engagementId)&&<Button size="sm" variant="outline" onClick={()=>{setDrill(null);toSchedule(r.employeeId,r.employeeId?undefined:r.engagementId);}}>Open</Button>}</li>)}{drill&&!drill.rows.length&&<li className="py-4 text-sm text-muted-foreground">Nothing in this group.</li>}</ul>
   </SheetContent></Sheet>
  </section>;
 }
@@ -114,7 +114,7 @@ function AlertCard({alert:a,toSchedule}:{alert:SeaAlert;toSchedule:(e?:string,g?
  const run=(f:()=>void,msg:string)=>{try{f();toast.success(msg);}catch(e){toast.error(e instanceof Error?e.message:'Action failed');}};
  const fix=(k:SeaAlertFix)=>{setBusy(true);run(()=>{applySeaAlertFix(a,k);},`${SEA_FIX_LABEL[k]} saved — undo from Recent activity`);setBusy(false);};
  return <article className="rounded border border-border p-3 text-sm" data-testid="sea-exception-card" data-alert-id={a.id}>
-  <p className="text-xs font-medium text-muted-foreground">{a.person??'Open role'}{a.projectNames.length?` · ${a.projectNames.join(', ')}`:''} · {a.date?commencingLabel(a.date):commencingLabel(a.weekCommencing)}</p>
+  <p className="text-xs font-medium text-muted-foreground">{a.employeeId?<Link to="/sea/people/$id" params={{id:a.employeeId}} className="text-primary hover:underline">{a.person??a.employeeId}</Link>:a.person??'Open role'}{a.projectNames.length?` · ${a.projectNames.join(', ')}`:''} · {a.date?commencingLabel(a.date):commencingLabel(a.weekCommencing)}</p>
   <p className="mt-1">{a.text}</p>
   {(a.weeks?.length??0)>1&&<p className="mt-1 text-xs text-muted-foreground">Weeks: {a.weeks.map(w=>commencingLabel(w)).join(', ')}</p>}
   <p className="mt-1 text-xs text-muted-foreground">Age {age} day{age===1?'':'s'}{state?.assignee?` · Assigned to ${state.assignee}`:''}</p>

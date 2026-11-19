@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { CalendarClock, ChevronRight, Eye, Play, Send, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -93,7 +93,7 @@ function ReportTable({ result, onDrill, compact }: { result: ReportResult | { co
   return <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[640px] text-xs">
     <thead><tr className="border-b border-border bg-muted/40"><th className="px-2 py-2 text-left font-medium">{DIMS.find(d => d.id === result.dim)?.label ?? 'Group'}</th>{result.columns.map(c => <th key={c.key} className="px-2 py-2 text-right font-medium">{c.label}</th>)}</tr></thead>
     <tbody>{shown.map(r => <tr key={r.key} className="border-b border-border/60 hover:bg-muted/30">
-      <td className="max-w-72 truncate px-2 py-1.5">{onDrill ? <button className="text-left font-medium text-primary underline-offset-2 hover:underline" onClick={() => onDrill(r)} title={`Drill into ${r.label}`}>{r.label}</button> : r.label}</td>
+      <td className="max-w-72 truncate px-2 py-1.5">{result.dim==='employee'?<Link to="/sea/people/$id" params={{id:r.key}} className="text-primary hover:underline">{r.label}</Link>:onDrill ? <button className="text-left font-medium text-primary underline-offset-2 hover:underline" onClick={() => onDrill(r)} title={`Drill into ${r.label}`}>{r.label}</button> : r.label}</td>
       {result.columns.map(c => <td key={c.key} className="px-2 py-1.5 text-right tabular-nums">{fmtV(r.values[c.key], c.unit)}</td>)}</tr>)}</tbody>
     <tfoot><tr className="border-t border-border bg-muted/40 font-semibold"><td className="px-2 py-2">Total</td>{result.columns.map(c => <td key={c.key} className="px-2 py-2 text-right tabular-nums">{fmtV(result.total.values[c.key], c.unit)}</td>)}</tr></tfoot>
   </table>{result.rows.length > shown.length && <p className="px-2 py-1 text-xs text-muted-foreground">Showing {shown.length} of {result.rows.length} rows{compact ? '' : ' · export includes all'}.</p>}</div>;

@@ -253,6 +253,21 @@
 .sea-grid-value { background:color-mix(in oklch,var(--background) 75%,transparent); width:fit-content; align-self:flex-end; }
 .sea-grid-holiday { border-bottom:2px dotted var(--sea-hatch); }
 .sea-grid-leave { border-bottom:2px solid var(--sea-low); }
+.sea-cv-progress { accent-color:var(--primary); }
+.sea-cv-progress::-webkit-progress-bar { background:var(--muted); }
+.sea-cv-progress::-webkit-progress-value { background:var(--primary); }
+.sea-cv-progress::-moz-progress-bar { background:var(--primary); }
+.app-layout .sea-cv-schedule { max-height:none !important; }
+@media print {
+ .sea-cv .sea-cv-header { display:flex !important; }
+ .sea-cv { color:var(--foreground); background:var(--background); }
+ .sea-cv-schedule { overflow:visible !important; }
+ .sea-cv-schedule table { min-width:0 !important; font-size:7px; }
+ .sea-cv-schedule th,.sea-cv-schedule td { padding:2px !important; }
+ .sea-cv-schedule .sea-grid-cell { height:auto; min-height:20px; }
+ .sea-cv > .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+ .sea-cv-schedule,.sea-cv-header { break-inside:avoid; }
+}
 .workspace-login[data-workspace="SEA"] { --primary: var(--workspace); --primary-foreground: var(--workspace-foreground); --ring: var(--workspace); }
 .workspace-login .atlas-aurora { background: linear-gradient(135deg, var(--workspace), transparent 65%); opacity: 0.24; }
 .workspace-login h1, .workspace-login h2 { letter-spacing: 0; }

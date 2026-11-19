@@ -2,7 +2,7 @@ import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
 import { SummarisePage } from './briefing-controls';
 import { SEA_COUNTRIES } from '@/config/regions';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,7 @@ export function SeaPipeline(){
  const recruitment=recruitmentEnabled();
  const toggle=(set:Set<string>,id:string)=>{const n=new Set(set);if(n.has(id))n.delete(id);else n.add(id);return n;};
  const run=(f:()=>void,msg:string)=>{try{f();toast.success(msg);}catch(e){toast.error(e instanceof Error?e.message:'Action failed');}};
- const person=(id?:string)=>{const p=id?people.get(id):undefined;return p?`${p.name} · ${p.levelBand} · ${seaOffering(p.offeringId)} · ${p.homeCountry}`:'';};
+ const person=(id?:string)=>{const p=id?people.get(id):undefined;return p?<Link to="/sea/people/$id" params={{id:p.id}} className="text-primary hover:underline">{p.name} · {p.levelBand} · {seaOffering(p.offeringId)} · {p.homeCountry}</Link>:'';};
  const cols='28px 24px minmax(110px,0.8fr) minmax(200px,1.6fr) 110px 80px 80px 60px 70px 110px';
  return <section className="space-y-4">
   <SummarisePage page="/sea/pipeline" filters={seaFilters} lines={[`${rows.length} projects shown${bands.length?` · ${bands.join(', ')}`:' · all win bands'}.`,`${rows.reduce((s,r)=>s+r.openRoles,0)} open roles across these projects.`,`${rows.filter(r=>r.winBand==='Sold').reduce((s,r)=>s+r.openRoles,0)} open roles on Sold projects.`,`${rows.reduce((s,r)=>s+r.roles,0)} total roles; history ${history?'included':'hidden'}.`,`${Math.round(rows.reduce((s,r)=>s+r.weightedHours,0)*10)/10} h probability-weighted demand.`]}/>

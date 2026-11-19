@@ -1,6 +1,6 @@
 import { seaSourceRows } from '@/data/sea-source-store';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearch, useNavigate } from '@tanstack/react-router';
+import { useSearch, useNavigate, Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ export function SeaCapacityBench(){
  const totals=supplyTotals(rows),list=tile?rows.filter(r=>inTile(r,tile)):rows,person=rows.find(r=>r.person.id===selected)??null;
  const toSchedule=(id:string)=>void navigate({to:'/sea/master-schedule',search:{seaFilters:{employee:[id]}}});
  const actions=(r:SeaSupplyRow)=><DropdownMenu><DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="size-7" aria-label={`Actions for ${r.person.name}`}><MoreHorizontal className="size-4"/></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuItem onSelect={()=>toSchedule(r.person.id)}>Open in Master Schedule</DropdownMenuItem><DropdownMenuItem onSelect={()=>setSelected(r.person.id)}>Propose to an open role</DropdownMenuItem><DropdownMenuItem onSelect={()=>setSelected(r.person.id)}>Add remark</DropdownMenuItem></DropdownMenuContent></DropdownMenu>;
- const name=(r:SeaSupplyRow)=><button type="button" className="min-w-0 truncate text-left font-medium hover:underline" onClick={()=>setSelected(r.person.id)}>{r.person.name} <span className="font-normal text-muted-foreground">{r.person.id}</span></button>;
+ const name=(r:SeaSupplyRow)=><Button asChild variant="link" className="h-auto min-w-0 justify-start truncate p-0 text-xs"><Link to="/sea/people/$id" params={{id:r.person.id}}>{r.person.name} <span className="font-normal text-muted-foreground">{r.person.id}</span></Link></Button>;
  const grid=(cols:string,head:string[],items:SeaSupplyRow[],cells:(r:SeaSupplyRow)=>React.ReactNode,label:string,min='min-w-[860px]')=>!items.length?<EmptyState message="No people match this view. Clear the tile filter or change the filters above."/>:<div className="overflow-x-auto"><div className={min}><div className="grid h-9 items-center gap-2 border-y border-border px-2 text-xs font-medium" style={{gridTemplateColumns:cols}}>{head.map(h=><span key={h}>{h}</span>)}</div><VirtualList items={items} label={label} renderRow={r=><div className="grid h-9 items-center gap-2 px-2 text-xs" style={{gridTemplateColumns:cols}}>{cells(r)}</div>}/></div></div>;
  const benchRows=list.filter(r=>r.onBench).sort((a,b)=>b.benchAge-a.benchAge),upcoming=list.filter(r=>r.upcomingWeek!==null).sort((a,b)=>(a.upcomingWeek??0)-(b.upcomingWeek??0)),partial=list.filter(r=>inTile(r,'partial')).sort((a,b)=>a.allocationPct-b.allocationPct);
  const matrix=benchMatrix(list),cellPeople=cell?list.filter(r=>r.onBench&&r.person.levelBand===cell.level&&r.person.homeCountry===cell.country):[];

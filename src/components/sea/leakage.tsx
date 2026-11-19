@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearch } from '@tanstack/react-router';
+import { useSearch, Link } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
@@ -58,7 +58,7 @@ export function SeaLeakage() {
       <div role="row" className="grid h-9 items-center gap-2 border-y border-border px-2 font-medium" style={{ gridTemplateColumns: '28px ' + COLS }}><span/>{['Practitioner', 'Level', 'Country', 'Engagement', 'Week', 'Forecast', 'Actual', 'Shortfall', 'Variance', 'Follow-up'].map((h, i) => <span key={h} role="columnheader" className={cn(i >= 5 && i <= 8 && 'text-right')}>{h}</span>)}</div>
       <div className="max-h-[480px] overflow-auto">{shown.map(r => { const f = lastFollow(r.id); return <div role="row" key={r.id} className={cn('grid min-h-9 items-center gap-2 border-b border-border px-2', sel.has(r.id) && 'bg-muted')} style={{ gridTemplateColumns: '28px ' + COLS }}>
         <span role="cell"><Checkbox aria-label={`Select ${r.name} ${commencingLabel(r.week)}`} checked={sel.has(r.id)} onCheckedChange={() => toggle(r.id)}/></span>
-        <span role="cell" className="truncate font-medium">{r.name}</span><span role="cell">{r.level}</span><span role="cell">{r.country}</span><span role="cell" className="truncate" title={r.engagementCode}>{r.engagement}</span><span role="cell">{commencingLabel(r.week)}</span>
+        <span role="cell" className="truncate font-medium"><Link to="/sea/people/$id" params={{id:r.employeeId}} className="text-primary hover:underline">{r.name}</Link></span><span role="cell">{r.level}</span><span role="cell">{r.country}</span><span role="cell" className="truncate" title={r.engagementCode}>{r.engagement}</span><span role="cell">{commencingLabel(r.week)}</span>
         <span role="cell" className="text-right tabular-nums">{formatNumber(r.forecast)} h</span><span role="cell" className="text-right tabular-nums">{formatNumber(r.actual)} h</span><span role="cell" className="text-right font-medium tabular-nums">{formatNumber(r.shortfall)} h</span>
         <span role="cell" className={cn('text-right tabular-nums', (r.variancePct ?? 0) < 0 && 'text-sea-over')}>{r.variancePct === null ? '—' : `${formatNumber(r.variancePct)}%`}</span>
         <span role="cell" className="text-muted-foreground" title={f ? `${f.by} · ${new Date(f.at).toLocaleString()}` : undefined}>{f ? `Followed up ×${followed.get(r.id)} · ${new Date(f.at).toLocaleDateString()}` : '—'}</span></div>; })}</div></div></div>}
