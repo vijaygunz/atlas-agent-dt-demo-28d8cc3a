@@ -1,3 +1,5 @@
+import { MatchExplanation } from '@/components/people/match-explanation';
+import { ExportMenu } from '@/components/sea/standards';
 import { createFileRoute } from "@tanstack/react-router";
 import { Pin, PinOff, Save, Search, Trash2, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -234,6 +236,7 @@ function TalentSearchPage() {
         <Tabs value={view} onValueChange={(v) => setView(v as typeof view)}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{total}</span> people match{session?.id==='pursuit-lead'?` · ${visibleResults.length} approved names shown`:total > visibleResults.length ? ` · showing ${visibleResults.length}` : ""}</p>
+            <ExportMenu rows={permittedResults.filter(r=>group==='All'||r.availabilityGroup===group)} columns={[{label:'Name',value:r=>r.practitioner.name},{label:'Employee ID',value:r=>r.practitioner.id},{label:'Grade',value:r=>r.practitioner.grade},{label:'Country',value:r=>r.practitioner.homeCountry},{label:'Why this person',value:r=>r.why}]} filename="atlas-talent-search"/>
             <TabsList>
               <TabsTrigger value="cards">Cards</TabsTrigger>
               <TabsTrigger value="table">Table</TabsTrigger>
@@ -258,8 +261,7 @@ function TalentSearchPage() {
                   <div className="flex flex-wrap gap-1">
                     {r.practitioner.skills.map((s) => <Badge key={s} variant={r.matchedSkills.includes(s) ? "default" : "secondary"} className="text-xs">{s}</Badge>)}
                   </div>
-                  {r.matchedProjects.length > 0 && <ul className="text-xs text-muted-foreground">{r.matchedProjects.map((m) => <li key={m}>• {m}</li>)}</ul>}
-                  <p className="text-sm"><span className="font-medium">Why this person: </span>{r.why}</p>
+                  <MatchExplanation why={r.why} projects={r.projects} personId={r.practitioner.id}/>
                   <p className="text-xs text-muted-foreground">{r.confidenceReason}</p>
                   <Bars factors={r.factors} />
                 </CardContent>
@@ -272,7 +274,7 @@ function TalentSearchPage() {
           <TabsContent value="table" className="mt-4">
             <Card className="shadow-card"><CardContent className="overflow-x-auto pt-4">
               <Table>
-                <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Grade</TableHead><TableHead>Country</TableHead><TableHead>Capability</TableHead><TableHead>Matched skills</TableHead><TableHead>Free from</TableHead><TableHead>Confidence</TableHead></TableRow></TableHeader>
+                <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Grade</TableHead><TableHead>Country</TableHead><TableHead>Capability</TableHead><TableHead>Matched skills</TableHead><TableHead>Free from</TableHead><TableHead>Confidence</TableHead><TableHead>Why this person</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {visibleResults.map((r) => (
                     <TableRow key={r.practitioner.id}>
@@ -282,7 +284,7 @@ function TalentSearchPage() {
                       <TableCell>{r.practitioner.capability}</TableCell>
                       <TableCell>{r.matchedSkills.join(", ") || "—"}</TableCell>
                       <TableCell>{r.availableFromLabel}</TableCell>
-                      <TableCell className="first-letter:uppercase">{r.confidence}</TableCell>
+                      <TableCell className="first-letter:uppercase">{r.confidence}</TableCell><TableCell className="min-w-72"><MatchExplanation why={r.why} projects={r.projects} personId={r.practitioner.id}/></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

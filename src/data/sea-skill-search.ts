@@ -1,3 +1,5 @@
+import { buildSeaCv } from './sea-cv';
+import { experienceExplanation, industryKeyword, projectAnchor, rankExperience, skillKeywordMatch, type ExperienceProject } from './search-experience';
 import { seaLevel } from './sea-levels';
 /**
  * SEA Skill Search: bulk keyword search for proposals/BD credentials.
@@ -20,6 +22,7 @@ export interface SkillTerm { skill: string; minYears: number }
 export interface SeaSkillFilters {
   terms: SkillTerm[]; mode: SkillMatchMode; atLeast: number;
   levels: string[]; languages: string[]; countries: string[]; offerings: string[];
+  industry?: string; minIndustryYears?: number;
   from: string; to: string; minFreeHours: number; minWeeklyFreeHours?: number;
 }
 export const emptySeaSkillFilters = (): SeaSkillFilters => ({ terms: [], mode: 'any', atLeast: 2, levels: [], languages: [], countries: [], offerings: [], from: weekAt(0).startDate, to: weekAt(3).startDate, minFreeHours: 0 });
@@ -57,6 +60,7 @@ function getIndex() {
   return index;
 }
 const freeCache = new Map<string, number>();
+const experienceCache = new Map<string, {index: unknown; date: string; cv: ReturnType<typeof buildSeaCv>; projects: ExperienceProject[]}>();
 export function seaSkillProfile(employeeId:string) { return getIndex().rows.find(r=>r.person.employeeId===employeeId); }
 const weekOffset = (date: string) => Math.floor((Date.parse(date) - Date.parse(weekAt(0).startDate)) / 604800000);
 function freeHours(p: SeaPractitioner, list: SeaBooking[], from: number, to: number) {
@@ -78,10 +82,11 @@ export function parseSkillList(text: string): SkillTerm[] {
   }
   return out;
 }
-export interface SeaSkillResult { person: SeaPractitioner; offering: string; languages: string[]; matched: { skill: string; years: number; minYears: number }[]; missing: string[]; freeHours: number; capacityWeeks: number; why: string }
+export interface SeaSkillResult { person: SeaPractitioner; offering: string; languages: string[]; matched: { skill: string; years: number; minYears: number }[]; missing: string[]; freeHours: number; capacityWeeks: number; why: string; projects: ExperienceProject[]; industryYears: number }
 export function runSeaSkillSearch(f: SeaSkillFilters): { results: SeaSkillResult[]; scanned: number; ms: number } {
   const t0 = performance.now(), { rows, byPerson } = getIndex();
-  const terms = f.terms.filter(t => t.skill.trim()), need = f.mode === 'all' ? terms.length : f.mode === 'atLeast' ? Math.min(Math.max(1, f.atLeast), terms.length) : terms.length ? 1 : 0;
+  const industry = f.industry || f.terms.map(t => industryKeyword(t.skill)).find(Boolean);
+  const terms = f.terms.filter(t => t.skill.trim() && !industryKeyword(t.skill)), need = f.mode === 'all' ? terms.length : f.mode === 'atLeast' ? Math.min(Math.max(1, f.atLeast), terms.length) : terms.length ? 1 : 0;
   const langs = f.languages.map(norm), wFrom = Math.max(-26, weekOffset(f.from)), wTo = Math.min(40, Math.max(wFrom, weekOffset(f.to)));
   const results: SeaSkillResult[] = [];
   for (const r of rows) {
@@ -91,17 +96,27 @@ export function runSeaSkillSearch(f: SeaSkillFilters): { results: SeaSkillResult
     if (f.offerings.length && !f.offerings.includes(p.offeringId ?? '')) continue;
     if (langs.length && !langs.every(l => r.languages.some(x => norm(x) === l))) continue;
     const matched: SeaSkillResult['matched'] = [], missing: string[] = [];
-    for (const t of terms) { const y = r.skills.get(norm(t.skill)); if (y !== undefined && y >= t.minYears) matched.push({ skill: t.skill, years: y, minYears: t.minYears }); else missing.push(t.skill); }
+    for (const t of terms) { const y = Math.max(-1, ...[...r.skills].filter(([skill]) => skillKeywordMatch(skill, t.skill)).map(([, years]) => years)); if (y >= 0 && y >= t.minYears) matched.push({ skill: t.skill, years: y, minYears: t.minYears }); else missing.push(t.skill); }
     if (matched.length < need) continue;
+    const today = new Date().toISOString().slice(0,10);
+    let experience = experienceCache.get(p.id);
+    if (!experience || experience.index !== index || experience.date !== today) {
+      const cv = buildSeaCv(p);
+      experience = {index, date:today, cv, projects:cv.projects.map((x,i)=>({name:x.name,client:x.client,industry:x.industry,role:x.role,start:x.start,end:x.end,skills:[...x.skills,...x.tools],anchor:projectAnchor(i)}))};
+      experienceCache.set(p.id,experience);
+    }
+    const cv = experience.cv;
+    const industryYears = cv.industries.find(i => i.industry === industry)?.years ?? 0;
+    if (industry && (industryYears <= 0 || industryYears < (f.minIndustryYears ?? 0))) continue;
+    const projects = rankExperience(experience.projects, matched.map(m => m.skill), industry);
     const free = freeHours(p, byPerson.get(p.employeeId) ?? byPerson.get(p.id) ?? [], wFrom, wTo);
     if (free < f.minFreeHours) continue;
     if (f.minWeeklyFreeHours && Array.from({length:wTo-wFrom+1},(_,i)=>seaWeeklyCapacity(p,wFrom+i,byPerson.get(p.employeeId)??byPerson.get(p.id)??[]).remainingHours).some(h=>h<(f.minWeeklyFreeHours??0))) continue;
     const weeks = wTo - wFrom + 1;
-    const why = [terms.length ? `Matches ${matched.length} of ${terms.length} skills` : 'No skills requested',
-      matched.length ? `strongest ${[...matched].sort((a, b) => b.years - a.years).slice(0, 2).map(m => `${m.skill} (${m.years} yrs)`).join(', ')}` : '',
-      langs.length ? `speaks ${f.languages.join(', ')}` : '',
-      `${Math.round(free * 10) / 10} h free over ${weeks} week${weeks > 1 ? 's' : ''}`].filter(Boolean).join(' · ') + '.';
-    results.push({ person: p, offering: offeringName(p.offeringId), languages: r.languages, matched, missing, freeHours: free, capacityWeeks: weeks, why });
+    const weekly = Array.from({length:weeks}, (_,i) => freeHours(p,byPerson.get(p.employeeId) ?? byPerson.get(p.id) ?? [],wFrom+i,wFrom+i));
+    const dateLabel = new Date(`${f.from}T00:00:00Z`).toLocaleDateString('en-SG',{day:'numeric',month:'short'});
+    const why = experienceExplanation(cv.industries, projects, matched, r.languages, `Free at least ${Math.round(Math.min(...weekly)*10)/10}h/week from ${dateLabel} (${Math.round(free*10)/10}h over ${weeks} weeks)`, industry);
+    results.push({ person: p, offering: offeringName(p.offeringId), languages: r.languages, matched, missing, freeHours: free, capacityWeeks: weeks, why, projects, industryYears });
   }
   results.sort((a, b) => b.matched.length - a.matched.length || b.matched.reduce((s, m) => s + m.years, 0) - a.matched.reduce((s, m) => s + m.years, 0) || b.freeHours - a.freeHours || GRADES.indexOf(b.person.grade) - GRADES.indexOf(a.person.grade));
   return { results, scanned: rows.length, ms: performance.now() - t0 };

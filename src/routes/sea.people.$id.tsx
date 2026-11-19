@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, redirect, useLocation } from '@tanstack/react-router';
 import { personSnapshot } from '@/data/sea-quick-ask';
 import { resolveSeaNames } from '@/data/sea-ask';
 import { canAccessSeaPage } from '@/data/sea-workspace';
@@ -19,4 +19,4 @@ export const Route=createFileRoute('/sea/people/$id')({
  pendingComponent:LoadingState,
  component:Profile,
 });
-function Profile(){seaSourceRows.useVersion();seaBookingEdits.useVersion();seaSettingsStore.useVersion();seaDayLeave.useVersion();seaHoursProfiles.useVersion();seaRemarkEdits.useVersion();seaActualEdits.useVersion();const {id}=Route.useParams(),navigate=Route.useNavigate(),s=personSnapshot(id);useEffect(()=>{if(s)logSeaProfileView(id);},[id,!!s]);if(!s)return <EmptyState title="Person not found" message="This employee is not in the current SEA dataset."/>;return isSeaCvPerson(id)?<SeaCvProfile snapshot={s}/>:<section className="mx-auto max-w-4xl p-4"><h1 className="text-xl font-semibold">Person profile</h1><PersonSnapshotCard snapshot={s} summary={resolveSeaNames(s.summary)} onClose={()=>{}} onFindRole={()=>void navigate({to:'/sea/pipeline',search:{seaFilters:{level:[s.person.levelBand],country:[s.person.country]}}})}/></section>;}
+function Profile(){seaSourceRows.useVersion();seaBookingEdits.useVersion();seaSettingsStore.useVersion();seaDayLeave.useVersion();seaHoursProfiles.useVersion();seaRemarkEdits.useVersion();seaActualEdits.useVersion();const hash=useLocation({select:location=>location.hash});const {id}=Route.useParams(),navigate=Route.useNavigate(),s=personSnapshot(id);useEffect(()=>{if(s)logSeaProfileView(id);},[id,!!s]);if(!s)return <EmptyState title="Person not found" message="This employee is not in the current SEA dataset."/>;return (isSeaCvPerson(id)||hash.startsWith('project-'))?<SeaCvProfile snapshot={s}/>:<section className="mx-auto max-w-4xl p-4"><h1 className="text-xl font-semibold">Person profile</h1><PersonSnapshotCard snapshot={s} summary={resolveSeaNames(s.summary)} onClose={()=>{}} onFindRole={()=>void navigate({to:'/sea/pipeline',search:{seaFilters:{level:[s.person.levelBand],country:[s.person.country]}}})}/></section>;}

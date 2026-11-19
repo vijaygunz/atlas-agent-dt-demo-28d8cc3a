@@ -1,3 +1,4 @@
+import { projectAnchor } from '@/data/search-experience';
 import {canSeeFieldLabel,roleForPersona,usePolicyVersion,hasPermission} from '@/data/admin-policy';
 import { AVAILABILITY_STYLES, DEFINITIONS } from "@/data/definitions";
 import { MetricInfo } from "@/components/rm/dashboard-tiles";
@@ -252,7 +253,7 @@ function PersonPage() {
           <CardContent className="grid gap-6 lg:grid-cols-[1fr_220px]">
             <ol className="relative space-y-4 border-l pl-5">
               {profile.projectHistory.map((h, i) => (
-                <li key={i} className="relative">
+                <li key={i} id={projectAnchor(i)} className="relative scroll-mt-24">
                   <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full bg-primary" />
                   <p className="text-sm font-medium">{h.engagementName} · {h.client}</p>
                   <p className="text-xs text-muted-foreground">{h.industry} · {h.role} · {h.start} – {h.end} · {h.deliveryModel}</p>

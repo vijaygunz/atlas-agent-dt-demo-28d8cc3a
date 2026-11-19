@@ -21,3 +21,4 @@
 
 - SEA timesheet history rolls through the last completed week; activity-tagged daily actuals share immutable profiled historical snapshots, preserving multiple activities on one employee/project/week. Atlas and overview reuse Reports fiscal periods, and missing actual rows remain null rather than zero.
 - SEA CVs derive lazy deterministic detail only for Demo-cohort IDs in sea-cv; Scale extras retain snapshots. Schedule cells compose gridCell/seaWeeklyCapacity, actuals reuse Reports and exports receive masked snapshots, keeping AP and booking records unchanged.
+- Search explanations share search-experience formatting over AP projectHistory and SEA cached CV projects; tenure uses evidenced durations, Atlas/Excel reuse selector text, and stable project-index anchors allow Scale CV detail on explicit project links without changing ordinary snapshot views.

@@ -1,3 +1,4 @@
+import { experienceExplanation, industryKeyword, projectAnchor, projectSkillYears, rankExperience, skillKeywordMatch, type ExperienceProject } from './search-experience';
 /**
  * Talent Search: plain-English → editable filters → explainable results.
  * Keyword/regex parsing only (extends the mock parser idea); no scoring
@@ -71,6 +72,7 @@ export function parseTalentQuery(text: string): ParsedSearch {
   const f: TalentFilters = { ...structuredClone(EMPTY_FILTERS), text };
   const notes: string[] = [];
 
+  if (/\bsap\b/.test(t) && !SEARCH_SKILLS.some(s => /^SAP /i.test(s) && t.includes(s.toLowerCase()))) f.skills.push('SAP');
   SEARCH_SKILLS.forEach((s) => { if (t.includes(s.toLowerCase())) f.skills.push(s); });
   if (/\barchitects?\b/.test(t) && !f.skills.length) notes.push("Read 'architect' as a role, not a skill.");
 
@@ -83,6 +85,8 @@ export function parseTalentQuery(text: string): ParsedSearch {
     else f.industry = i;
     break;
   }
+  const keywordIndustry = industryKeyword(text);
+  if (!f.industry && keywordIndustry && INDUSTRIES.includes(keywordIndustry as Industry)) f.industry = keywordIndustry as Industry;
   void expIdx;
   const yrs = t.match(/(\d+)\+?\s*(years|yrs)/);
   if (yrs) f.minIndustryYears = Number(yrs[1]);
@@ -134,6 +138,7 @@ export interface TalentResult {
   availableFromLabel: string;
   matchedSkills: string[];
   matchedProjects: string[];
+  projects: ExperienceProject[];
   factors: FitFactor[];
   why: string;
   availabilityGroup: RfpGroup;
@@ -159,7 +164,7 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
 
     const prof = getProfile(p.id, viewerName);
     if (!prof) continue;
-    const skillHits = f.skills.filter((s) => prof.skills.some((x) => x.name === s && x.proficiency >= f.minProficiency && (!f.evidence.length || f.evidence.includes(x.evidence))));
+    const skillHits = f.skills.filter((s) => prof.skills.some((x) => skillKeywordMatch(x.name, s) && x.proficiency >= f.minProficiency && (!f.evidence.length || f.evidence.includes(x.evidence))));
     if (f.skills.length && !skillHits.length) continue;
     if (f.certifications.length && !f.certifications.some((c) => prof.certifications.some((x) => x.name === c))) continue;
 
@@ -203,13 +208,9 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
       : 40;
 
     const firstOk = win.find((w) => w.availablePct >= f.atPercent);
-    const why = [
-      skillHits.length ? `Has ${skillHits.join(", ")} at the level asked` : `Works in ${p.capability}`,
-      projects.length ? `${projects.length} relevant past project${projects.length > 1 ? "s" : ""}${f.industry ? ` in ${f.industry}` : ""}` : "",
-      f.industry && indYears ? `${indYears} yrs ${f.industry}` : "",
-      `${okWeeks}/${win.length} weeks free at ${f.atPercent}%`,
-      !i ? "interests not shared" : "",
-    ].filter(Boolean).join(" · ") + ".";
+    const history = prof.projectHistory.map((h,i) => ({name:h.engagementName,client:h.client,industry:h.industry,role:h.role,start:h.start,end:h.end,skills:h.skillsUsed,anchor:projectAnchor(i)}));
+    const matchingProjects = rankExperience(history.filter(h => projects.some(p => p.engagementName === h.name && p.start === h.start)), skillHits, f.industry);
+    const why = experienceExplanation(prof.industryExperience, matchingProjects, skillHits.map(skill => ({skill,years:projectSkillYears(history,skill)})), p.languageSkills ?? [], `${okWeeks}/${win.length} weeks free at ${f.atPercent}% from ${firstOk?.label ?? 'no qualifying week'}`, f.industry);
 
     results.push({
       practitioner: p,
@@ -218,6 +219,7 @@ export function runTalentSearch(f: TalentFilters, viewerName?: string, limit = 6
       confidenceReason: win.find(w => w.confidence === conf)?.confidenceReason ?? '',
       availableFromLabel: firstOk ? firstOk.label : "Beyond 52 weeks",
       matchedSkills: skillHits,
+      projects: matchingProjects,
       matchedProjects: projects.slice(0, 3).map((h) => `${h.engagementName} · ${h.client} (${h.industry})`),
       factors: [
         { label: "Skills matched", value: skillPct, detail: f.skills.length ? `${skillHits.length}/${f.skills.length} at level ${f.minProficiency}+` : "No skills requested" },

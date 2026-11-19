@@ -158,7 +158,7 @@ function talent(q: string, persona: PersonaId): RoutedAnswer | null {
       ? "Nobody matches those filters. Try loosening the skill, grade or availability."
       : countsOnly
         ? `${total} people match.${conversion} Counts by level: ${Object.entries(r.summary.byGrade).map(([k,n])=>`${k} ${n}`).join(', ')}. By Offering: ${Object.entries(r.summary.byCapability).map(([k,n])=>`${k} ${n}`).join(', ')}. Names need approved drill-down.`
-        : `${total} people match.${conversion} Best fits: ${top.map((t) => `${t.practitioner.name} (${t.practitioner.grade}, ${t.availabilityGroup}, ${t.confidence} confidence)`).join("; ")}.`,
+        : `${total} people match.${conversion} Best fits: ${top.map((t) => `${t.practitioner.name} (${t.practitioner.grade}, ${t.availabilityGroup}, ${t.confidence} confidence): ${t.why}`).join("; ")}.`,
     numbers: [
       { label: "Matches", value: `${total}` },
       ...Object.entries(r.summary.byGroup).map(([label,n])=>({label,value:String(n)})),
