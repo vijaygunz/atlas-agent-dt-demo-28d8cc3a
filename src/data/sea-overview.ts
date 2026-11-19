@@ -3,6 +3,7 @@
  * (history actuals/frozen forecasts, shared weekly capacity via supply rows, opportunities,
  * alerts, leakage). Summary sentences come from fixed templates.
  */
+import { fyStartFor } from './sea-reports';
 import { getRegionProfile } from '@/config/regions';
 import { weekAt } from './calendar';
 import { getSeaHistory, getSeaActuals } from './sea-history';
@@ -70,7 +71,7 @@ export function alertsByTypeAge(alerts: readonly SeaAlert[], age: (a: SeaAlert) 
 }
 export interface OverviewNumbers { ytdActualPct: number; ytdForecastPct: number; ytdFrom: string; next12Pct: number; benchPct: number; availableFte: number; benchOver: number; openSoldRoles: number; openAlerts: number; alertsOver5: number; focus: { key: string; gapPts: number } | null; focusSplit: SplitBy }
 export function ytd(a: ReturnType<typeof actualSeries>, key = 'All', asOf = new Date(getSeaHistory().asOf)) {
-  const year = `${asOf.getUTCFullYear()}-01-01`, g = a.groups.get(key); let h = 0, c = 0, fc = 0, from = '';
+  const year = fyStartFor(asOf.toISOString().slice(0,10)), g = a.groups.get(key); let h = 0, c = 0, fc = 0, from = '';
   a.weeks.forEach((w, i) => { if (w >= year && g) { if (!from) from = w; h += g.hours[i]!; c += g.cap[i]!; fc += g.fc[i]!; } });
   return { actualPct: pct(h, c), forecastPct: pct(fc, c), from, shortfall: fc - h };
 }

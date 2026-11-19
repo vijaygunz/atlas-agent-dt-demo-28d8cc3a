@@ -28,7 +28,7 @@ export function leakageRange(period: LeakagePeriod, asOf = new Date(), custom?: 
 let cache: { key: unknown; rows: LeakageRow[] } | null = null;
 export function allLeakageRows(): LeakageRow[] {
   const h = getSeaHistory(), actuals = getSeaActuals();
-  if (cache?.key === actuals.length + ':' + h.asOf) return cache.rows;
+  if (cache?.key === actuals) return cache.rows;
   const d = getSeaData(), people = new Map(d.practitioners.map(p => [p.employeeId, p])), eng = new Map(d.engagements.map(e => [e.engagementCode, e.name]));
   const act = new Map(actuals.map(a => [`${a.employeeId}:${a.engagementCode}:${a.week}`, a.actualHours])), current = weekAt(0, new Date(h.asOf)).startDate;
   const rows: LeakageRow[] = [];
@@ -38,7 +38,7 @@ export function allLeakageRows(): LeakageRow[] {
     const p = people.get(s.employeeId);
     rows.push({ id: `${s.employeeId}:${s.engagementCode}:${s.week}`, employeeId: s.employeeId, name: p?.name ?? s.employeeId, level: s.level, country: s.country, engagementCode: s.engagementCode, engagement: eng.get(s.engagementCode) ?? 'Engagement not recorded', week: s.week, forecast: s.forecastHours, actual, ...leakageMath(s.forecastHours, actual) });
   }
-  cache = { key: actuals.length + ':' + h.asOf, rows };
+  cache = { key: actuals, rows };
   return rows;
 }
 export function leakageRows(range: { from: string; to: string }, people?: Set<string>, negativeOnly = true) {

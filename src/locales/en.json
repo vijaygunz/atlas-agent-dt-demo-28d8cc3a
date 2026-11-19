@@ -3853,5 +3853,10 @@
   "copy_e07cc67ee3ff5f3a": "Shrink chat",
   "copy_f97d5dc4a85cdb50": "Expand chat",
   "copy_c96915e1f5ac5821": "Close Ask Atlas",
-  "copy_276295751cd2346d": "Open Ask Atlas"
+  "copy_276295751cd2346d": "Open Ask Atlas",
+  "copy_1448b6251c8b4e1a": "No timesheet data for this period",
+  "copy_08fb4b32bfd775a2": "{{value0}}h actual · {{value1}}% actual utilisation",
+  "copy_9d088034017b7476": "Forecast ",
+  "copy_d8182c8f20031604": "Actuals as of ",
+  "copy_7dcb43813198d5f4": "Open actuals in Reports"
 }

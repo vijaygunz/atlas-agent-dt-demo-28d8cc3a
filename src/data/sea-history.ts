@@ -9,7 +9,7 @@ import { seaBookingEdits, seaChangeHistory, seaTransfers, recordSeaChange, type 
 import { getSeaSettings } from './sea-settings';
 import { seaSourceRows } from './sea-source-store';
 
-export interface SeaTimesheetActual { employeeId:string; engagementCode:string; week:string; actualHours:number }
+export interface SeaTimesheetActual { employeeId:string; engagementCode:string; week:string; actualHours:number; activityType?:string; hoursByDay?:Record<string,number> }
 export interface SeaForecastSnapshot {
   id:string; capturedWeek:string; capturedAt:string; employeeId:string; engagementCode:string;
   week:string; forecastHours:number; capacityHours:number; country:string; level:string;
@@ -27,31 +27,35 @@ function byPerson(data:SeaDataset){const map=new Map<string,SeaBooking[]>();for(
 
 /** Generate once, separately from the fast roster seed. Historical snapshots never read later booking edits. */
 export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySeed {
-  const snapshots:SeaForecastSnapshot[]=[],actuals:SeaTimesheetActual[]=[],bookings=byPerson(data),people=new Map(data.practitioners.map(p=>[p.employeeId,p]));
-  const personWeeks:{key:string;total:number;rows:SeaForecastSnapshot[]}[]=[];
+  const snapshots:SeaForecastSnapshot[]=[],actuals:SeaTimesheetActual[]=[],bookings=byPerson(data);
+  const personWeeks:{key:string;total:number;rows:SeaForecastSnapshot[];activities:Map<string,string>;days:Map<string,Record<string,number>>}[]=[];
+  const targets:Record<string,number>={Analyst:0.89,Consultant:0.87,'Senior Consultant':0.84,Manager:0.76,'Senior Manager':0.65,Director:0.58};
   for(let offset=-26;offset<=0;offset++){
     const week=weekAt(offset,asOf).startDate;
     for(const p of data.practitioners){
-      const lines=bookings.get(p.employeeId)??[],capacity=seaWeeklyCapacity(p,offset,[],asOf);
-      const totals=new Map<string,number>();
-      for(const b of lines){const hours=seaBookingWeekHours(b,offset,asOf);if(hours)totals.set(b.engagementCode,(totals.get(b.engagementCode)??0)+hours);}
-      // A zero row keeps bench capacity in denominators; it is not a fabricated engagement.
+      const capacity=seaWeeklyCapacity(p,offset,bookings.get(p.employeeId)??[],asOf);
+      const total=capacity.bookedHours;
+      // Only historical planning snapshots are profiled; live bookings stay intact.
+      const factor=offset<0&&total?Math.min(1,capacity.capacityHours*(targets[p.levelBand]??0.85)/total):1;
+      const totals=new Map<string,number>(),activities=new Map<string,string>(),days=new Map<string,Record<string,number>>();
+      for(const line of capacity.lines){
+        const code=line.booking.engagementCode;
+        totals.set(code,(totals.get(code)??0)+line.hours*factor);activities.set(code,line.booking.activityType);
+        const dates=days.get(code)??{};
+        for(const day of line.daily)dates[day.date]=(dates[day.date]??0)+(day.removalReason?0:day.bookedHours*factor);
+        days.set(code,dates);
+      }
       if(!totals.size)totals.set('',0);
-      const rows=[...totals].map(([engagementCode,forecastHours]):SeaForecastSnapshot=>({id:`${week}:${p.employeeId}:${engagementCode}:${week}`,capturedWeek:week,capturedAt:`${week}T00:00:00Z`,employeeId:p.employeeId,engagementCode,week,forecastHours,capacityHours:capacity.capacityHours,country:p.homeCountry,level:p.levelBand}));
+      const rows=[...totals].map(([engagementCode,forecastHours]):SeaForecastSnapshot=>({id:`${week}:${p.employeeId}:${engagementCode}:${week}`,capturedWeek:week,capturedAt:`${week}T00:00:00Z`,employeeId:p.employeeId,engagementCode,week,forecastHours:round(forecastHours),capacityHours:capacity.capacityHours,country:p.homeCountry,level:p.levelBand}));
       snapshots.push(...rows);
-      personWeeks.push({key:`${p.employeeId}:${week}`,total:rows.reduce((s,r)=>s+r.forecastHours,0),rows});
+      if(offset<0)personWeeks.push({key:`${p.employeeId}:${week}`,total:rows.reduce((n,r)=>n+r.forecastHours,0),rows,activities,days});
     }
   }
-  const completed=personWeeks.filter(pw=>pw.rows[0]?.week!==weekAt(0,asOf).startDate);
-  const selected=new Set(completed.filter(pw=>pw.total>=4).sort((a,b)=>hash(a.key)-hash(b.key)).slice(0,Math.round(completed.length*0.08)).map(pw=>pw.key));
+  const selected=new Set(personWeeks.filter(pw=>pw.total>=16).sort((a,b)=>hash(a.key)-hash(b.key)).slice(0,Math.round(personWeeks.length*0.08)).map(pw=>pw.key));
   for(const pw of personWeeks){
-    const current=pw.rows[0]?.week===weekAt(0,asOf).startDate;
-    const deficit=selected.has(pw.key)?Math.min(pw.total,4+hash(pw.key)%5):0;
-    const p=people.get(pw.rows[0]?.employeeId??'');
-    const capacity=p&&current?seaWeeklyCapacity(p,0,[],asOf):undefined;
-    const elapsed=capacity?.days.filter(d=>d.date<=dateOnly(asOf)).reduce((s,d)=>s+d.capacityHours,0)??0;
-    const fraction=current?(capacity?.capacityHours?elapsed/capacity.capacityHours:0):1;
-    for(const r of pw.rows)actuals.push({employeeId:r.employeeId,engagementCode:r.engagementCode,week:r.week,actualHours:round((pw.total?r.forecastHours*(pw.total-deficit)/pw.total:0)*fraction)});
+    const delta=selected.has(pw.key)?-(4+hash(pw.key)%13):((hash(pw.key)%7)-3);
+    const total=Math.max(0,pw.total+Math.min(pw.total,delta)),factor=pw.total?total/pw.total:0;
+    for(const r of pw.rows){const hoursByDay=Object.fromEntries(Object.entries(pw.days.get(r.engagementCode)??{}).map(([date,hours])=>[date,round(hours*factor)]));actuals.push({employeeId:r.employeeId,engagementCode:r.engagementCode,week:r.week,actualHours:round(Object.values(hoursByDay).reduce((n,h)=>n+h,0)),activityType:pw.activities.get(r.engagementCode)??'Billable',hoursByDay});}
   }
   const p=data.practitioners.find(p=>p.employeeId==='SEA-100003');
   const transfers:SeaTransfer[]=p?[{id:'sea-transfer-example',employeeId:p.employeeId,fromEntity:p.entity,toEntity:p.entity,fromOffice:p.office,toOffice:'Singapore · East office',fromCountry:p.homeCountry,toCountry:p.homeCountry,date:weekAt(-8,asOf).startDate}]:[];
@@ -59,16 +63,18 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
 }
 let history:SeaHistorySeed|undefined;
 export function getSeaHistory(){
-  if(!history){
-    const baseline=seaHistoryBaseline.all()[0]??{id:'baseline',asOf:new Date().toISOString()};
-    if(!seaHistoryBaseline.all().length)seaHistoryBaseline.set([baseline]);
-    // Reconstruct from the pristine anchored seed, never from edited live bookings on reload.
-    history=generateSeaHistory(generateSeaData(new Date(baseline.asOf)),new Date(baseline.asOf));
+  const now=new Date(),week=weekAt(0,now).startDate;
+  if(!history||weekAt(0,new Date(history.asOf)).startDate!==week){
+    // A stale saved baseline must not freeze rolling timesheet coverage.
+    history=generateSeaHistory(generateSeaData(now),now);
     if(!seaTransfers.all().some(t=>t.id==='sea-transfer-example'))seaTransfers.set([...history.transfers,...seaTransfers.all()]);
   }
   return history;
 }
-export function getSeaActuals(){const merged=new Map(getSeaHistory().actuals.map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r]));for(const r of seaActualEdits.all())merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);for(const row of seaSourceRows.all().filter(r=>r.source==='actuals')){const v=row.values,r={employeeId:v['Employee ID']??'',engagementCode:v['Engagement Code']??'',week:v['Week']??'',actualHours:Number(v['Actual Hours'])};merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);}return [...merged.values()];}
+export function actualsAsOf(){const date=new Date(weekAt(-1,new Date(getSeaHistory().asOf)).startDate);date.setUTCDate(date.getUTCDate()+6);return dateOnly(date);}
+let actualCache:{history:SeaHistorySeed;edits:ReturnType<typeof seaActualEdits.all>;sources:ReturnType<typeof seaSourceRows.all>;rows:SeaTimesheetActual[]}|undefined;
+export function getSeaActuals(){const h=getSeaHistory(),edits=seaActualEdits.all(),sources=seaSourceRows.all();if(actualCache?.history===h&&actualCache.edits===edits&&actualCache.sources===sources)return actualCache.rows;
+ const merged=new Map(h.actuals.map(r=>[`${r.employeeId}:${r.engagementCode}:${r.week}`,r]));for(const r of edits)merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);for(const row of sources.filter(r=>r.source==='actuals')){const v=row.values,r={employeeId:v['Employee ID']??'',engagementCode:v['Engagement Code']??'',week:v['Week']??'',actualHours:Number(v['Actual Hours'])};merged.set(`${r.employeeId}:${r.engagementCode}:${r.week}`,r);}const rows=[...merged.values()];actualCache={history:h,edits,sources,rows};return rows;}
 export function getSeaForecastSnapshots(){return [...getSeaHistory().snapshots,...seaForecastSnapshots.all().map(r=>({...r,level:seaLevel(r.level)}))];}
 export function saveSeaActuals(rows:SeaTimesheetActual[]){
   requireEditor();const d=getSeaData();const ids=new Set(d.practitioners.map(p=>p.employeeId)),codes=new Set(d.engagements.map(e=>e.engagementCode));

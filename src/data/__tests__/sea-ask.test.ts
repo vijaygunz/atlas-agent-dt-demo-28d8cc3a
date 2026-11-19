@@ -3,7 +3,7 @@ import { switchRegion,signIn } from '../session';
 import { anonymiseSeaQuestion,executeSeaAsk,parseSeaAsk,resolveSeaNames } from '../sea-ask';
 import { getSeaData } from '../sea-seed';
 import { seaBookingEdits,seaChangeHistory } from '../sea-history-store';
-import { currentFyPeriod,periodRange,runSeaReport } from '../sea-reports';
+import { currentFyPeriod,periodRange,runSeaReport,seaActualRanges } from '../sea-reports';
 import { runSeaSkillSearch } from '../sea-skill-search';
 import type { SeaSkillFilters } from '../sea-skill-search';
 const now=new Date('2026-11-12T02:24:00Z');
@@ -17,9 +17,9 @@ it('Vietnam SAP BTP December requires 16h in every week and Skill Search reprodu
 },30000);
 it('Thailand utilisation and main contributors exactly reconcile with Reports without writes',()=>{
  const before=JSON.stringify([seaBookingEdits.all(),seaChangeHistory.all()]);const p=parseSeaAsk('Why is Thailand utilisation down this period?',now);if(!p)throw Error('Missing plan');const e=executeSeaAsk(p,{},now);
- const c=currentFyPeriod('2026-11-12'),range=periodRange('period',`${c.fy}|${c.n}`),report=runSeaReport('utilisation',range,{country:['Thailand']},'country',[],now);
- expect(e.tables[0]?.rows[0]?.slice(1)).toEqual([report.rows[0]?.values['actualPct'],report.rows[0]?.values['forecastPct'],report.rows[0]?.values['actual'],report.rows[0]?.values['forecast']]);
- const people=runSeaReport('forecast-actual',range,{country:['Thailand']},'employee',[],now);for(const row of e.tables[1]?.rows??[]){const id=String(row[0]).slice(2,-2),r=people.rows.find(r=>r.key===id);expect(row[1]).toBe(r?.values['forecast']);expect(row[2]).toBe(r?.values['actual']);}
+ const c=currentFyPeriod('2026-11-12'),range=seaActualRanges(now).period,report=runSeaReport('utilisation',range,{country:['Thailand']},'country',[],now);
+ expect(e.tables.find(t=>t.title==='Country comparison')?.rows[0]?.slice(1)).toEqual([report.rows[0]?.values['actualPct'],report.rows[0]?.values['forecastPct'],report.rows[0]?.values['actual'],report.rows[0]?.values['forecast']]);
+ const people=runSeaReport('forecast-actual',range,{country:['Thailand']},'employee',[],now);for(const row of e.tables.find(t=>t.title==='Main people with shortfall')?.rows??[]){const id=String(row[0]).slice(2,-2),r=people.rows.find(r=>r.key===id);expect(row[1]).toBe(r?.values['forecast']);expect(row[2]).toBe(r?.values['actual']);}
  expect(JSON.stringify([seaBookingEdits.all(),seaChangeHistory.all()])).toBe(before);
 },30000);
 it('model evidence and questions contain IDs not names or restricted fields',()=>{
