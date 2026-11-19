@@ -51,6 +51,7 @@ import { isScenarioSandbox } from '../scenario-mode';
 import { seedScenarioFixtures } from '../scenario-fixtures';
 import { getActiveRegion } from '@/config/regions';
 import { getSeaData } from '../sea-seed';
+import { cleanWorkforceList } from '../workforce-retirement';
 
 const LIVE_POLL_MS = 5000;
 
@@ -115,6 +116,10 @@ export async function loadAll(): Promise<void> {
   if(isScenarioSandbox()) { seedScenarioFixtures(); setStatus({state:'ready',error:null,writeError:null}); bumpAll(); return; }
   try {
     const data = await fetchWithRetry();
+    for (const key of Object.keys(data) as (keyof typeof data)[]) {
+      const rows = data[key];
+      if (Array.isArray(rows)) Object.assign(data, { [key]: cleanWorkforceList(rows) });
+    }
     if(getActiveRegion()!=='AP')return;
 
     // An empty table means the one-time seed has not run yet — in that case we
@@ -199,6 +204,10 @@ async function refreshLive() {
   if (typeof document !== "undefined" && document.hidden) return;
   try {
     const live = await loadAtlasLive();
+    for (const key of Object.keys(live) as (keyof typeof live)[]) {
+      const rows = live[key];
+      if (Array.isArray(rows)) Object.assign(live, { [key]: cleanWorkforceList(rows) });
+    }
     if(getActiveRegion()!=='AP')return;
     const regionalIds = new Set(regionalPractitionerSeed.map((person) => person.id));
     withoutSync(() => {

@@ -1,12 +1,14 @@
 # Roadmap
 
+- [x] Remove the retired workforce level and dependent records across AP/SEA; SEA has 3,000 unique people with 253 new Analyst/Consultant identities. Generator, saved-list cleanup, upload, role, capacity, alert, history, Ask and AP regression suites passed. Browser verified 3,000-person schedule, six-level Skill Search, empty removed-level Ask result and AP dashboard with no errors. Existing non-English catalogue gaps remain outside this change.
+
 - [x] Add role-specific SEA Ask Atlas quick pills, enquiries, person snapshot/profile, project and upload help; snapshots stay in chat order (snapshot → alerts → project → snapshot verified in browser). Pending: translations of new labels (English fallback).
 
 - [x] Add SEA leadership/weekly briefings, five/six-line current-page summaries on Dashboard, Capacity, Pipeline and Reports, editable partner/practitioner drafts and PDF/text export. Three briefing tests plus three Ask tests pass; live Thailand brief matches overview headlines, period figures match Reports, four summary buttons and copy/edit flows verified. PDF is one page with 14 source links; mail opens only the user's mail app, never sends. Unavailable historic count changes are explicitly not estimated; existing overview includes region-wide unassigned-role risks, labelled in the brief. English fallback for new copy.
 
 - [x] Add SEA Ask Atlas top-bar drawer/Ctrl+K, ten read-only selector tools, anonymous AI requests, linked sources, role starters, audit and deterministic fallback. Three tests pass; live AI and fallback return one Vietnam SAP BTP match (minimum 32h/week) and Thailand 81.4% actual / 82.3% forecast, with people/project shortfalls reconciling to Reports. Source links pre-fill Skill Search and Reports; tablet drawer checked with no page errors. Uses supported TanStack backend/Lovable AI rather than Edge Functions; role restrictions remain prototype-only and new copy uses English fallback.
 
-- [x] Rename SEA Graduate to Intern across seed, role/person labels, ordered filters/matrices, templates, imports and snapshot exports; AP catalogue unchanged. Legacy employee CSV applied with a warning and read back as Intern in Master Schedule; 24 targeted tests pass.
+- [x] Standardise SEA level ordering and upload labels; superseded by the retired-level removal.
 - [ ] Audit all ten SEA screens against SEA standards; fix shared accessibility, states, definitions, refresh and performance failures.
 - [ ] Add Help > SEA walkthrough, region-only reset and eight action-checked workflows; replay under eight minutes and verify reset.
 

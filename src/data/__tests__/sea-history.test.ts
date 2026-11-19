@@ -22,7 +22,7 @@ describe('SEA actuals and continuity',()=>{
     expect(d.practitioners.every(p=>p.employeeId===p.id)).toBe(true);
   },30000);
   it('keeps one profile and full booking/actual/forecast history after an office transfer',()=>{
-    getSeaHistory();const p=getSeaData().practitioners[2];if(!p)throw Error('Missing employee');
+    getSeaHistory();const p=getSeaData().practitioners.find(p=>p.employeeId==='SEA-100003');if(!p)throw Error('Missing employee');
     const before=seaEmployeeHistory(p.employeeId),bookingIds=before.bookings.map(b=>b.id).sort(),priorOffice=before.profile?.office;
     transferSeaEmployee({employeeId:p.employeeId,toEntity:'SEA Singapore',toOffice:'Singapore · North office',toCountry:'Singapore',date:new Date().toISOString().slice(0,10)});
     const after=seaEmployeeHistory(p.employeeId);
@@ -43,7 +43,7 @@ describe('SEA actuals and continuity',()=>{
     expect(getSeaForecastSnapshots().filter(r=>r.employeeId===b.practitionerId)).toEqual(frozen);
   });
   it('records role edits and undo with full before/after values',()=>{
-    const r=getSeaOpportunities()[0]?.roles[0];if(!r)throw Error('Missing role');saveSeaRole({...r,hoursPerWeek:2},'upload batch');const batch=seaRoleBatches.all()[0];if(!batch)throw Error('Missing batch');undoSeaRole(batch.id);
+    const r=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.status==='open');if(!r)throw Error('Missing role');saveSeaRole({...r,hoursPerWeek:2},'upload batch');const batch=seaRoleBatches.all()[0];if(!batch)throw Error('Missing batch');undoSeaRole(batch.id);
     expect(seaChangeHistory.all()).toHaveLength(2);expect(seaChangeHistory.all()[0]?.previousValue).toEqual(r);expect(seaChangeHistory.all()[1]?.newValue).toEqual(r);
   });
   it('captures 12 future weeks immutably and does not duplicate a weekly capture',()=>{
@@ -58,7 +58,7 @@ describe('SEA actuals and continuity',()=>{
     expect(total).toBeGreaterThan(0);expect(getSeaActuals().length).toBeGreaterThan(getSeaData().practitioners.length*26);
   },30000);
   it('uses actual hours rather than forecast in week-to-date utilisation',()=>{
-    getSeaHistory();const p=getSeaData().practitioners[2],e=getSeaData().engagements.find(e=>e.country==='Singapore');if(!p||!e?.engagementCode)throw Error('Missing actual example');
+    getSeaHistory();const p=getSeaData().practitioners.find(p=>p.employeeId==='SEA-100003'),e=getSeaData().engagements.find(e=>e.country==='Singapore');if(!p||!e?.engagementCode)throw Error('Missing actual example');
     const now=new Date(),week=startOfWeek(now).toISOString().slice(0,10),group=getSeaUtilisation('week to date',now).rows.find(r=>r.country===p.homeCountry&&r.level===p.levelBand);if(!group)throw Error('Missing group');
     const before=getSeaActuals().filter(r=>r.employeeId===p.employeeId&&r.week===week),old=before.reduce((s,r)=>s+r.actualHours,0);
     saveSeaActuals([...before.map(r=>({...r,actualHours:0})),{employeeId:p.employeeId,engagementCode:e.engagementCode,week,actualHours:8}]);

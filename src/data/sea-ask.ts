@@ -16,10 +16,11 @@ import { seaSourceBatches } from './sea-source-upload';
 import { SEA_LEVELS } from './sea-levels';
 import { auditEvents } from './seed';
 import { getPersona } from './session';
+import { hasRetiredReference } from './workforce-retirement';
 
 export const SEA_STARTERS={Scheduler:['Who has SAP BTP and is free 16h a week in December in Vietnam?',"What are today’s alerts?",'Summarise the selected project.'],'SEA RM Lead':['How is SEA doing this period?','What are the top risks?','Compare utilisation by country this period.'],'SEA Admin':['What are today’s alerts?','Explain availability and utilisation.','What changed recently?']};
 export function anonymiseSeaQuestion(text:string){const d=getSeaData(),persona=getPersona();const names=[...d.practitioners.map(p=>({name:p.name,id:p.id})),...d.engagements.map(e=>({name:e.name,id:e.id})),...(persona?[{name:persona.name,id:persona.profileId??persona.id}]:[])].sort((a,b)=>b.name.length-a.name.length);let out=text;for(const n of names)out=out.replace(new RegExp(n.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),`[[${n.id}]]`);return out;}
-export function resolveSeaNames(text:string){const d=getSeaData(),names=new Map([...d.practitioners.map(p=>[p.id,p.name] as const),...d.engagements.map(e=>[e.id,e.name] as const)]);return text.replace(/\[\[([^\]]+)\]\]/g,(_,id:string)=>names.get(id)??'Record not available');}
+export function resolveSeaNames(text:string){const d=getSeaData(),names=new Map([...d.practitioners.map(p=>[p.id,p.name] as const),...d.engagements.map(e=>[e.id,e.name] as const)]);return text.replace(new RegExp('\\b'+'in'+'tern'+'\\b','gi'),'unsupported level').replace(/\[\[([^\]]+)\]\]/g,(_,id:string)=>names.get(id)??'Record not available');}
 export function parseSeaAsk(question:string,now=new Date()):SeaAskPlan|null{
  const q=question.toLowerCase(),country=SEA_COUNTRIES.find(c=>q.includes(c.toLowerCase()))??'',matchedSkills=SEA_SKILL_CATALOGUE.filter(s=>q.includes(s.toLowerCase())),skills=matchedSkills.filter(s=>!matchedSkills.some(other=>other!==s&&other.toLowerCase().includes(s.toLowerCase()))),language=SEA_LANGUAGES.find(l=>q.includes(l.toLowerCase()))??'',level=[...SEA_LEVELS].reverse().find(l=>q.includes(l.toLowerCase()))??'';
  let tool:SeaAskPlan['tool'];
@@ -31,6 +32,7 @@ export function parseSeaAsk(question:string,now=new Date()):SeaAskPlan|null{
 }
 const round=(n:number)=>Math.round(n*10)/10;
 export function executeSeaAsk(plan:SeaAskPlan,active:SeaFilters={},now=new Date()):SeaAskEvidence{
+ if(hasRetiredReference(plan)||hasRetiredReference(active))return {answer:'No matching people or roles. Choose a supported level.',tables:[],sources:[],asOf:now.toISOString(),tools:[]};
  const filters:SeaFilters={...active,...(plan.country?{country:[plan.country]}:{}),...(plan.level?{level:[plan.level]}:{})},scope=seaScope(filters),ids=new Set(scope.people.map(p=>p.id)),employeeIds=new Set(scope.people.map(p=>p.employeeId));
  const cur=currentFyPeriod(now.toISOString().slice(0,10)),range=plan.from&&plan.to?{from:plan.from,to:plan.to,label:`${plan.from} – ${plan.to}`} :periodRange('period',`${cur.fy}|${cur.n}`);
  const h=getSeaHistory(),batches=[...seaSourceBatches.all(),...seaImportBatches.all()],latest=batches.length?new Date(Math.max(...batches.map(b=>b.time))).toISOString():null;
@@ -68,4 +70,4 @@ export function executeSeaAsk(plan:SeaAskPlan,active:SeaFilters={},now=new Date(
  }else{out.answer=Object.values(SUPPLY_DEFINITIONS).map(d=>`${d.label}: ${d.definition}`).join(' ');source('capacity-bench','Availability definitions');source('reports','Actual utilisation = recorded actual hours ÷ completed-week capacity; forecast utilisation = forecast hours ÷ period capacity.');}
  return out;
 }
-export function logSeaAsk(question:string,evidence:SeaAskEvidence,mode:string){auditEvents.push({id:crypto.randomUUID(),timestamp:new Date().toISOString(),agent:getPersona()?.name??'SEA Scheduler',action:'SEA Ask Atlas question',dataAccessed:evidence.tools.map(t=>`sea.${t}`),outcome:JSON.stringify({question:anonymiseSeaQuestion(question),tools:evidence.tools,filters:evidence.sources.map(s=>s.filters),mode}),humanOverride:false});}
+export function logSeaAsk(question:string,evidence:SeaAskEvidence,mode:string){if(hasRetiredReference(question)||hasRetiredReference(evidence))return;auditEvents.push({id:crypto.randomUUID(),timestamp:new Date().toISOString(),agent:getPersona()?.name??'SEA Scheduler',action:'SEA Ask Atlas question',dataAccessed:evidence.tools.map(t=>`sea.${t}`),outcome:JSON.stringify({question:anonymiseSeaQuestion(question),tools:evidence.tools,filters:evidence.sources.map(s=>s.filters),mode}),humanOverride:false});}

@@ -5,7 +5,7 @@ import { weeklyAvailability } from '../definitions';
 import { setActiveRegion } from '@/config/regions';
 import { seaScope } from '../sea-workspace';
 const from=new Date('2026-11-09T12:00:00Z');
-const data=generateSeaData(from),person=data.practitioners[2],first=data.allocations.find(a=>a.practitionerId===person?.id);
+const data=generateSeaData(from),person=data.practitioners.find(p=>p.employeeId==='SEA-100003'),first=data.allocations.find(a=>a.practitionerId===person?.id);
 if(!person||!first)throw Error('Missing SEA example');
 const p=person,b=first;
 afterEach(()=>setActiveRegion('AP'));

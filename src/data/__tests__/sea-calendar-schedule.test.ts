@@ -6,7 +6,7 @@ import {switchRegion,signIn} from '../session';
 import {getSeaAlerts} from '../sea-alerts';
 import {parseSeaLeaveCsv} from '../sea-leave';
 const from=new Date('2026-11-09T12:00:00Z'),data=generateSeaData(from);
-const thai=data.practitioners.find(p=>p.homeCountry==='Thailand'&&p.contractedFte===1&&!p.onLeave.length),sg=data.practitioners[2];
+const thai=data.practitioners.find(p=>p.homeCountry==='Thailand'&&p.contractedFte===1&&!p.onLeave.length),sg=data.practitioners.find(p=>p.employeeId==='SEA-100003');
 if(!thai||!sg)throw Error('Missing fixtures');
 const p=thai,s=sg,source=data.allocations.find(b=>b.practitionerId===p.employeeId);if(!source)throw Error('Missing booking');
 const booking={...source,startWeek:0,endWeek:0,hoursByWeek:{'2026-11-09':40},hoursByDay:{}};

@@ -41,14 +41,14 @@ it('High Win unassigned starts within 2 weeks, excluding overdue roles; 1 week r
  const before=hits('high-win-start');expect(before.length).toBeGreaterThan(0);expect(before.every(a=>a.observed>=0&&a.observed<=2)).toBe(true);change('high-win-start',1);expect(hits('high-win-start').length).toBeLessThan(before.length);
 });
 it('overlap respects day and week capacity, daily entries replace weekly hours',()=>{
- const p=data.practitioners[2],source=data.allocations.find(b=>b.practitionerId===p?.id);if(!p||!source)throw Error('Missing person');
+ const p=data.practitioners.find(p=>p.employeeId==='SEA-100003'),source=data.allocations.find(b=>b.practitionerId===p?.id);if(!p||!source)throw Error('Missing person');
  const dates=seaWeekDates(0,asOf),monday=dates[0]?.date,tuesday=dates[1]?.date;if(!monday||!tuesday)throw Error('Missing date');
  const tiny={...data,practitioners:[p],opportunities:[],allocations:[{...source,hoursByWeek:{[monday]:40},hoursByDay:{[monday]:12,[tuesday]:4},startWeek:0,endWeek:0}]};
  expect(hits('overlap',tiny).filter(a=>a.date===monday)[0]?.observed).toBe(4);
  expect(hits('overlap',tiny).filter(a=>!a.date)).toHaveLength(0);change('overlap',4);expect(hits('overlap',tiny)).toHaveLength(0);
 });
 it('partial-day leave and configured public holidays produce clashes, threshold changes hits',()=>{
- const p=data.practitioners[2],source=data.allocations.find(b=>b.practitionerId===p?.id);if(!p||!source)throw Error('Missing person');
+ const p=data.practitioners.find(p=>p.employeeId==='SEA-100003'),source=data.allocations.find(b=>b.practitionerId===p?.id);if(!p||!source)throw Error('Missing person');
  const monday=seaWeekDates(0,asOf)[0]?.date;if(!monday)throw Error('Missing date');
  const tiny={...data,practitioners:[{...p,seaLeaveByDay:{[monday]:4}}],opportunities:[],allocations:[{...source,hoursByWeek:{[monday]:8},hoursByDay:{[monday]:8},startWeek:0,endWeek:0}]};
  expect(hits('leave-holiday',tiny)[0]?.observed).toBe(4);

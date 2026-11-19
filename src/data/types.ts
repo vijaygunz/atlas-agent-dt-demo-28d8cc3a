@@ -110,7 +110,7 @@ export interface LeavePeriod {
   type: "Annual" | "Medical" | "Study" | "Parental";
 }
 
-export type LevelBand = Grade | 'Graduate' | 'Intern';
+export type LevelBand = Grade | 'Graduate';
 export type LevelGroup = 'Junior' | 'Mid' | 'Senior' | 'Leadership';
 export type WorkingDay = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri';
 export interface WorkforceFields {

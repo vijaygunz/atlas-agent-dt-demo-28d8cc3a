@@ -53,7 +53,7 @@ export function generateSeaHistory(data:SeaDataset,asOf=new Date()):SeaHistorySe
     const fraction=current?(capacity?.capacityHours?elapsed/capacity.capacityHours:0):1;
     for(const r of pw.rows)actuals.push({employeeId:r.employeeId,engagementCode:r.engagementCode,week:r.week,actualHours:round((pw.total?r.forecastHours*(pw.total-deficit)/pw.total:0)*fraction)});
   }
-  const p=data.practitioners[2];
+  const p=data.practitioners.find(p=>p.employeeId==='SEA-100003');
   const transfers:SeaTransfer[]=p?[{id:'sea-transfer-example',employeeId:p.employeeId,fromEntity:p.entity,toEntity:p.entity,fromOffice:p.office,toOffice:'Singapore · East office',fromCountry:p.homeCountry,toCountry:p.homeCountry,date:weekAt(-8,asOf).startDate}]:[];
   return {actuals,snapshots,transfers,asOf:dateOnly(asOf)};
 }

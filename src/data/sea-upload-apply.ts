@@ -1,4 +1,4 @@
-import { SEA_LEVELS, seaLevel, seaLevelText, SEA_LEVEL_WARNING } from './sea-levels';
+import { SEA_LEVELS, seaLevel, seaLevelText } from './sea-levels';
 import { getSeaData } from './sea-seed';
 import { getSeaOpportunities,seaRoleEdits } from './sea-opportunities';
 import { seaImportedRoles,seaImportedBands } from './sea-import-store';
@@ -22,7 +22,7 @@ const editor=()=>{const p=getPersona();if(!p||!['sea-scheduler','sea-admin','sea
 const rawValue=(sheet:UploadSheet,mapping:UploadMapping,row:string[],field:string)=>(row[sheet.headers.findIndex(h=>mapping[h]===field)]??'').trim();
 const value=(sheet:UploadSheet,mapping:UploadMapping,row:string[],field:string)=>field==='Level'?seaLevel(rawValue(sheet,mapping,row,field)):field==='Role'?seaLevelText(rawValue(sheet,mapping,row,field)):rawValue(sheet,mapping,row,field);
 export function roleUploadMapping(headers:string[]){const saved=seaUploadMappings.all().find(m=>m.id===JSON.stringify(headers))?.mapping;return Object.fromEntries(headers.map(h=>[h,saved?.[h]??ROLE_UPLOAD_FIELDS.find(f=>f.toLowerCase()===h.trim().toLowerCase())??'Ignore']));}
-export function roleUploadSample():UploadSheet {const data=getSeaData(),e=data.engagements[0],p=data.practitioners[0];return {name:'Roles',headers:ROLE_UPLOAD_FIELDS,rows:[[e?.engagementCode??'','Delivery support',p?.levelBand??'Intern',p?.skills.slice(0,2).join('; ')??'','High Win',weekAt(1).startDate,weekAt(5).startDate,'24']]};}
+export function roleUploadSample():UploadSheet {const data=getSeaData(),e=data.engagements[0],p=data.practitioners[0];return {name:'Roles',headers:ROLE_UPLOAD_FIELDS,rows:[[e?.engagementCode??'','Delivery support',p?.levelBand??'Analyst',p?.skills.slice(0,2).join('; ')??'','High Win',weekAt(1).startDate,weekAt(5).startDate,'24']]};}
 export function validateRoleUpload(sheet:UploadSheet,mapping:UploadMapping):UploadIssue[]{
  const issues:UploadIssue[]=[],d=getSeaData();
  const add=(r:number,field:string,v:string,fix:string)=>issues.push({severity:'Error',sheet:sheet.name,row:r+2,rowIndex:r,column:field,columnIndex:sheet.headers.findIndex(h=>mapping[h]===field),value:v,fix});
@@ -34,7 +34,6 @@ export function validateRoleUpload(sheet:UploadSheet,mapping:UploadMapping):Uplo
  if(!d.engagements.some(e=>e.engagementCode===code))add(r,'Engagement Code',code,'Use an existing SEA Engagement Code.');
  if(!v('Role'))add(r,'Role','','Enter a role name.');
  if(!(SEA_LEVELS as readonly string[]).includes(v('Level')))add(r,'Level',v('Level'),'Use '+SEA_LEVELS.join(', ')+'.');
- for(const field of ['Level','Role'])if(/\bGraduate\b/i.test(rawValue(sheet,mapping,row,field)))issues.push({severity:'Warning',sheet:sheet.name,row:r+2,rowIndex:r,column:field,columnIndex:sheet.headers.findIndex(h=>mapping[h]===field),value:'Intern',fix:SEA_LEVEL_WARNING});
  if(!(SEA_BOOKING_STATUSES as readonly string[]).includes(v('Win Band')))add(r,'Win Band',v('Win Band'),'Use Sold, High Win, Medium Win or Low Win.');
  for(const f of ['Start','End'])if(!/^\d{4}-\d{2}-\d{2}$/.test(v(f))||!Number.isFinite(Date.parse(v(f)))||new Date(v(f)).toISOString().slice(0,10)!==v(f))add(r,f,v(f),'Use a valid date in YYYY-MM-DD format.');
  if(v('End')<v('Start'))add(r,'End',v('End'),'Choose an end on or after the start.');

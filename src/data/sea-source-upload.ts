@@ -1,4 +1,4 @@
-import { SEA_LEVELS, seaLevel, SEA_LEVEL_WARNING } from './sea-levels';
+import { SEA_LEVELS, seaLevel } from './sea-levels';
 import { getSeaData } from './sea-seed';
 import { seaSourceRows,type SourceRow,type SeaSource } from './sea-source-store';
 import { createLocalList } from './local-store';
@@ -55,7 +55,7 @@ export function planSourceUpload(source:SeaSource,sheet:UploadSheet,mapping:Uplo
  if(text('End Date')<text('Start Date')&&fields.includes('End Date'))add(r,'End Date',text('End Date'),'End must be on or after start.');
  if(text('Leaving Date')&&text('Leaving Date')<text('Start Date'))add(r,'Leaving Date',text('Leaving Date'),'Leaving date must be on or after start.');
  for(const f of ['Hours','Actual Hours','Years','Contracted FTE'].filter(f=>fields.includes(f))){const n=Number(text(f)),max=f==='Years'?60:f==='Contracted FTE'?1:f==='Hours'?8:168;if(!text(f)||!Number.isFinite(n)||n<0||n>max||(f==='Hours'||f==='Contracted FTE')&&n===0)add(r,f,text(f),`Enter ${f==='Hours'||f==='Contracted FTE'?'more than 0':'0'} up to ${max}.`);}
- if(source==='employees'){if(seaLevel(text('Level'))!==text('Level'))issues.push({severity:'Warning',sheet:sheet.name,row:r+2,rowIndex:r,column:'Level',columnIndex:sheet.headers.findIndex(h=>mapping[h]==='Level'),value:'Intern',fix:SEA_LEVEL_WARNING});v['Level']=seaLevel(text('Level'));if(!(SEA_LEVELS as readonly string[]).includes(text('Level')))add(r,'Level',text('Level'),'Use '+SEA_LEVELS.join(', ')+'.');}
+ if(source==='employees'&&!(SEA_LEVELS as readonly string[]).includes(text('Level')))add(r,'Level',text('Level'),'Use '+SEA_LEVELS.join(', ')+'.');
  if(source==='leave'){if(!['AL','SL','PTO'].includes(text('Type')))add(r,'Type',text('Type'),'Use AL, SL or PTO.');if(!['approved','pending','rejected'].includes(text('Status')))add(r,'Status',text('Status'),'Use approved, pending or rejected.');}
  if(source==='hr'){if(!['permanent','contractor'].includes(text('Employment Type')))add(r,'Employment Type',text('Employment Type'),'Use permanent or contractor.');const days=text('Working Days').split(/[;,]/).map(s=>s.trim());if(days.some(s=>!['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].includes(s))||new Set(days).size!==days.length)add(r,'Working Days',text('Working Days'),'Use unique weekday names separated by semicolons.');if(days.length*8<Number(text('Contracted FTE'))*40)add(r,'Contracted FTE',text('Contracted FTE'),'The working days must accommodate the contracted hours.');}
  const key=source==='holidays'?`${text('Country')}:${text('Date')}`:source==='actuals'?`${text('Employee ID')}:${text('Engagement Code')}:${text('Week')}`:source==='leave'?`${text('Employee ID')}:${text('Date')}:${text('Type')}`:source==='skills'?`${text('Employee ID')}:${text('Skill').toLowerCase()}`:text(source==='engagements'?'Engagement Code':'Employee ID');

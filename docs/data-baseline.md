@@ -25,11 +25,11 @@ Every SEA person has Resource Manager "Mei Ling Tan" and practice manager "Wei T
 | SEA-100231 | Hafiz Ng · Senior Consultant · Singapore · Application Management Services (Application Operations) · 0.6 FTE Mon/Wed/Fri · permanent · skills ITIL 4, ServiceNow, SLA Management |
 | ENG-26-1042 | SEA-ENG-1042 "ERP programme 1" · Singapore Banking Group 1 · Sold · operate model · 11 May 2026 – 25 Jan 2027 · opportunity SEA-OPP-700000 · 2 roles, 1 open |
 | ENG-26-1107 | SEA-ENG-1107 "Integration programme 66" · Philippines Government Group 11 · project model · 2 onsite days · opportunity SEA-OPP-700065 |
-| SEA-102405 | **Ha Vy Pham** · Intern · Vietnam · seed skills Kubernetes/GitOps/Platform SRE. Her Skill Search profile adds **SAP BTP 0.5 years**. Speaks English, Vietnamese, Japanese |
+| SEA-102405 | **Ha Vy Pham** · removed entry-level record · Vietnam · seed skills Kubernetes/GitOps/Platform SRE. Her Skill Search profile adds **SAP BTP 0.5 years**. Speaks English, Vietnamese, Japanese |
 
 **"Who has SAP BTP and is free 16h a week in December in Vietnam?"** (Scheduler starter)
 - Answer: "1 people match SAP BTP with at least 16h free in every week (5 weeks, 2026-12-01 – 2026-12-31)."
-- Row: SEA-102405 (Ha Vy Pham) · Intern · Vietnam · SAP BTP 0.5 · minimum 32 h free a week · 184 h free in the range.
+- Row: SEA-102405 (Ha Vy Pham) · removed entry-level record · Vietnam · SAP BTP 0.5 · minimum 32 h free a week · 184 h free in the range.
 - Source link: Skill Search, filtered to Vietnam and SAP BTP, 1–31 Dec, at least 16 h every week.
 - The 23 Vietnam people whose seed skills include SAP BTP (Senior Consultants and Directors, e.g. SEA-102209 Ngoc Mai Bui, SEA-102509 Ha Vy Dang) are not free enough, so they don't match.
 
@@ -70,7 +70,7 @@ Every SEA person has Resource Manager "Mei Ling Tan" and practice manager "Wei T
 
 **Countries** — Singapore 650 · Indonesia 600 · Malaysia 550 · Philippines 450 · Thailand 400 · Vietnam 350
 
-**Levels (in order)** — Intern 253 · Analyst 249 · Consultant 502 · Senior Consultant 500 · Manager 500 · Senior Manager 498 · Director 498. No "Graduate" in SEA.
+**Levels (in order)** — Analyst 249 · Consultant 502 · Senior Consultant 500 · Manager 500 · Senior Manager 498 · Director 498. No "Graduate" in SEA.
 
 **Offering portfolios** — Technology & Transformation 1,802 · Human Capital 798 · Strategy & Risk 400
 
@@ -135,7 +135,7 @@ Skill Search adds more skills (with years) to each person's profile, so it finds
 **SEA overview (Wei Ting Lim)**
 - Summary: "Utilisation is 1.3 points below forecast, mainly Vietnam Consultants." · "Actual utilisation meets the 80% target." · "223 people have been on bench over 4 weeks." · "63 open roles need filling on Sold projects." · "3 of 31874 open alerts are older than 5 days."
 - Tiles: Utilisation YTD 90.5% (forecast 91.8% since w/c 11 May) · Forecast next 12 weeks 85.6% · Bench 12.5% (223 over 4 weeks) · Available Now 516.2 FTE · Open roles on Sold 63 · Open alerts 31,874 (3 older than 5 days).
-- Charts: utilisation (26 weeks actual + 12 forecast, by country or level, 80% target line) · demand vs supply for the next 12 weeks (w/c 9 Nov: capacity 112,800 h, Sold 16,022.7, High 24,596, Medium 26,806.3, Low 25,929) · bench % by country and level (Interns ~50%, Senior Consultants and Senior Managers ~25%, others 0%) · leakage trend.
+- Charts: utilisation (26 weeks actual + 12 forecast, by country or level, 80% target line) · demand vs supply for the next 12 weeks (w/c 9 Nov: capacity 112,800 h, Sold 16,022.7, High 24,596, Medium 26,806.3, Low 25,929) · bench % by country and level (retired entry-level cohort ~50%, Senior Consultants and Senior Managers ~25%, others 0%) · leakage trend.
 
 **Reports (FY27 P6, 19 Oct – 15 Nov 2026)**
 | Country | Capacity | Actual h | Forecast h | Actual | Forecast |
@@ -259,3 +259,7 @@ Checked on 12 Nov 2026 against sections 1.1–1.4. AP sections are unchanged (Li
 - All the edge cases are kept: part-time, 3-project people, under 4h a week, bench ages 1 to 10 weeks, over 40 billable hours, part-day leave and contractors. Transfers and leavers stay at 0.
 - Alerts are now one per person or role, per rule and engagement, listing all affected weeks. The old 31,874 came mostly from tiny rounding remainders (e.g. 40.00000005h) counted as overlaps on every day and week.
 - In both sizes, extra concurrent bookings are now mostly Sold, so "multiple soft bookings" is a real exception. The named people keep their original mix.
+
+## Retired-level removal (19 Nov 2026)
+
+The original entry-level practitioners, including SEA-100001, SEA-100073 and SEA-102405 (Ha Vy Pham), and their dependent records have been deleted. Earlier historical figures above are not current totals. The full SEA roster remains 3,000 with new Analyst/Consultant identities; the six supported SEA levels begin at Analyst.

@@ -42,7 +42,7 @@ function getIndex() {
   const byPerson = new Map<string, SeaBooking[]>();
   for (const b of d.allocations) { const l = byPerson.get(b.practitionerId) ?? []; l.push(b); byPerson.set(b.practitionerId, l); }
   const rows = d.practitioners.filter(p => p.status !== 'left').map(p => {
-    const h = hash(p.employeeId), max = MAX_YEARS[p.levelBand === 'Intern' ? 'Analyst' : p.grade] ?? 5;
+    const h = hash(p.employeeId), max = MAX_YEARS[p.grade] ?? 5;
     const skills = new Map<string, number>();
     const add = (s: string, base: number, salt: number) => { if (!skills.has(norm(s))) skills.set(norm(s), Math.max(0.5, Math.min(max, Math.round((base - ((h >>> salt) % 4)) * 2) / 2))); };
     p.skills.forEach((s, i) => add(s, max, i));

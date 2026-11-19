@@ -1,4 +1,5 @@
-import { seaLevel, seaLevelText } from './sea-levels';
+import { SEA_LEVELS, seaLevel, seaLevelText } from './sea-levels';
+import { cleanWorkforceList } from './workforce-retirement';
 import { getRegionProfile } from '@/config/regions';
 import { getSeaData } from './sea-seed';
 import { getSeaSettings, SEA_ROLES } from './sea-settings';
@@ -30,7 +31,7 @@ export function getSeaOpportunities(){
   const roles=new Map(o.roles.map(r=>[r.id,r]));
   for(const edit of imported){if(edit.value?.opportunityId===o.id)roles.set(edit.id,edit.value);else roles.delete(edit.id);}
   const winBand=bands.get(o.id)??o.winBand;
-  return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:[...roles.values()].map(r=>{const role=overrides.get(r.id)??r;return {...role,level:seaLevel(role.level),name:seaLevelText(role.name),preferredLevel:role.preferredLevel?seaLevel(role.preferredLevel):undefined};})};
+  return {...o,winBand,probabilityPct:getRegionProfile('SEA').winBands[winBand]??0,roles:cleanWorkforceList([...roles.values()].map(r=>{const role=overrides.get(r.id)??r;return {...role,level:seaLevel(role.level),name:seaLevelText(role.name),preferredLevel:role.preferredLevel?seaLevel(role.preferredLevel):undefined};}))};
  });
 }
 export function countSeaDemand(opportunities=getSeaOpportunities()) {
@@ -44,7 +45,7 @@ export function saveSeaRole(next:SeaRole,source:SeaChangeSource='grid edit'){
  requireSeaEditor();
  const before=getSeaOpportunities().flatMap(o=>o.roles).find(r=>r.id===next.id);
  if(!before)throw Error('This role was not found. Refresh Pipeline & Role fill.');
- if(!SEA_ROLE_STATUSES.includes(next.status)||!next.name.trim()||!next.level.trim()||!Number.isFinite(next.hoursPerWeek)||next.hoursPerWeek<0)throw Error('Check role, level, status and weekly hours; hours must be non-negative.');
+ if(!SEA_ROLE_STATUSES.includes(next.status)||!next.name.trim()||!(SEA_LEVELS as readonly string[]).includes(next.level)||!Number.isFinite(next.hoursPerWeek)||next.hoursPerWeek<0)throw Error('Check role, level, status and weekly hours; hours must be non-negative.');
  const validDate=(s:string)=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
  if(!validDate(next.start)||!validDate(next.end)||next.end<next.start)throw Error('Use valid role dates, with end on or after start.');
  if(next.joiningDate&&!validDate(next.joiningDate))throw Error('Use a valid recruitment joining date.');

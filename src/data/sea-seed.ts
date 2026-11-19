@@ -5,6 +5,7 @@ import type { SeaOpportunity, SeaPractitionerRemarks, SeaRoleStatus } from './se
 import { SEA_ACTIVITIES, SEA_BOOKING_STATUSES, type SeaBooking } from './sea-bookings';
 import { seaBookingEdits, seaTransfers } from './sea-history-store';
 import { seaLevel, seaLevelText } from './sea-levels';
+import { isRetiredEmployee, registerRetiredName, cleanWorkforceList } from './workforce-retirement';
 import { seaSourceRows } from './sea-source-store';
 import { workforceOrgPath, subOfferings } from './workforce-org';
 import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Engagement, type Practitioner, type WorkingDay } from './types';
@@ -24,16 +25,16 @@ const families=[['Tan','Lim','Nair','Rahman','Ng','Goh','Chua','Ong','Koh','Teo'
 /** Unique per country: given index i%26 with family offset by i/26 gives 676 distinct pairs (above the largest country target). */
 const seaName=(c:number,i:number,used:Set<string>)=>{const g=names[c]??[],f=families[c]??[];for(let k=0;k<f.length*2;k++){const fam=k<f.length?f[(Math.floor(i/g.length)+i+k)%f.length]:families[(c+1)%families.length]?.[(i+k)%f.length];const n=`${g[i%g.length]} ${fam}`;if(!used.has(n)){used.add(n);return n;}}throw Error('SEA name pool exhausted');};
 
-/** Demo (≈500, default) or Scale test (3,000). Both come from the same fixed generator; Demo is a deterministic subset. */
+/** Full SEA roster (3,000, default) or smaller Demo sample from the same fixed generator. */
 export type SeaDataSize='demo'|'scale';
 export const SEA_DATA_SIZE_KEY='atlas-sea-data-size';
 export const SEA_DATA_SIZES:{id:SeaDataSize;label:string}[]=[{id:'demo',label:'Demo (500)'},{id:'scale',label:'Scale test (3,000)'}];
 let sizeOverride:SeaDataSize|null=null;
-export function getSeaDataSize():SeaDataSize{if(sizeOverride)return sizeOverride;try{return typeof window!=='undefined'&&window.localStorage.getItem(SEA_DATA_SIZE_KEY)==='scale'?'scale':'demo';}catch{return 'demo';}}
+export function getSeaDataSize():SeaDataSize{if(sizeOverride)return sizeOverride;try{return typeof window!=='undefined'&&window.localStorage.getItem(SEA_DATA_SIZE_KEY)==='demo'?'demo':'scale';}catch{return 'scale';}}
 /** Stores the choice and reloads, so every SEA cache rebuilds from the chosen dataset. */
 export function setSeaDataSize(size:SeaDataSize,reload=true){sizeOverride=reload?null:size;try{window.localStorage.setItem(SEA_DATA_SIZE_KEY,size);}catch{/* storage unavailable */}if(reload&&typeof window!=='undefined'&&typeof window.location?.reload==='function')window.location.reload();}
 /** Baseline records (docs/data-baseline.md) that Demo must keep with their exact bookings. */
-export const SEA_NAMED_PEOPLE=['SEA-100001','SEA-100002','SEA-100003','SEA-100005','SEA-100008','SEA-100073','SEA-100081','SEA-100150','SEA-100231','SEA-102405'];
+export const SEA_NAMED_PEOPLE=['SEA-100002','SEA-100003','SEA-100005','SEA-100008','SEA-100081','SEA-100150','SEA-100231'];
 export const SEA_NAMED_ENGAGEMENTS=['SEA-ENG-1042','SEA-ENG-1060','SEA-ENG-1107'];
 /** Engagements carrying seeded role exceptions (overdue, imminent High Win starts). */
 const NAMED_INDEX=new Set(SEA_NAMED_PEOPLE.map(id=>Number(id.slice(4))-100001));
@@ -67,11 +68,12 @@ function demoSubset(full:SeaDataset):SeaDataset{
   for(const v of [0.6,0.8])ensure(p=>p.contractedFte===v);
   ensure(p=>p.employmentType==='contractor');ensure(p=>index(p)%43===0&&index(p)%8!==0);for(const i of [24,104,184,298,447])ensure(p=>index(p)===i);ensure(p=>!!p.seaLeaveByDay);
   for(let age=1;age<=10;age++)ensure(p=>{const i=index(p);return i%8===0&&1+Math.floor(i/8)%10===age;});
+  for(const p of full.practitioners){if(keep.size>=500)break;if(!keep.has(p.id)&&fits(p.id))keep.add(p.id);}
   const people=kept(),ids=new Set(people.map(p=>p.id));
   const engagements=full.engagements.filter(e=>E.has(e.id));
   // Role holders outside the subset move to a kept person of the same country and level; named engagements keep theirs.
   const swap=(id:string|undefined,country:string,level:string)=>!id||ids.has(id)?id:(people.find(p=>p.country===country&&p.levelBand===level)??people.find(p=>p.country===country))?.id;
-  const opportunities=full.opportunities.filter(o=>o.roles.some(r=>E.has(r.engagementId))).map(o=>({...o,roles:o.roles.map(r=>({...r,assignedPersonId:swap(r.assignedPersonId,o.country,r.level),proposedPersonId:swap(r.proposedPersonId,o.country,r.level)}))}));
+  const opportunities=full.opportunities.filter(o=>engagements.some(e=>e.opportunityCode===o.id)).map(o=>({...o,roles:o.roles.map(r=>({...r,assignedPersonId:swap(r.assignedPersonId,o.country,r.level),proposedPersonId:swap(r.proposedPersonId,o.country,r.level)}))}));
   return {practitioners:people,engagements,allocations:full.allocations.filter(b=>ids.has(b.practitionerId)),opportunities};
 }
 function generateFullSeaData(asOf=new Date()):SeaDataset {
@@ -79,30 +81,38 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
   const weeks=new Map(Array.from({length:67},(_,i)=>[i-26,weekAt(i-26,asOf).startDate]));
   let serial=100000;const usedNames=new Set<string>();
   SEA_COUNTRIES.forEach((country,c)=>{
-    for(let i=0;i<(targets[c]??0);i++){
-      const sub=subOfferings[(i*7+c)%subOfferings.length],grade=GRADES[i%GRADES.length],industry=INDUSTRIES[(i+c)%INDUSTRIES.length],skillSet=SKILL_SETS[i%SKILL_SETS.length],product=PRODUCTS[i%PRODUCTS.length];
+    const target=targets[c]??0;
+    const replacements=Math.ceil(target/12);
+    for(let i=0;i<target+replacements;i++){
+      const id=i<target?`SEA-${++serial}`:`SEA-${103001+targets.slice(0,c).reduce((n,t)=>n+Math.ceil(t/12),0)+i-target}`;
+      const name=seaName(c,i,usedNames);
+      if(isRetiredEmployee(id)){registerRetiredName(name);continue;}
+      const sub=subOfferings[(i*7+c)%subOfferings.length],grade=i>=target?(i%2===0?'Analyst':'Consultant'):GRADES[i%GRADES.length],industry=INDUSTRIES[(i+c)%INDUSTRIES.length],skillSet=SKILL_SETS[i%SKILL_SETS.length],product=PRODUCTS[i%PRODUCTS.length];
       if(!sub||!grade||!industry||!skillSet||!product)throw Error('SEA catalogue incomplete');
-      const id=`SEA-${++serial}`,path=workforceOrgPath({capability:sub.capability,subOfferingId:sub.id});
+      const path=workforceOrgPath({capability:sub.capability,subOfferingId:sub.id});
       const fte=i%10===0?0.6:i%10===1?0.8:1;
       const workingDays:WorkingDay[]=fte===0.6?['Mon','Wed','Fri']:fte===0.8?['Mon','Tue','Wed','Thu']:['Mon','Tue','Wed','Thu','Fri'];
-      const levelBand=i%12===0?'Intern':grade;
+      const levelBand=grade;
       const identity={employeeId:id,entity:`SEA ${country}`,office:cities[c]??country};
       const partialLeave=i%211===7?{seaLeaveByDay:{[weekAt(1,asOf).startDate]:4}}:{};
-      practitioners.push({id,...identity,...partialLeave,name:seaName(c,i,usedNames),region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:['Intern','Analyst'].includes(levelBand)?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
+      practitioners.push({id,...identity,...partialLeave,name,region:'SEA',country,homeCountry:country,city:cities[c]??country,timezone:zones[c]??'Asia/Singapore',grade,levelBand,levelGroup:levelBand==='Analyst'?'Junior':['Consultant','Senior Consultant'].includes(levelBand)?'Mid':grade==='Director'?'Leadership':'Senior',capability:sub.capability,industry,skillSet,product,skills:[...sub.skills],location:'Singapore',clearance:'None',onLeave:i%31===0?[{startWeek:3,endWeek:3,type:'Annual'}]:[],noticePeriod:false,careerCoach:`SEA Coach ${c+1}`,practiceManager:'Wei Ting Lim',resourceManager:'Mei Ling Tan',travelPreference:'Open to travel',workPreference:i%3===0?'Remote-first':'Hybrid',industryPreference:industry,businessUnit:path.offeringPortfolio,portfolio:path.offeringPortfolio,offering:path.offeringId,...path,certs:[],languageSkills:['English'],pod:`SEA ${sub.name} Pod`,baseFTE:fte,contractedFte:fte,workingDays,startDate:'2020-01-06',status:'active',employmentType:i%17===0?'contractor':'permanent',...(i%17===0?{contractEndDate:weekAt(40,asOf).startDate}:{}),performanceRating:'Meets',willingToTravel:true,seaRemarks:{preferences:i%3===0?'Prefers remote project work.':'Open to hybrid project work.',feedback:'Fictional scheduling feedback: confirm availability before placement.',conflicts:i%23===0?'Check existing client commitments before proposing.':'No scheduling conflicts recorded.'}});
     }
   });
   for(let i=0;i<250;i++){
-    const country=SEA_COUNTRIES[i%6],p=practitioners[(i*11)%practitioners.length];if(!country||!p)throw Error('SEA engagement catalogue incomplete');
+    const originalId=`SEA-${100001+(i*11)%3000}`;
+    const removed=isRetiredEmployee(originalId);
+    const country=SEA_COUNTRIES[i%6],p=practitioners.find(p=>p.id===originalId)??practitioners[(i*11)%practitioners.length];if(!country||!p)throw Error('SEA engagement catalogue incomplete');
     const id=`SEA-ENG-${1042+i}`,engagementCode=`ENG-26-${1042+i}`,opportunityCode=`SEA-OPP-${700000+i}`;
     engagements.push({id,region:'SEA',engagementCode,opportunityCode,name:`${p.capability} programme ${i+1}`,client:`${country} ${p.industry} Group ${Math.floor(i/6)+1}`,country,industry:p.industry,capability:p.capability,startDate:weekAt(-26,asOf).startDate,endDate:weekAt(11,asOf).startDate,soldMarginPct:35,marginFloorPct:20,partner:'SEA Client Partner',projectManager:`SEA Project Lead ${i%20+1}`,clientConstraints:{clearance:'None',onsiteDays:i%3,namedTeam:false,noOffshoreData:false},workstreams:[{code:`${engagementCode}.01`,name:'Delivery'}],deliveryModel:i%7===0?'operate':i%7===1?'hybrid':'project'});
     const band=SEA_BOOKING_STATUSES[i%4]??'Sold';
-    const roles=Array.from({length:2+i%3},(_,j)=>{
+    const roles=Array.from({length:removed?0:2+i%3},(_,j)=>{
       const status:SeaRoleStatus=j===0?'open':j===1?'ended':j===2?'filled':'started';
       return {id:`SEA-ROLE-${i}-${j}`,opportunityId:opportunityCode,engagementId:id,name:`${p.levelBand} delivery role ${j+1}`,status,level:p.levelBand,hoursPerWeek:j===0?24:8,start:weekAt(j===1?-8:i%6,asOf).startDate,end:weekAt(j===1?-1:i%6+5,asOf).startDate,assignedPersonId:status==='open'?undefined:p.id,proposedPersonId:status==='open'&&i%3===0?p.id:undefined,fulfilmentChannel:(i%5===0?'Recruitment':i%3===0?'Cross-border':'Internal') as 'Recruitment'|'Cross-border'|'Internal',remarks:'Fictional role planning notes.',recruitmentStatus:i%5===0?'Sourcing':undefined,candidateName:i%5===0?`Fictional Candidate ${i+1}`:undefined,joiningDate:i%5===0?weekAt(i%6,asOf).startDate:undefined,preferredLevel:i%5===0?p.levelBand:undefined,mustHaveSkills:i%5===0?p.skills.slice(0,2):undefined};
     });
-    opportunities.push({id:opportunityCode,region:'SEA',winBand:band,roles,name:`${engagementCode} · ${band}`,client:engagements[i]?.client??'',industry:p.industry,capability:p.capability,country,probabilityPct:getRegionProfile('SEA').winBands[band]??100,expectedStartWeek:i%6,durationWeeks:6,pipelineStage:band==='Sold'?'Sold':band==='High Win'?'Verbally sold':'Proposed',estimatedValueSgd:250000+i*1000,partner:'SEA Client Partner',requiredRoles:[{grade:p.grade,skills:p.skills,skillSet:p.skillSet,product:p.product,clearance:'None',count:1+i%3,filledCount:0,percent:100,offeringId:p.offeringId}]});
+    opportunities.push({id:opportunityCode,region:'SEA',winBand:band,roles,name:`${engagementCode} · ${band}`,client:engagements[i]?.client??'',industry:p.industry,capability:p.capability,country,probabilityPct:getRegionProfile('SEA').winBands[band]??100,expectedStartWeek:i%6,durationWeeks:6,pipelineStage:band==='Sold'?'Sold':band==='High Win'?'Verbally sold':'Proposed',estimatedValueSgd:250000+i*1000,partner:'SEA Client Partner',requiredRoles:removed?[]:[{grade:p.grade,skills:p.skills,skillSet:p.skillSet,product:p.product,clearance:'None',count:1+i%3,filledCount:0,percent:100,offeringId:p.offeringId}]});
   }
-  practitioners.forEach((p,i)=>{
+  practitioners.forEach((p)=>{
+    const i=Number(p.employeeId.slice(4))-100001;
     const projects=engagements.filter(e=>e.country===p.country);
     const bench=i%8===0,age=1+Math.floor(i/8)%10;
     // Some booked people roll off within six weeks so upcoming bench is visible.
@@ -133,14 +143,14 @@ function generateFullSeaData(asOf=new Date()):SeaDataset {
     const role=opportunities[i]?.roles[0];if(role){role.start=weekAt(2,asOf).startDate;role.end=weekAt(7,asOf).startDate;}
   }
   for(const i of [24,104,184]){
-    const p=practitioners[i];if(!p)continue;
+    const p=practitioners.find(p=>p.id===`SEA-${100001+i}`);if(!p)continue;
     for(const b of allocations.filter(b=>b.practitionerId===p.id&&b.startWeek>0)){
       b.startWeek=8;for(const [date] of Object.entries(b.hoursByWeek))if(date<weekAt(8,asOf).startDate)delete b.hoursByWeek[date];
       b.hours=(b.hoursPerWeek??0)*(b.endWeek-b.startWeek+1);
     }
   }
   for(const i of [149,298,447]){
-    const p=practitioners[i];if(!p)continue;
+    const p=practitioners.find(p=>p.id===`SEA-${100001+i}`);if(!p)continue;
     for(const b of allocations.filter(b=>b.practitionerId===p.id))b.activityType='Billable';
   }
   return {practitioners,engagements,allocations,opportunities};
@@ -156,7 +166,7 @@ export function getSeaData():SeaDataset {
     sourceBase??=structuredClone({practitioners:cached.practitioners,engagements:cached.engagements});
     cached.practitioners=structuredClone(sourceBase.practitioners);cached.engagements=structuredClone(sourceBase.engagements);
     for(const row of sources){const v=row.values,p=cached.practitioners.find(p=>p.employeeId===v['Employee ID']);
-      if(row.source==='employees'&&p)Object.assign(p,{name:v['Name'],country:v['Country'],homeCountry:v['Country'],office:v['Office'],city:v['Office'],entity:v['Entity'],levelBand:seaLevel(v['Level']??''),grade:seaLevel(v['Level']??'')==='Intern'?'Analyst':v['Level'],levelGroup:['Intern','Analyst'].includes(seaLevel(v['Level']??''))?'Junior':['Consultant','Senior Consultant'].includes(v['Level']??'')?'Mid':v['Level']==='Director'?'Leadership':'Senior'});
+      if(row.source==='employees'&&p)Object.assign(p,{name:v['Name'],country:v['Country'],homeCountry:v['Country'],office:v['Office'],city:v['Office'],entity:v['Entity'],levelBand:seaLevel(v['Level']??''),grade:v['Level'],levelGroup:seaLevel(v['Level']??'')==='Analyst'?'Junior':['Consultant','Senior Consultant'].includes(v['Level']??'')?'Mid':v['Level']==='Director'?'Leadership':'Senior'});
       if(row.source==='hr'&&p){const fte=Number(v['Contracted FTE']);Object.assign(p,{contractedFte:fte,baseFTE:fte,workingDays:(v['Working Days']??'').split(/[;,]/).map(d=>d.trim()),startDate:v['Start Date'],leavingDate:v['Leaving Date']||undefined,employmentType:v['Employment Type']});}
       if(row.source==='skills'&&p){const skill=v['Skill']??'';if(!p.skills.includes(skill))p.skills.push(skill);p.languageSkills=[...new Set([...p.languageSkills,...(v['Languages']??'').split(/[;,]/).map(s=>s.trim()).filter(Boolean)])];}
       if(row.source==='engagements'){const e=cached.engagements.find(e=>e.engagementCode===v['Engagement Code']);if(e)Object.assign(e,{name:v['Project Name'],client:v['Client'],country:v['Country'],startDate:v['Start Date'],endDate:v['End Date']});}
@@ -167,8 +177,9 @@ export function getSeaData():SeaDataset {
   if(edits!==appliedBookingEdits)for(const edit of edits){
     const index=cached.allocations.findIndex(a=>a.id===edit.id);
     if(index>=0){if(edit.value)cached.allocations[index]=structuredClone(edit.value);else cached.allocations.splice(index,1);}
-    else if(edit.value)cached.allocations.push(structuredClone(edit.value));
+    else if(edit.value&&!isRetiredEmployee(edit.value.practitionerId))cached.allocations.push(structuredClone(edit.value));
   }
+  if(edits!==appliedBookingEdits)cached.allocations=cleanWorkforceList(cached.allocations);
   appliedBookingEdits=edits;
   for(const transfer of [...seaTransfers.all()].sort((a,b)=>a.date.localeCompare(b.date))){
     if(transfer.date>new Date().toISOString().slice(0,10))continue;

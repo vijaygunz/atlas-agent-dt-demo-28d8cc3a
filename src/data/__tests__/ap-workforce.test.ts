@@ -86,10 +86,10 @@ describe('dated ISO and June financial-year weeks', () => {
     expect(financialWeekNumber(new Date('2025-06-01'))).toBe(1);
     expect(financialWeekNumber(new Date('2027-06-01'))).toBe(1);
   });
-  it('supplies all 26 profile weeks and historical/hydrated snapshots with calendar metadata', () => {
+  it('supplies all 52 profile weeks and historical/hydrated snapshots with calendar metadata', () => {
     const p = practitioners[0];
     if (!p) throw new Error('Missing practitioner fixture');
-    expect(getAvailabilityForecast(p.id).map(x => x.weekCommencing)).toEqual(buildWeeks(new Date(weeks[0]?.startDate ?? ''), 26).map(x => x.weekCommencing));
+    expect(getAvailabilityForecast(p.id).map(x => x.weekCommencing)).toEqual(buildWeeks(new Date(weeks[0]?.startDate ?? ''), 52).map(x => x.weekCommencing));
     const s = weeklySnapshots[0];
     if (!s) throw new Error('Missing snapshot fixture');
     expect(rowToSnapshot(snapshotToRow(s)).weekCommencing).toBe(s.weekStart);

@@ -6,6 +6,7 @@ import { CONTRACTED_FTES, workforceHash } from './workforce-fields';
 import { GRADES, INDUSTRIES, PRODUCTS, SKILL_SETS, type Practitioner, type PractitionerInput } from './types';
 import { getActiveRegion } from '@/config/regions';
 import { getSeaData } from './sea-seed';
+import { hasRetiredReference } from './workforce-retirement';
 
 export const AP_WORKFORCE_TARGET = 3500;
 export const AP_WORKFORCE_COUNTRIES = ['Australia', 'New Zealand', 'Singapore', 'Malaysia', 'Indonesia', 'Thailand', 'Vietnam', 'Philippines', 'Japan', 'China', 'Hong Kong', 'Taiwan', 'Korea'] as const;
@@ -37,7 +38,7 @@ function fictionalName(m: Market, index: number) {
 let cached: { source: Practitioner[]; generated: Practitioner[] } | undefined;
 
 export function generateApWorkforce(source: readonly Practitioner[] = practitioners): Practitioner[] {
-  const existing = source.filter(p => (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
+  const existing = source.filter(p => !hasRetiredReference(p) && (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
   const generated: Practitioner[] = [];
   // No new AI & Data records: preserve the entire established practice, not just its SG subset.
   const subs = subOfferings.filter(s => s.capability !== 'AI & Data'&&s.id!=='sub-hc-owt');
@@ -78,7 +79,7 @@ export function generateApWorkforce(source: readonly Practitioner[] = practition
 /** Full AP data API for subsequent screens; existing selectors keep using their story roster. */
 export function getApWorkforce(): Practitioner[] {
   if(getActiveRegion()==='SEA')return getSeaData().practitioners;
-  const source = practitioners.filter(p => (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
+  const source = practitioners.filter(p => !hasRetiredReference(p) && (AP_WORKFORCE_COUNTRIES as readonly string[]).includes(p.country));
   if (!cached || cached.source.length !== source.length || cached.source.some((p, i) => p !== source[i])) {
     const full = generateApWorkforce(source);
     cached = { source, generated: full.slice(source.length) };

@@ -1,7 +1,7 @@
 // Demo (500) must keep every SEA item recorded in docs/data-baseline.md.
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { switchRegion, signIn } from '../session';
-import { generateSeaData, getSeaData, SEA_NAMED_PEOPLE, getSeaDataSize } from '../sea-seed';
+import { generateSeaData, getSeaData, SEA_NAMED_PEOPLE, getSeaDataSize, setSeaDataSize } from '../sea-seed';
 import { getSeaAlerts } from '../sea-alerts';
 import { getOpenSeaAlerts, seaAlertStates } from '../sea-alert-queue';
 import { SEA_ALERT_IDS } from '../sea-alert-rules';
@@ -11,6 +11,7 @@ import { SEA_COUNTRIES } from '@/config/regions';
 import { walkthroughPeople } from '../sea-walkthrough';
 
 const asOf = new Date();
+setSeaDataSize('demo', false);
 beforeEach(() => { switchRegion('SEA'); signIn('sea-scheduler'); seaAlertStates.set([]); });
 afterEach(() => switchRegion('AP'));
 
@@ -27,7 +28,7 @@ it('keeps every skill, language, level, country, offering, activity type and win
   const set = (a: string[]) => new Set(a);
   expect(set(demo.practitioners.flatMap(p => p.skills))).toEqual(set(full.practitioners.flatMap(p => p.skills)));
   expect(set(demo.practitioners.map(p => p.subOfferingId))).toEqual(set(full.practitioners.map(p => p.subOfferingId)));
-  expect(set(demo.practitioners.map(p => p.levelBand))).toEqual(set(['Intern', 'Analyst', 'Consultant', 'Senior Consultant', 'Manager', 'Senior Manager', 'Director']));
+  expect(set(demo.practitioners.map(p => p.levelBand))).toEqual(set(['Analyst', 'Consultant', 'Senior Consultant', 'Manager', 'Senior Manager', 'Director']));
   expect(set(demo.practitioners.map(p => p.country))).toEqual(set([...SEA_COUNTRIES]));
   expect(set(demo.allocations.map(b => b.activityType))).toEqual(set([...SEA_ACTIVITIES]));
   expect(set(demo.opportunities.map(o => o.winBand))).toEqual(set([...SEA_BOOKING_STATUSES]));
@@ -41,7 +42,7 @@ it('named baseline people keep exactly the same bookings as Scale test', () => {
     expect(demo.practitioners.find(p => p.employeeId === id)?.name).toBe(full.practitioners.find(p => p.employeeId === id)?.name);
     expect(demo.allocations.filter(b => b.practitionerId === id)).toEqual(full.allocations.filter(b => b.practitionerId === id));
   }
-  expect(demo.practitioners.find(p => p.employeeId === 'SEA-102405')?.name).toBe('Ha Vy Pham');
+  expect(demo.practitioners.find(p => p.employeeId === 'SEA-102405')).toBeUndefined();
   for (const e of ['ENG-26-1042', 'ENG-26-1060', 'ENG-26-1107']) expect(demo.engagements.some(x => x.engagementCode === e)).toBe(true);
 }, 60000);
 
@@ -69,9 +70,9 @@ it('raises one alert per subject, rule and engagement; a few dozen to about a hu
   for (const a of alerts) expect(a.week).toBeLessThan(12);
 }, 60000);
 
-it('the SAP BTP in Vietnam starter still returns Ha Vy Pham with a Skill Search link', async () => {
+it('the SAP BTP starter excludes the deleted employee and keeps a Skill Search link', async () => {
   const { parseSeaAsk, executeSeaAsk } = await import('../sea-ask');
   const ev = executeSeaAsk(parseSeaAsk('Who has SAP BTP and is free 16h a week in December in Vietnam?')!);
-  expect(ev.tables[0]?.rows.map(r => r[0])).toContain('[[SEA-102405]]');
+  expect(ev.tables[0]?.rows.map(r => r[0]) ?? []).not.toContain('[[SEA-102405]]');
   expect(ev.sources[0]?.page).toBe('skill-search');
 }, 60000);
